@@ -5348,6 +5348,39 @@ public class RDFQueryEngineTest
         Assert.AreEqual(0, result.RowsCount);
     }
 
+    [TestMethod]
+    public void ShouldEvaluateFilterOnPreBoundVariable()
+    {
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:s1"), new RDFResource("ex:p"), new RDFResource("ex:o1")));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:s1"), new RDFResource("ex:q"), new RDFResource("ex:o2")));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:s2"), new RDFResource("ex:p"), new RDFResource("ex:o3")));
+        RDFSelectQuery selectQuery = RDFSelectQuery.FromString("SELECT * WHERE { ?s ?p ?o . FILTER (?s = ?this) }");
+
+        //The pre-bound ?this is joined into the group before the FILTER: only the rows of ex:s1 survive
+        RDFQueryEngine queryEngine = new RDFQueryEngine
+        {
+            PreBoundValues = new RDFValues().AddColumn(new RDFVariable("?this"), new List<RDFPatternMember> { new RDFResource("ex:s1") })
+        };
+        RDFSelectQueryResult result = queryEngine.EvaluateSelectQuery(selectQuery, graph);
+
+        Assert.AreEqual(2, result.SelectResultsCount);
+        Assert.IsTrue(result.SelectResults.Rows.Cast<DataRow>().All(row => row["?S"].ToString() == "ex:s1"));
+    }
+
+    [TestMethod]
+    public void ShouldEvaluateFilterOnUnboundVariableToNoRowsWithoutPreBinding()
+    {
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:s1"), new RDFResource("ex:p"), new RDFResource("ex:o1")));
+        RDFSelectQuery selectQuery = RDFSelectQuery.FromString("SELECT * WHERE { ?s ?p ?o . FILTER (?s = ?this) }");
+
+        //Without pre-binding ?this stays unbound in the FILTER: the comparison errors out and drops every row
+        RDFSelectQueryResult result = new RDFQueryEngine().EvaluateSelectQuery(selectQuery, graph);
+
+        Assert.AreEqual(0, result.SelectResultsCount);
+    }
+
     #endregion
 
     #region Operator tree tests (Union/Minus)
