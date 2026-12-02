@@ -437,6 +437,11 @@ namespace RDFSharp.Model
                             result.SetContext(xmlBase);
                         else
                             xmlBase = result.Context;
+
+                        //A base made of the sole authority resolves relative references against "/" (RFC 3986 §5.2.3):
+                        //the slash is given to the resolving base only, the graph context keeps the IRI as written
+                        if (xmlBase.PathAndQuery == "/" && xmlBase.Fragment.Length == 0 && !xmlBase.OriginalString.EndsWith("/", StringComparison.Ordinal))
+                            xmlBase = new Uri($"{xmlBase.OriginalString}/");
                         #endregion
 
                         #region elements

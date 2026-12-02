@@ -924,7 +924,8 @@ namespace RDFSharp.Model
                     UnreadCodePoint(turtleContext, previous);
                     break;
                 }
-                name.Append((char)previous);
+                //Characters beyond U+FFFF take two UTF-16 units: a cast to char would cut them into a different character
+                AppendCodePoint(name, previous);
                 if (!IsBLANK_NODE_LABEL_Char(bufChar))
                     UnreadCodePoint(turtleContext, bufChar);
             }
