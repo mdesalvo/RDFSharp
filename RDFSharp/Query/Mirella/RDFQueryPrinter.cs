@@ -337,7 +337,7 @@ namespace RDFSharp.Query
             List<RDFNamespace> prefixes = query.GetPrefixes();
             if (enablePrinting && prefixes.Count > 0)
             {
-                prefixes.ForEach(pf => sb.AppendLine($"PREFIX {pf.NamespacePrefix}: <{pf.NamespaceUri}>"));
+                prefixes.ForEach(pf => sb.AppendLine($"PREFIX {pf.NamespacePrefix}: <{pf.NamespaceUri.OriginalString}>"));
                 sb.AppendLine();
             }
             return prefixes;
@@ -785,17 +785,28 @@ namespace RDFSharp.Query
                     #endregion
                 }
                 case RDFPlainLiteral plPatternMember when plPatternMember.HasLanguage():
-                    return $"\"{plPatternMember.Value}\"@{plPatternMember.Language}";
+                    return $"\"{EscapeLiteralValue(plPatternMember.Value)}\"@{plPatternMember.Language}";
                 case RDFPlainLiteral plPatternMember:
-                    return $"\"{plPatternMember.Value}\"";
+                    return $"\"{EscapeLiteralValue(plPatternMember.Value)}\"";
                 case RDFTypedLiteral tlPatternMember:
                 {
-                    string tlDatatype = tlPatternMember.Datatype.URI.ToString();
+                    string tlDatatype = tlPatternMember.Datatype.URI.OriginalString;
                     (bool, string) abbreviatedPM = RDFQueryUtilities.AbbreviateRDFPatternMember(RDFQueryUtilities.ParseRDFPatternMember(tlDatatype), prefixes);
-                    return abbreviatedPM.Item1 ? $"\"{tlPatternMember.Value}\"^^{abbreviatedPM.Item2}" : $"\"{tlPatternMember.Value}\"^^<{abbreviatedPM.Item2}>";
+                    return abbreviatedPM.Item1 ? $"\"{EscapeLiteralValue(tlPatternMember.Value)}\"^^{abbreviatedPM.Item2}" : $"\"{EscapeLiteralValue(tlPatternMember.Value)}\"^^<{abbreviatedPM.Item2}>";
                 }
             }
         }
+
+        /// <summary>
+        /// Escapes the value of a literal for a double-quoted SPARQL string
+        /// </summary>
+        /// <remarks>Quotes, backslashes and line breaks cannot appear raw there: left as they are, they would end the string and let the value become query text.</remarks>
+        private static string EscapeLiteralValue(string literalValue)
+            => literalValue.Replace("\\", @"\\")
+                           .Replace("\"", "\\\"")
+                           .Replace("\n", "\\n")
+                           .Replace("\r", "\\r");
+
         /// <summary>
         /// Prints the string representation of an operator tree node at the query-member level (UNION/MINUS between pattern groups and subqueries)
         /// </summary>

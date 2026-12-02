@@ -152,7 +152,7 @@ namespace RDFSharp.Model
         {
             if (nSpace != null
                 && GetByPrefix(nSpace.NamespacePrefix) == null
-                && GetByUri(nSpace.NamespaceUri.ToString()) == null)
+                && GetByUri(nSpace.NamespaceUri.OriginalString) == null)
             {
                 Instance.Register.Add(nSpace);
             }
@@ -166,7 +166,7 @@ namespace RDFSharp.Model
             if (uri != null)
             {
                 string uriToDelete = uri.Trim();
-                Instance.Register.RemoveAll(ns => !ns.IsReserved && string.Equals(ns.NamespaceUri.ToString(), uriToDelete, StringComparison.OrdinalIgnoreCase));
+                Instance.Register.RemoveAll(ns => !ns.IsReserved && string.Equals(ns.NamespaceUri.OriginalString, uriToDelete, StringComparison.OrdinalIgnoreCase));
             }
         }
 
@@ -191,7 +191,7 @@ namespace RDFSharp.Model
             if (uri != null)
             {
                 string uriToSearch = uri.Trim();
-                result = Instance.Register.Find(ns => string.Equals(ns.NamespaceUri.ToString(), uriToSearch, StringComparison.OrdinalIgnoreCase));
+                result = Instance.Register.Find(ns => string.Equals(ns.NamespaceUri.OriginalString, uriToSearch, StringComparison.OrdinalIgnoreCase));
                 if (result == null && enablePrefixCCService)
                 {
                     result = LookupPrefixCC(uriToSearch.TrimEnd('#'), 2);
@@ -217,7 +217,7 @@ namespace RDFSharp.Model
                 {
                     result = LookupPrefixCC(prefixToSearch, 1);
                     //prefix.cc service correctly resolved the given namespace, but we must ensure we haven't a colliding namespace
-                    if (result != null && GetByUri(result.NamespaceUri.ToString()) == null)
+                    if (result != null && GetByUri(result.NamespaceUri.OriginalString) == null)
                         Instance.Register.Add(result);
                 }
             }

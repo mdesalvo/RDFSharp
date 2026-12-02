@@ -150,10 +150,10 @@ namespace RDFSharp.Query
                 if (loadOperation.IsSilent)
                     sb.Append("SILENT ");
 
-                sb.Append($"<{loadOperation.FromContext}>");
+                sb.Append($"<{loadOperation.FromContext.OriginalString}>");
 
                 if (loadOperation.ToContext != null)
-                    sb.Append($" INTO GRAPH <{loadOperation.ToContext}>");
+                    sb.Append($" INTO GRAPH <{loadOperation.ToContext.OriginalString}>");
             }
 
             return sb.ToString();
@@ -175,7 +175,7 @@ namespace RDFSharp.Query
 
                 if (clearOperation.FromContext != null)
                 {
-                    sb.Append($"GRAPH <{clearOperation.FromContext}>");
+                    sb.Append($"GRAPH <{clearOperation.FromContext.OriginalString}>");
                 }
                 else
                 {
@@ -212,7 +212,7 @@ namespace RDFSharp.Query
                 if (createOperation.IsSilent)
                     sb.Append("SILENT ");
 
-                sb.Append($"GRAPH <{createOperation.FromContext}>");
+                sb.Append($"GRAPH <{createOperation.FromContext.OriginalString}>");
             }
 
             return sb.ToString();
@@ -234,7 +234,7 @@ namespace RDFSharp.Query
 
                 if (dropOperation.FromContext != null)
                 {
-                    sb.Append($"GRAPH <{dropOperation.FromContext}>");
+                    sb.Append($"GRAPH <{dropOperation.FromContext.OriginalString}>");
                 }
                 else
                 {
@@ -305,7 +305,7 @@ namespace RDFSharp.Query
         /// Prints a single GraphOrDefault endpoint: <c>DEFAULT</c> for a null context, otherwise a bare IRIREF.
         /// </summary>
         private static string PrintGraphOrDefault(Uri graphContext)
-            => graphContext != null ? $"<{graphContext}>" : "DEFAULT";
+            => graphContext != null ? $"<{graphContext.OriginalString}>" : "DEFAULT";
 
         /// <summary>
         /// Prints the string representation of a SPARQL UPDATE operation set, i.e. its ordered operations rendered
@@ -341,7 +341,7 @@ namespace RDFSharp.Query
             if (operationPrefixes.Count > 0)
             {
                 StringBuilder sb = new StringBuilder();
-                operationPrefixes.ForEach(pf => sb.AppendLine($"PREFIX {pf.NamespacePrefix}: <{pf.NamespaceUri}>"));
+                operationPrefixes.ForEach(pf => sb.AppendLine($"PREFIX {pf.NamespacePrefix}: <{pf.NamespaceUri.OriginalString}>"));
                 sb.AppendLine();
                 return sb.ToString();
             }

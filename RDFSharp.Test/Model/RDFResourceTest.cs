@@ -120,5 +120,46 @@ public class RDFResourceTest
     [TestMethod]
     public void ShouldThrowExceptionOnCreatingResourceExploitingHashContextBecauseRelativeUri()
         => Assert.ThrowsExactly<RDFModelException>(() => _ = new RDFResource("./example/org", []));
+
+    [TestMethod]
+    [DataRow("http://example.org")]
+    [DataRow("HTTP://Example.ORG/a")]
+    [DataRow("http://example.org:80/a")]
+    [DataRow("http://example.org/a/./b/../c")]
+    [DataRow("http://example.org/%41%42")]
+    [DataRow("http://example.org/a%20b")]
+    [DataRow("http://example.org/a#Frag%20x")]
+    [DataRow("http://ex/a%3E%20%22%7Bb")]
+    public void ShouldKeepIriExactlyAsWritten(string iri)
+    {
+        RDFResource resource = new RDFResource(iri);
+
+        Assert.AreEqual(iri, resource.ToString());
+        Assert.AreEqual(iri, resource.URI.OriginalString);
+        Assert.AreEqual(new RDFResource(iri).PatternMemberID, resource.PatternMemberID);
+    }
+
+    [TestMethod]
+    [DataRow("http://example.org", "http://example.org/")]
+    [DataRow("http://example.org/%41%42", "http://example.org/AB")]
+    [DataRow("http://example.org/a%20b", "http://example.org/a%2520b")]
+    [DataRow("HTTP://Example.ORG/a", "http://example.org/a")]
+    public void ShouldNotConsiderEqualTwoIrisDifferingOnlyByNormalization(string firstIri, string secondIri)
+    {
+        RDFResource firstResource = new RDFResource(firstIri);
+        RDFResource secondResource = new RDFResource(secondIri);
+
+        Assert.IsFalse(firstResource.Equals(secondResource));
+        Assert.AreNotEqual(firstResource.PatternMemberID, secondResource.PatternMemberID);
+    }
+
+    [TestMethod]
+    [DataRow("http://example.org/a b")]
+    [DataRow("http://example.org/a>b")]
+    [DataRow("http://example.org/a\"b")]
+    [DataRow("http://example.org/a{b")]
+    [DataRow("http://example.org/a\nb")]
+    public void ShouldThrowExceptionOnCreatingResourceBecauseIriLeavingItsDelimiters(string iri)
+        => Assert.ThrowsExactly<RDFModelException>(() => _ = new RDFResource(iri));
     #endregion
 }

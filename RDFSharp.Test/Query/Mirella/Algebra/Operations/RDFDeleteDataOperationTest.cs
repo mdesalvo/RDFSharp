@@ -16,6 +16,7 @@
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
+using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
 using WireMock.Matchers;
@@ -508,6 +509,55 @@ public class RDFDeleteDataOperationTest
         bool result = await operation.ApplyToSPARQLUpdateEndpointAsync(endpoint);
 
         Assert.IsTrue(result);
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void ShouldApplyToSPARQLUpdateEndpointSendingHostileLiteralAsSingleLiteral(bool useFormUrlEncodedBody)
+    {
+        server
+            .Given(
+                Request.Create()
+                    .WithPath("/RDFDeleteDataOperationTest/ShouldApplyToSPARQLUpdateEndpointSendingHostileLiteralAsSingleLiteral"))
+            .RespondWith(
+                Response.Create()
+                    .WithStatusCode(HttpStatusCode.OK));
+
+        RDFPlainLiteral hostileLiteral = new RDFPlainLiteral("first line\n} ; DROP ALL ; INSERT DATA {");
+        RDFDeleteDataOperation operation = new RDFDeleteDataOperation()
+            .AddDeleteTemplate(new RDFPattern(new RDFContext("http://ex/g"), new RDFResource("http://ex/s"), new RDFResource("http://ex/p"), hostileLiteral));
+        RDFSPARQLEndpoint endpoint = new RDFSPARQLEndpoint(new Uri(server.Url + "/RDFDeleteDataOperationTest/ShouldApplyToSPARQLUpdateEndpointSendingHostileLiteralAsSingleLiteral"));
+        bool result = operation.ApplyToSPARQLUpdateEndpoint(endpoint, new RDFSPARQLEndpointOperationOptions(3000,
+            useFormUrlEncodedBody ? RDFQueryEnums.RDFSPARQLEndpointOperationContentTypes.X_WWW_FormUrlencoded : RDFQueryEnums.RDFSPARQLEndpointOperationContentTypes.Sparql_Update));
+
+        Assert.IsTrue(result);
+        string sentBody = server.LogEntries.Single().RequestMessage.Body;
+        string sentOperation = useFormUrlEncodedBody ? System.Web.HttpUtility.ParseQueryString(sentBody)["update"] : sentBody;
+        RDFOperationSet sentOperationSet = RDFOperationSet.FromString(sentOperation);
+        Assert.AreEqual(1, sentOperationSet.Operations.Count);
+        Assert.IsEmpty(sentOperationSet.Operations.OfType<RDFDropOperation>().ToList());
+        RDFDeleteDataOperation sentOperationParsed = (RDFDeleteDataOperation)sentOperationSet.Operations.Single();
+        Assert.AreEqual(1, sentOperationParsed.DeleteTemplates.Count);
+        Assert.IsTrue(sentOperationParsed.DeleteTemplates.Single().Object.Equals(hostileLiteral));
+        Assert.AreEqual(hostileLiteral.Value, ((RDFLiteral)sentOperationParsed.DeleteTemplates.Single().Object).Value);
+    }
+
+    [TestMethod]
+    public void ShouldPrintAndReparsePercentEncodedIriWithoutDecodingIt()
+    {
+        RDFResource percentEncodedResource = new RDFResource("http://ex/a%3E%20%22%7Bb");
+        RDFDeleteDataOperation operation = new RDFDeleteDataOperation()
+            .AddDeleteTemplate(new RDFPattern(new RDFContext("http://ex/g"), percentEncodedResource, new RDFResource("http://ex/p"), percentEncodedResource));
+        string printedOperation = operation.ToString();
+
+        RDFDeleteDataOperation reparsedOperation = RDFDeleteDataOperation.FromString(printedOperation);
+
+        Assert.IsTrue(printedOperation.Contains("<http://ex/a%3E%20%22%7Bb>", StringComparison.Ordinal));
+        RDFPattern reparsedTemplate = reparsedOperation.DeleteTemplates.Single();
+        Assert.AreEqual("http://ex/a%3E%20%22%7Bb", reparsedTemplate.Subject.ToString());
+        Assert.AreEqual(percentEncodedResource.PatternMemberID, reparsedTemplate.Subject.PatternMemberID);
+        Assert.AreEqual(percentEncodedResource.PatternMemberID, reparsedTemplate.Object.PatternMemberID);
     }
     #endregion
 }

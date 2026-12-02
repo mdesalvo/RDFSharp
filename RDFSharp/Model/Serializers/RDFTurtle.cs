@@ -55,8 +55,8 @@ namespace RDFSharp.Model
 
                     //Write namespaces
                     foreach (RDFNamespace ns in prefixes.OrderBy(n => n.NamespacePrefix))
-                        sw.WriteLine($"@prefix {ns.NamespacePrefix}: <{ns.NamespaceUri}>.");
-                    sw.WriteLine(string.Concat("@base <", graph.Context, $">.{Environment.NewLine}"));
+                        sw.WriteLine($"@prefix {ns.NamespacePrefix}: <{ns.NamespaceUri.OriginalString}>.");
+                    sw.WriteLine(string.Concat("@base <", graph.Context.OriginalString, $">.{Environment.NewLine}"));
 
                     //Write graph
                     WriteTurtleGraph(sw, graph, prefixes, false);
@@ -470,8 +470,8 @@ namespace RDFSharp.Model
                         object value = ParseValue(turtleContext);
                         switch (value)
                         {
-                            case Uri _:
-                                turtleContext.Subject = new RDFResource(value.ToString(), turtleContext.HashContext);
+                            case Uri parsedUri:
+                                turtleContext.Subject = new RDFResource(parsedUri.OriginalString, turtleContext.HashContext);
                                 break;
                             case RDFResource valueResource:
                                 turtleContext.Subject = valueResource;
@@ -512,8 +512,8 @@ namespace RDFSharp.Model
             object predicate = ParseValue(turtleContext);
             switch (predicate)
             {
-                case Uri _:
-                    return new RDFResource(predicate.ToString(), turtleContext.HashContext);
+                case Uri parsedUri:
+                    return new RDFResource(parsedUri.OriginalString, turtleContext.HashContext);
                 case RDFResource predRes:
                     return predRes;
                 default:
@@ -583,8 +583,8 @@ namespace RDFSharp.Model
                     object value = ParseValue(turtleContext); //Uri or RDFPatternMember
                     switch (value)
                     {
-                        case Uri _:
-                            turtleContext.Object = new RDFResource(value.ToString(), turtleContext.HashContext);
+                        case Uri parsedUri:
+                            turtleContext.Object = new RDFResource(parsedUri.OriginalString, turtleContext.HashContext);
                             break;
                         case RDFPatternMember pmemberValue:
                             turtleContext.Object = pmemberValue;
@@ -733,7 +733,7 @@ namespace RDFSharp.Model
 
             // Store and report this namespace mapping
             string prefixStr = prefixID.ToString();
-            string namespaceStr = nspace.ToString();
+            string namespaceStr = nspace.OriginalString;
             // Record the declaration on the resolver so this prefix always resolves while parsing THIS document,
             // even if AddNamespace below cannot store it (e.g. its IRI collides with an already-registered namespace)
             (turtleContext.Resolver as RDFGraphTermResolver)?.RegisterDeclaredPrefix(prefixStr, namespaceStr);
@@ -806,6 +806,11 @@ namespace RDFSharp.Model
             }
 
             string uriString = DecodeString(turtleContext, uriBuf.ToString());
+
+            //An IRI cannot hold controls, space or <>"{}|^`\, not even through \u escapes: a base or a prefix made of
+            //them would be printed back outside its <...> delimiters (Turtle, TriG and SPARQL all read IRIs here)
+            if (uriString.IndexOfAny(RDFModelUtilities.IriForbiddenChars) >= 0 || uriString.Any(uriChar => uriChar <= ' '))
+                throw new RDFModelException("Uri is not well-formed" + GetTurtleContextCoordinates(turtleContext));
 
             //An IRI reference is absolute per RFC 3986 iff it opens with a genuine "scheme:" prefix
             if (HasSchemePrefix(uriString))
@@ -1201,7 +1206,7 @@ namespace RDFSharp.Model
                         // Read datatype
                         object datatype = ParseValue(turtleContext);
                         if (datatype is Uri datatypeUri)
-                            return new RDFTypedLiteral(label, RDFDatatypeRegister.GetDatatype(datatypeUri.ToString()));
+                            return new RDFTypedLiteral(label, RDFDatatypeRegister.GetDatatype(datatypeUri.OriginalString));
 
                         throw new RDFModelException("Illegal datatype value: " + datatype + GetTurtleContextCoordinates(turtleContext));
                     }
@@ -1743,18 +1748,19 @@ namespace RDFSharp.Model
                         if (RDFShims.LongLiteralRegex.Value.IsMatch(triple.Object.ToString()))
                             litValDelim = "\"\"\"";
 
-                        //Write the literal's Turtle token
+                        //Write the literal's Turtle token: backslashes and quotes are escaped, otherwise a value
+                        //ending with a quote or holding """ would end the string and turn the rest into statements
                         switch (triple.Object)
                         {
                             case RDFTypedLiteral tLitObj:
                                 string dtype = RDFQueryPrinter.PrintPatternMember(
-                                    RDFQueryUtilities.ParseRDFPatternMember(tLitObj.Datatype.URI.ToString()), prefixes);
-                                string tLit = $"{litValDelim}{tLitObj.Value.Replace("\\", @"\\")}{litValDelim}^^{dtype}";
+                                    RDFQueryUtilities.ParseRDFPatternMember(tLitObj.Datatype.URI.OriginalString), prefixes);
+                                string tLit = $"{litValDelim}{tLitObj.Value.Replace("\\", @"\\").Replace("\"", "\\\"")}{litValDelim}^^{dtype}";
                                 result.Append(tLit);
                                 break;
 
                             case RDFPlainLiteral pLitObj:
-                                string pLit = string.Concat(litValDelim, pLitObj.Value.Replace("\\", @"\\"), litValDelim);
+                                string pLit = string.Concat(litValDelim, pLitObj.Value.Replace("\\", @"\\").Replace("\"", "\\\""), litValDelim);
                                 if (pLitObj.HasLanguage())
                                     pLit = $"{pLit}@{pLitObj.Language}";
                                 result.Append(pLit);
@@ -1848,7 +1854,7 @@ namespace RDFSharp.Model
         {
             string label = prefixLabel ?? string.Empty;
             if (label.Length == 0)
-                return graph.Context.ToString();
+                return graph.Context.OriginalString;
             if (declaredPrefixes.TryGetValue(label, out string declaredNamespace))
                 return declaredNamespace;
             return RDFNamespaceRegister.GetByPrefix(label)?.ToString();

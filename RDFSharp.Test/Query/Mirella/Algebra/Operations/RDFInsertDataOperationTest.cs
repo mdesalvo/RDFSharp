@@ -16,6 +16,7 @@
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
+using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
 using WireMock.Matchers;
@@ -499,6 +500,55 @@ public class RDFInsertDataOperationTest
         bool result = await operation.ApplyToSPARQLUpdateEndpointAsync(endpoint);
 
         Assert.IsTrue(result);
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void ShouldApplyToSPARQLUpdateEndpointSendingHostileLiteralAsSingleLiteral(bool useFormUrlEncodedBody)
+    {
+        server
+            .Given(
+                Request.Create()
+                    .WithPath("/RDFInsertDataOperationTest/ShouldApplyToSPARQLUpdateEndpointSendingHostileLiteralAsSingleLiteral"))
+            .RespondWith(
+                Response.Create()
+                    .WithStatusCode(HttpStatusCode.OK));
+
+        RDFPlainLiteral hostileLiteral = new RDFPlainLiteral("first line\n} ; DROP ALL ; INSERT DATA {");
+        RDFInsertDataOperation operation = new RDFInsertDataOperation()
+            .AddInsertTemplate(new RDFPattern(new RDFContext("http://ex/g"), new RDFResource("http://ex/s"), new RDFResource("http://ex/p"), hostileLiteral));
+        RDFSPARQLEndpoint endpoint = new RDFSPARQLEndpoint(new Uri(server.Url + "/RDFInsertDataOperationTest/ShouldApplyToSPARQLUpdateEndpointSendingHostileLiteralAsSingleLiteral"));
+        bool result = operation.ApplyToSPARQLUpdateEndpoint(endpoint, new RDFSPARQLEndpointOperationOptions(3000,
+            useFormUrlEncodedBody ? RDFQueryEnums.RDFSPARQLEndpointOperationContentTypes.X_WWW_FormUrlencoded : RDFQueryEnums.RDFSPARQLEndpointOperationContentTypes.Sparql_Update));
+
+        Assert.IsTrue(result);
+        string sentBody = server.LogEntries.Single().RequestMessage.Body;
+        string sentOperation = useFormUrlEncodedBody ? System.Web.HttpUtility.ParseQueryString(sentBody)["update"] : sentBody;
+        RDFOperationSet sentOperationSet = RDFOperationSet.FromString(sentOperation);
+        Assert.AreEqual(1, sentOperationSet.Operations.Count);
+        Assert.IsEmpty(sentOperationSet.Operations.OfType<RDFDropOperation>().ToList());
+        RDFInsertDataOperation sentOperationParsed = (RDFInsertDataOperation)sentOperationSet.Operations.Single();
+        Assert.AreEqual(1, sentOperationParsed.InsertTemplates.Count);
+        Assert.IsTrue(sentOperationParsed.InsertTemplates.Single().Object.Equals(hostileLiteral));
+        Assert.AreEqual(hostileLiteral.Value, ((RDFLiteral)sentOperationParsed.InsertTemplates.Single().Object).Value);
+    }
+
+    [TestMethod]
+    public void ShouldPrintAndReparsePercentEncodedIriWithoutDecodingIt()
+    {
+        RDFResource percentEncodedResource = new RDFResource("http://ex/a%3E%20%22%7Bb");
+        RDFInsertDataOperation operation = new RDFInsertDataOperation()
+            .AddInsertTemplate(new RDFPattern(new RDFContext("http://ex/g"), percentEncodedResource, new RDFResource("http://ex/p"), percentEncodedResource));
+        string printedOperation = operation.ToString();
+
+        RDFInsertDataOperation reparsedOperation = RDFInsertDataOperation.FromString(printedOperation);
+
+        Assert.IsTrue(printedOperation.Contains("<http://ex/a%3E%20%22%7Bb>", StringComparison.Ordinal));
+        RDFPattern reparsedTemplate = reparsedOperation.InsertTemplates.Single();
+        Assert.AreEqual("http://ex/a%3E%20%22%7Bb", reparsedTemplate.Subject.ToString());
+        Assert.AreEqual(percentEncodedResource.PatternMemberID, reparsedTemplate.Subject.PatternMemberID);
+        Assert.AreEqual(percentEncodedResource.PatternMemberID, reparsedTemplate.Object.PatternMemberID);
     }
     #endregion
 }

@@ -49,7 +49,7 @@ namespace RDFSharp.Store
                            ?? throw new RDFStoreException("Cannot create RDFContext because given \"ctxUri\" parameter is null or does not represent a valid Uri.");
 
             //Do not accept a context starting with reserved "bnode:" or "xmlns:" prefixes
-            string tempUriString = tempUri.ToString();
+            string tempUriString = tempUri.OriginalString;
             if (tempUriString.StartsWith("bnode:", StringComparison.OrdinalIgnoreCase)
                  || tempUriString.StartsWith("xmlns:", StringComparison.OrdinalIgnoreCase))
             {
@@ -62,14 +62,14 @@ namespace RDFSharp.Store
         /// <summary>
         /// Uri-based ctor to build a context from the given Uri
         /// </summary>
-        public RDFContext(Uri ctxUri) : this(ctxUri?.ToString()) { }
+        public RDFContext(Uri ctxUri) : this(ctxUri?.OriginalString) { }
         #endregion
 
         #region Interfaces
         /// <summary>
         /// Gives the string representation of the store context
         /// </summary>
-        public override string ToString() => Context.ToString();
+        public override string ToString() => Context.OriginalString;
         #endregion
     }
 }

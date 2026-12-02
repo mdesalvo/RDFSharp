@@ -137,7 +137,7 @@ namespace RDFSharp.Model
         /// Gives the string representation of the graph
         /// </summary>
         public override string ToString()
-            => Context.ToString();
+            => Context.OriginalString;
 
         /// <summary>
         /// Performs the equality comparison between two graphs
@@ -228,9 +228,11 @@ namespace RDFSharp.Model
         /// </summary>
         public RDFGraph SetContext(Uri contextUri)
         {
+            //The context is printed as written by every writer (@base, GRAPH, xml:base): it must be an IRI that stays inside its delimiters
             if (contextUri?.IsAbsoluteUri == true
-                && !contextUri.ToString().StartsWith("bnode:", StringComparison.OrdinalIgnoreCase)
-                && !contextUri.ToString().StartsWith("xmlns:", StringComparison.OrdinalIgnoreCase))
+                && RDFModelUtilities.GetUriFromString(contextUri.OriginalString) != null
+                && !contextUri.OriginalString.StartsWith("bnode:", StringComparison.OrdinalIgnoreCase)
+                && !contextUri.OriginalString.StartsWith("xmlns:", StringComparison.OrdinalIgnoreCase))
             {
                 Context = contextUri;
             }

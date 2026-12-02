@@ -215,7 +215,7 @@ namespace RDFSharp.Query
                 switch (parsedValue)
                 {
                     case Uri parsedIri:
-                        return new RDFResource(parsedIri.ToString());
+                        return new RDFResource(parsedIri.OriginalString);
                     case RDFPatternMember parsedPatternMember:
                         return parsedPatternMember;
                     default:

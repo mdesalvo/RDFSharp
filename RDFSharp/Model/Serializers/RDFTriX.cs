@@ -192,7 +192,7 @@ namespace RDFSharp.Model
                 {
                     XmlNode typedLiteralElement = trixDoc.CreateNode(XmlNodeType.Element, "typedLiteral", TriXNamespace);
                     XmlAttribute datatype = trixDoc.CreateAttribute("datatype");
-                    XmlText datatypeText = trixDoc.CreateTextNode(((RDFTypedLiteral)t.Object).Datatype.URI.ToString());
+                    XmlText datatypeText = trixDoc.CreateTextNode(((RDFTypedLiteral)t.Object).Datatype.URI.OriginalString);
                     datatype.AppendChild(datatypeText);
                     typedLiteralElement.Attributes.Append(datatype);
                     XmlText typedLiteralText = trixDoc.CreateTextNode(RDFModelUtilities.EscapeControlCharsForXML(HttpUtility.HtmlDecode(((RDFLiteral)t.Object).Value)));

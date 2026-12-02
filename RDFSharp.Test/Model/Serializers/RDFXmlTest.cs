@@ -1546,5 +1546,67 @@ public class RDFXmlTest
         foreach (string file in Directory.EnumerateFiles(Environment.CurrentDirectory, "RDFXmlTest_Should*"))
             File.Delete(file);
     }
+
+    [TestMethod]
+    public void ShouldRoundTripPercentEncodedIriWithoutDecodingIt()
+    {
+        RDFResource percentEncodedResource = new RDFResource("http://ex/a%3E%20%22%7Bb");
+        RDFGraph graph = new RDFGraph([new RDFTriple(percentEncodedResource, new RDFResource("http://ex/p"), percentEncodedResource)]);
+        MemoryStream stream = new MemoryStream();
+        graph.ToStream(RDFModelEnums.RDFFormats.RdfXml, stream);
+        string written = System.Text.Encoding.UTF8.GetString(stream.ToArray());
+        RDFGraph reloadedGraph = RDFGraph.FromStream(RDFModelEnums.RDFFormats.RdfXml, new MemoryStream(stream.ToArray()));
+
+        Assert.IsTrue(written.Contains("http://ex/a%3E%20%22%7Bb", StringComparison.Ordinal));
+        Assert.AreEqual(1, reloadedGraph.TriplesCount);
+        RDFTriple reloadedTriple = reloadedGraph.Single();
+        Assert.AreEqual("http://ex/a%3E%20%22%7Bb", reloadedTriple.Subject.ToString());
+        Assert.AreEqual(percentEncodedResource.PatternMemberID, reloadedTriple.Subject.PatternMemberID);
+        Assert.AreEqual("http://ex/a%3E%20%22%7Bb", reloadedTriple.Object.ToString());
+        Assert.AreEqual(percentEncodedResource.PatternMemberID, reloadedTriple.Object.PatternMemberID);
+    }
+
+    [TestMethod]
+    [DataRow("rdf:about=\"http://ex/a&gt;b\"")]
+    [DataRow("rdf:about=\"http://ex/a&#10;b\"")]
+    [DataRow("rdf:about=\"http://ex/a b\"")]
+    [DataRow("rdf:about=\"http://ex/a&quot;b\"")]
+    public void ShouldThrowExceptionOnDeserializingBecauseSubjectIriLeavingItsDelimiters(string aboutAttribute)
+    {
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"<?xml version=\"1.0\" encoding=\"utf-8\"?><rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\"><rdf:Description {aboutAttribute}><rdf:type rdf:resource=\"http://ex/o\"/></rdf:Description></rdf:RDF>");
+
+        Assert.ThrowsExactly<RDFModelException>(() => RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null));
+    }
+
+    [TestMethod]
+    [DataRow("rdf:resource=\"http://ex/a&gt;b\"")]
+    [DataRow("rdf:resource=\"http://ex/a&#10;b\"")]
+    [DataRow("rdf:resource=\"http://ex/a b\"")]
+    [DataRow("rdf:resource=\"http://ex/a&quot;b\"")]
+    public void ShouldThrowExceptionOnDeserializingBecauseObjectIriLeavingItsDelimiters(string resourceAttribute)
+    {
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"<?xml version=\"1.0\" encoding=\"utf-8\"?><rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\" xmlns:ex=\"http://ex/\"><rdf:Description rdf:about=\"http://ex/s\"><ex:p {resourceAttribute}/></rdf:Description></rdf:RDF>");
+
+        Assert.ThrowsExactly<RDFModelException>(() => RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null));
+    }
+
+    [TestMethod]
+    [DataRow("ends with quote\"")]
+    [DataRow("</ex:p><ex:q rdf:resource=\"http://evil/\"/><ex:p>")]
+    [DataRow("a\\\"b")]
+    public void ShouldRoundTripLiteralsBreakingOutOfTheirDelimiters(string value)
+    {
+        RDFGraph graph = new RDFGraph([new RDFTriple(new RDFResource("http://ex/s"), new RDFResource("http://ex/p"), new RDFPlainLiteral(value))]);
+        MemoryStream stream = new MemoryStream();
+        graph.ToStream(RDFModelEnums.RDFFormats.RdfXml, stream);
+        RDFGraph reloadedGraph = RDFGraph.FromStream(RDFModelEnums.RDFFormats.RdfXml, new MemoryStream(stream.ToArray()));
+
+        Assert.AreEqual(1, reloadedGraph.TriplesCount);
+        Assert.AreEqual(value, ((RDFLiteral)reloadedGraph.Single().Object).Value);
+    }
     #endregion
 }

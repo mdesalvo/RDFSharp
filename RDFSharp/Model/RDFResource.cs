@@ -62,7 +62,7 @@ namespace RDFSharp.Model
             {
                 LazyPatternMemberID = new Lazy<long>(() =>
                 {
-                    uriString = URI.ToString();
+                    uriString = URI.OriginalString;
 
                     //Cache-Hit
                     if (hashContext.TryGetValue(uriString, out long hashValue))
@@ -79,9 +79,10 @@ namespace RDFSharp.Model
 
         #region Interfaces
         /// <summary>
-        /// Gives the string representation of the resource
+        /// Gives the IRI of the resource exactly as it was written
         /// </summary>
-        public override string ToString() => URI.ToString();
+        /// <remarks>RDF compares IRIs character by character, so System.Uri's normalized and unescaped form would be another IRI.</remarks>
+        public override string ToString() => URI.OriginalString;
         #endregion
     }
 }

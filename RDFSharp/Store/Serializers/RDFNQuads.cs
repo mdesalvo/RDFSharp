@@ -95,7 +95,7 @@ namespace RDFSharp.Store
 
                             #region typed literal
                             else
-                                quadrupleTemplate = quadrupleTemplate.Replace("{DTYPE}", ((RDFTypedLiteral)q.Object).Datatype.URI.ToString());
+                                quadrupleTemplate = quadrupleTemplate.Replace("{DTYPE}", ((RDFTypedLiteral)q.Object).Datatype.URI.OriginalString);
                             #endregion
                         }
                         #endregion

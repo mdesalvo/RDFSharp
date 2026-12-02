@@ -155,5 +155,16 @@ public class RDFAddOperationTest
 
         Assert.IsTrue(result);
     }
+
+    [TestMethod]
+    [DataRow("http://ex/g>h")]
+    [DataRow("http://ex/g h")]
+    [DataRow("http://ex/g\"h")]
+    [DataRow("http://ex/g}h")]
+    public void ShouldThrowExceptionOnSettingContextsBecauseIriLeavingItsDelimiters(string graphIri)
+    {
+        Assert.ThrowsExactly<RDFQueryException>(() => new RDFAddOperation().SetFromContext(new Uri(graphIri)));
+        Assert.ThrowsExactly<RDFQueryException>(() => new RDFAddOperation().SetToContext(new Uri(graphIri)));
+    }
     #endregion
 }

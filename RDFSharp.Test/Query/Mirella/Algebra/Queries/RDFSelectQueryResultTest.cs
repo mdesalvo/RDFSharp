@@ -690,5 +690,26 @@ public class RDFSelectQueryResultTest
     foreach (string file in Directory.EnumerateFiles(Environment.CurrentDirectory, "RDFSelectQueryResultTest_Should*"))
       File.Delete(file);
   }
+
+  [TestMethod]
+  [DataRow("</literal></binding><binding name=\"x\"><uri>http://evil/</uri>")]
+  [DataRow("ends with quote\"")]
+  public void ShouldRoundTripLiteralBreakingOutOfItsXmlElement(string hostileValue)
+  {
+    RDFSelectQueryResult selectResult = new RDFSelectQueryResult();
+    selectResult.SelectResults.Columns.Add(new DataColumn("?S", typeof(string)));
+    DataRow row = selectResult.SelectResults.NewRow();
+    row["?S"] = hostileValue;
+    selectResult.SelectResults.Rows.Add(row);
+    selectResult.SelectResults.AcceptChanges();
+
+    MemoryStream stream = new MemoryStream();
+    selectResult.ToSparqlXmlResult(stream);
+    RDFSelectQueryResult reloadedResult = RDFSelectQueryResult.FromSparqlXmlResult(new MemoryStream(stream.ToArray()));
+
+    Assert.AreEqual(1, reloadedResult.SelectResultsCount);
+    Assert.AreEqual(1, reloadedResult.SelectResults.Columns.Count);
+    Assert.AreEqual(hostileValue, reloadedResult.SelectResults.Rows[0]["?S"]);
+  }
   #endregion
 }

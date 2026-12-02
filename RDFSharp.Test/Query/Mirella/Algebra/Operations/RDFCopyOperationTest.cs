@@ -130,5 +130,16 @@ public class RDFCopyOperationTest
 
         Assert.IsTrue(result);
     }
+
+    [TestMethod]
+    [DataRow("http://ex/g>h")]
+    [DataRow("http://ex/g h")]
+    [DataRow("http://ex/g\"h")]
+    [DataRow("http://ex/g}h")]
+    public void ShouldThrowExceptionOnSettingContextsBecauseIriLeavingItsDelimiters(string graphIri)
+    {
+        Assert.ThrowsExactly<RDFQueryException>(() => new RDFCopyOperation().SetFromContext(new Uri(graphIri)));
+        Assert.ThrowsExactly<RDFQueryException>(() => new RDFCopyOperation().SetToContext(new Uri(graphIri)));
+    }
     #endregion
 }

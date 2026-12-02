@@ -148,5 +148,13 @@ public class RDFDropOperationTest
 
         Assert.IsFalse(result);
     }
+
+    [TestMethod]
+    [DataRow("http://ex/g>h")]
+    [DataRow("http://ex/g h")]
+    [DataRow("http://ex/g\"h")]
+    [DataRow("http://ex/g}h")]
+    public void ShouldThrowExceptionOnCreatingBecauseIriLeavingItsDelimiters(string graphIri)
+        => Assert.ThrowsExactly<RDFQueryException>(() => new RDFDropOperation(new Uri(graphIri)));
     #endregion
 }

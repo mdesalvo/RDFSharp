@@ -75,5 +75,27 @@ public class RDFContextTest
     [TestMethod]
     public void ShouldThrowExceptionOnCreatingContextFromUriBecauseNull()
         => Assert.ThrowsExactly<RDFStoreException>(() => _ = new RDFContext(null as Uri));
+
+    [TestMethod]
+    [DataRow("http://ex/a b")]
+    [DataRow("http://ex/a>b")]
+    [DataRow("http://ex/a\"b")]
+    [DataRow("http://ex/a{b")]
+    [DataRow("http://ex/a\nb")]
+    public void ShouldThrowExceptionOnCreatingContextBecauseIriLeavingItsDelimiters(string iri)
+    {
+        Assert.ThrowsExactly<RDFStoreException>(() => _ = new RDFContext(iri));
+        Assert.ThrowsExactly<RDFStoreException>(() => _ = new RDFContext(new Uri(iri)));
+    }
+
+    [TestMethod]
+    public void ShouldKeepContextIriExactlyAsWritten()
+    {
+        RDFContext context = new RDFContext("http://ex/a%3E%20%22%7Bb");
+
+        Assert.AreEqual("http://ex/a%3E%20%22%7Bb", context.ToString());
+        Assert.AreEqual("http://ex/a%3E%20%22%7Bb", context.Context.OriginalString);
+        Assert.AreNotEqual(new RDFContext("http://example.org").PatternMemberID, new RDFContext("http://example.org/").PatternMemberID);
+    }
     #endregion
 }

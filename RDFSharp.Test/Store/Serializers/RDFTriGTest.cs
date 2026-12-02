@@ -425,7 +425,7 @@ public class RDFTriGTest
         Assert.IsNotNull(store);
         Assert.AreEqual(2, store.QuadruplesCount);
         Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("ex:graph1"), new RDFResource("http://subj/"), RDFVocabulary.RDF.TYPE, new RDFResource("http://obj/"))));
-        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("ex:graph2"), new RDFResource("http://subj/"), new RDFResource("http://pred/"), new RDFResource("http://obj/"))));
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("ex:graph2"), new RDFResource("http://subj"), new RDFResource("http://pred"), new RDFResource("http://obj"))));
     }
 
     [TestMethod]
@@ -439,7 +439,7 @@ public class RDFTriGTest
         Assert.IsNotNull(store);
         Assert.AreEqual(2, store.QuadruplesCount);
         Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext(), new RDFResource("http://subj/"), RDFVocabulary.RDF.TYPE, new RDFResource("http://obj/"))));
-        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext(), new RDFResource("http://subj/"), new RDFResource("http://pred/"), new RDFResource("http://obj/"))));
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext(), new RDFResource("http://subj"), new RDFResource("http://pred"), new RDFResource("http://obj"))));
     }
 
     [TestMethod]
@@ -453,7 +453,7 @@ public class RDFTriGTest
         Assert.IsNotNull(store);
         Assert.AreEqual(2, store.QuadruplesCount);
         Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("ex:org"), new RDFResource("http://subj/"), RDFVocabulary.RDF.TYPE, new RDFResource("http://obj/"))));
-        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("ex:org"), new RDFResource("http://subj/"), new RDFResource("http://pred/"), new RDFResource("http://obj/"))));
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("ex:org"), new RDFResource("http://subj"), new RDFResource("http://pred"), new RDFResource("http://obj"))));
     }
 
     [TestMethod]
@@ -467,7 +467,7 @@ public class RDFTriGTest
         Assert.IsNotNull(store);
         Assert.AreEqual(2, store.QuadruplesCount);
         Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext(), new RDFResource("http://subj/"), RDFVocabulary.RDF.TYPE, new RDFResource("http://obj/"))));
-        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext(), new RDFResource("http://subj/"), new RDFResource("http://pred/"), new RDFResource("http://obj/"))));
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext(), new RDFResource("http://subj"), new RDFResource("http://pred"), new RDFResource("http://obj"))));
     }
 
     [TestMethod]
@@ -481,7 +481,7 @@ public class RDFTriGTest
         Assert.IsNotNull(store);
         Assert.AreEqual(2, store.QuadruplesCount);
         Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("ex:org"), new RDFResource("http://subj/"), RDFVocabulary.RDF.TYPE, new RDFResource("http://obj/"))));
-        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("ex:org"), new RDFResource("http://subj/"), new RDFResource("http://pred/"), new RDFResource("http://obj/"))));
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("ex:org"), new RDFResource("http://subj"), new RDFResource("http://pred"), new RDFResource("http://obj"))));
     }
 
     [TestMethod]
@@ -497,7 +497,7 @@ public class RDFTriGTest
         Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("http://example.org/graph1"), new RDFResource("http://subj/"), new RDFResource("http://pred/"), new RDFResource("http://obj/"))));
         Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("http://example.org/graph1"), new RDFResource("http://subj/"), new RDFResource("http://pred2/"), new RDFResource("http://obj2/"))));
         Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("http://example.org/graph1"), new RDFResource("http://subj/"), new RDFResource("http://pred2/"), new RDFResource("http://obj3/"))));
-        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("http://example.org/graph2"), new RDFResource("http://subj/"), new RDFResource("http://pred/"), new RDFResource("http://obj/"))));
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("http://example.org/graph2"), new RDFResource("http://subj"), new RDFResource("http://pred"), new RDFResource("http://obj"))));
         Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("http://ctx3/"), new RDFResource("bnode:12345"), new RDFResource("http://pred/"), new RDFPlainLiteral("hello","EN-US--LTR"))));
         Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("http://ctx3/"), new RDFResource("http://subj/"), new RDFResource("http://pred/"), new RDFResource("http://obj/"))));
         Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("http://example.org/"), new RDFResource("http://subjAlone/"), new RDFResource("http://predAlone/"), new RDFResource("http://objAlone/"))));
@@ -514,7 +514,7 @@ public class RDFTriGTest
         Assert.IsNotNull(store);
         Assert.AreEqual(5, store.QuadruplesCount);
         Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("http://example.org/"), new RDFResource("http://subj/"), new RDFResource("http://pred/"), new RDFResource("http://obj/"))));
-        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("http://example.org/graph2"), new RDFResource("http://subj/"), new RDFResource("http://pred/"), new RDFResource("http://obj/"))));
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("http://example.org/graph2"), new RDFResource("http://subj"), new RDFResource("http://pred"), new RDFResource("http://obj"))));
         Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("http://ctx3/"), new RDFResource("bnode:12345"), new RDFResource("http://pred/"), new RDFPlainLiteral("hello", "EN-US"))));
         Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("http://ctx3/"), new RDFResource("http://subj/"), new RDFResource("http://pred/"), new RDFResource("http://obj/"))));
         Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("http://example.org/"), new RDFResource("http://subjAlone/"), new RDFResource("http://predAlone/"), new RDFResource("http://objAlone/"))));
@@ -693,6 +693,67 @@ public class RDFTriGTest
     {
         foreach (string file in Directory.EnumerateFiles(Environment.CurrentDirectory, "RDFTriGTest_Should*"))
             File.Delete(file);
+    }
+
+    [TestMethod]
+    public void ShouldRoundTripPercentEncodedIriWithoutDecodingIt()
+    {
+        RDFContext percentEncodedContext = new RDFContext("http://ex/a%3E%20%22%7Bb");
+        RDFResource percentEncodedResource = new RDFResource("http://ex/a%3E%20%22%7Bb");
+        RDFMemoryStore store = new RDFMemoryStore([new RDFQuadruple(percentEncodedContext, percentEncodedResource, new RDFResource("http://ex/p"), percentEncodedResource)]);
+        MemoryStream stream = new MemoryStream();
+        store.ToStream(RDFStoreEnums.RDFFormats.TriG, stream);
+        string written = System.Text.Encoding.UTF8.GetString(stream.ToArray());
+        RDFMemoryStore reloadedStore = RDFMemoryStore.FromStream(RDFStoreEnums.RDFFormats.TriG, new MemoryStream(stream.ToArray()));
+
+        Assert.IsTrue(written.Contains("http://ex/a%3E%20%22%7Bb", StringComparison.Ordinal));
+        Assert.AreEqual(1, reloadedStore.QuadruplesCount);
+        RDFQuadruple reloadedQuadruple = reloadedStore.Single();
+        Assert.AreEqual("http://ex/a%3E%20%22%7Bb", reloadedQuadruple.Context.ToString());
+        Assert.AreEqual(percentEncodedContext.PatternMemberID, reloadedQuadruple.Context.PatternMemberID);
+        Assert.AreEqual("http://ex/a%3E%20%22%7Bb", reloadedQuadruple.Subject.ToString());
+        Assert.AreEqual(percentEncodedResource.PatternMemberID, reloadedQuadruple.Subject.PatternMemberID);
+        Assert.AreEqual("http://ex/a%3E%20%22%7Bb", reloadedQuadruple.Object.ToString());
+        Assert.AreEqual(percentEncodedResource.PatternMemberID, reloadedQuadruple.Object.PatternMemberID);
+    }
+
+    [TestMethod]
+    [DataRow("ends with quote\"")]
+    [DataRow("has \"\"\" triple . <http://x/y> <http://x/z> \"w")]
+    [DataRow("x\"\"\" . <http://ex/i> <http://ex/j> <http://ex/k> . <http://ex/s> <http://ex/p> \"\"\"y")]
+    [DataRow("a\\\"b")]
+    [DataRow("back\\slash")]
+    [DataRow("line\nbreak\r\nand\rreturn")]
+    public void ShouldRoundTripLiteralsBreakingOutOfTheirDelimiters(string value)
+    {
+        RDFLiteral[] literals = [new RDFPlainLiteral(value), new RDFPlainLiteral(value, "en"), new RDFTypedLiteral(value, RDFModelEnums.RDFDatatypes.XSD_STRING)];
+        foreach (RDFLiteral literal in literals)
+        {
+            RDFMemoryStore store = new RDFMemoryStore([new RDFQuadruple(new RDFContext("http://ex/g"), new RDFResource("http://ex/s"), new RDFResource("http://ex/p"), literal)]);
+            MemoryStream stream = new MemoryStream();
+            store.ToStream(RDFStoreEnums.RDFFormats.TriG, stream);
+            RDFMemoryStore reloadedStore = RDFMemoryStore.FromStream(RDFStoreEnums.RDFFormats.TriG, new MemoryStream(stream.ToArray()));
+
+            Assert.AreEqual(1, reloadedStore.QuadruplesCount);
+            Assert.IsTrue(reloadedStore.ContainsQuadruple(new RDFQuadruple(new RDFContext("http://ex/g"), new RDFResource("http://ex/s"), new RDFResource("http://ex/p"), literal)));
+            Assert.AreEqual(value, ((RDFLiteral)reloadedStore.Single().Object).Value);
+        }
+    }
+
+    [TestMethod]
+    [DataRow("GRAPH <http://ex/g>h> { <http://ex/s> <http://ex/p> <http://ex/o> . }")]
+    [DataRow("GRAPH <http://ex/g\\u003Eh> { <http://ex/s> <http://ex/p> <http://ex/o> . }")]
+    [DataRow("GRAPH <http://ex/g h> { <http://ex/s> <http://ex/p> <http://ex/o> . }")]
+    [DataRow("<http://ex/g\\u0022h> { <http://ex/s> <http://ex/p> <http://ex/o> . }")]
+    [DataRow("GRAPH <http://ex/g> { <http://ex/s\\u003Eq> <http://ex/p> <http://ex/o> . }")]
+    [DataRow("GRAPH <http://ex/g> { <http://ex/s> <http://ex/p> <http://ex/o\\u003Eq> . }")]
+    public void ShouldThrowExceptionOnDeserializingBecauseIriLeavingItsDelimiters(string trig)
+    {
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine(trig);
+
+        Assert.ThrowsExactly<RDFStoreException>(() => RDFTriG.Deserialize(new MemoryStream(stream.ToArray())));
     }
     #endregion
 }

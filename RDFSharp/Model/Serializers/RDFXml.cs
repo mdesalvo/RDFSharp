@@ -79,7 +79,7 @@ namespace RDFSharp.Model
                         }
                     }
                     //Write the graph's base uri to resolve eventual relative #IDs
-                    rdfxmlWriter.WriteAttributeString("xml", "base", null, graph.Context.ToString());
+                    rdfxmlWriter.WriteAttributeString("xml", "base", null, graph.Context.OriginalString);
                     #endregion
 
                     #region containers/collections
@@ -337,7 +337,7 @@ namespace RDFSharp.Model
                                     {
                                         RDFTypedLiteral tLit = (RDFTypedLiteral)triple.Object;
                                         XmlAttribute typedLiteralNodeDesc = rdfDoc.CreateAttribute("rdf:datatype", RDFVocabulary.RDF.BASE_URI);
-                                        XmlText typedLiteralNodeDescText = rdfDoc.CreateTextNode(tLit.Datatype.URI.ToString());
+                                        XmlText typedLiteralNodeDescText = rdfDoc.CreateTextNode(tLit.Datatype.URI.OriginalString);
                                         typedLiteralNodeDesc.AppendChild(typedLiteralNodeDescText);
                                         predNode.Attributes.Append(typedLiteralNodeDesc);
                                     }
@@ -506,14 +506,14 @@ namespace RDFSharp.Model
                             Uri rdfTypeValue = RDFModelUtilities.GetUriFromString(subjAttr.Value);
                             if (rdfTypeValue != null)
                             {
-                                RDFResource obj = new RDFResource(rdfTypeValue.ToString(), hashContext);
+                                RDFResource obj = new RDFResource(rdfTypeValue.OriginalString, hashContext);
                                 result.AddTriple(new RDFTriple(subj, RDFVocabulary.RDF.TYPE, obj));
                             }
                             continue;
                         }
 
                         //Treat other attributes as SPL
-                        RDFResource subjAttrPred = string.IsNullOrEmpty(subjAttr.NamespaceURI) ? new RDFResource(string.Concat(xmlBase, subjAttr.LocalName), hashContext)
+                        RDFResource subjAttrPred = string.IsNullOrEmpty(subjAttr.NamespaceURI) ? new RDFResource(string.Concat(xmlBase.OriginalString, subjAttr.LocalName), hashContext)
                                                                                                : new RDFResource(string.Concat(subjAttr.NamespaceURI, subjAttr.LocalName), hashContext);
                         RDFPlainLiteral plit = new RDFPlainLiteral(RDFModelUtilities.ASCII_To_Unicode(HttpUtility.HtmlDecode(subjAttr.Value)), xmlLangSubj?.Value);
                         result.AddTriple(new RDFTriple(subj, subjAttrPred, plit));
@@ -535,7 +535,7 @@ namespace RDFSharp.Model
                         XmlAttribute xmlLangPred = GetXmlLangAttribute(predNode) ?? xmlLangSubj;
                         if (predNode.NamespaceURI.Length == 0)
                         {
-                            pred = new RDFResource(string.Concat(xmlBase, predNode.LocalName), hashContext);
+                            pred = new RDFResource(string.Concat(xmlBase.OriginalString, predNode.LocalName), hashContext);
                         }
                         else
                         {
@@ -623,7 +623,7 @@ namespace RDFSharp.Model
                                     if (rdfIdTriple != null)
                                     {
                                         result.AddTriple(rdfIdTriple);
-                                        RDFResource rdfIdReificationSubject = new RDFResource(string.Concat(xmlBase, rdfId.Value), hashContext);
+                                        RDFResource rdfIdReificationSubject = new RDFResource(string.Concat(xmlBase.OriginalString, rdfId.Value), hashContext);
                                         foreach (RDFTriple reifRDFIdTriple in ReifyRdfIdPredicateTriple(rdfIdReificationSubject, rdfIdTriple))
                                             result.AddTriple(reifRDFIdTriple);
                                     }
@@ -732,7 +732,7 @@ namespace RDFSharp.Model
                                           ?? RDFNamespaceRegister.GetByUri(xmlnsNamespace.Value)
                                           ?? new RDFNamespace(xmlnsNamespace.LocalName, xmlnsNamespace.Value);
 
-                        nsMgr.AddNamespace(ns.NamespacePrefix, ns.NamespaceUri.ToString());
+                        nsMgr.AddNamespace(ns.NamespacePrefix, ns.NamespaceUri.OriginalString);
                     }
             }
             return xmlns;
@@ -748,7 +748,7 @@ namespace RDFSharp.Model
                 //Extract the prefixable part from the Uri
                 Uri uriNS = RDFModelUtilities.GetUriFromString(namespaceString)
                              ?? throw new RDFModelException("Cannot create RDFNamespace because given \"namespaceString\" (" + namespaceString + ") parameter cannot be converted to a valid Uri");
-                string nspace = uriNS.AbsoluteUri;
+                string nspace = uriNS.OriginalString;
 
                 // e.g.:  "http://www.w3.org/2001/XMLSchema#integer"
                 if (uriNS.Fragment.Length > 0)
@@ -789,10 +789,10 @@ namespace RDFSharp.Model
                 RDFNamespace nspace = GenerateNamespace(pred, false);
 
                 //Check if the predicate can be abbreviated to a valid QName
-                if (!string.Equals(nspace.NamespaceUri.ToString(), pred))
+                if (!string.Equals(nspace.NamespaceUri.OriginalString, pred))
                 {
                     if (nspace.NamespacePrefix.StartsWith("autoNS", StringComparison.OrdinalIgnoreCase) && !result.Contains(nspace))
-                        result.Add(new RDFNamespace($"autoNS{result.Count + 1}", nspace.NamespaceUri.ToString()));
+                        result.Add(new RDFNamespace($"autoNS{result.Count + 1}", nspace.NamespaceUri.OriginalString));
                 }
                 else
                 {
@@ -829,7 +829,7 @@ namespace RDFSharp.Model
             //the case we can directly build a triple with "rdf:type" pred
             if (!CheckIfRdfDescriptionNode(subjNode))
             {
-                RDFResource obj = subjNode.NamespaceURI.Length == 0 ? new RDFResource(string.Concat(xmlBase, subjNode.LocalName), hashContext)
+                RDFResource obj = subjNode.NamespaceURI.Length == 0 ? new RDFResource(string.Concat(xmlBase.OriginalString, subjNode.LocalName), hashContext)
                                                                     : new RDFResource(string.Concat(subjNode.NamespaceURI, subjNode.LocalName), hashContext);
                 result.AddTriple(new RDFTriple(subj, RDFVocabulary.RDF.TYPE, obj));
             }
@@ -845,7 +845,7 @@ namespace RDFSharp.Model
             if (attr != null && xmlBase != null)
             {
                 string attrValue = attr.Value;
-                string xmlBaseString = xmlBase.ToString();
+                string xmlBaseString = xmlBase.OriginalString;
 
                 //Adjust corner case for clashes on namespace ending characters ("#", "/")
                 if (xmlBaseString.EndsWith("#", StringComparison.Ordinal) && attrValue.StartsWith("#", StringComparison.Ordinal))
@@ -862,7 +862,7 @@ namespace RDFSharp.Model
                         attrValue = $"#{attrValue}";
                     if (xmlBaseString.EndsWith("#", StringComparison.Ordinal))
                         xmlBaseString = xmlBaseString.TrimEnd('#');
-                    attrValue = RDFModelUtilities.GetUriFromString(string.Concat(xmlBaseString, attrValue)).ToString();
+                    attrValue = RDFModelUtilities.GetUriFromString(string.Concat(xmlBaseString, attrValue)).OriginalString;
                 }
 
                 //"rdf:nodeID" relative Uri: must be resolved against the "bnode:" prefix
@@ -876,7 +876,7 @@ namespace RDFSharp.Model
                 //"rdf:about" or "rdf:resource" relative Uri: must be resolved against the xmlBase namespace
                 else if (RDFModelUtilities.GetUriFromString(attrValue) == null)
                 {
-                    attrValue = RDFModelUtilities.GetUriFromString(string.Concat(xmlBaseString, attrValue)).ToString();
+                    attrValue = RDFModelUtilities.GetUriFromString(string.Concat(xmlBaseString, attrValue)).OriginalString;
                 }
 
                 return attrValue;

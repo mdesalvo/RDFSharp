@@ -2396,6 +2396,85 @@ public class RDFSelectQueryTest
             }
         }
     }
+
+    [TestMethod]
+    [DataRow("x\" } . ?s ?p ?o . FILTER(\"1\"=\"1")]
+    [DataRow("a\" } ; x\nb\\c")]
+    [DataRow("\\u0022 } \\u007D")]
+    public void ShouldApplySelectQueryToSPARQLEndpointSendingHostileLiteralAsSingleLiteral(string hostileValue)
+    {
+        server
+            .Given(
+                Request.Create()
+                    .WithPath("/RDFSelectQueryTest/ShouldApplySelectQueryToSPARQLEndpointSendingHostileLiteralAsSingleLiteral/sparql")
+                    .UsingGet()
+                    .WithParam(queryParams => queryParams.ContainsKey("query")))
+            .RespondWith(
+                Response.Create()
+                    .WithBody(
+                        """
+                        <?xml version="1.0" encoding="utf-8"?>
+                        <sparql xmlns="http://www.w3.org/2005/sparql-results#">
+                          <head>
+                            <variable name="?S" />
+                          </head>
+                          <results />
+                        </sparql>
+                        """, encoding: Encoding.UTF8)
+                    .WithHeader("Content-Type", "application/sparql-results+xml")
+                    .WithStatusCode(HttpStatusCode.OK));
+
+        RDFPlainLiteral hostileLiteral = new RDFPlainLiteral(hostileValue);
+        RDFSelectQuery query = new RDFSelectQuery()
+            .AddPatternGroup(new RDFPatternGroup()
+                .AddPattern(new RDFPattern(new RDFVariable("?S"), new RDFResource("http://ex/p"), hostileLiteral)));
+        RDFSPARQLEndpoint endpoint = new RDFSPARQLEndpoint(new Uri(server.Url + "/RDFSelectQueryTest/ShouldApplySelectQueryToSPARQLEndpointSendingHostileLiteralAsSingleLiteral/sparql"));
+        _ = query.ApplyToSPARQLEndpoint(endpoint);
+
+        string sentQuery = server.LogEntries.Single().RequestMessage.Query["query"].Single();
+        RDFSelectQuery sentAndReparsedQuery = RDFSelectQuery.FromString(sentQuery);
+        RDFPattern sentPattern = sentAndReparsedQuery.GetPatternGroups().Single().GetPatterns().Single();
+        Assert.IsTrue(sentPattern.Object.Equals(hostileLiteral));
+        Assert.AreEqual(hostileValue, ((RDFLiteral)sentPattern.Object).Value);
+    }
+
+    [TestMethod]
+    public void ShouldNotTurnHostileIriReturnedByEndpointIntoResource()
+    {
+        server
+            .Given(
+                Request.Create()
+                    .WithPath("/RDFSelectQueryTest/ShouldNotTurnHostileIriReturnedByEndpointIntoResource/sparql")
+                    .UsingGet()
+                    .WithParam(queryParams => queryParams.ContainsKey("query")))
+            .RespondWith(
+                Response.Create()
+                    .WithBody(
+                        """
+                        <?xml version="1.0" encoding="utf-8"?>
+                        <sparql xmlns="http://www.w3.org/2005/sparql-results#">
+                          <head>
+                            <variable name="?S" />
+                          </head>
+                          <results>
+                            <result>
+                              <binding name="?S">
+                                <uri>http://ex/a&gt; } ; DROP ALL ; &lt;b</uri>
+                              </binding>
+                            </result>
+                          </results>
+                        </sparql>
+                        """, encoding: Encoding.UTF8)
+                    .WithHeader("Content-Type", "application/sparql-results+xml")
+                    .WithStatusCode(HttpStatusCode.OK));
+
+        RDFSelectQuery query = new RDFSelectQuery()
+            .AddPatternGroup(new RDFPatternGroup()
+                .AddPattern(new RDFPattern(new RDFVariable("?S"), new RDFResource("http://ex/p"), new RDFVariable("?O"))));
+        RDFSPARQLEndpoint endpoint = new RDFSPARQLEndpoint(new Uri(server.Url + "/RDFSelectQueryTest/ShouldNotTurnHostileIriReturnedByEndpointIntoResource/sparql"));
+
+        Assert.ThrowsExactly<RDFQueryException>(() => query.ApplyToSPARQLEndpoint(endpoint, new RDFSPARQLEndpointQueryOptions(3000, RDFQueryEnums.RDFSPARQLEndpointQueryErrorBehaviors.ThrowException)));
+    }
     #endregion
 
     #region FromString
@@ -2435,5 +2514,78 @@ public class RDFSelectQueryTest
     [TestMethod]
     public void ShouldThrowExceptionOnCreatingSelectQueryFromInvalidString()
         => Assert.ThrowsExactly<RDFQueryException>(() => RDFSelectQuery.FromString("SELECT WHERE { ?s ?p ?o }"));
+
+
+    [TestMethod]
+    [DataRow("x\" } . ?s ?p ?o . FILTER(\"1\"=\"1")]
+    [DataRow("a\" } ; x\nb\\c")]
+    [DataRow("first line\n} ; DROP ALL ; INSERT DATA {")]
+    [DataRow("ends with quote\"")]
+    [DataRow("a\\u0022 } b")]
+    [DataRow("\\u007D \\u0022 \\u003E")]
+    [DataRow("\\\"} ?s ?p ?o")]
+    public void ShouldPrintAndReparseLiteralHavingHostileContentWithoutInjectingPatterns(string hostileValue)
+    {
+        RDFGraph graph = new RDFGraph([
+            new RDFTriple(new RDFResource("http://ex/a"), new RDFResource("http://ex/p"), new RDFResource("http://ex/b")),
+            new RDFTriple(new RDFResource("http://ex/a"), new RDFResource("http://ex/q"), new RDFPlainLiteral("unrelated"))]);
+        RDFLiteral[] literals = [new RDFPlainLiteral(hostileValue), new RDFPlainLiteral(hostileValue, "en"), new RDFTypedLiteral(hostileValue, RDFModelEnums.RDFDatatypes.XSD_STRING)];
+        foreach (RDFLiteral literal in literals)
+        {
+            RDFSelectQuery query = new RDFSelectQuery()
+                .AddPatternGroup(new RDFPatternGroup()
+                    .AddPattern(new RDFPattern(new RDFVariable("?s"), new RDFResource("http://ex/p"), literal)));
+
+            RDFSelectQuery reparsedQuery = RDFSelectQuery.FromString(query.ToString());
+
+            RDFPatternGroup reparsedPatternGroup = reparsedQuery.GetPatternGroups().Single();
+            RDFPattern reparsedPattern = reparsedPatternGroup.GetPatterns().Single();
+            Assert.IsTrue(reparsedPattern.Object.Equals(literal));
+            Assert.AreEqual(hostileValue, ((RDFLiteral)reparsedPattern.Object).Value);
+            Assert.AreEqual(0, reparsedQuery.ApplyToGraph(graph).SelectResultsCount);
+        }
+    }
+
+    [TestMethod]
+    public void ShouldPrintEscapedLiteralHavingQuotesBackslashesAndLineBreaks()
+    {
+        RDFSelectQuery query = new RDFSelectQuery()
+            .AddPatternGroup(new RDFPatternGroup()
+                .AddPattern(new RDFPattern(new RDFVariable("?s"), new RDFResource("http://ex/p"), new RDFPlainLiteral("a\" } ; x\nb\\c"))));
+
+        Assert.IsTrue(query.ToString().Contains("\"a\\\" } ; x\\nb\\\\c\"", StringComparison.Ordinal));
+    }
+
+    [TestMethod]
+    public void ShouldPrintAndReparsePercentEncodedIriWithoutDecodingIt()
+    {
+        RDFResource percentEncodedResource = new RDFResource("http://ex/a%3E%20%22%7Bb");
+        RDFSelectQuery query = new RDFSelectQuery()
+            .AddPatternGroup(new RDFPatternGroup()
+                .AddPattern(new RDFPattern(percentEncodedResource, new RDFResource("http://ex/p"), new RDFVariable("?o"))));
+        string printedQuery = query.ToString();
+
+        RDFSelectQuery reparsedQuery = RDFSelectQuery.FromString(printedQuery);
+
+        Assert.IsTrue(printedQuery.Contains("<http://ex/a%3E%20%22%7Bb>", StringComparison.Ordinal));
+        RDFPattern reparsedPattern = reparsedQuery.GetPatternGroups().Single().GetPatterns().Single();
+        Assert.AreEqual("http://ex/a%3E%20%22%7Bb", reparsedPattern.Subject.ToString());
+        Assert.AreEqual(percentEncodedResource.PatternMemberID, reparsedPattern.Subject.PatternMemberID);
+    }
+
+    [TestMethod]
+    [DataRow("SELECT * WHERE { <http://ex/a>> ?p ?o }")]
+    [DataRow("SELECT * WHERE { <http://ex/a\\u003Eb> ?p ?o }")]
+    [DataRow("SELECT * WHERE { <http://ex/a b> ?p ?o }")]
+    [DataRow("SELECT * WHERE { ?s <http://ex/p\\u003E> ?o }")]
+    [DataRow("SELECT * WHERE { ?s ?p <http://ex/a\\u0022b> }")]
+    [DataRow("BASE <http://ex/a\\u003Eb> SELECT * WHERE { <> ?p ?o }")]
+    [DataRow("PREFIX ex: <http://ex/a\\u003Eb> SELECT * WHERE { ?s ?p ex:o }")]
+    public void ShouldThrowExceptionOnCreatingSelectQueryFromStringBecauseIriLeavingItsDelimiters(string selectQuery)
+        => Assert.ThrowsExactly<RDFQueryException>(() => RDFSelectQuery.FromString(selectQuery));
+
+    [TestMethod]
+    public void ShouldThrowExceptionOnCreatingSelectQueryFromStringBecauseDatatypeIriLeavingItsDelimiters()
+        => Assert.ThrowsExactly<RDFQueryException>(() => RDFSelectQuery.FromString("SELECT * WHERE { ?s ?p \"x\"^^<http://ex/d\\u003Eq> }"));
     #endregion
 }

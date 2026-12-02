@@ -237,7 +237,7 @@ namespace RDFSharp.Query
             RDFQueryParserContext parserContext = new RDFQueryParserContext(new StringReader(sparqlCommandText ?? string.Empty));
 
             if (queryOptions?.FallbackBaseUri != null)
-                parserContext.Resolver.SetBaseIri(queryOptions.FallbackBaseUri.ToString());
+                parserContext.Resolver.SetBaseIri(queryOptions.FallbackBaseUri.OriginalString);
 
             return parserContext;
         }

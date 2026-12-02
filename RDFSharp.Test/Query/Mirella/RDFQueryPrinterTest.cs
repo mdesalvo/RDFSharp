@@ -9559,6 +9559,22 @@ public class RDFQueryPrinterTest
     Assert.AreEqual(queryString.Count(chr => chr == '}'), queryString.Count(chr => chr == '{'));
   }
 
+  [TestMethod]
+  public void ShouldPrintLiteralsEscapingQuotesBackslashesAndLineBreaks()
+  {
+    const string hostileValue = "a\" } ; x\nb\\c\r";
+
+    Assert.AreEqual("\"a\\\" } ; x\\nb\\\\c\\r\"", RDFQueryPrinter.PrintPatternMember(new RDFPlainLiteral(hostileValue), []));
+    Assert.AreEqual("\"a\\\" } ; x\\nb\\\\c\\r\"@EN", RDFQueryPrinter.PrintPatternMember(new RDFPlainLiteral(hostileValue, "en"), []));
+    Assert.AreEqual($"\"a\\\" }} ; x\\nb\\\\c\\r\"^^<{RDFVocabulary.XSD.STRING}>", RDFQueryPrinter.PrintPatternMember(new RDFTypedLiteral(hostileValue, RDFModelEnums.RDFDatatypes.XSD_STRING), []));
+  }
+
+  [TestMethod]
+  public void ShouldPrintPatternMemberResourceKeepingIriAsWritten()
+  {
+    Assert.AreEqual("<http://ex/a%3E%20%22%7Bb>", RDFQueryPrinter.PrintPatternMember(new RDFResource("http://ex/a%3E%20%22%7Bb"), []));
+    Assert.AreEqual("<HTTP://Example.ORG:80/a/./b/../c>", RDFQueryPrinter.PrintPatternMember(new RDFResource("HTTP://Example.ORG:80/a/./b/../c"), []));
+  }
   #endregion
 
   #region Operator tree tests (Union/Minus)

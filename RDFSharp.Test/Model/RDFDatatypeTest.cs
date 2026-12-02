@@ -94,5 +94,13 @@ public class RDFDatatypeTest
 
         Assert.IsTrue(exString.Validate("hello").Item1);
     }
+
+    [TestMethod]
+    [DataRow("http://ex/g>h")]
+    [DataRow("http://ex/g h")]
+    [DataRow("http://ex/g\"h")]
+    [DataRow("http://ex/g}h")]
+    public void ShouldThrowExceptionOnCreatingDatatypeBecauseIriLeavingItsDelimiters(string datatypeIri)
+        => Assert.ThrowsExactly<RDFModelException>(() => new RDFDatatype(new Uri(datatypeIri), RDFModelEnums.RDFDatatypes.XSD_STRING, null));
     #endregion
 }

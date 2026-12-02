@@ -138,9 +138,10 @@ namespace RDFSharp.Store
                                         if (encodedUris > 1)
                                             throw new Exception(" given file encodes a graph with more than one \"<uri>\" element.");
 
+                                        //A graph name that is not an IRI is an error: falling back to the default graph would silently move its triples there
                                         graphUri = RDFModelUtilities.GetUriFromString(graphChild.ChildNodes[0]?.InnerText)
-                                                    ?? RDFNamespaceRegister.DefaultNamespace.NamespaceUri;
-                                        graphID = RDFModelUtilities.CreateHash(graphUri.ToString());
+                                                    ?? throw new Exception($" given file encodes a graph whose \"<uri>\" element ({graphChild.ChildNodes[0]?.InnerText}) is not a valid IRI.");
+                                        graphID = RDFModelUtilities.CreateHash(graphUri.OriginalString);
                                         if (!graphs.ContainsKey(graphID))
                                             graphs.Add(graphID, new RDFGraph().SetContext(graphUri));
                                     }
