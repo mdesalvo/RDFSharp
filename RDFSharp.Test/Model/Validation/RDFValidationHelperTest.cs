@@ -1355,5 +1355,59 @@ public class RDFValidationHelperTest
         Assert.IsNotNull(propertyShape);
         Assert.AreEqual(1, propertyShape.ConstraintsCount);
     }
+
+    [TestMethod]
+    public void ShouldDetectPatternConstraintFromSimpleLiteral()
+    {
+        //A simple literal is an xsd:string literal in RDF 1.1: this is how Turtle writes sh:pattern "^ok$"
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:nodeShape"), RDFVocabulary.RDF.TYPE, RDFVocabulary.SHACL.NODE_SHAPE));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:nodeShape"), RDFVocabulary.SHACL.PATTERN, new RDFPlainLiteral("^ok$")));
+        RDFShapesGraph shapesGraph = RDFValidationHelper.FromRDFGraph(graph);
+
+        //The shape carries exactly the pattern constraint built from the simple literal
+        RDFNodeShape nodeShape = shapesGraph.SelectShape("ex:nodeShape") as RDFNodeShape;
+        Assert.IsNotNull(nodeShape);
+        Assert.AreEqual(1, nodeShape.ConstraintsCount);
+        RDFPatternConstraint patternConstraint = nodeShape.Constraints[0] as RDFPatternConstraint;
+        Assert.IsNotNull(patternConstraint);
+        Assert.AreEqual("^ok$", patternConstraint.RegEx.ToString());
+        Assert.AreEqual(RegexOptions.None, patternConstraint.RegEx.Options);
+    }
+
+    [TestMethod]
+    public void ShouldDetectPatternConstraintWithFlagsFromSimpleLiterals()
+    {
+        //Both sh:pattern and sh:flags are simple literals as Turtle writes them
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:nodeShape"), RDFVocabulary.RDF.TYPE, RDFVocabulary.SHACL.NODE_SHAPE));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:nodeShape"), RDFVocabulary.SHACL.PATTERN, new RDFPlainLiteral("^ok$")));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:nodeShape"), RDFVocabulary.SHACL.FLAGS, new RDFPlainLiteral("i")));
+        RDFShapesGraph shapesGraph = RDFValidationHelper.FromRDFGraph(graph);
+
+        //The case-insensitive flag from the simple literal reaches the regular expression
+        RDFNodeShape nodeShape = shapesGraph.SelectShape("ex:nodeShape") as RDFNodeShape;
+        Assert.IsNotNull(nodeShape);
+        Assert.AreEqual(1, nodeShape.ConstraintsCount);
+        RDFPatternConstraint patternConstraint = nodeShape.Constraints[0] as RDFPatternConstraint;
+        Assert.IsNotNull(patternConstraint);
+        Assert.AreEqual("^ok$", patternConstraint.RegEx.ToString());
+        Assert.IsTrue(patternConstraint.RegEx.Options.HasFlag(RegexOptions.IgnoreCase));
+    }
+
+    [TestMethod]
+    public void ShouldNotDetectPatternConstraintFromLanguageTaggedLiteral()
+    {
+        //A language-tagged literal is rdf:langString and not xsd:string: it cannot be a regular expression
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:nodeShape"), RDFVocabulary.RDF.TYPE, RDFVocabulary.SHACL.NODE_SHAPE));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:nodeShape"), RDFVocabulary.SHACL.PATTERN, new RDFPlainLiteral("^ok$", "en")));
+        RDFShapesGraph shapesGraph = RDFValidationHelper.FromRDFGraph(graph);
+
+        //The shape is detected but no pattern constraint is attached to it
+        RDFNodeShape nodeShape = shapesGraph.SelectShape("ex:nodeShape") as RDFNodeShape;
+        Assert.IsNotNull(nodeShape);
+        Assert.AreEqual(0, nodeShape.ConstraintsCount);
+    }
     #endregion
 }

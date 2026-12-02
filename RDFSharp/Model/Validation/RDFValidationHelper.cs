@@ -581,15 +581,18 @@ namespace RDFSharp.Model
             }
 
             //sh:pattern (accepted occurrences: 1)
+            //RDF 1.1: a simple literal is an xsd:string literal, so the usual Turtle "^ok$" is a pattern as much as "^ok$"^^xsd:string
             RDFTriple shapePatternConstraint = shapeDefinition.SelectTriples(p: RDFVocabulary.SHACL.PATTERN).FirstOrDefault();
-            if (shapePatternConstraint?.Object is RDFTypedLiteral shapePatternConstraintLiteral
-                  && shapePatternConstraintLiteral.Datatype.ToString().Equals(RDFVocabulary.XSD.STRING.ToString()))
+            if (shapePatternConstraint?.Object is RDFLiteral shapePatternConstraintLiteral
+                  && (shapePatternConstraintLiteral is RDFPlainLiteral shapePatternPlainLiteral ? !shapePatternPlainLiteral.HasLanguage()
+                                                                                               : ((RDFTypedLiteral)shapePatternConstraintLiteral).Datatype.TargetDatatype == RDFModelEnums.RDFDatatypes.XSD_STRING))
             {
-                //sh:flags (accepted occurrences: 1)
+                //sh:flags (accepted occurrences: 1), a simple literal or an xsd:string literal as sh:pattern
                 RegexOptions regexOptions = RegexOptions.None;
                 RDFTriple shapeFlagsConstraint = shapeDefinition.SelectTriples(p: RDFVocabulary.SHACL.FLAGS).FirstOrDefault();
-                if (shapeFlagsConstraint?.Object is RDFTypedLiteral shapeFlagsConstraintLiteral
-                      && shapeFlagsConstraintLiteral.Datatype.ToString().Equals(RDFVocabulary.XSD.STRING.ToString()))
+                if (shapeFlagsConstraint?.Object is RDFLiteral shapeFlagsConstraintLiteral
+                      && (shapeFlagsConstraintLiteral is RDFPlainLiteral shapeFlagsPlainLiteral ? !shapeFlagsPlainLiteral.HasLanguage()
+                                                                                             : ((RDFTypedLiteral)shapeFlagsConstraintLiteral).Datatype.TargetDatatype == RDFModelEnums.RDFDatatypes.XSD_STRING))
                 {
                     if (shapeFlagsConstraintLiteral.Value.Contains('i'))
                         regexOptions |= RegexOptions.IgnoreCase;
