@@ -272,9 +272,9 @@ namespace RDFSharp.Model
             [Description("http://www.w3.org/2001/XMLSchema#token")]
             XSD_TOKEN = 40,
             /// <summary>
-            /// http://www.w3.org/2001/XMLSchema#NMToken
+            /// http://www.w3.org/2001/XMLSchema#NMTOKEN
             /// </summary>
-            [Description("http://www.w3.org/2001/XMLSchema#NMToken")]
+            [Description("http://www.w3.org/2001/XMLSchema#NMTOKEN")]
             XSD_NMTOKEN = 41,
             /// <summary>
             /// http://www.w3.org/2001/XMLSchema#Name

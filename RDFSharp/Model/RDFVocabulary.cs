@@ -4778,9 +4778,9 @@ namespace RDFSharp.Model
             public static readonly RDFResource TOKEN = new RDFResource($"{BASE_URI}token");
 
             /// <summary>
-            /// xsd:NMToken
+            /// xsd:NMTOKEN
             /// </summary>
-            public static readonly RDFResource NMTOKEN = new RDFResource($"{BASE_URI}NMToken");
+            public static readonly RDFResource NMTOKEN = new RDFResource($"{BASE_URI}NMTOKEN");
 
             /// <summary>
             /// xsd:Name
