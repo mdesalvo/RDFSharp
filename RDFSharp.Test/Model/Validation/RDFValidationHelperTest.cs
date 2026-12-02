@@ -1409,5 +1409,65 @@ public class RDFValidationHelperTest
         Assert.IsNotNull(nodeShape);
         Assert.AreEqual(0, nodeShape.ConstraintsCount);
     }
+
+    [TestMethod]
+    public void ShouldDetectQualifiedValueShapesDisjoint()
+    {
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:propShape"), RDFVocabulary.SHACL.PATH, new RDFResource("ex:digit")));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:propShape"), RDFVocabulary.SHACL.QUALIFIED_VALUE_SHAPE, new RDFResource("ex:qvShape")));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:propShape"), RDFVocabulary.SHACL.QUALIFIED_MIN_COUNT, new RDFTypedLiteral("1", RDFModelEnums.RDFDatatypes.XSD_INTEGER)));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:propShape"), RDFVocabulary.SHACL.QUALIFIED_VALUE_SHAPES_DISJOINT, new RDFTypedLiteral("true", RDFModelEnums.RDFDatatypes.XSD_BOOLEAN)));
+        RDFShapesGraph shapesGraph = RDFValidationHelper.FromRDFGraph(graph);
+
+        RDFShape propShape = shapesGraph.SelectShape("ex:propShape");
+        Assert.IsNotNull(propShape);
+        RDFQualifiedValueShapeConstraint qualifiedConstraint = propShape.Constraints.OfType<RDFQualifiedValueShapeConstraint>().Single();
+        Assert.IsTrue(qualifiedConstraint.QualifiedValueShapesDisjoint);
+    }
+
+    [TestMethod]
+    public void ShouldDetectImplicitClassTarget()
+    {
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:Person"), RDFVocabulary.RDF.TYPE, RDFVocabulary.RDFS.CLASS));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:Person"), RDFVocabulary.RDF.TYPE, RDFVocabulary.SHACL.NODE_SHAPE));
+        RDFShapesGraph shapesGraph = RDFValidationHelper.FromRDFGraph(graph);
+
+        //The shape that is also a class targets the instances of itself
+        RDFShape personShape = shapesGraph.SelectShape("ex:Person");
+        Assert.IsNotNull(personShape);
+        Assert.AreEqual(1, personShape.TargetsCount);
+        RDFTargetClass classTarget = personShape.Targets.OfType<RDFTargetClass>().Single();
+        Assert.IsTrue(classTarget.TargetValue.Equals(new RDFResource("ex:Person")));
+    }
+
+    [TestMethod]
+    public void ShouldNotDetectImplicitClassTargetForUntypedShape()
+    {
+        //A node typed only as rdfs:Class is a shape by its constraints but it is not declared as sh:NodeShape or sh:PropertyShape
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:Person"), RDFVocabulary.RDF.TYPE, RDFVocabulary.RDFS.CLASS));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:Person"), RDFVocabulary.SHACL.MIN_COUNT, new RDFTypedLiteral("1", RDFModelEnums.RDFDatatypes.XSD_INTEGER)));
+        RDFShapesGraph shapesGraph = RDFValidationHelper.FromRDFGraph(graph);
+
+        RDFShape personShape = shapesGraph.SelectShape("ex:Person");
+        Assert.IsNotNull(personShape);
+        Assert.AreEqual(0, personShape.TargetsCount);
+    }
+
+    [TestMethod]
+    public void ShouldNotDuplicateImplicitClassTargetWhenExplicitOneExists()
+    {
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:Person"), RDFVocabulary.RDF.TYPE, RDFVocabulary.RDFS.CLASS));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:Person"), RDFVocabulary.RDF.TYPE, RDFVocabulary.SHACL.NODE_SHAPE));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:Person"), RDFVocabulary.SHACL.TARGET_CLASS, new RDFResource("ex:Person")));
+        RDFShapesGraph shapesGraph = RDFValidationHelper.FromRDFGraph(graph);
+
+        RDFShape personShape = shapesGraph.SelectShape("ex:Person");
+        Assert.IsNotNull(personShape);
+        Assert.AreEqual(1, personShape.TargetsCount);
+    }
     #endregion
 }

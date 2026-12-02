@@ -248,6 +248,9 @@ namespace RDFSharp.Model
                                                                              .OfType<RDFResource>())
                                                      .ToList();
 
+            //SHACL instances of rdfs:Class: when they are also shapes they target their own instances (SHACL 2.1.3.3)
+            HashSet<long> classNodeIDs = new HashSet<long>(graph.GetInstancesOfClass(RDFVocabulary.RDFS.CLASS).Select(classNode => classNode.PatternMemberID));
+
             //A node reached through more than one rule must yield a single shape
             HashSet<long> processedNodeIDs = new HashSet<long>();
 
@@ -277,6 +280,13 @@ namespace RDFSharp.Model
 
                 //Targets select the focus nodes of the shape (sh:targetClass, sh:targetNode, ...)
                 DetectShapeTargets(graph, shape);
+
+                //A shape that is also a class targets its own instances unless sh:targetClass already says so
+                if (classNodeIDs.Contains(discoveredNode.PatternMemberID)
+                      && (graph.ContainsTriple(new RDFTriple(discoveredNode, RDFVocabulary.RDF.TYPE, RDFVocabulary.SHACL.NODE_SHAPE))
+                            || graph.ContainsTriple(new RDFTriple(discoveredNode, RDFVocabulary.RDF.TYPE, RDFVocabulary.SHACL.PROPERTY_SHAPE)))
+                      && !shape.Targets.Any(target => target is RDFTargetClass && target.TargetValue.PatternMemberID == discoveredNode.PatternMemberID))
+                    shape.AddTarget(new RDFTargetClass(discoveredNode));
 
                 //Attributes (severity, deactivation, messages) shape how the validation results are reported
                 DetectShapeAttributes(graph, shape);
@@ -629,7 +639,14 @@ namespace RDFSharp.Model
                       && shapeQualifiedMaxCountConstraintLiteral.Datatype.ToString().Equals(RDFVocabulary.XSD.INTEGER.ToString()))
                     qualifiedMaxCountValue = int.Parse(shapeQualifiedMaxCountConstraintLiteral.Value);
 
-                shape.AddConstraint(new RDFQualifiedValueShapeConstraint(qualifiedValueShapeUri, qualifiedMinCountValue, qualifiedMaxCountValue));
+                //sh:qualifiedValueShapesDisjoint (accepted occurrences: 1)
+                bool qualifiedValueShapesDisjointValue = false;
+                RDFTriple shapeQualifiedValueShapesDisjointConstraint = shapeDefinition.SelectTriples(p: RDFVocabulary.SHACL.QUALIFIED_VALUE_SHAPES_DISJOINT).FirstOrDefault();
+                if (shapeQualifiedValueShapesDisjointConstraint?.Object is RDFTypedLiteral shapeQualifiedValueShapesDisjointConstraintLiteral
+                      && shapeQualifiedValueShapesDisjointConstraintLiteral.HasBooleanDatatype())
+                    qualifiedValueShapesDisjointValue = bool.Parse(shapeQualifiedValueShapesDisjointConstraintLiteral.Value);
+
+                shape.AddConstraint(new RDFQualifiedValueShapeConstraint(qualifiedValueShapeUri, qualifiedMinCountValue, qualifiedMaxCountValue, qualifiedValueShapesDisjointValue));
             }
 
             //sh:uniqueLang (accepted occurrences: 1)

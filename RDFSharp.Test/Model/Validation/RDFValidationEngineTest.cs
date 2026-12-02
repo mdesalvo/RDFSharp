@@ -1032,5 +1032,27 @@ public class RDFValidationEngineTest
         Assert.IsFalse(validationReport.Conforms);
         Assert.AreEqual(1, validationReport.ResultsCount);
     }
+
+    [TestMethod]
+    public void ShouldViolateImplicitClassTargetShape()
+    {
+        RDFValidationReport validationReport = ValidateTurtle(
+            "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> . ex:Person a rdfs:Class , sh:NodeShape ; sh:property ex:NameShape . ex:NameShape a sh:PropertyShape ; sh:path ex:name ; sh:minCount 1 .",
+            "ex:alice a ex:Person .");
+
+        Assert.IsFalse(validationReport.Conforms);
+        Assert.AreEqual(1, validationReport.ResultsCount);
+    }
+
+    [TestMethod]
+    public void ShouldConformImplicitClassTargetShape()
+    {
+        RDFValidationReport validationReport = ValidateTurtle(
+            "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> . ex:Person a rdfs:Class , sh:NodeShape ; sh:property ex:NameShape . ex:NameShape a sh:PropertyShape ; sh:path ex:name ; sh:minCount 1 .",
+            "ex:alice a ex:Person ; ex:name \"Alice\" .");
+
+        Assert.IsTrue(validationReport.Conforms);
+        Assert.AreEqual(0, validationReport.ResultsCount);
+    }
     #endregion
 }
