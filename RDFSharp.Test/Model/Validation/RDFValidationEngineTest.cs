@@ -19,6 +19,7 @@ using RDFSharp.Model;
 using RDFSharp.Query;
 using System;
 using System.IO;
+using System.Text;
 using System.Threading.Tasks;
 
 namespace RDFSharp.Test.Model;
@@ -918,6 +919,118 @@ public class RDFValidationEngineTest
         Assert.IsTrue(validationReport.Results[0].ResultValue.Equals(new RDFTypedLiteral("14", RDFModelEnums.RDFDatatypes.XSD_INTEGER)));
         Assert.IsTrue(validationReport.Results[0].SourceConstraintComponent.Equals(RDFVocabulary.SHACL.SPARQL_CONSTRAINT_COMPONENT));
         Assert.IsTrue(validationReport.Results[0].SourceShape.Equals(new RDFResource("http://ex.com/ns#PersonShape")));
+    }
+    #endregion
+
+    #region Untyped shapes (SHACL 2.1) and untyped sh:sparql constraints
+    private const string TurtlePrefixes = "@prefix sh: <http://www.w3.org/ns/shacl#> . @prefix xsd: <http://www.w3.org/2001/XMLSchema#> . @prefix ex: <http://example.com/> . ";
+
+    //Parses both Turtle texts and validates the data graph against the shapes graph that the helper detects
+    private static RDFValidationReport ValidateTurtle(string shapesTurtle, string dataTurtle)
+    {
+        RDFGraph shapesDefinition = RDFGraph.FromStream(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(Encoding.UTF8.GetBytes(TurtlePrefixes + shapesTurtle)));
+        RDFGraph dataGraph = RDFGraph.FromStream(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(Encoding.UTF8.GetBytes(TurtlePrefixes + dataTurtle)));
+        return RDFShapesGraph.FromRDFGraph(shapesDefinition).Validate(dataGraph);
+    }
+
+    [TestMethod]
+    public void ShouldViolateUntypedPropertyShapeReferencedByIRI()
+    {
+        RDFValidationReport validationReport = ValidateTurtle(
+            "ex:S a sh:NodeShape ; sh:targetNode ex:n ; sh:property ex:P . ex:P sh:path ex:value ; sh:minCount 2 .",
+            "ex:n ex:value \"x\" .");
+
+        Assert.IsFalse(validationReport.Conforms);
+        Assert.AreEqual(1, validationReport.ResultsCount);
+    }
+
+    [TestMethod]
+    public void ShouldViolateUntypedShapeAsValueOfNot()
+    {
+        RDFValidationReport validationReport = ValidateTurtle(
+            "ex:S a sh:NodeShape ; sh:targetNode ex:n ; sh:not [ sh:class ex:Bad ] .",
+            "ex:n a ex:Bad .");
+
+        Assert.IsFalse(validationReport.Conforms);
+        Assert.AreEqual(1, validationReport.ResultsCount);
+    }
+
+    [TestMethod]
+    public void ShouldConformUntypedShapeAsValueOfNot()
+    {
+        RDFValidationReport validationReport = ValidateTurtle(
+            "ex:S a sh:NodeShape ; sh:targetNode ex:n ; sh:not [ sh:class ex:Bad ] .",
+            "ex:n a ex:Good .");
+
+        Assert.IsTrue(validationReport.Conforms);
+        Assert.AreEqual(0, validationReport.ResultsCount);
+    }
+
+    [TestMethod]
+    public void ShouldViolateUntypedShapeAsValueOfNode()
+    {
+        RDFValidationReport validationReport = ValidateTurtle(
+            "ex:S a sh:NodeShape ; sh:targetNode ex:n ; sh:property [ sh:path ex:knows ; sh:node [ sh:class ex:Person ] ] .",
+            "ex:n ex:knows ex:m .");
+
+        //The engine also reports the violations that the sh:node value shape raises on the value node: only sh:node is asserted
+        Assert.IsFalse(validationReport.Conforms);
+        Assert.IsTrue(validationReport.Results.Exists(result => result.SourceConstraintComponent.Equals(RDFVocabulary.SHACL.NODE_CONSTRAINT_COMPONENT)));
+    }
+
+    [TestMethod]
+    public void ShouldConformUntypedShapesAsMembersOfOrList()
+    {
+        RDFValidationReport validationReport = ValidateTurtle(
+            "ex:S a sh:NodeShape ; sh:targetNode ex:n ; sh:property [ sh:path ex:value ; sh:or ( [ sh:datatype xsd:string ] [ sh:datatype xsd:boolean ] ) ] .",
+            "ex:n ex:value \"ok\" .");
+
+        Assert.IsTrue(validationReport.Conforms);
+        Assert.AreEqual(0, validationReport.ResultsCount);
+    }
+
+    [TestMethod]
+    public void ShouldViolateUntypedShapesAsMembersOfOrList()
+    {
+        RDFValidationReport validationReport = ValidateTurtle(
+            "ex:S a sh:NodeShape ; sh:targetNode ex:n ; sh:property [ sh:path ex:value ; sh:or ( [ sh:datatype xsd:string ] [ sh:datatype xsd:boolean ] ) ] .",
+            "ex:n ex:value 42 .");
+
+        Assert.IsFalse(validationReport.Conforms);
+        Assert.AreEqual(1, validationReport.ResultsCount);
+    }
+
+    [TestMethod]
+    public void ShouldViolateUntypedShapeAsValueOfQualifiedValueShape()
+    {
+        RDFValidationReport validationReport = ValidateTurtle(
+            "ex:S a sh:PropertyShape ; sh:targetNode ex:n ; sh:path ex:digit ; sh:qualifiedValueShape [ sh:class ex:Finger ] ; sh:qualifiedMinCount 3 .",
+            "ex:n ex:digit ex:d1 , ex:d2 , ex:d3 . ex:d1 a ex:Finger . ex:d2 a ex:Finger .");
+
+        Assert.IsFalse(validationReport.Conforms);
+        Assert.AreEqual(1, validationReport.ResultsCount);
+    }
+
+    [TestMethod]
+    public void ShouldConformUntypedShapeAsValueOfQualifiedValueShape()
+    {
+        RDFValidationReport validationReport = ValidateTurtle(
+            "ex:S a sh:PropertyShape ; sh:targetNode ex:n ; sh:path ex:digit ; sh:qualifiedValueShape [ sh:class ex:Finger ] ; sh:qualifiedMinCount 3 .",
+            "ex:n ex:digit ex:d1 , ex:d2 , ex:d3 . ex:d1 a ex:Finger . ex:d2 a ex:Finger . ex:d3 a ex:Finger .");
+
+        Assert.IsTrue(validationReport.Conforms);
+        Assert.AreEqual(0, validationReport.ResultsCount);
+    }
+
+    [TestMethod]
+    public void ShouldViolateSPARQLConstraintWithoutType()
+    {
+        RDFValidationReport validationReport = ValidateTurtle(
+            "ex:S a sh:NodeShape ; sh:targetNode ex:n ; sh:sparql [ sh:select \"SELECT $this WHERE { $this a <http://example.com/Item> }\" ] .",
+            "ex:n a ex:Item .");
+
+        Assert.IsFalse(validationReport.Conforms);
+        Assert.AreEqual(1, validationReport.ResultsCount);
     }
     #endregion
 }

@@ -751,7 +751,8 @@ public class RDFValidationHelperTest
         #region Asserts
         Assert.IsNotNull(shapesGraph2);
         Assert.IsTrue(shapesGraph2.Equals(new RDFResource("ex:shapesGraph")));
-        Assert.AreEqual(1, shapesGraph2.ShapesCount);
+        //The serialized shape plus the shapes referenced by sh:not and sh:qualifiedValueShape (SHACL 2.1 rule 4); ex:propertyShape lacks sh:path and is skipped
+        Assert.AreEqual(3, shapesGraph2.ShapesCount);
         RDFNodeShape shape2 = shapesGraph2.SelectShape("ex:nodeShape") as RDFNodeShape;
         Assert.IsNotNull(shape2);
 
@@ -953,7 +954,8 @@ public class RDFValidationHelperTest
 
         #region Asserts
         Assert.IsNotNull(shapesGraph2);
-        Assert.AreEqual(1, shapesGraph2.ShapesCount);
+        //The serialized shape plus the shapes referenced by sh:node, sh:not and sh:qualifiedValueShape (SHACL 2.1 rule 4)
+        Assert.AreEqual(4, shapesGraph2.ShapesCount);
         Assert.IsTrue(shapesGraph2.Equals(new RDFResource("ex:shapesGraph")));
         RDFPropertyShape shape2 = shapesGraph2.SelectShape("ex:propertyShape") as RDFPropertyShape;
         Assert.IsNotNull(shape2);
@@ -1187,9 +1189,9 @@ public class RDFValidationHelperTest
     }
 
     [TestMethod]
-    public void ShouldNotDetectSPARQLConstraintBecauseMissingType()
+    public void ShouldDetectSPARQLConstraintWithoutType()
     {
-        //sh:sparql object without "a sh:SPARQLConstraint" must be ignored (no constraint contribution)
+        //sh:sparql object without "a sh:SPARQLConstraint" is still a constraint (SHACL 5.2: the type is optional)
         RDFGraph graph = new RDFGraph();
         graph.AddTriple(new RDFTriple(new RDFResource("ex:nodeShape"), RDFVocabulary.RDF.TYPE, RDFVocabulary.SHACL.NODE_SHAPE));
         graph.AddTriple(new RDFTriple(new RDFResource("ex:nodeShape"), RDFVocabulary.SHACL.SPARQL, new RDFResource("bnode:c")));
@@ -1199,7 +1201,159 @@ public class RDFValidationHelperTest
         Assert.IsNotNull(shapesGraph);
         RDFNodeShape detectedShape = shapesGraph.SelectShape("ex:nodeShape") as RDFNodeShape;
         Assert.IsNotNull(detectedShape);
-        Assert.AreEqual(0, detectedShape.ConstraintsCount);
+        Assert.AreEqual(1, detectedShape.ConstraintsCount);
+        Assert.IsTrue(detectedShape.Constraints[0] is RDFSPARQLConstraint);
+    }
+
+    [TestMethod]
+    public void ShouldDetectUntypedPropertyShapeReferencedByIRI()
+    {
+        //ex:propertyShape is an IRI without rdf:type: it is a shape because it is a value of sh:property (SHACL 2.1)
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:nodeShape"), RDFVocabulary.RDF.TYPE, RDFVocabulary.SHACL.NODE_SHAPE));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:nodeShape"), RDFVocabulary.SHACL.PROPERTY, new RDFResource("ex:propertyShape")));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:propertyShape"), RDFVocabulary.SHACL.PATH, RDFVocabulary.FOAF.KNOWS));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:propertyShape"), RDFVocabulary.SHACL.MIN_COUNT, new RDFTypedLiteral("2", RDFModelEnums.RDFDatatypes.XSD_INTEGER)));
+        RDFShapesGraph shapesGraph = RDFValidationHelper.FromRDFGraph(graph);
+
+        Assert.IsNotNull(shapesGraph);
+        Assert.AreEqual(2, shapesGraph.ShapesCount);
+        RDFPropertyShape propertyShape = shapesGraph.SelectShape("ex:propertyShape") as RDFPropertyShape;
+        Assert.IsNotNull(propertyShape);
+        Assert.IsTrue(propertyShape.Path.AsSinglePredicate().Equals(RDFVocabulary.FOAF.KNOWS));
+        Assert.AreEqual(1, propertyShape.ConstraintsCount);
+        Assert.IsTrue(propertyShape.Constraints[0] is RDFMinCountConstraint);
+    }
+
+    [TestMethod]
+    public void ShouldDetectUntypedShapeAsValueOfNot()
+    {
+        //bnode:negated has no rdf:type: it is a shape because it is the value of sh:not (SHACL 2.1)
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:nodeShape"), RDFVocabulary.RDF.TYPE, RDFVocabulary.SHACL.NODE_SHAPE));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:nodeShape"), RDFVocabulary.SHACL.NOT, new RDFResource("bnode:negated")));
+        graph.AddTriple(new RDFTriple(new RDFResource("bnode:negated"), RDFVocabulary.SHACL.CLASS, new RDFResource("ex:Bad")));
+        RDFShapesGraph shapesGraph = RDFValidationHelper.FromRDFGraph(graph);
+
+        Assert.IsNotNull(shapesGraph);
+        Assert.AreEqual(2, shapesGraph.ShapesCount);
+        RDFNodeShape negatedShape = shapesGraph.SelectShape("bnode:negated") as RDFNodeShape;
+        Assert.IsNotNull(negatedShape);
+        Assert.AreEqual(1, negatedShape.ConstraintsCount);
+        Assert.IsTrue(negatedShape.Constraints[0] is RDFClassConstraint);
+    }
+
+    [TestMethod]
+    public void ShouldDetectUntypedShapesAsMembersOfOrList()
+    {
+        //The members of the sh:or list have no rdf:type: they are shapes because they are list members of sh:or (SHACL 2.1)
+        RDFCollection alternatives = new RDFCollection(RDFModelEnums.RDFItemTypes.Resource)
+            .AddItem(new RDFResource("bnode:alternative1"))
+            .AddItem(new RDFResource("bnode:alternative2"));
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:nodeShape"), RDFVocabulary.RDF.TYPE, RDFVocabulary.SHACL.NODE_SHAPE));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:nodeShape"), RDFVocabulary.SHACL.OR, alternatives.ReificationSubject));
+        graph.AddCollection(alternatives);
+        graph.AddTriple(new RDFTriple(new RDFResource("bnode:alternative1"), RDFVocabulary.SHACL.DATATYPE, RDFVocabulary.XSD.STRING));
+        graph.AddTriple(new RDFTriple(new RDFResource("bnode:alternative2"), RDFVocabulary.SHACL.DATATYPE, RDFVocabulary.XSD.BOOLEAN));
+        RDFShapesGraph shapesGraph = RDFValidationHelper.FromRDFGraph(graph);
+
+        Assert.IsNotNull(shapesGraph);
+        Assert.AreEqual(3, shapesGraph.ShapesCount);
+        foreach (string alternativeName in new[] { "bnode:alternative1", "bnode:alternative2" })
+        {
+            RDFNodeShape alternativeShape = shapesGraph.SelectShape(alternativeName) as RDFNodeShape;
+            Assert.IsNotNull(alternativeShape);
+            Assert.AreEqual(1, alternativeShape.ConstraintsCount);
+            Assert.IsTrue(alternativeShape.Constraints[0] is RDFDatatypeConstraint);
+        }
+    }
+
+    [TestMethod]
+    public void ShouldDetectUntypedShapeAsValueOfQualifiedValueShape()
+    {
+        //bnode:qualified has no rdf:type: it is a shape because it is the value of sh:qualifiedValueShape (SHACL 2.1)
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:propertyShape"), RDFVocabulary.RDF.TYPE, RDFVocabulary.SHACL.PROPERTY_SHAPE));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:propertyShape"), RDFVocabulary.SHACL.PATH, new RDFResource("ex:digit")));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:propertyShape"), RDFVocabulary.SHACL.QUALIFIED_VALUE_SHAPE, new RDFResource("bnode:qualified")));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:propertyShape"), RDFVocabulary.SHACL.QUALIFIED_MIN_COUNT, new RDFTypedLiteral("3", RDFModelEnums.RDFDatatypes.XSD_INTEGER)));
+        graph.AddTriple(new RDFTriple(new RDFResource("bnode:qualified"), RDFVocabulary.SHACL.CLASS, new RDFResource("ex:Finger")));
+        RDFShapesGraph shapesGraph = RDFValidationHelper.FromRDFGraph(graph);
+
+        Assert.IsNotNull(shapesGraph);
+        Assert.AreEqual(2, shapesGraph.ShapesCount);
+        RDFNodeShape qualifiedShape = shapesGraph.SelectShape("bnode:qualified") as RDFNodeShape;
+        Assert.IsNotNull(qualifiedShape);
+        Assert.AreEqual(1, qualifiedShape.ConstraintsCount);
+        Assert.IsTrue(qualifiedShape.Constraints[0] is RDFClassConstraint);
+    }
+
+    [TestMethod]
+    public void ShouldDetectUntypedShapeBecauseOfTarget()
+    {
+        //ex:targetedShape has no rdf:type and is referenced by nobody: it is a shape because it is the subject of sh:targetNode (SHACL 2.1)
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:targetedShape"), RDFVocabulary.SHACL.TARGET_NODE, new RDFResource("ex:node")));
+        RDFShapesGraph shapesGraph = RDFValidationHelper.FromRDFGraph(graph);
+
+        Assert.IsNotNull(shapesGraph);
+        Assert.AreEqual(1, shapesGraph.ShapesCount);
+        RDFNodeShape targetedShape = shapesGraph.SelectShape("ex:targetedShape") as RDFNodeShape;
+        Assert.IsNotNull(targetedShape);
+        Assert.AreEqual(1, targetedShape.TargetsCount);
+        Assert.AreEqual(0, targetedShape.ConstraintsCount);
+    }
+
+    [TestMethod]
+    public void ShouldDetectUntypedShapeBecauseOfConstraintParameter()
+    {
+        //ex:constrainedShape has no rdf:type and is referenced by nobody: it is a shape because it is the subject of sh:datatype (SHACL 2.1)
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:constrainedShape"), RDFVocabulary.SHACL.DATATYPE, RDFVocabulary.XSD.STRING));
+        RDFShapesGraph shapesGraph = RDFValidationHelper.FromRDFGraph(graph);
+
+        Assert.IsNotNull(shapesGraph);
+        Assert.AreEqual(1, shapesGraph.ShapesCount);
+        RDFNodeShape constrainedShape = shapesGraph.SelectShape("ex:constrainedShape") as RDFNodeShape;
+        Assert.IsNotNull(constrainedShape);
+        Assert.AreEqual(1, constrainedShape.ConstraintsCount);
+        Assert.IsTrue(constrainedShape.Constraints[0] is RDFDatatypeConstraint);
+    }
+
+    [TestMethod]
+    public void ShouldSkipObjectOfSHPropertyWithoutPath()
+    {
+        //bnode:pathless is a value of sh:property without sh:path: it is an ill-formed property shape and is skipped
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:nodeShape"), RDFVocabulary.RDF.TYPE, RDFVocabulary.SHACL.NODE_SHAPE));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:nodeShape"), RDFVocabulary.SHACL.PROPERTY, new RDFResource("bnode:pathless")));
+        graph.AddTriple(new RDFTriple(new RDFResource("bnode:pathless"), RDFVocabulary.SHACL.MIN_COUNT, new RDFTypedLiteral("1", RDFModelEnums.RDFDatatypes.XSD_INTEGER)));
+        RDFShapesGraph shapesGraph = RDFValidationHelper.FromRDFGraph(graph);
+
+        Assert.IsNotNull(shapesGraph);
+        Assert.AreEqual(1, shapesGraph.ShapesCount);
+        Assert.IsNotNull(shapesGraph.SelectShape("ex:nodeShape") as RDFNodeShape);
+        Assert.IsNull(shapesGraph.SelectShape("bnode:pathless"));
+    }
+
+    [TestMethod]
+    public void ShouldAddOnceShapeReachedByMoreThanOneRule()
+    {
+        //ex:propertyShape is typed sh:PropertyShape and also a value of sh:property and the subject of sh:minCount: it is added once
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:nodeShape"), RDFVocabulary.RDF.TYPE, RDFVocabulary.SHACL.NODE_SHAPE));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:nodeShape"), RDFVocabulary.SHACL.PROPERTY, new RDFResource("ex:propertyShape")));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:propertyShape"), RDFVocabulary.RDF.TYPE, RDFVocabulary.SHACL.PROPERTY_SHAPE));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:propertyShape"), RDFVocabulary.SHACL.PATH, RDFVocabulary.FOAF.KNOWS));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:propertyShape"), RDFVocabulary.SHACL.MIN_COUNT, new RDFTypedLiteral("1", RDFModelEnums.RDFDatatypes.XSD_INTEGER)));
+        RDFShapesGraph shapesGraph = RDFValidationHelper.FromRDFGraph(graph);
+
+        Assert.IsNotNull(shapesGraph);
+        Assert.AreEqual(2, shapesGraph.ShapesCount);
+        RDFPropertyShape propertyShape = shapesGraph.SelectShape("ex:propertyShape") as RDFPropertyShape;
+        Assert.IsNotNull(propertyShape);
+        Assert.AreEqual(1, propertyShape.ConstraintsCount);
     }
     #endregion
 }
