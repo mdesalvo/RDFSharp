@@ -100,7 +100,7 @@ namespace RDFSharp.Model
 
                             #region typed literal
                             else
-                                tripleTemplate = tripleTemplate.Replace("{DTYPE}", ((RDFTypedLiteral)t.Object).Datatype.URI.ToString());
+                                tripleTemplate = tripleTemplate.Replace("{DTYPE}", ((RDFTypedLiteral)t.Object).Datatype.URI.OriginalString);
                             #endregion
                         }
                         #endregion

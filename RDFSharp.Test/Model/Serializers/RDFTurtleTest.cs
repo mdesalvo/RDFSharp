@@ -358,7 +358,7 @@ public class RDFTurtleTest
 
         Assert.IsTrue(File.Exists(Path.Combine(Environment.CurrentDirectory, "RDFTurtleTest_ShouldSerializeGraphWithSPLQuotedTriple.ttl")));
         string fileContent = File.ReadAllText(Path.Combine(Environment.CurrentDirectory, "RDFTurtleTest_ShouldSerializeGraphWithSPLQuotedTriple.ttl"));
-        Assert.IsTrue(fileContent.Equals($"@base <{graph.Context}>.{Environment.NewLine}{Environment.NewLine}<http://subj/> <http://pred/> \"\"\"li\"t\"\"\". {Environment.NewLine}", StringComparison.Ordinal));
+        Assert.IsTrue(fileContent.Equals($"@base <{graph.Context}>.{Environment.NewLine}{Environment.NewLine}<http://subj/> <http://pred/> \"\"\"li\\\"t\"\"\". {Environment.NewLine}", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -430,7 +430,7 @@ public class RDFTurtleTest
 
         Assert.IsTrue(File.Exists(Path.Combine(Environment.CurrentDirectory, "RDFTurtleTest_ShouldSerializeGraphWithSPLTripleUsingLongLiteral.ttl")));
         string fileContent = File.ReadAllText(Path.Combine(Environment.CurrentDirectory, "RDFTurtleTest_ShouldSerializeGraphWithSPLTripleUsingLongLiteral.ttl"));
-        Assert.IsTrue(fileContent.Equals($"@base <{graph.Context}>.{Environment.NewLine}{Environment.NewLine}<http://subj/> <http://pred/> \"\"\"What a \"long literal\"\"\". {Environment.NewLine}", StringComparison.Ordinal));
+        Assert.IsTrue(fileContent.Equals($"@base <{graph.Context}>.{Environment.NewLine}{Environment.NewLine}<http://subj/> <http://pred/> \"\"\"What a \\\"long literal\"\"\". {Environment.NewLine}", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -466,7 +466,7 @@ public class RDFTurtleTest
 
         Assert.IsTrue(File.Exists(Path.Combine(Environment.CurrentDirectory, "RDFTurtleTest_ShouldSerializeGraphWithSPLLQuotedTriple.ttl")));
         string fileContent = File.ReadAllText(Path.Combine(Environment.CurrentDirectory, "RDFTurtleTest_ShouldSerializeGraphWithSPLLQuotedTriple.ttl"));
-        Assert.IsTrue(fileContent.Equals($"@base <{graph.Context}>.{Environment.NewLine}{Environment.NewLine}<http://subj/> <http://pred/> \"\"\"li\"t\"\"\"@EN-US. {Environment.NewLine}", StringComparison.Ordinal));
+        Assert.IsTrue(fileContent.Equals($"@base <{graph.Context}>.{Environment.NewLine}{Environment.NewLine}<http://subj/> <http://pred/> \"\"\"li\\\"t\"\"\"@EN-US. {Environment.NewLine}", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -538,7 +538,7 @@ public class RDFTurtleTest
 
         Assert.IsTrue(File.Exists(Path.Combine(Environment.CurrentDirectory, "RDFTurtleTest_ShouldSerializeGraphWithSPLLTripleUsingLongLiteral.ttl")));
         string fileContent = File.ReadAllText(Path.Combine(Environment.CurrentDirectory, "RDFTurtleTest_ShouldSerializeGraphWithSPLLTripleUsingLongLiteral.ttl"));
-        Assert.IsTrue(fileContent.Equals($"@base <{graph.Context}>.{Environment.NewLine}{Environment.NewLine}<http://subj/> <http://pred/> \"\"\"What a \"long literal\"\"\"@EN-US. {Environment.NewLine}", StringComparison.Ordinal));
+        Assert.IsTrue(fileContent.Equals($"@base <{graph.Context}>.{Environment.NewLine}{Environment.NewLine}<http://subj/> <http://pred/> \"\"\"What a \\\"long literal\"\"\"@EN-US. {Environment.NewLine}", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -562,7 +562,7 @@ public class RDFTurtleTest
 
         Assert.IsTrue(File.Exists(Path.Combine(Environment.CurrentDirectory, "RDFTurtleTest_ShouldSerializeGraphWithSPLTQuotedTriple.ttl")));
         string fileContent = File.ReadAllText(Path.Combine(Environment.CurrentDirectory, "RDFTurtleTest_ShouldSerializeGraphWithSPLTQuotedTriple.ttl"));
-        Assert.IsTrue(fileContent.Equals($"@prefix xsd: <{RDFVocabulary.XSD.BASE_URI}>.{Environment.NewLine}@base <{graph.Context}>.{Environment.NewLine}{Environment.NewLine}<http://subj/> <http://pred/> \"\"\"li\"t\"\"\"^^xsd:string. {Environment.NewLine}", StringComparison.Ordinal));
+        Assert.IsTrue(fileContent.Equals($"@prefix xsd: <{RDFVocabulary.XSD.BASE_URI}>.{Environment.NewLine}@base <{graph.Context}>.{Environment.NewLine}{Environment.NewLine}<http://subj/> <http://pred/> \"\"\"li\\\"t\"\"\"^^xsd:string. {Environment.NewLine}", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -634,7 +634,7 @@ public class RDFTurtleTest
 
         Assert.IsTrue(File.Exists(Path.Combine(Environment.CurrentDirectory, "RDFTurtleTest_ShouldSerializeGraphWithSPLTTripleUsingLongLiteral.ttl")));
         string fileContent = File.ReadAllText(Path.Combine(Environment.CurrentDirectory, "RDFTurtleTest_ShouldSerializeGraphWithSPLTTripleUsingLongLiteral.ttl"));
-        Assert.IsTrue(fileContent.Equals($"@prefix xsd: <{RDFVocabulary.XSD.BASE_URI}>.{Environment.NewLine}@base <{graph.Context}>.{Environment.NewLine}{Environment.NewLine}<http://subj/> <http://pred/> \"\"\"What a \"long literal\"\"\"^^xsd:string. {Environment.NewLine}", StringComparison.Ordinal));
+        Assert.IsTrue(fileContent.Equals($"@prefix xsd: <{RDFVocabulary.XSD.BASE_URI}>.{Environment.NewLine}@base <{graph.Context}>.{Environment.NewLine}{Environment.NewLine}<http://subj/> <http://pred/> \"\"\"What a \\\"long literal\"\"\"^^xsd:string. {Environment.NewLine}", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -658,7 +658,7 @@ public class RDFTurtleTest
 
         Assert.IsTrue(File.Exists(Path.Combine(Environment.CurrentDirectory, "RDFTurtleTest_ShouldSerializeGraphWithBPLQuotedTriple.ttl")));
         string fileContent = File.ReadAllText(Path.Combine(Environment.CurrentDirectory, "RDFTurtleTest_ShouldSerializeGraphWithBPLQuotedTriple.ttl"));
-        Assert.IsTrue(fileContent.Equals($"@base <{graph.Context}>.{Environment.NewLine}{Environment.NewLine}_:12345 <http://pred/> \"\"\"li\"t\"\"\". {Environment.NewLine}", StringComparison.Ordinal));
+        Assert.IsTrue(fileContent.Equals($"@base <{graph.Context}>.{Environment.NewLine}{Environment.NewLine}_:12345 <http://pred/> \"\"\"li\\\"t\"\"\". {Environment.NewLine}", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -730,7 +730,7 @@ public class RDFTurtleTest
 
         Assert.IsTrue(File.Exists(Path.Combine(Environment.CurrentDirectory, "RDFTurtleTest_ShouldSerializeGraphWithBPLLQuotedTriple.ttl")));
         string fileContent = File.ReadAllText(Path.Combine(Environment.CurrentDirectory, "RDFTurtleTest_ShouldSerializeGraphWithBPLLQuotedTriple.ttl"));
-        Assert.IsTrue(fileContent.Equals($"@base <{graph.Context}>.{Environment.NewLine}{Environment.NewLine}_:12345 <http://pred/> \"\"\"li\"t\"\"\"@EN-US. {Environment.NewLine}", StringComparison.Ordinal));
+        Assert.IsTrue(fileContent.Equals($"@base <{graph.Context}>.{Environment.NewLine}{Environment.NewLine}_:12345 <http://pred/> \"\"\"li\\\"t\"\"\"@EN-US. {Environment.NewLine}", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -790,7 +790,7 @@ public class RDFTurtleTest
 
         Assert.IsTrue(File.Exists(Path.Combine(Environment.CurrentDirectory, "RDFTurtleTest_ShouldSerializeGraphWithBPLTQuotedTriple.ttl")));
         string fileContent = File.ReadAllText(Path.Combine(Environment.CurrentDirectory, "RDFTurtleTest_ShouldSerializeGraphWithBPLTQuotedTriple.ttl"));
-        Assert.IsTrue(fileContent.Equals($"@prefix xsd: <{RDFVocabulary.XSD.BASE_URI}>.{Environment.NewLine}@base <{graph.Context}>.{Environment.NewLine}{Environment.NewLine}_:12345 <http://pred/> \"\"\"li\"t\"\"\"^^xsd:string. {Environment.NewLine}", StringComparison.Ordinal));
+        Assert.IsTrue(fileContent.Equals($"@prefix xsd: <{RDFVocabulary.XSD.BASE_URI}>.{Environment.NewLine}@base <{graph.Context}>.{Environment.NewLine}{Environment.NewLine}_:12345 <http://pred/> \"\"\"li\\\"t\"\"\"^^xsd:string. {Environment.NewLine}", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -8897,6 +8897,95 @@ public class RDFTurtleTest
     {
         foreach (string file in Directory.EnumerateFiles(Environment.CurrentDirectory, "RDFTurtleTest_Should*"))
             File.Delete(file);
+    }
+
+    [TestMethod]
+    public void ShouldRoundTripPercentEncodedIriWithoutDecodingIt()
+    {
+        RDFResource percentEncodedResource = new RDFResource("http://ex/a%3E%20%22%7Bb");
+        RDFGraph graph = new RDFGraph([new RDFTriple(percentEncodedResource, new RDFResource("http://ex/p"), percentEncodedResource)]);
+        MemoryStream stream = new MemoryStream();
+        graph.ToStream(RDFModelEnums.RDFFormats.Turtle, stream);
+        string written = System.Text.Encoding.UTF8.GetString(stream.ToArray());
+        RDFGraph reloadedGraph = RDFGraph.FromStream(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(stream.ToArray()));
+
+        Assert.IsTrue(written.Contains("http://ex/a%3E%20%22%7Bb", StringComparison.Ordinal));
+        Assert.AreEqual(1, reloadedGraph.TriplesCount);
+        RDFTriple reloadedTriple = reloadedGraph.Single();
+        Assert.AreEqual("http://ex/a%3E%20%22%7Bb", reloadedTriple.Subject.ToString());
+        Assert.AreEqual(percentEncodedResource.PatternMemberID, reloadedTriple.Subject.PatternMemberID);
+        Assert.AreEqual("http://ex/a%3E%20%22%7Bb", reloadedTriple.Object.ToString());
+        Assert.AreEqual(percentEncodedResource.PatternMemberID, reloadedTriple.Object.PatternMemberID);
+    }
+
+    [TestMethod]
+    [DataRow("ends with quote\"")]
+    [DataRow("has \"\"\" triple . <http://x/y> <http://x/z> \"w")]
+    [DataRow("x\"\"\" . <http://ex/i> <http://ex/j> <http://ex/k> . <http://ex/s> <http://ex/p> \"\"\"y")]
+    [DataRow("a\\\"b")]
+    [DataRow("back\\slash")]
+    [DataRow("line\nbreak\r\nand\rreturn")]
+    public void ShouldRoundTripLiteralsBreakingOutOfTheirDelimiters(string value)
+    {
+        RDFLiteral[] literals = [new RDFPlainLiteral(value), new RDFPlainLiteral(value, "en"), new RDFTypedLiteral(value, RDFModelEnums.RDFDatatypes.XSD_STRING)];
+        foreach (RDFLiteral literal in literals)
+        {
+            RDFGraph graph = new RDFGraph([new RDFTriple(new RDFResource("http://ex/s"), new RDFResource("http://ex/p"), literal)]);
+            MemoryStream stream = new MemoryStream();
+            graph.ToStream(RDFModelEnums.RDFFormats.Turtle, stream);
+            RDFGraph reloadedGraph = RDFGraph.FromStream(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(stream.ToArray()));
+
+            Assert.AreEqual(1, reloadedGraph.TriplesCount);
+            Assert.IsTrue(reloadedGraph.ContainsTriple(new RDFTriple(new RDFResource("http://ex/s"), new RDFResource("http://ex/p"), literal)));
+            Assert.AreEqual(value, ((RDFLiteral)reloadedGraph.Single().Object).Value);
+        }
+    }
+
+    [TestMethod]
+    public void ShouldRoundTripGraphHavingLiteralsEndingWithQuoteAndHoldingTripleQuotes()
+    {
+        RDFPlainLiteral endingWithQuote = new RDFPlainLiteral("ends with quote\"");
+        RDFPlainLiteral holdingTripleQuotes = new RDFPlainLiteral("has \"\"\" triple . <http://x/y> <http://x/z> \"w");
+        RDFGraph graph = new RDFGraph([
+            new RDFTriple(new RDFResource("http://ex/s"), new RDFResource("http://ex/p1"), endingWithQuote),
+            new RDFTriple(new RDFResource("http://ex/s"), new RDFResource("http://ex/p2"), holdingTripleQuotes)]);
+        MemoryStream stream = new MemoryStream();
+        graph.ToStream(RDFModelEnums.RDFFormats.Turtle, stream);
+        RDFGraph reloadedGraph = RDFGraph.FromStream(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(stream.ToArray()));
+
+        Assert.AreEqual(2, reloadedGraph.TriplesCount);
+        Assert.IsTrue(reloadedGraph.ContainsTriple(new RDFTriple(new RDFResource("http://ex/s"), new RDFResource("http://ex/p1"), endingWithQuote)));
+        Assert.IsTrue(reloadedGraph.ContainsTriple(new RDFTriple(new RDFResource("http://ex/s"), new RDFResource("http://ex/p2"), holdingTripleQuotes)));
+    }
+
+    [TestMethod]
+    [DataRow("<http://example/a>b> <http://example/p> <http://example/o> .")]
+    [DataRow("<http://ex/a> b> <http://ex/p> <http://ex/o> .")]
+    [DataRow("<http://ex/a\\u003Eb> <http://ex/p> <http://ex/o> .")]
+    [DataRow("<http://ex/a\\u0020b> <http://ex/p> <http://ex/o> .")]
+    [DataRow("<http://ex/a b> <http://ex/p> <http://ex/o> .")]
+    [DataRow("<http://ex/a\"b> <http://ex/p> <http://ex/o> .")]
+    [DataRow("<http://ex/a{b}> <http://ex/p> <http://ex/o> .")]
+    [DataRow("<http://ex/s> <http://ex/p\\u003Eq> <http://ex/o> .")]
+    [DataRow("<http://ex/s> <http://ex/p> <http://ex/o\\u003Eq> .")]
+    [DataRow("@prefix ex: <http://ex/a\\u003Eb> .\n<http://ex/s> <http://ex/p> ex:o .")]
+    [DataRow("@base <http://ex/a\\u003Eb> .\n<> <http://ex/p> <http://ex/o> .")]
+    public void ShouldThrowExceptionOnDeserializingBecauseIriLeavingItsDelimiters(string turtle)
+    {
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine(turtle);
+
+        Assert.ThrowsExactly<RDFModelException>(() => RDFTurtle.Deserialize(new MemoryStream(stream.ToArray()), null));
+    }
+
+    [TestMethod]
+    public void ShouldThrowExceptionOnDeserializingBecauseDatatypeIriLeavingItsDelimiters()
+    {
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine("<http://ex/s> <http://ex/p> \"x\"^^<http://ex/d\\u003Eq> .");
+        Assert.ThrowsExactly<RDFModelException>(() => RDFTurtle.Deserialize(new MemoryStream(stream.ToArray()), null));
     }
     #endregion
 }

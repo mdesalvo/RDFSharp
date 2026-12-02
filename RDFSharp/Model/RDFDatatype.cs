@@ -54,6 +54,9 @@ namespace RDFSharp.Model
         public RDFDatatype(Uri datatypeURI, RDFModelEnums.RDFDatatypes targetDatatype, List<RDFFacet> facets)
         {
           URI = datatypeURI ?? throw new RDFModelException("Cannot create RDFDatatype because given \"datatypeURI\" parameter is null.");
+          //The datatype IRI is printed as written after "^^" by every writer: it must be an IRI that stays inside its delimiters
+          if (RDFModelUtilities.GetUriFromString(datatypeURI.OriginalString) == null)
+              throw new RDFModelException("Cannot create RDFDatatype because given \"datatypeURI\" parameter contains characters that an IRI cannot contain.");
           TargetDatatype = targetDatatype;
           Facets = facets ?? new List<RDFFacet>();
         }
@@ -65,7 +68,7 @@ namespace RDFSharp.Model
         /// </summary>
         /// <returns></returns>
         public override string ToString()
-            => URI.ToString();
+            => URI.OriginalString;
         #endregion
 
         #region Methods
@@ -76,7 +79,7 @@ namespace RDFSharp.Model
         {
             RDFGraph datatypeGraph = new RDFGraph();
 
-            RDFResource datatypeURI = new RDFResource(URI.ToString());
+            RDFResource datatypeURI = new RDFResource(URI.OriginalString);
             datatypeGraph.AddTriple(new RDFTriple(datatypeURI, RDFVocabulary.RDF.TYPE, RDFVocabulary.RDFS.DATATYPE));
 
             if (Facets.Count > 0)

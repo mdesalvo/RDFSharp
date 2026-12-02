@@ -136,5 +136,23 @@ public class RDFNamespaceTest
         ns.SetTemporary(true);
         Assert.IsTrue(ns.IsTemporary);
     }
+
+    [TestMethod]
+    [DataRow("http://ex/a b")]
+    [DataRow("http://ex/a>b")]
+    [DataRow("http://ex/a\"b")]
+    [DataRow("http://ex/a{b")]
+    [DataRow("http://ex/a\nb")]
+    public void ShouldThrowExceptionOnCreatingNamespaceBecauseIriLeavingItsDelimiters(string iri)
+        => Assert.ThrowsExactly<RDFModelException>(() => _ = new RDFNamespace("ex", iri));
+
+    [TestMethod]
+    public void ShouldKeepNamespaceIriExactlyAsWritten()
+    {
+        RDFNamespace nspace = new RDFNamespace("ex", "http://EX.org:80/a%20b/");
+
+        Assert.AreEqual("http://EX.org:80/a%20b/", nspace.ToString());
+        Assert.AreEqual("http://EX.org:80/a%20b/", nspace.NamespaceUri.OriginalString);
+    }
     #endregion
 }

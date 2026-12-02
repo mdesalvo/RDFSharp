@@ -1794,6 +1794,30 @@ public class RDFGraphTest
         foreach (string file in Directory.EnumerateFiles(Environment.CurrentDirectory, "RDFGraphTest_Should*"))
             File.Delete(file);
     }
+
+    [TestMethod]
+    [DataRow("http://ex/a>b")]
+    [DataRow("http://ex/a b")]
+    [DataRow("http://ex/a\"b")]
+    [DataRow("http://ex/a{b")]
+    [DataRow("http://ex/a\nb")]
+    public void ShouldNotSetContextBecauseIriLeavingItsDelimiters(string iri)
+    {
+        RDFGraph graph = new RDFGraph();
+        string originalContext = graph.Context.OriginalString;
+        graph.SetContext(new Uri(iri));
+
+        Assert.AreEqual(originalContext, graph.Context.OriginalString);
+    }
+
+    [TestMethod]
+    public void ShouldKeepContextIriExactlyAsWrittenOnSettingContext()
+    {
+        RDFGraph graph = new RDFGraph().SetContext(new Uri("http://ex/a%3E%20%22%7Bb"));
+
+        Assert.AreEqual("http://ex/a%3E%20%22%7Bb", graph.Context.OriginalString);
+        Assert.AreEqual("http://ex/a%3E%20%22%7Bb", graph.ToString());
+    }
     #endregion
 
     #region Tests (Async)

@@ -18,6 +18,7 @@ using RDFSharp.Model;
 using RDFSharp.Store;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
+using System.Linq;
 using System.IO;
 
 namespace RDFSharp.Test.Store;
@@ -250,7 +251,7 @@ public class RDFNQuadsTest
 
         Assert.IsTrue(File.Exists(Path.Combine(Environment.CurrentDirectory, "RDFNQuadsTest_ShouldSerializeStoreWithCSPOQuadrupleHavingShortUnicodeCharInContext.nq")));
         string fileContent = File.ReadAllText(Path.Combine(Environment.CurrentDirectory, "RDFNQuadsTest_ShouldSerializeStoreWithCSPOQuadrupleHavingShortUnicodeCharInContext.nq"));
-        Assert.IsTrue(fileContent.Equals($"<http://subj/> <http://pred/> <http://obj/> <http://ctx/frag#page\\u03B22> .{Environment.NewLine}", StringComparison.Ordinal));
+        Assert.IsTrue(fileContent.Equals($"<http://subj> <http://pred/> <http://obj/> <http://ctx/frag#page\\u03B22> .{Environment.NewLine}", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -2109,6 +2110,66 @@ public class RDFNQuadsTest
     {
         foreach (string file in Directory.EnumerateFiles(Environment.CurrentDirectory, "RDFNQuadsTest_Should*"))
             File.Delete(file);
+    }
+
+    [TestMethod]
+    public void ShouldRoundTripPercentEncodedIriWithoutDecodingIt()
+    {
+        RDFContext percentEncodedContext = new RDFContext("http://ex/a%3E%20%22%7Bb");
+        RDFResource percentEncodedResource = new RDFResource("http://ex/a%3E%20%22%7Bb");
+        RDFMemoryStore store = new RDFMemoryStore([new RDFQuadruple(percentEncodedContext, percentEncodedResource, new RDFResource("http://ex/p"), percentEncodedResource)]);
+        MemoryStream stream = new MemoryStream();
+        store.ToStream(RDFStoreEnums.RDFFormats.NQuads, stream);
+        string written = System.Text.Encoding.UTF8.GetString(stream.ToArray());
+        RDFMemoryStore reloadedStore = RDFMemoryStore.FromStream(RDFStoreEnums.RDFFormats.NQuads, new MemoryStream(stream.ToArray()));
+
+        Assert.IsTrue(written.Contains("http://ex/a%3E%20%22%7Bb", StringComparison.Ordinal));
+        Assert.AreEqual(1, reloadedStore.QuadruplesCount);
+        RDFQuadruple reloadedQuadruple = reloadedStore.Single();
+        Assert.AreEqual("http://ex/a%3E%20%22%7Bb", reloadedQuadruple.Context.ToString());
+        Assert.AreEqual(percentEncodedContext.PatternMemberID, reloadedQuadruple.Context.PatternMemberID);
+        Assert.AreEqual("http://ex/a%3E%20%22%7Bb", reloadedQuadruple.Subject.ToString());
+        Assert.AreEqual(percentEncodedResource.PatternMemberID, reloadedQuadruple.Subject.PatternMemberID);
+        Assert.AreEqual("http://ex/a%3E%20%22%7Bb", reloadedQuadruple.Object.ToString());
+        Assert.AreEqual(percentEncodedResource.PatternMemberID, reloadedQuadruple.Object.PatternMemberID);
+    }
+
+    [TestMethod]
+    [DataRow("quote\" inside")]
+    [DataRow("back\\slash")]
+    [DataRow("a\\\"b")]
+    [DataRow("line\nbreak\r\nand\rreturn")]
+    [DataRow("x\" . <http://ex/i> <http://ex/j> <http://ex/k> <http://ex/g> . <http://ex/s> <http://ex/p> \"y")]
+    public void ShouldRoundTripLiteralsBreakingOutOfTheirDelimiters(string value)
+    {
+        RDFLiteral[] literals = [new RDFPlainLiteral(value), new RDFPlainLiteral(value, "en"), new RDFTypedLiteral(value, RDFModelEnums.RDFDatatypes.XSD_STRING)];
+        foreach (RDFLiteral literal in literals)
+        {
+            RDFMemoryStore store = new RDFMemoryStore([new RDFQuadruple(new RDFContext("http://ex/g"), new RDFResource("http://ex/s"), new RDFResource("http://ex/p"), literal)]);
+            MemoryStream stream = new MemoryStream();
+            store.ToStream(RDFStoreEnums.RDFFormats.NQuads, stream);
+            RDFMemoryStore reloadedStore = RDFMemoryStore.FromStream(RDFStoreEnums.RDFFormats.NQuads, new MemoryStream(stream.ToArray()));
+
+            Assert.AreEqual(1, reloadedStore.QuadruplesCount);
+            Assert.IsTrue(reloadedStore.ContainsQuadruple(new RDFQuadruple(new RDFContext("http://ex/g"), new RDFResource("http://ex/s"), new RDFResource("http://ex/p"), literal)));
+            Assert.AreEqual(value, ((RDFLiteral)reloadedStore.Single().Object).Value);
+        }
+    }
+
+    [TestMethod]
+    [DataRow("<http://ex/s> <http://ex/p> <http://ex/o> <http://ex/g>h> .")]
+    [DataRow("<http://ex/s> <http://ex/p> <http://ex/o> <http://ex/g\\u003Eh> .")]
+    [DataRow("<http://ex/s> <http://ex/p> <http://ex/o> <http://ex/g h> .")]
+    [DataRow("<http://ex/s> <http://ex/p> <http://ex/o> <http://ex/g\\u0022h> .")]
+    [DataRow("<http://ex/s\\u003Eq> <http://ex/p> <http://ex/o> <http://ex/g> .")]
+    [DataRow("<http://ex/s> <http://ex/p> <http://ex/o\\u003Eq> <http://ex/g> .")]
+    public void ShouldThrowExceptionOnDeserializingBecauseIriLeavingItsDelimiters(string nquads)
+    {
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine(nquads);
+
+        Assert.ThrowsExactly<RDFStoreException>(() => RDFNQuads.Deserialize(new MemoryStream(stream.ToArray())));
     }
     #endregion
 }

@@ -78,15 +78,28 @@ namespace RDFSharp.Model
         internal static readonly char[] NormalizedStringForbiddenChars = { '\n', '\r', '\t' };
 
         /// <summary>
+        /// Characters that an IRI cannot contain besides controls and space (RFC 3987, IRIREF of Turtle and SPARQL)
+        /// </summary>
+        internal static readonly char[] IriForbiddenChars = { '<', '>', '"', '{', '}', '|', '^', '`', '\\' };
+
+        /// <summary>
         /// Gets the Uri corresponding to the given string
         /// </summary>
         internal static Uri GetUriFromString(string uriString)
         {
+            // Whitespace around an IRI is not part of it: System.Uri always ignored it, so callers may still pass it
+            uriString = uriString?.Trim();
+
             // blank node detection and normalization
             if (uriString?.StartsWith("bnode:", StringComparison.OrdinalIgnoreCase) ?? false)
                 uriString = $"bnode:{uriString.Substring(6)}";
             else if (uriString?.StartsWith("_:", StringComparison.Ordinal) ?? false)
                 uriString = $"bnode:{uriString.Substring(2)}";
+
+            // An IRI with a control, a space or one of the forbidden characters is refused: printed as written,
+            // it would leave its <...> delimiters in Turtle, N-Triples and SPARQL and change the meaning of the text
+            if (uriString == null || uriString.IndexOfAny(IriForbiddenChars) >= 0 || uriString.Any(uriChar => uriChar <= ' '))
+                return null;
 
             _ = Uri.TryCreate(uriString, UriKind.Absolute, out Uri tempUri);
             return tempUri;
@@ -98,7 +111,7 @@ namespace RDFSharp.Model
         /// </summary>
         internal static Uri RemapUriForDereference(Uri uri)
         {
-            string uriString = uri?.ToString() ?? string.Empty;
+            string uriString = uri?.OriginalString ?? string.Empty;
 
             return RDFNamespaceRegister.GetByUri(uriString)?.DereferenceUri ?? uri;
         }
@@ -215,7 +228,7 @@ namespace RDFSharp.Model
             if (!string.IsNullOrEmpty(uri.Fragment))
                 return uri.Fragment.TrimStart('#');
 
-            return uri.Segments.Length > 1 ? uri.Segments.Last() : uri.ToString();
+            return uri.Segments.Length > 1 ? uri.Segments.Last() : uri.OriginalString;
         }
         #endregion
 
@@ -712,8 +725,8 @@ namespace RDFSharp.Model
                     return (isValidJson, literalValue);
 
                 case RDFModelEnums.RDFDatatypes.XSD_ANYURI:
-                    return Uri.TryCreate(literalValue, UriKind.Absolute, out Uri outUri) ? (true, Convert.ToString(outUri))
-                                                                                         : (false, literalValue);
+                    //The value stays as written: System.Uri would rewrite it (decoded escapes, lower-cased host, added slash)
+                    return (Uri.TryCreate(literalValue, UriKind.Absolute, out _), literalValue);
 
                 case RDFModelEnums.RDFDatatypes.XSD_NAME:
                     try

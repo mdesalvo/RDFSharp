@@ -15,6 +15,7 @@
 */
 
 using System;
+using System.Linq;
 using System.IO;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RDFSharp.Model;
@@ -1090,6 +1091,53 @@ public class RDFTriXTest
     {
         foreach (string file in Directory.EnumerateFiles(Environment.CurrentDirectory, "RDFTriXTest_Should*"))
             File.Delete(file);
+    }
+
+    [TestMethod]
+    public void ShouldRoundTripPercentEncodedIriWithoutDecodingIt()
+    {
+        RDFResource percentEncodedResource = new RDFResource("http://ex/a%3E%20%22%7Bb");
+        RDFGraph graph = new RDFGraph([new RDFTriple(percentEncodedResource, new RDFResource("http://ex/p"), percentEncodedResource)]);
+        MemoryStream stream = new MemoryStream();
+        graph.ToStream(RDFModelEnums.RDFFormats.TriX, stream);
+        string written = System.Text.Encoding.UTF8.GetString(stream.ToArray());
+        RDFGraph reloadedGraph = RDFGraph.FromStream(RDFModelEnums.RDFFormats.TriX, new MemoryStream(stream.ToArray()));
+
+        Assert.IsTrue(written.Contains("http://ex/a%3E%20%22%7Bb", StringComparison.Ordinal));
+        Assert.AreEqual(1, reloadedGraph.TriplesCount);
+        RDFTriple reloadedTriple = reloadedGraph.Single();
+        Assert.AreEqual("http://ex/a%3E%20%22%7Bb", reloadedTriple.Subject.ToString());
+        Assert.AreEqual(percentEncodedResource.PatternMemberID, reloadedTriple.Subject.PatternMemberID);
+        Assert.AreEqual("http://ex/a%3E%20%22%7Bb", reloadedTriple.Object.ToString());
+        Assert.AreEqual(percentEncodedResource.PatternMemberID, reloadedTriple.Object.PatternMemberID);
+    }
+
+    [TestMethod]
+    [DataRow("http://ex/a&gt;b")]
+    [DataRow("http://ex/a&#10;b")]
+    [DataRow("http://ex/a b")]
+    [DataRow("http://ex/a&quot;b")]
+    public void ShouldThrowExceptionOnDeserializingBecauseSubjectIriLeavingItsDelimiters(string subjectIri)
+    {
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"<?xml version=\"1.0\" encoding=\"utf-8\"?><TriX xmlns=\"http://www.w3.org/2004/03/trix/trix-1/\"><graph><uri>http://ex/g</uri><triple><uri>{subjectIri}</uri><uri>http://ex/p</uri><uri>http://ex/o</uri></triple></graph></TriX>");
+
+        Assert.ThrowsExactly<RDFModelException>(() => RDFTriX.Deserialize(new MemoryStream(stream.ToArray()), null));
+    }
+
+    [TestMethod]
+    [DataRow("ends with quote\"")]
+    [DataRow("</plainLiteral><uri>http://evil/</uri><plainLiteral>")]
+    public void ShouldRoundTripLiteralsBreakingOutOfTheirDelimiters(string value)
+    {
+        RDFGraph graph = new RDFGraph([new RDFTriple(new RDFResource("http://ex/s"), new RDFResource("http://ex/p"), new RDFPlainLiteral(value))]);
+        MemoryStream stream = new MemoryStream();
+        graph.ToStream(RDFModelEnums.RDFFormats.TriX, stream);
+        RDFGraph reloadedGraph = RDFGraph.FromStream(RDFModelEnums.RDFFormats.TriX, new MemoryStream(stream.ToArray()));
+
+        Assert.AreEqual(1, reloadedGraph.TriplesCount);
+        Assert.AreEqual(value, ((RDFLiteral)reloadedGraph.Single().Object).Value);
     }
     #endregion
 }

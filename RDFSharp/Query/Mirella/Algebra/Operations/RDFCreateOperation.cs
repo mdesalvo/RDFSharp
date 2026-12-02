@@ -44,7 +44,7 @@ namespace RDFSharp.Query
         /// </summary>
         /// <exception cref="RDFQueryException"></exception>
         public RDFCreateOperation(Uri fromContext)
-            => FromContext = fromContext ?? throw new RDFQueryException("Cannot create RDFCreateOperation because given \"fromContext\" parameter is null.");
+            => FromContext = CheckGraphIri(fromContext, nameof(fromContext)) ?? throw new RDFQueryException("Cannot create RDFCreateOperation because given \"fromContext\" parameter is null.");
         #endregion
 
         #region Interfaces

@@ -18,6 +18,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RDFSharp.Model;
 using RDFSharp.Store;
 using System;
+using System.Linq;
 using System.IO;
 
 namespace RDFSharp.Test.Store;
@@ -819,6 +820,56 @@ public class RDFTriXTest
     {
         foreach (string file in Directory.EnumerateFiles(Environment.CurrentDirectory, "RDFTriXTest_Should*"))
             File.Delete(file);
+    }
+
+    [TestMethod]
+    public void ShouldRoundTripPercentEncodedIriWithoutDecodingIt()
+    {
+        RDFContext percentEncodedContext = new RDFContext("http://ex/a%3E%20%22%7Bb");
+        RDFResource percentEncodedResource = new RDFResource("http://ex/a%3E%20%22%7Bb");
+        RDFMemoryStore store = new RDFMemoryStore([new RDFQuadruple(percentEncodedContext, percentEncodedResource, new RDFResource("http://ex/p"), percentEncodedResource)]);
+        MemoryStream stream = new MemoryStream();
+        store.ToStream(RDFStoreEnums.RDFFormats.TriX, stream);
+        string written = System.Text.Encoding.UTF8.GetString(stream.ToArray());
+        RDFMemoryStore reloadedStore = RDFMemoryStore.FromStream(RDFStoreEnums.RDFFormats.TriX, new MemoryStream(stream.ToArray()));
+
+        Assert.IsTrue(written.Contains("http://ex/a%3E%20%22%7Bb", StringComparison.Ordinal));
+        Assert.AreEqual(1, reloadedStore.QuadruplesCount);
+        RDFQuadruple reloadedQuadruple = reloadedStore.Single();
+        Assert.AreEqual("http://ex/a%3E%20%22%7Bb", reloadedQuadruple.Context.ToString());
+        Assert.AreEqual(percentEncodedContext.PatternMemberID, reloadedQuadruple.Context.PatternMemberID);
+        Assert.AreEqual("http://ex/a%3E%20%22%7Bb", reloadedQuadruple.Subject.ToString());
+        Assert.AreEqual(percentEncodedResource.PatternMemberID, reloadedQuadruple.Subject.PatternMemberID);
+        Assert.AreEqual("http://ex/a%3E%20%22%7Bb", reloadedQuadruple.Object.ToString());
+        Assert.AreEqual(percentEncodedResource.PatternMemberID, reloadedQuadruple.Object.PatternMemberID);
+    }
+
+    [TestMethod]
+    [DataRow("<uri>http://ex/g&gt;h</uri><triple><uri>http://ex/s</uri><uri>http://ex/p</uri><uri>http://ex/o</uri></triple>")]
+    [DataRow("<uri>http://ex/g&#10;h</uri><triple><uri>http://ex/s</uri><uri>http://ex/p</uri><uri>http://ex/o</uri></triple>")]
+    [DataRow("<uri>http://ex/g h</uri><triple><uri>http://ex/s</uri><uri>http://ex/p</uri><uri>http://ex/o</uri></triple>")]
+    [DataRow("<uri>http://ex/g</uri><triple><uri>http://ex/s&gt;q</uri><uri>http://ex/p</uri><uri>http://ex/o</uri></triple>")]
+    public void ShouldThrowExceptionOnDeserializingBecauseIriLeavingItsDelimiters(string graphContent)
+    {
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"<?xml version=\"1.0\" encoding=\"utf-8\"?><TriX xmlns=\"http://www.w3.org/2004/03/trix/trix-1/\"><graph>{graphContent}</graph></TriX>");
+
+        Assert.ThrowsExactly<RDFStoreException>(() => RDFSharp.Store.RDFTriX.Deserialize(new MemoryStream(stream.ToArray())));
+    }
+
+    [TestMethod]
+    [DataRow("ends with quote\"")]
+    [DataRow("</plainLiteral><uri>http://evil/</uri><plainLiteral>")]
+    public void ShouldRoundTripLiteralsBreakingOutOfTheirDelimiters(string value)
+    {
+        RDFMemoryStore store = new RDFMemoryStore([new RDFQuadruple(new RDFContext("http://ex/g"), new RDFResource("http://ex/s"), new RDFResource("http://ex/p"), new RDFPlainLiteral(value))]);
+        MemoryStream stream = new MemoryStream();
+        store.ToStream(RDFStoreEnums.RDFFormats.TriX, stream);
+        RDFMemoryStore reloadedStore = RDFMemoryStore.FromStream(RDFStoreEnums.RDFFormats.TriX, new MemoryStream(stream.ToArray()));
+
+        Assert.AreEqual(1, reloadedStore.QuadruplesCount);
+        Assert.AreEqual(value, ((RDFLiteral)reloadedStore.Single().Object).Value);
     }
     #endregion
 }

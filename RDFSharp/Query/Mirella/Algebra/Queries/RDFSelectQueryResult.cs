@@ -156,7 +156,7 @@ namespace RDFSharp.Query
                                         else
                                         {
                                             XmlAttribute datatype = sparqlDoc.CreateAttribute("datatype");
-                                            XmlText datatypeText = sparqlDoc.CreateTextNode(((RDFTypedLiteral)rdfTermLit).Datatype.URI.ToString());
+                                            XmlText datatypeText = sparqlDoc.CreateTextNode(((RDFTypedLiteral)rdfTermLit).Datatype.URI.OriginalString);
                                             datatype.AppendChild(datatypeText);
                                             litElement.Attributes.Append(datatype);
                                             XmlText typedLiteralText = sparqlDoc.CreateTextNode(RDFModelUtilities.EscapeControlCharsForXML(HttpUtility.HtmlDecode(rdfTermLit.Value)));

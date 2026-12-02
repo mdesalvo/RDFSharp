@@ -639,5 +639,13 @@ public class RDFClearOperationTest
 
         Assert.IsTrue(result);
     }
+
+    [TestMethod]
+    [DataRow("http://ex/g>h")]
+    [DataRow("http://ex/g h")]
+    [DataRow("http://ex/g\"h")]
+    [DataRow("http://ex/g}h")]
+    public void ShouldThrowExceptionOnCreatingBecauseIriLeavingItsDelimiters(string graphIri)
+        => Assert.ThrowsExactly<RDFQueryException>(() => new RDFClearOperation(new Uri(graphIri)));
     #endregion
 }

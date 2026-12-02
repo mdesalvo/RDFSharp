@@ -61,7 +61,7 @@ namespace RDFSharp.Query
             #region Resource
             //An absolute IRI is a resource: a language-tagged literal whose value looks like an IRI cannot be told apart
             //from an IRI having '@' in its path, so the resource reading wins
-            if (Uri.TryCreate(pMember, UriKind.Absolute, out _))
+            if (RDFModelUtilities.GetUriFromString(pMember) != null)
                 return new RDFResource(pMember);
             #endregion
 

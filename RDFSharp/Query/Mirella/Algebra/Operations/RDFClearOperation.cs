@@ -47,7 +47,7 @@ namespace RDFSharp.Query
         /// </summary>
         /// <exception cref="RDFQueryException"></exception>
         public RDFClearOperation(Uri fromContext)
-            => FromContext = fromContext ?? throw new RDFQueryException("Cannot create RDFClearOperation because given \"fromContext\" parameter is null.");
+            => FromContext = CheckGraphIri(fromContext, nameof(fromContext)) ?? throw new RDFQueryException("Cannot create RDFClearOperation because given \"fromContext\" parameter is null.");
 
         /// <summary>
         /// Builds an implicit CLEAR operation with the given flavor

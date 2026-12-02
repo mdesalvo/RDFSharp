@@ -69,6 +69,38 @@ public class RDFModelUtilitiesTest
     }
 
     [TestMethod]
+    [DataRow("http://example.org/a b")]
+    [DataRow("http://example.org/a\tb")]
+    [DataRow("http://example.org/a\nb")]
+    [DataRow("http://example.org/a<b")]
+    [DataRow("http://example.org/a>b")]
+    [DataRow("http://example.org/a\"b")]
+    [DataRow("http://example.org/a{b")]
+    [DataRow("http://example.org/a}b")]
+    [DataRow("http://example.org/a|b")]
+    [DataRow("http://example.org/a^b")]
+    [DataRow("http://example.org/a`b")]
+    [DataRow("http://example.org/a\\b")]
+    public void ShouldNotGetUriFromStringBecauseForbiddenIriCharacter(string uriString)
+        => Assert.IsNull(RDFModelUtilities.GetUriFromString(uriString));
+
+    [TestMethod]
+    public void ShouldGetUriFromStringTrimmingSurroundingWhitespace()
+    {
+        Uri result = RDFModelUtilities.GetUriFromString(" http://example.org/a ");
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual("http://example.org/a", result.OriginalString);
+    }
+
+    [TestMethod]
+    [DataRow("http://example.org")]
+    [DataRow("HTTP://Example.ORG/a")]
+    [DataRow("http://example.org/a%20b")]
+    public void ShouldGetUriFromStringKeepingTheIriAsWritten(string uriString)
+        => Assert.AreEqual(uriString, RDFModelUtilities.GetUriFromString(uriString).OriginalString);
+
+    [TestMethod]
     [DataRow("\\U09AFaf90")]
     public void ShouldMatchRegexU8(string input)
         => Assert.IsTrue(RDFShims.EightBytesUnicodeRegex.Value.IsMatch(input));
@@ -457,7 +489,7 @@ public class RDFModelUtilitiesTest
         string shortUri = new Uri(input).GetShortUri();
 
         Assert.IsNotNull(shortUri);
-        Assert.IsTrue(shortUri.Equals("http://example.org/", StringComparison.Ordinal));
+        Assert.IsTrue(shortUri.Equals("http://example.org", StringComparison.Ordinal));
     }
 
     [TestMethod]

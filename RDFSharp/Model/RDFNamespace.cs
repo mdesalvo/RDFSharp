@@ -77,7 +77,7 @@ namespace RDFSharp.Model
             //Uri must be absolute and cannot start with "bnode:" or "xmlns:"
             Uri finalUri = RDFModelUtilities.GetUriFromString(uri.Trim())
                             ?? throw new RDFModelException("Cannot create RDFNamespace because \"uri\" parameter is not a valid Uri");
-            if (finalUri.ToString().StartsWith("bnode", StringComparison.OrdinalIgnoreCase) || finalUri.ToString().StartsWith("xmlns", StringComparison.OrdinalIgnoreCase))
+            if (finalUri.OriginalString.StartsWith("bnode", StringComparison.OrdinalIgnoreCase) || finalUri.OriginalString.StartsWith("xmlns", StringComparison.OrdinalIgnoreCase))
                 throw new RDFModelException("Cannot create RDFNamespace because \"uri\" parameter cannot start with \"bnode:\" or \"xmlns:\"");
 
             NamespacePrefix = finalPrefix;
@@ -92,7 +92,7 @@ namespace RDFSharp.Model
         /// Gives the string representation of the namespace
         /// </summary>
         public override string ToString()
-            => NamespaceUri.ToString();
+            => NamespaceUri.OriginalString;
 
         /// <summary>
         /// Performs the equality comparison between two namespaces
@@ -120,8 +120,8 @@ namespace RDFSharp.Model
         public RDFNamespace SetDereferenceUri(Uri dereferenceUri)
         {
             if (dereferenceUri?.IsAbsoluteUri == true
-                 && !dereferenceUri.ToString().StartsWith("bnode:", StringComparison.OrdinalIgnoreCase)
-                 && !dereferenceUri.ToString().StartsWith("xmlns:", StringComparison.OrdinalIgnoreCase))
+                 && !dereferenceUri.OriginalString.StartsWith("bnode:", StringComparison.OrdinalIgnoreCase)
+                 && !dereferenceUri.OriginalString.StartsWith("xmlns:", StringComparison.OrdinalIgnoreCase))
             {
                 DereferenceUri = dereferenceUri;
             }

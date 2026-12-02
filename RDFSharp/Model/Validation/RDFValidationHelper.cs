@@ -176,7 +176,7 @@ namespace RDFSharp.Model
         {
             if (graph != null)
             {
-                RDFShapesGraph result = new RDFShapesGraph(new RDFResource(graph.Context.ToString()));
+                RDFShapesGraph result = new RDFShapesGraph(new RDFResource(graph.Context.OriginalString));
 
                 DetectShapes(graph, result);
 

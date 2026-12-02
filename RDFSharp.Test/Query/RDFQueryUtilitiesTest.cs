@@ -302,7 +302,7 @@ public class RDFQueryUtilitiesTest
     public void ShouldAbbreviateNamespaceByNamespaceSearchMatchingFirst()
     {
         (bool, string) result = RDFQueryUtilities.AbbreviateRDFPatternMember(new RDFResource("http://test/HTML"),
-            [new RDFNamespace("test1","http://test"), new RDFNamespace("test2","http://test")]);
+            [new RDFNamespace("test1","http://test/"), new RDFNamespace("test2","http://test/")]);
 
         Assert.IsTrue(result.Item1);
         Assert.IsTrue(result.Item2.Equals("test1:HTML", System.StringComparison.Ordinal));

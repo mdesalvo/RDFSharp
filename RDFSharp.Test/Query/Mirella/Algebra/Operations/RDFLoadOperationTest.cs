@@ -578,5 +578,16 @@ public class RDFLoadOperationTest
 
         Assert.IsTrue(result);
     }
+
+    [TestMethod]
+    [DataRow("http://ex/g>h")]
+    [DataRow("http://ex/g h")]
+    [DataRow("http://ex/g\"h")]
+    [DataRow("http://ex/g}h")]
+    public void ShouldThrowExceptionOnCreatingOrSettingContextBecauseIriLeavingItsDelimiters(string graphIri)
+    {
+        Assert.ThrowsExactly<RDFQueryException>(() => new RDFLoadOperation(new Uri(graphIri)));
+        Assert.ThrowsExactly<RDFQueryException>(() => new RDFLoadOperation(new Uri("http://ex/source")).SetContext(new Uri(graphIri)));
+    }
     #endregion
 }

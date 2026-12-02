@@ -261,7 +261,7 @@ public class RDFStrEndsExpressionTest
         table.AddRow(new Dictionary<string, string>
         {
             { "?A", new RDFPlainLiteral("I am ex:Org literal").ToString() },
-            { "?B", new RDFResource("ex:org literal").ToString() }
+            { "?B", new RDFResource("ex:org").ToString() }
         });
 
         RDFStrEndsExpression expression = new RDFStrEndsExpression(

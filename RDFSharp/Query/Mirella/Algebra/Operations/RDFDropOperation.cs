@@ -49,7 +49,7 @@ namespace RDFSharp.Query
         /// </summary>
         /// <exception cref="RDFQueryException"></exception>
         public RDFDropOperation(Uri fromContext)
-            => FromContext = fromContext ?? throw new RDFQueryException("Cannot create RDFDropOperation because given \"fromContext\" parameter is null.");
+            => FromContext = CheckGraphIri(fromContext, nameof(fromContext)) ?? throw new RDFQueryException("Cannot create RDFDropOperation because given \"fromContext\" parameter is null.");
 
         /// <summary>
         /// Builds an implicit DROP operation with the given flavor

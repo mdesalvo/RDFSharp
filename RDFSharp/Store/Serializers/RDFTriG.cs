@@ -63,7 +63,7 @@ namespace RDFSharp.Store
                     foreach (RDFNamespace ns in prefixes.OrderBy(n => n.NamespacePrefix))
                     {
                         if (printedNamespaces.Add(ns.NamespacePrefix))
-                            sw.WriteLine($"@prefix {ns.NamespacePrefix}: <{ns.NamespaceUri}>.");
+                            sw.WriteLine($"@prefix {ns.NamespacePrefix}: <{ns.NamespaceUri.OriginalString}>.");
                     }
                     if (printedNamespaces.Count > 0)
                         sw.WriteLine();
@@ -75,7 +75,7 @@ namespace RDFSharp.Store
                         if (i > 0)
                             sw.WriteLine();
                         if (!graphs[i].Context.Equals(RDFNamespaceRegister.DefaultNamespace.NamespaceUri))
-                            sw.WriteLine($"GRAPH <{graphs[i].Context}>");
+                            sw.WriteLine($"GRAPH <{graphs[i].Context.OriginalString}>");
                         sw.WriteLine("{");
 
                         WriteTurtleGraph(sw, graphs[i], prefixes, true);
@@ -267,7 +267,7 @@ namespace RDFSharp.Store
 
                 if (value is Uri || (value is RDFResource resValue && !resValue.IsBlank)) //We don't accept blank contexts
                 {
-                    contextOrSubject = new RDFResource(value.ToString(), trigContext.HashContext);
+                    contextOrSubject = new RDFResource(value is Uri valueUri ? valueUri.OriginalString : value.ToString(), trigContext.HashContext);
                     foundContextOrSubject = true;
                 }
                 else

@@ -14,6 +14,7 @@
    limitations under the License.
 */
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -57,6 +58,19 @@ namespace RDFSharp.Query
         #endregion
 
         #region Methods
+        /// <summary>
+        /// Gives back the given graph IRI after checking that it can be written into the text of an operation
+        /// </summary>
+        /// <exception cref="RDFQueryException"></exception>
+        internal static Uri CheckGraphIri(Uri graphIri, string parameterName)
+        {
+            //A graph IRI with a control, a space or one of <>"{}|^`\ would leave its <...> delimiters in the printed
+            //operation sent to a SPARQL UPDATE endpoint, turning the rest of the IRI into other operations
+            if (graphIri != null && RDFModelUtilities.GetUriFromString(graphIri.OriginalString) == null)
+                throw new RDFQueryException($"Cannot use given \"{parameterName}\" parameter because it contains characters that an IRI cannot contain.");
+            return graphIri;
+        }
+
         /// <summary>
         /// Applies the operation to the given graph
         /// </summary>

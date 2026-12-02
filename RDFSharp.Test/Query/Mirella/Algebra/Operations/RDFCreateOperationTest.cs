@@ -137,5 +137,13 @@ public class RDFCreateOperationTest
         //SILENT swallows the remote failure and reports a benign "false"
         Assert.IsFalse(result);
     }
+
+    [TestMethod]
+    [DataRow("http://ex/g>h")]
+    [DataRow("http://ex/g h")]
+    [DataRow("http://ex/g\"h")]
+    [DataRow("http://ex/g}h")]
+    public void ShouldThrowExceptionOnCreatingBecauseIriLeavingItsDelimiters(string graphIri)
+        => Assert.ThrowsExactly<RDFQueryException>(() => new RDFCreateOperation(new Uri(graphIri)));
     #endregion
 }

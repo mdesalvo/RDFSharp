@@ -79,7 +79,7 @@ namespace RDFSharp.Query
             {
                 //Reuse the Turtle IRI reader; resolution of relative IRIs uses whatever base is currently set
                 Uri baseIri = RDFTurtle.ParseURI(parserContext.TermParsingContext);
-                parserContext.Resolver.SetBaseIri(baseIri.ToString());
+                parserContext.Resolver.SetBaseIri(baseIri.OriginalString);
             }
             catch (RDFModelException iriParsingException)
             {
@@ -106,7 +106,7 @@ namespace RDFSharp.Query
             {
                 //The namespace is a plain IRI reference
                 Uri namespaceIri = RDFTurtle.ParseURI(parserContext.TermParsingContext);
-                parserContext.Resolver.RegisterPrefix(prefixLabel, namespaceIri.ToString());
+                parserContext.Resolver.RegisterPrefix(prefixLabel, namespaceIri.OriginalString);
             }
             catch (RDFModelException iriParsingException)
             {

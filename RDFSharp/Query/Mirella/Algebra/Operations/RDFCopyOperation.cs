@@ -73,7 +73,7 @@ namespace RDFSharp.Query
         /// </summary>
         public RDFCopyOperation SetFromContext(Uri fromContext)
         {
-            FromContext = fromContext;
+            FromContext = CheckGraphIri(fromContext, nameof(fromContext));
             return this;
         }
 
@@ -82,7 +82,7 @@ namespace RDFSharp.Query
         /// </summary>
         public RDFCopyOperation SetToContext(Uri toContext)
         {
-            ToContext = toContext;
+            ToContext = CheckGraphIri(toContext, nameof(toContext));
             return this;
         }
 

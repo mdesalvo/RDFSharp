@@ -15,6 +15,7 @@
 */
 
 using System;
+using System.Linq;
 using System.IO;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RDFSharp.Model;
@@ -1200,6 +1201,89 @@ public class RDFNTriplesTest
     {
         foreach (string file in Directory.EnumerateFiles(Environment.CurrentDirectory, "RDFNTriplesTest_Should*"))
             File.Delete(file);
+    }
+
+    [TestMethod]
+    public void ShouldRoundTripPercentEncodedIriWithoutDecodingIt()
+    {
+        RDFResource percentEncodedResource = new RDFResource("http://ex/a%3E%20%22%7Bb");
+        RDFGraph graph = new RDFGraph([new RDFTriple(percentEncodedResource, new RDFResource("http://ex/p"), percentEncodedResource)]);
+        MemoryStream stream = new MemoryStream();
+        graph.ToStream(RDFModelEnums.RDFFormats.NTriples, stream);
+        string written = System.Text.Encoding.UTF8.GetString(stream.ToArray());
+        RDFGraph reloadedGraph = RDFGraph.FromStream(RDFModelEnums.RDFFormats.NTriples, new MemoryStream(stream.ToArray()));
+
+        Assert.IsTrue(written.Contains("http://ex/a%3E%20%22%7Bb", StringComparison.Ordinal));
+        Assert.AreEqual(1, reloadedGraph.TriplesCount);
+        RDFTriple reloadedTriple = reloadedGraph.Single();
+        Assert.AreEqual("http://ex/a%3E%20%22%7Bb", reloadedTriple.Subject.ToString());
+        Assert.AreEqual(percentEncodedResource.PatternMemberID, reloadedTriple.Subject.PatternMemberID);
+        Assert.AreEqual("http://ex/a%3E%20%22%7Bb", reloadedTriple.Object.ToString());
+        Assert.AreEqual(percentEncodedResource.PatternMemberID, reloadedTriple.Object.PatternMemberID);
+    }
+
+    [TestMethod]
+    public void ShouldKeepIriAsWrittenOnDeserializingTripleHavingPercentEncodedSubject()
+    {
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine("<http://example.org/a%20b> <http://example/p> \"x\" .");
+        RDFGraph graph = RDFNTriples.Deserialize(new MemoryStream(stream.ToArray()), null);
+
+        Assert.AreEqual(1, graph.TriplesCount);
+        Assert.AreEqual("http://example.org/a%20b", graph.Single().Subject.ToString());
+    }
+
+    [TestMethod]
+    [DataRow("<http://example/a>b> <http://example/p> <http://example/o> .")]
+    [DataRow("<http://ex/a> b> <http://ex/p> <http://ex/o> .")]
+    [DataRow("<http://ex/a\\u003Eb> <http://ex/p> <http://ex/o> .")]
+    [DataRow("<http://ex/a\\u0020b> <http://ex/p> <http://ex/o> .")]
+    [DataRow("<http://ex/a\\u0022b> <http://ex/p> <http://ex/o> .")]
+    [DataRow("<http://ex/a b> <http://ex/p> <http://ex/o> .")]
+    [DataRow("<http://ex/s> <http://ex/p\\u003Eq> <http://ex/o> .")]
+    [DataRow("<http://ex/s> <http://ex/p> <http://ex/o\\u003Eq> .")]
+    public void ShouldThrowExceptionOnDeserializingBecauseIriLeavingItsDelimiters(string ntriples)
+    {
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine(ntriples);
+
+        Assert.ThrowsExactly<RDFModelException>(() => RDFNTriples.Deserialize(new MemoryStream(stream.ToArray()), null));
+    }
+
+    [TestMethod]
+    public void ShouldNotKeepDatatypeIriLeavingItsDelimitersOnDeserializing()
+    {
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine("<http://ex/s> <http://ex/p> \"x\"^^<http://ex/d\\u003Eq> .");
+        RDFGraph graph = RDFNTriples.Deserialize(new MemoryStream(stream.ToArray()), null);
+
+        Assert.AreEqual(1, graph.TriplesCount);
+        Assert.IsFalse(((RDFTypedLiteral)graph.Single().Object).Datatype.ToString().Contains('>'));
+    }
+
+    [TestMethod]
+    [DataRow("quote\" inside")]
+    [DataRow("back\\slash")]
+    [DataRow("a\\\"b")]
+    [DataRow("line\nbreak\r\nand\rreturn")]
+    [DataRow("x\" . <http://ex/i> <http://ex/j> <http://ex/k> . <http://ex/s> <http://ex/p> \"y")]
+    public void ShouldRoundTripLiteralsHavingQuotesBackslashesAndLineBreaks(string value)
+    {
+        RDFLiteral[] literals = [new RDFPlainLiteral(value), new RDFPlainLiteral(value, "en"), new RDFTypedLiteral(value, RDFModelEnums.RDFDatatypes.XSD_STRING)];
+        foreach (RDFLiteral literal in literals)
+        {
+            RDFGraph graph = new RDFGraph([new RDFTriple(new RDFResource("http://ex/s"), new RDFResource("http://ex/p"), literal)]);
+            MemoryStream stream = new MemoryStream();
+            graph.ToStream(RDFModelEnums.RDFFormats.NTriples, stream);
+            RDFGraph reloadedGraph = RDFGraph.FromStream(RDFModelEnums.RDFFormats.NTriples, new MemoryStream(stream.ToArray()));
+
+            Assert.AreEqual(1, reloadedGraph.TriplesCount);
+            Assert.IsTrue(reloadedGraph.ContainsTriple(new RDFTriple(new RDFResource("http://ex/s"), new RDFResource("http://ex/p"), literal)));
+            Assert.AreEqual(value, ((RDFLiteral)reloadedGraph.Single().Object).Value);
+        }
     }
     #endregion
 }
