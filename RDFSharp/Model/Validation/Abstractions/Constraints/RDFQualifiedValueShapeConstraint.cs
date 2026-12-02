@@ -15,6 +15,7 @@
 */
 
 using System.Collections.Generic;
+using System.Linq;
 using RDFSharp.Query;
 
 namespace RDFSharp.Model
@@ -39,6 +40,11 @@ namespace RDFSharp.Model
         /// Indicates the maximum required occurrences for a given RDF term
         /// </summary>
         public int? QualifiedValueMaxCount { get; internal set; }
+
+        /// <summary>
+        /// Indicates that the counted values must not conform to the qualified value shapes of the sibling property shapes
+        /// </summary>
+        public bool QualifiedValueShapesDisjoint { get; internal set; }
         #endregion
 
         #region Ctors
@@ -54,6 +60,14 @@ namespace RDFSharp.Model
             if (qualifiedValueMaxCount.HasValue)
                 QualifiedValueMaxCount = qualifiedValueMaxCount < 0 ? 0 : qualifiedValueMaxCount;
         }
+
+        /// <summary>
+        /// Builds a qualified value shape constraint with the given property shape identifier, min/max counters and disjointness flag
+        /// </summary>
+        /// <exception cref="RDFModelException"></exception>
+        public RDFQualifiedValueShapeConstraint(RDFResource qualifiedValueShapeUri, int? qualifiedValueMinCount, int? qualifiedValueMaxCount, bool qualifiedValueShapesDisjoint)
+            : this(qualifiedValueShapeUri, qualifiedValueMinCount, qualifiedValueMaxCount)
+            => QualifiedValueShapesDisjoint = qualifiedValueShapesDisjoint;
         #endregion
 
         #region Methods
@@ -85,11 +99,29 @@ namespace RDFSharp.Model
             #region Evaluation
             if (QualifiedValueMinCount.HasValue || QualifiedValueMaxCount.HasValue)
             {
+                //The siblings are the qualified value shapes of the property shapes that share a parent shape with this one (SHACL 4.7.3)
+                List<RDFShape> siblingShapes = new List<RDFShape>();
+                if (QualifiedValueShapesDisjoint)
+                    siblingShapes = shapesGraph.Where(parentShape => parentShape.Constraints.OfType<RDFPropertyConstraint>()
+                                                                                .Any(propertyConstraint => propertyConstraint.PropertyShapeUri.PatternMemberID == shape.PatternMemberID))
+                                               .SelectMany(parentShape => parentShape.Constraints.OfType<RDFPropertyConstraint>())
+                                               .Select(propertyConstraint => shapesGraph.SelectShape(propertyConstraint.PropertyShapeUri.ToString()))
+                                               .Where(propertyShape => propertyShape != null)
+                                               .SelectMany(propertyShape => propertyShape.Constraints.OfType<RDFQualifiedValueShapeConstraint>())
+                                               .Where(qualifiedConstraint => qualifiedConstraint.QualifiedValueShapeUri.PatternMemberID != QualifiedValueShapeUri.PatternMemberID)
+                                               .Select(qualifiedConstraint => shapesGraph.SelectShape(qualifiedConstraint.QualifiedValueShapeUri.ToString()))
+                                               .Where(siblingShape => siblingShape != null)
+                                               .Distinct()
+                                               .ToList();
+
                 int conformingValues = 0;
                 foreach (RDFPatternMember valueNode in valueNodes)
                 {
-                    RDFValidationReport qualifiedValueShapeReport = RDFValidationEngine.ValidateShape(shapesGraph, dataGraph, qualifiedValueShape, new List<RDFPatternMember>(1) { valueNode });
-                    if (qualifiedValueShapeReport.Conforms)
+                    List<RDFPatternMember> singleValueNode = new List<RDFPatternMember>(1) { valueNode };
+
+                    //A value node is counted when it conforms to the qualified value shape and to none of the siblings
+                    if (RDFValidationEngine.ValidateShape(shapesGraph, dataGraph, qualifiedValueShape, singleValueNode).Conforms
+                          && !siblingShapes.Any(siblingShape => RDFValidationEngine.ValidateShape(shapesGraph, dataGraph, siblingShape, singleValueNode).Conforms))
                         conformingValues++;
                 }
 
@@ -134,6 +166,10 @@ namespace RDFSharp.Model
                 //sh:qualifiedMaxCount
                 if (QualifiedValueMaxCount.HasValue)
                     result.AddTriple(new RDFTriple(shape, RDFVocabulary.SHACL.QUALIFIED_MAX_COUNT, new RDFTypedLiteral(QualifiedValueMaxCount.ToString(), RDFModelEnums.RDFDatatypes.XSD_INTEGER)));
+
+                //sh:qualifiedValueShapesDisjoint
+                if (QualifiedValueShapesDisjoint)
+                    result.AddTriple(new RDFTriple(shape, RDFVocabulary.SHACL.QUALIFIED_VALUE_SHAPES_DISJOINT, new RDFTypedLiteral("true", RDFModelEnums.RDFDatatypes.XSD_BOOLEAN)));
             }
             return result;
         }

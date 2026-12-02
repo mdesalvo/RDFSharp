@@ -178,9 +178,7 @@ namespace RDFSharp.Model
             {
                 RDFShapesGraph result = new RDFShapesGraph(new RDFResource(graph.Context.ToString()));
 
-                DetectTypedNodeShapes(graph, result);
-                DetectTypedPropertyShapes(graph, result);
-                DetectInlinePropertyShapes(graph, result);
+                DetectShapes(graph, result);
 
                 return result;
             }
@@ -188,69 +186,121 @@ namespace RDFSharp.Model
         }
 
         /// <summary>
-        /// Detects the typed instances of shacl:NodeShape and populates the shapes graph with their definition
+        /// Detects the shapes encoded in the given RDF graph according to SHACL section 2.1 and populates the shapes graph with their definition
         /// </summary>
-        private static void DetectTypedNodeShapes(RDFGraph graph, RDFShapesGraph shapesGraph)
+        private static void DetectShapes(RDFGraph graph, RDFShapesGraph shapesGraph)
         {
-            foreach (RDFTriple declaredNodeShape in graph.SelectTriples(p:RDFVocabulary.RDF.TYPE, o:RDFVocabulary.SHACL.NODE_SHAPE))
+            //Parameters other than sh:property whose values are shapes (SHACL 2.1 rule 4)
+            RDFResource[] shapeValuedParameters = { RDFVocabulary.SHACL.NODE, RDFVocabulary.SHACL.NOT, RDFVocabulary.SHACL.QUALIFIED_VALUE_SHAPE };
+
+            //Parameters whose values are rdf:Lists of shapes (SHACL 2.1 rule 5)
+            RDFResource[] shapeListParameters = { RDFVocabulary.SHACL.AND, RDFVocabulary.SHACL.OR, RDFVocabulary.SHACL.XONE };
+
+            //Target predicates (SHACL 2.1 rule 2): the subject of a target is a shape
+            RDFResource[] targetPredicates =
             {
-                RDFNodeShape nodeShape = new RDFNodeShape((RDFResource)declaredNodeShape.Subject);
+                RDFVocabulary.SHACL.TARGET_CLASS, RDFVocabulary.SHACL.TARGET_NODE, RDFVocabulary.SHACL.TARGET_SUBJECTS_OF,
+                RDFVocabulary.SHACL.TARGET_OBJECTS_OF, RDFVocabulary.SHACL.TARGET
+            };
 
-                DetectShapeTargets(graph, nodeShape);
-                DetectShapeAttributes(graph, nodeShape);
-                DetectShapeConstraints(graph, nodeShape);
-
-                shapesGraph.AddShape(nodeShape);
-            }
-        }
-
-        /// <summary>
-        /// Detects the typed instances of shacl:PropertyShape and populates the shapes graph with their definition
-        /// </summary>
-        private static void DetectTypedPropertyShapes(RDFGraph graph, RDFShapesGraph shapesGraph)
-        {
-            foreach (RDFTriple declaredPropertyShape in graph.SelectTriples(p: RDFVocabulary.RDF.TYPE, o: RDFVocabulary.SHACL.PROPERTY_SHAPE))
+            //Constraint parameters that DetectShapeConstraints is able to read (SHACL 2.1 rule 3): their subject is a shape
+            RDFResource[] constraintParameters =
             {
-                RDFTriple declaredPropertyShapePath = graph.SelectTriples(s: (RDFResource)declaredPropertyShape.Subject, p: RDFVocabulary.SHACL.PATH).FirstOrDefault();
-                if (declaredPropertyShapePath?.Object is RDFResource declaredPropertyShapePathObject)
-                {
-                    RDFPropertyShape propertyShape = new RDFPropertyShape((RDFResource)declaredPropertyShape.Subject, DetectShapePath(graph, declaredPropertyShapePathObject));
+                RDFVocabulary.SHACL.AND, RDFVocabulary.SHACL.CLASS, RDFVocabulary.SHACL.CLOSED, RDFVocabulary.SHACL.DATATYPE,
+                RDFVocabulary.SHACL.DISJOINT, RDFVocabulary.SHACL.EQUALS, RDFVocabulary.SHACL.HAS_VALUE, RDFVocabulary.SHACL.IN,
+                RDFVocabulary.SHACL.LANGUAGE_IN, RDFVocabulary.SHACL.LESS_THAN, RDFVocabulary.SHACL.LESS_THAN_OR_EQUALS,
+                RDFVocabulary.SHACL.MAX_COUNT, RDFVocabulary.SHACL.MAX_EXCLUSIVE, RDFVocabulary.SHACL.MAX_INCLUSIVE,
+                RDFVocabulary.SHACL.MAX_LENGTH, RDFVocabulary.SHACL.MIN_COUNT, RDFVocabulary.SHACL.MIN_EXCLUSIVE,
+                RDFVocabulary.SHACL.MIN_INCLUSIVE, RDFVocabulary.SHACL.MIN_LENGTH, RDFVocabulary.SHACL.NODE,
+                RDFVocabulary.SHACL.NODE_KIND, RDFVocabulary.SHACL.NOT, RDFVocabulary.SHACL.OR, RDFVocabulary.SHACL.PATTERN,
+                RDFVocabulary.SHACL.PROPERTY, RDFVocabulary.SHACL.QUALIFIED_VALUE_SHAPE, RDFVocabulary.SHACL.UNIQUE_LANG,
+                RDFVocabulary.SHACL.XONE, RDFVocabulary.SHACL.SPARQL
+            };
 
-                    DetectShapeTargets(graph, propertyShape);
-                    DetectShapeAttributes(graph, propertyShape);
+            //Values of sh:property are shapes (SHACL 2.1 rule 4) that must declare a sh:path to be well-formed
+            List<RDFResource> propertyShapeValues = graph.SelectTriples(p: RDFVocabulary.SHACL.PROPERTY)
+                                                         .Select(triple => triple.Object)
+                                                         .OfType<RDFResource>()
+                                                         .ToList();
+
+            //Remembering which nodes are values of sh:property allows skipping those lacking a sh:path
+            HashSet<long> propertyShapeValueIDs = new HashSet<long>(propertyShapeValues.Select(value => value.PatternMemberID));
+
+            //Every node that SHACL 2.1 recognizes as a shape (rules 1 to 5): a node is a shape if any rule holds for it
+            List<RDFResource> discoveredNodes = graph.SelectTriples(p: RDFVocabulary.RDF.TYPE, o: RDFVocabulary.SHACL.NODE_SHAPE)
+                                                     .Select(triple => triple.Subject)
+                                                     .OfType<RDFResource>()
+                                                     .Concat(graph.SelectTriples(p: RDFVocabulary.RDF.TYPE, o: RDFVocabulary.SHACL.PROPERTY_SHAPE)
+                                                                  .Select(triple => triple.Subject)
+                                                                  .OfType<RDFResource>())
+                                                     .Concat(propertyShapeValues)
+                                                     .Concat(shapeValuedParameters.SelectMany(parameter => graph.SelectTriples(p: parameter))
+                                                                                  .Select(triple => triple.Object)
+                                                                                  .OfType<RDFResource>())
+                                                     .Concat(shapeListParameters.SelectMany(parameter => graph.SelectTriples(p: parameter))
+                                                                                .Select(triple => triple.Object)
+                                                                                .OfType<RDFResource>()
+                                                                                .SelectMany(listHead => RDFModelUtilities.DeserializeCollectionFromGraph(graph, listHead, RDFModelEnums.RDFTripleFlavors.SPO)
+                                                                                                                         .Items.OfType<RDFResource>()))
+                                                     .Concat(targetPredicates.Concat(constraintParameters)
+                                                                             .SelectMany(predicate => graph.SelectTriples(p: predicate))
+                                                                             .Select(triple => triple.Subject)
+                                                                             .OfType<RDFResource>())
+                                                     .ToList();
+
+            //SHACL instances of rdfs:Class: when they are also shapes they target their own instances (SHACL 2.1.3.3)
+            HashSet<long> classNodeIDs = new HashSet<long>(graph.GetInstancesOfClass(RDFVocabulary.RDFS.CLASS).Select(classNode => classNode.PatternMemberID));
+
+            //A node reached through more than one rule must yield a single shape
+            HashSet<long> processedNodeIDs = new HashSet<long>();
+
+            foreach (RDFResource discoveredNode in discoveredNodes)
+            {
+                //Skip the nodes that an earlier rule has already turned into a shape
+                if (!processedNodeIDs.Add(discoveredNode.PatternMemberID))
+                    continue;
+
+                //The sh:path of the node decides whether it is a property shape (SHACL 2.3.1: exactly one sh:path)
+                RDFTriple discoveredNodePath = graph.SelectTriples(s: discoveredNode, p: RDFVocabulary.SHACL.PATH).FirstOrDefault();
+
+                RDFShape shape;
+                //An explicit sh:NodeShape type wins over a sh:path, as the shape is then a node shape by declaration
+                if (graph.ContainsTriple(new RDFTriple(discoveredNode, RDFVocabulary.RDF.TYPE, RDFVocabulary.SHACL.NODE_SHAPE)))
+                    shape = new RDFNodeShape(discoveredNode);
+                //A node with a sh:path is a property shape even when it is not typed (SHACL 2.1 rules 2 to 5)
+                else if (discoveredNodePath?.Object is RDFResource discoveredNodePathObject)
+                    shape = new RDFPropertyShape(discoveredNode, DetectShapePath(graph, discoveredNodePathObject));
+                //A property shape (declared or referenced by sh:property) without sh:path is ill-formed: it cannot select value nodes
+                else if (graph.ContainsTriple(new RDFTriple(discoveredNode, RDFVocabulary.RDF.TYPE, RDFVocabulary.SHACL.PROPERTY_SHAPE))
+                          || propertyShapeValueIDs.Contains(discoveredNode.PatternMemberID))
+                    continue;
+                //Any other node reached by SHACL 2.1 rules 2 to 5 is a shape without a sh:path: a node shape
+                else
+                    shape = new RDFNodeShape(discoveredNode);
+
+                //Targets select the focus nodes of the shape (sh:targetClass, sh:targetNode, ...)
+                DetectShapeTargets(graph, shape);
+
+                //A shape that is also a class targets its own instances unless sh:targetClass already says so
+                if (classNodeIDs.Contains(discoveredNode.PatternMemberID)
+                      && (graph.ContainsTriple(new RDFTriple(discoveredNode, RDFVocabulary.RDF.TYPE, RDFVocabulary.SHACL.NODE_SHAPE))
+                            || graph.ContainsTriple(new RDFTriple(discoveredNode, RDFVocabulary.RDF.TYPE, RDFVocabulary.SHACL.PROPERTY_SHAPE)))
+                      && !shape.Targets.Any(target => target is RDFTargetClass && target.TargetValue.PatternMemberID == discoveredNode.PatternMemberID))
+                    shape.AddTarget(new RDFTargetClass(discoveredNode));
+
+                //Attributes (severity, deactivation, messages) shape how the validation results are reported
+                DetectShapeAttributes(graph, shape);
+
+                //Non validating attributes (descriptions, names, order, group) exist only on property shapes
+                if (shape is RDFPropertyShape propertyShape)
                     DetectShapeNonValidatingAttributes(graph, propertyShape);
-                    DetectShapeConstraints(graph, propertyShape);
 
-                    shapesGraph.AddShape(propertyShape);
-                }
+                //Constraints are the conditions that the value nodes of the shape must satisfy
+                DetectShapeConstraints(graph, shape);
+
+                //The fully defined shape becomes part of the shapes graph
+                shapesGraph.AddShape(shape);
             }
-        }
-
-        /// <summary>
-        /// Detects the inline instances of shacl:PropertyShape and populates the shapes graph with their definition
-        /// </summary>
-        private static void DetectInlinePropertyShapes(RDFGraph graph, RDFShapesGraph shapesGraph)
-        {
-            foreach (RDFTriple inlinePropertyShape in graph.SelectTriples(p: RDFVocabulary.SHACL.PROPERTY))
-                //Inline property shapes are blank objects of "sh:property" constraints:
-                //we won't find their explicit shape definition within the shapes graph
-                if (inlinePropertyShape.Object is RDFResource inlinePropertyShapeResource
-                     && inlinePropertyShapeResource.IsBlank
-                     && shapesGraph.SelectShape(inlinePropertyShapeResource.ToString()) == null)
-                {
-                    RDFTriple inlinePropertyShapePath = graph.SelectTriples(s: inlinePropertyShapeResource, p: RDFVocabulary.SHACL.PATH).FirstOrDefault();
-                    if (inlinePropertyShapePath?.Object is RDFResource inlinePropertyShapePathObject)
-                    {
-                        RDFPropertyShape propertyShape = new RDFPropertyShape(inlinePropertyShapeResource, DetectShapePath(graph, inlinePropertyShapePathObject));
-
-                        DetectShapeTargets(graph, propertyShape);
-                        DetectShapeAttributes(graph, propertyShape);
-                        DetectShapeNonValidatingAttributes(graph, propertyShape);
-                        DetectShapeConstraints(graph, propertyShape);
-
-                        shapesGraph.AddShape(propertyShape);
-                    }
-                }
         }
 
         /// <summary>
@@ -541,15 +591,18 @@ namespace RDFSharp.Model
             }
 
             //sh:pattern (accepted occurrences: 1)
+            //RDF 1.1: a simple literal is an xsd:string literal, so the usual Turtle "^ok$" is a pattern as much as "^ok$"^^xsd:string
             RDFTriple shapePatternConstraint = shapeDefinition.SelectTriples(p: RDFVocabulary.SHACL.PATTERN).FirstOrDefault();
-            if (shapePatternConstraint?.Object is RDFTypedLiteral shapePatternConstraintLiteral
-                  && shapePatternConstraintLiteral.Datatype.ToString().Equals(RDFVocabulary.XSD.STRING.ToString()))
+            if (shapePatternConstraint?.Object is RDFLiteral shapePatternConstraintLiteral
+                  && (shapePatternConstraintLiteral is RDFPlainLiteral shapePatternPlainLiteral ? !shapePatternPlainLiteral.HasLanguage()
+                                                                                               : ((RDFTypedLiteral)shapePatternConstraintLiteral).Datatype.TargetDatatype == RDFModelEnums.RDFDatatypes.XSD_STRING))
             {
-                //sh:flags (accepted occurrences: 1)
+                //sh:flags (accepted occurrences: 1), a simple literal or an xsd:string literal as sh:pattern
                 RegexOptions regexOptions = RegexOptions.None;
                 RDFTriple shapeFlagsConstraint = shapeDefinition.SelectTriples(p: RDFVocabulary.SHACL.FLAGS).FirstOrDefault();
-                if (shapeFlagsConstraint?.Object is RDFTypedLiteral shapeFlagsConstraintLiteral
-                      && shapeFlagsConstraintLiteral.Datatype.ToString().Equals(RDFVocabulary.XSD.STRING.ToString()))
+                if (shapeFlagsConstraint?.Object is RDFLiteral shapeFlagsConstraintLiteral
+                      && (shapeFlagsConstraintLiteral is RDFPlainLiteral shapeFlagsPlainLiteral ? !shapeFlagsPlainLiteral.HasLanguage()
+                                                                                             : ((RDFTypedLiteral)shapeFlagsConstraintLiteral).Datatype.TargetDatatype == RDFModelEnums.RDFDatatypes.XSD_STRING))
                 {
                     if (shapeFlagsConstraintLiteral.Value.Contains('i'))
                         regexOptions |= RegexOptions.IgnoreCase;
@@ -586,7 +639,14 @@ namespace RDFSharp.Model
                       && shapeQualifiedMaxCountConstraintLiteral.Datatype.ToString().Equals(RDFVocabulary.XSD.INTEGER.ToString()))
                     qualifiedMaxCountValue = int.Parse(shapeQualifiedMaxCountConstraintLiteral.Value);
 
-                shape.AddConstraint(new RDFQualifiedValueShapeConstraint(qualifiedValueShapeUri, qualifiedMinCountValue, qualifiedMaxCountValue));
+                //sh:qualifiedValueShapesDisjoint (accepted occurrences: 1)
+                bool qualifiedValueShapesDisjointValue = false;
+                RDFTriple shapeQualifiedValueShapesDisjointConstraint = shapeDefinition.SelectTriples(p: RDFVocabulary.SHACL.QUALIFIED_VALUE_SHAPES_DISJOINT).FirstOrDefault();
+                if (shapeQualifiedValueShapesDisjointConstraint?.Object is RDFTypedLiteral shapeQualifiedValueShapesDisjointConstraintLiteral
+                      && shapeQualifiedValueShapesDisjointConstraintLiteral.HasBooleanDatatype())
+                    qualifiedValueShapesDisjointValue = bool.Parse(shapeQualifiedValueShapesDisjointConstraintLiteral.Value);
+
+                shape.AddConstraint(new RDFQualifiedValueShapeConstraint(qualifiedValueShapeUri, qualifiedMinCountValue, qualifiedMaxCountValue, qualifiedValueShapesDisjointValue));
             }
 
             //sh:uniqueLang (accepted occurrences: 1)
@@ -609,15 +669,12 @@ namespace RDFSharp.Model
             foreach (RDFTriple shapeSparqlConstraint in shapeDefinition.SelectTriples(p: RDFVocabulary.SHACL.SPARQL)
                                                                        .Where(t => t.TripleFlavor == RDFModelEnums.RDFTripleFlavors.SPO))
             {
-                //The sh:sparql object must be typed as sh:SPARQLConstraint and must carry an sh:select query
+                //The sh:sparql object needs no sh:SPARQLConstraint type (SHACL 5.2): it only has to carry an sh:select query
                 RDFGraph sparqlConstraintDefinition = graph[s: (RDFResource)shapeSparqlConstraint.Object];
-                if (sparqlConstraintDefinition.ContainsTriple(new RDFTriple((RDFResource)shapeSparqlConstraint.Object, RDFVocabulary.RDF.TYPE, RDFVocabulary.SHACL.SPARQL_CONSTRAINT)))
-                {
-                    RDFTriple sparqlConstraintSelect = sparqlConstraintDefinition.SelectTriples(p: RDFVocabulary.SHACL.SELECT)
-                                                                                 .FirstOrDefault(t => t.TripleFlavor == RDFModelEnums.RDFTripleFlavors.SPL);
-                    if (sparqlConstraintSelect != null)
-                        shape.AddConstraint(new RDFSPARQLConstraint(RDFSelectQuery.FromString(((RDFLiteral)sparqlConstraintSelect.Object).Value)));
-                }
+                RDFTriple sparqlConstraintSelect = sparqlConstraintDefinition.SelectTriples(p: RDFVocabulary.SHACL.SELECT)
+                                                                             .FirstOrDefault(t => t.TripleFlavor == RDFModelEnums.RDFTripleFlavors.SPL);
+                if (sparqlConstraintSelect != null)
+                    shape.AddConstraint(new RDFSPARQLConstraint(RDFSelectQuery.FromString(((RDFLiteral)sparqlConstraintSelect.Object).Value)));
             }
         }
         

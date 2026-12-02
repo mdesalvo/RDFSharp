@@ -17,7 +17,9 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RDFSharp.Model;
 using System;
+using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace RDFSharp.Test.Model;
@@ -669,6 +671,67 @@ public class RDFPatternConstraintTest
         Assert.IsTrue(validationReport.Results[0].ResultPath.AsSinglePredicate().Equals(RDFVocabulary.FOAF.KNOWS));
         Assert.IsTrue(validationReport.Results[0].SourceConstraintComponent.Equals(RDFVocabulary.SHACL.PATTERN_CONSTRAINT_COMPONENT));
         Assert.IsTrue(validationReport.Results[0].SourceShape.Equals(new RDFResource("ex:PropertyShape")));
+    }
+
+    [TestMethod]
+    public void ShouldValidateAgainstPatternFromTurtleSimpleLiteralAndFail()
+    {
+        //The simple literal "^ok$" of the Turtle shape is an xsd:string pattern that the value "bad" violates
+        string shapesTurtle = @"@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix ex: <http://example.com/> .
+ex:S a sh:NodeShape ;
+    sh:targetNode ex:n ;
+    sh:property [ a sh:PropertyShape ; sh:path ex:value ; sh:pattern ""^ok$"" ] .";
+        RDFGraph shapesTurtleGraph = RDFGraph.FromStream(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(Encoding.UTF8.GetBytes(shapesTurtle)));
+        RDFShapesGraph shapesGraph = RDFShapesGraph.FromRDFGraph(shapesTurtleGraph);
+
+        //The data graph holds the value the pattern is checked against
+        RDFGraph dataGraph = new RDFGraph();
+        dataGraph.AddTriple(new RDFTriple(new RDFResource("http://example.com/n"), new RDFResource("http://example.com/value"), new RDFPlainLiteral("bad")));
+        RDFValidationReport validationReport = shapesGraph.Validate(dataGraph);
+
+        Assert.IsFalse(validationReport.Conforms);
+        Assert.AreEqual(1, validationReport.ResultsCount);
+    }
+
+    [TestMethod]
+    public void ShouldValidateAgainstPatternFromTurtleSimpleLiteralAndConform()
+    {
+        //The simple literal "^ok$" of the Turtle shape is an xsd:string pattern that the value "ok" satisfies
+        string shapesTurtle = @"@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix ex: <http://example.com/> .
+ex:S a sh:NodeShape ;
+    sh:targetNode ex:n ;
+    sh:property [ a sh:PropertyShape ; sh:path ex:value ; sh:pattern ""^ok$"" ] .";
+        RDFGraph shapesTurtleGraph = RDFGraph.FromStream(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(Encoding.UTF8.GetBytes(shapesTurtle)));
+        RDFShapesGraph shapesGraph = RDFShapesGraph.FromRDFGraph(shapesTurtleGraph);
+
+        //The data graph holds the value the pattern is checked against
+        RDFGraph dataGraph = new RDFGraph();
+        dataGraph.AddTriple(new RDFTriple(new RDFResource("http://example.com/n"), new RDFResource("http://example.com/value"), new RDFPlainLiteral("ok")));
+        RDFValidationReport validationReport = shapesGraph.Validate(dataGraph);
+
+        Assert.IsTrue(validationReport.Conforms);
+    }
+
+    [TestMethod]
+    public void ShouldValidateAgainstPatternWithFlagsFromTurtleSimpleLiteralsAndConform()
+    {
+        //The simple literal flags "i" make the pattern "^OK$" match the value "ok"
+        string shapesTurtle = @"@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix ex: <http://example.com/> .
+ex:S a sh:NodeShape ;
+    sh:targetNode ex:n ;
+    sh:property [ a sh:PropertyShape ; sh:path ex:value ; sh:pattern ""^OK$"" ; sh:flags ""i"" ] .";
+        RDFGraph shapesTurtleGraph = RDFGraph.FromStream(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(Encoding.UTF8.GetBytes(shapesTurtle)));
+        RDFShapesGraph shapesGraph = RDFShapesGraph.FromRDFGraph(shapesTurtleGraph);
+
+        //The data graph holds the value the pattern is checked against
+        RDFGraph dataGraph = new RDFGraph();
+        dataGraph.AddTriple(new RDFTriple(new RDFResource("http://example.com/n"), new RDFResource("http://example.com/value"), new RDFPlainLiteral("ok")));
+        RDFValidationReport validationReport = shapesGraph.Validate(dataGraph);
+
+        Assert.IsTrue(validationReport.Conforms);
     }
     #endregion
 }

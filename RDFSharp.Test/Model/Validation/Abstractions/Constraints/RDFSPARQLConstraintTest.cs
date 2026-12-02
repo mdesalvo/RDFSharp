@@ -206,5 +206,94 @@ public class RDFSPARQLConstraintTest
         Assert.IsTrue(validationReport.Results.Any(r => r.FocusNode.Equals(new RDFResource("ex:Alice")) && r.ResultValue.Equals(new RDFTypedLiteral("14", RDFModelEnums.RDFDatatypes.XSD_INTEGER))));
         Assert.IsTrue(validationReport.Results.Any(r => r.FocusNode.Equals(new RDFResource("ex:Carol")) && r.ResultValue.Equals(new RDFTypedLiteral("11", RDFModelEnums.RDFDatatypes.XSD_INTEGER))));
     }
+
+    [TestMethod]
+    public void ShouldPreBindThisInFilterOnlySPARQLConstraint()
+    {
+        //"?this" appears only in the FILTER: the pre-binding must reach it for the focus node to be matched
+        RDFGraph dataGraph = new RDFGraph();
+        dataGraph.AddTriple(new RDFTriple(new RDFResource("http://example.com/n"), RDFVocabulary.RDF.TYPE, new RDFResource("http://example.com/Item")));
+
+        RDFSPARQLConstraint sparqlConstraint = new RDFSPARQLConstraint(RDFSelectQuery.FromString(
+            "SELECT $this WHERE { FILTER ($this = <http://example.com/n>) }"));
+        RDFValidationReport validationReport = ValidateWithNodeTargets(sparqlConstraint, dataGraph, "http://example.com/n");
+
+        Assert.AreEqual(1, validationReport.ResultsCount);
+        Assert.IsTrue(validationReport.Results[0].FocusNode.Equals(new RDFResource("http://example.com/n")));
+    }
+
+    [TestMethod]
+    public void ShouldPreBindThisPerFocusNodeInFilterOnlySPARQLConstraint()
+    {
+        //Only the focus node equal to the FILTER constant violates: the other focus node must not leak a result
+        RDFGraph dataGraph = new RDFGraph();
+        dataGraph.AddTriple(new RDFTriple(new RDFResource("http://example.com/n"), RDFVocabulary.RDF.TYPE, new RDFResource("http://example.com/Item")));
+        dataGraph.AddTriple(new RDFTriple(new RDFResource("http://example.com/m"), RDFVocabulary.RDF.TYPE, new RDFResource("http://example.com/Item")));
+
+        RDFSPARQLConstraint sparqlConstraint = new RDFSPARQLConstraint(RDFSelectQuery.FromString(
+            "SELECT $this WHERE { FILTER ($this = <http://example.com/n>) }"));
+        RDFValidationReport validationReport = ValidateWithNodeTargets(sparqlConstraint, dataGraph, "http://example.com/n", "http://example.com/m");
+
+        Assert.AreEqual(1, validationReport.ResultsCount);
+        Assert.IsTrue(validationReport.Results[0].FocusNode.Equals(new RDFResource("http://example.com/n")));
+    }
+
+    [TestMethod]
+    public void ShouldPreBindThisInsideFilterNotExistsOfSPARQLConstraint()
+    {
+        //Only the focus node without a label violates: "?this" must be visible inside the NOT EXISTS body
+        RDFGraph dataGraph = new RDFGraph();
+        dataGraph.AddTriple(new RDFTriple(new RDFResource("http://example.com/n"), new RDFResource("http://example.com/label"), new RDFPlainLiteral("x")));
+        dataGraph.AddTriple(new RDFTriple(new RDFResource("http://example.com/m"), RDFVocabulary.RDF.TYPE, new RDFResource("http://example.com/Item")));
+
+        RDFSPARQLConstraint sparqlConstraint = new RDFSPARQLConstraint(RDFSelectQuery.FromString(
+            "SELECT $this WHERE { FILTER NOT EXISTS { $this <http://example.com/label> ?l } }"));
+        RDFValidationReport validationReport = ValidateWithNodeTargets(sparqlConstraint, dataGraph, "http://example.com/n", "http://example.com/m");
+
+        Assert.AreEqual(1, validationReport.ResultsCount);
+        Assert.IsTrue(validationReport.Results[0].FocusNode.Equals(new RDFResource("http://example.com/m")));
+    }
+
+    [TestMethod]
+    public void ShouldKeepPatternBoundThisWorkingInSPARQLConstraint()
+    {
+        //Regression guard: "?this" used by a triple pattern keeps matching every focus node
+        RDFGraph dataGraph = new RDFGraph();
+        dataGraph.AddTriple(new RDFTriple(new RDFResource("http://example.com/n"), RDFVocabulary.RDF.TYPE, new RDFResource("http://example.com/Item")));
+        dataGraph.AddTriple(new RDFTriple(new RDFResource("http://example.com/m"), RDFVocabulary.RDF.TYPE, new RDFResource("http://example.com/Item")));
+
+        RDFSPARQLConstraint sparqlConstraint = new RDFSPARQLConstraint(RDFSelectQuery.FromString(
+            "SELECT $this WHERE { $this a <http://example.com/Item> }"));
+        RDFValidationReport validationReport = ValidateWithNodeTargets(sparqlConstraint, dataGraph, "http://example.com/n", "http://example.com/m");
+
+        Assert.AreEqual(2, validationReport.ResultsCount);
+    }
+
+    [TestMethod]
+    public void ShouldNotMutateSelectQueryOfSPARQLConstraintDuringValidation()
+    {
+        RDFGraph dataGraph = new RDFGraph();
+        dataGraph.AddTriple(new RDFTriple(new RDFResource("http://example.com/n"), RDFVocabulary.RDF.TYPE, new RDFResource("http://example.com/Item")));
+
+        RDFSPARQLConstraint sparqlConstraint = new RDFSPARQLConstraint(RDFSelectQuery.FromString(
+            "SELECT $this WHERE { $this a <http://example.com/Item> }"));
+        string selectQueryBeforeValidation = sparqlConstraint.SelectQuery.ToString();
+        ValidateWithNodeTargets(sparqlConstraint, dataGraph, "http://example.com/n");
+
+        Assert.AreEqual(selectQueryBeforeValidation, sparqlConstraint.SelectQuery.ToString());
+    }
+    #endregion
+
+    #region Utilities
+    private static RDFValidationReport ValidateWithNodeTargets(RDFSPARQLConstraint sparqlConstraint, RDFGraph dataGraph, params string[] targetNodes)
+    {
+        RDFShapesGraph shapesGraph = new RDFShapesGraph(new RDFResource("ex:ShapesGraph"));
+        RDFNodeShape nodeShape = new RDFNodeShape(new RDFResource("ex:NodeShape"));
+        foreach (string targetNode in targetNodes)
+            nodeShape.AddTarget(new RDFTargetNode(new RDFResource(targetNode)));
+        nodeShape.AddConstraint(sparqlConstraint);
+        shapesGraph.AddShape(nodeShape);
+        return shapesGraph.Validate(dataGraph);
+    }
     #endregion
 }

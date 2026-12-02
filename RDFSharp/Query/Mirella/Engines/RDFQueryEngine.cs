@@ -47,6 +47,11 @@ namespace RDFSharp.Query
         internal Dictionary<long, RDFTable> QueryMemberResultTables { get; set; }
 
         /// <summary>
+        /// The solution pre-bound into every group graph pattern of the evaluated query (SHACL-SPARQL pre-binding of $this)
+        /// </summary>
+        internal RDFValues PreBoundValues { get; set; }
+
+        /// <summary>
         /// Attribute denoting an optional pattern/patternGroup/query
         /// </summary>
         internal const string IsOptional = nameof(IsOptional);
@@ -168,8 +173,12 @@ namespace RDFSharp.Query
             //Evaluate the active members of the query (none at all is the empty group)
             EvaluateQueryMembers(query.GetEvaluableQueryMembers().ToList(), datasource);
 
-            //Combine intermediate results into final table: without members this is the empty solution of the empty group
-            RDFTable queryResultTable = RDFTableEngine.CombineTables(QueryMemberResultTables.Values.ToList());
+            //Combine intermediate results into final table: without members this is the empty solution of the empty group.
+            //A pre-bound solution (SHACL-SPARQL $this) is joined here too: the WHERE-scoped filters below must see it
+            //even when the query has no pattern groups to carry it
+            RDFTable queryResultTable = RDFTableEngine.CombineTables(PreBoundValues == null
+                ? QueryMemberResultTables.Values.ToList()
+                : QueryMemberResultTables.Values.Append(PreBoundValues.GetRDFTable()).ToList());
 
             //EXISTS expressions living in WHERE-clause-scoped filters need their inner group graph pattern evaluated
             //(into PatternResults) before being applied, exactly as EvaluatePatternGroup does for pattern-group ones.
@@ -227,7 +236,7 @@ namespace RDFSharp.Query
                         {
                             //In-memory subquery (graph/store/federation): evaluate straight to RDFTable on a
                             //dedicated engine, skipping the RDFTable -> DataTable -> RDFTable round-trip
-                            subQueryTable = new RDFQueryEngine().EvaluateSelectQueryToTable(subQuery, datasource);
+                            subQueryTable = new RDFQueryEngine { PreBoundValues = PreBoundValues }.EvaluateSelectQueryToTable(subQuery, datasource);
                             subQueryTable.IsOptional = subQuery.IsOptional || subQueryTable.IsOptional;
                         }
 
@@ -280,6 +289,11 @@ namespace RDFSharp.Query
 
             //Before starting effective evaluation, initialize the list of result tables for this patternGroup
             PatternGroupMemberResultTables[patternGroup.QueryMemberID] = new List<RDFTable>(evaluablePGMembers.Count);
+
+            //A pre-bound solution (SHACL-SPARQL $this) enters every group as its first table: joining it before the
+            //BINDs and FILTERs makes the variable behave as if replaced by its value throughout the group
+            if (PreBoundValues != null)
+                PatternGroupMemberResultTables[patternGroup.QueryMemberID].Add(PreBoundValues.GetRDFTable());
 
             //EXISTS is now a value-expression that can appear inside the group's FILTERs and BINDs: pre-evaluate the
             //inner group graph pattern of every nested EXISTS (into its PatternResults) BEFORE the members are
@@ -1454,7 +1468,7 @@ namespace RDFSharp.Query
                 case RDFPatternGroup patternGroupLeaf:
                 {
                     //Evaluate the pattern group on a dedicated engine to isolate its intermediate tables
-                    RDFQueryEngine leafEngine = new RDFQueryEngine();
+                    RDFQueryEngine leafEngine = new RDFQueryEngine { PreBoundValues = PreBoundValues };
                     leafEngine.EvaluatePatternGroup(patternGroupLeaf, datasource);
                     leafEngine.FinalizePatternGroup(patternGroupLeaf);
                     leafEngine.ApplyFilters(patternGroupLeaf);
@@ -1473,7 +1487,7 @@ namespace RDFSharp.Query
                         RDFSelectQueryResult subQueryResult = subQueryLeaf.ApplyToDataSource(datasource);
                         return RDFTable.FromDataTable(subQueryResult.SelectResults);
                     }
-                    return new RDFQueryEngine().EvaluateSelectQueryToTable(subQueryLeaf, datasource);
+                    return new RDFQueryEngine { PreBoundValues = PreBoundValues }.EvaluateSelectQueryToTable(subQueryLeaf, datasource);
                 }
 
                 case RDFBinaryQueryMember operatorSubtree:

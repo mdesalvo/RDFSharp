@@ -17,7 +17,9 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RDFSharp.Model;
 using System;
+using System.IO;
 using System.Linq;
+using System.Text;
 
 namespace RDFSharp.Test.Model;
 
@@ -74,6 +76,63 @@ public class RDFQualifiedValueShapeConstraintTest
         Assert.IsTrue(graph.Index.Hashes.Any(t => t.Value.SubjectID.Equals(new RDFResource("ex:NodeShape").PatternMemberID)
                                                     && t.Value.PredicateID.Equals(RDFVocabulary.SHACL.QUALIFIED_MAX_COUNT.PatternMemberID)
                                                     && t.Value.ObjectID.Equals(new RDFTypedLiteral("2", RDFModelEnums.RDFDatatypes.XSD_INTEGER).PatternMemberID)));
+    }
+
+    [TestMethod]
+    public void ShouldCreateQualifiedValueShapeConstraintWithDisjointFlag()
+    {
+        RDFQualifiedValueShapeConstraint qvsConstraint = new RDFQualifiedValueShapeConstraint(new RDFResource("ex:QVShape"), 1, 2, true);
+
+        Assert.IsTrue(qvsConstraint.QualifiedValueShapesDisjoint);
+        Assert.AreEqual(1, qvsConstraint.QualifiedValueMinCount);
+        Assert.AreEqual(2, qvsConstraint.QualifiedValueMaxCount);
+        Assert.IsFalse(new RDFQualifiedValueShapeConstraint(new RDFResource("ex:QVShape"), 1, 2).QualifiedValueShapesDisjoint);
+    }
+
+    [TestMethod]
+    public void ShouldExportQualifiedValueShapeConstraintWithDisjointFlag()
+    {
+        RDFNodeShape nodeShape = new RDFNodeShape(new RDFResource("ex:NodeShape"));
+        RDFGraph disjointGraph = new RDFQualifiedValueShapeConstraint(new RDFResource("ex:QVShape"), 1, 2, true).ToRDFGraph(nodeShape);
+        RDFGraph plainGraph = new RDFQualifiedValueShapeConstraint(new RDFResource("ex:QVShape"), 1, 2, false).ToRDFGraph(nodeShape);
+
+        Assert.AreEqual(4, disjointGraph.TriplesCount);
+        Assert.IsTrue(disjointGraph.Index.Hashes.Any(t => t.Value.SubjectID.Equals(nodeShape.PatternMemberID)
+                                                            && t.Value.PredicateID.Equals(RDFVocabulary.SHACL.QUALIFIED_VALUE_SHAPES_DISJOINT.PatternMemberID)
+                                                            && t.Value.ObjectID.Equals(new RDFTypedLiteral("true", RDFModelEnums.RDFDatatypes.XSD_BOOLEAN).PatternMemberID)));
+        Assert.AreEqual(3, plainGraph.TriplesCount);
+    }
+
+    [TestMethod]
+    public void ShouldNotConformDisjointQualifiedValueShapesWhenValueMatchesSiblingShape()
+    {
+        //The thumb is also a Finger: it is not counted for the thumbs (it matches the Finger sibling) nor for the fingers (it matches the Thumb sibling)
+        RDFValidationReport validationReport = ValidateTurtle(HandShapesTurtle(true),
+            "ex:hand ex:digit ex:thumb , ex:finger . ex:thumb a ex:Thumb . ex:finger a ex:Finger . ex:Thumb rdfs:subClassOf ex:Finger .");
+
+        Assert.IsFalse(validationReport.Conforms);
+        Assert.AreEqual(2, validationReport.ResultsCount);
+    }
+
+    [TestMethod]
+    public void ShouldConformNonDisjointQualifiedValueShapesWhenValueMatchesSiblingShape()
+    {
+        //Control: without sh:qualifiedValueShapesDisjoint the thumb is counted by both shapes
+        RDFValidationReport validationReport = ValidateTurtle(HandShapesTurtle(false),
+            "ex:hand ex:digit ex:thumb , ex:finger . ex:thumb a ex:Thumb . ex:finger a ex:Finger . ex:Thumb rdfs:subClassOf ex:Finger .");
+
+        Assert.IsTrue(validationReport.Conforms);
+        Assert.AreEqual(0, validationReport.ResultsCount);
+    }
+
+    [TestMethod]
+    public void ShouldConformDisjointQualifiedValueShapesWhenValuesMatchOneShapeOnly()
+    {
+        RDFValidationReport validationReport = ValidateTurtle(HandShapesTurtle(true),
+            "ex:hand ex:digit ex:thumb , ex:f1 , ex:f2 . ex:thumb a ex:Thumb . ex:f1 a ex:Finger . ex:f2 a ex:Finger .");
+
+        Assert.IsTrue(validationReport.Conforms);
+        Assert.AreEqual(0, validationReport.ResultsCount);
     }
 
     //NS-CONFORMS:TRUE
@@ -753,6 +812,24 @@ public class RDFQualifiedValueShapeConstraintTest
         Assert.IsTrue(validationReport.Results[0].ResultPath.AsSinglePredicate().Equals(new RDFResource("ex:parent")));
         Assert.IsTrue(validationReport.Results[0].SourceConstraintComponent.Equals(RDFVocabulary.SHACL.QUALIFIED_MIN_COUNT_CONSTRAINT_COMPONENT));
         Assert.IsTrue(validationReport.Results[0].SourceShape.Equals(new RDFResource("ex:PropShape")));
+    }
+    #endregion
+
+    #region Utilities
+    private static string HandShapesTurtle(bool disjoint)
+    {
+        string disjointTriple = disjoint ? " ; sh:qualifiedValueShapesDisjoint true" : "";
+        return "ex:HandShape a sh:NodeShape ; sh:targetNode ex:hand ; sh:property ex:thumbs , ex:fingers . "
+               + $"ex:thumbs a sh:PropertyShape ; sh:path ex:digit ; sh:qualifiedMinCount 1 ; sh:qualifiedValueShape [ sh:class ex:Thumb ]{disjointTriple} . "
+               + $"ex:fingers a sh:PropertyShape ; sh:path ex:digit ; sh:qualifiedMinCount 2 ; sh:qualifiedValueShape [ sh:class ex:Finger ]{disjointTriple} .";
+    }
+
+    private static RDFValidationReport ValidateTurtle(string shapesTurtle, string dataTurtle)
+    {
+        const string prefixes = "@prefix sh: <http://www.w3.org/ns/shacl#> . @prefix ex: <http://example.com/> . @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> . ";
+        RDFGraph shapesDefinition = RDFGraph.FromStream(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(Encoding.UTF8.GetBytes(prefixes + shapesTurtle)));
+        RDFGraph dataGraph = RDFGraph.FromStream(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(Encoding.UTF8.GetBytes(prefixes + dataTurtle)));
+        return RDFShapesGraph.FromRDFGraph(shapesDefinition).Validate(dataGraph);
     }
     #endregion
 }

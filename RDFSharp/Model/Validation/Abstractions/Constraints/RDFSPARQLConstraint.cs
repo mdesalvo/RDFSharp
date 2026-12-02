@@ -56,18 +56,18 @@ namespace RDFSharp.Model
             //SHACL-SPARQL constraints validate per focus node (the value nodes are irrelevant here)
             if (focusNode is RDFResource focusNodeResource)
             {
-                //Pre-bind "?this" to the current focus node by injecting a trailing "VALUES ?this { <focus> }":
-                //this scopes the SELECT solutions to the focus node being validated (reset for each focus node)
-                SelectQuery.SetValues(new RDFValues().AddColumn(new RDFVariable("?this"), new List<RDFPatternMember> { focusNodeResource }));
-
                 //In case no shape messages have been provided, this constraint emits a default one (for usability)
                 List<RDFLiteral> shapeMessages = new List<RDFLiteral>(shape.Messages);
                 if (shapeMessages.Count == 0)
                     shapeMessages.Add(new RDFPlainLiteral("Focus node did not satisfy the given SHACL-SPARQL constraint"));
 
                 #region Evaluation
-                //Each returned solution describes a violation of the focus node
-                DataTable constraintResults = SelectQuery.ApplyToGraph(dataGraph).SelectResults;
+                //Each returned solution describes a violation of the focus node: pre-binding "?this" through the engine
+                //makes it visible to FILTERs and EXISTS without touching the shared query
+                DataTable constraintResults = new RDFQueryEngine
+                {
+                    PreBoundValues = new RDFValues().AddColumn(new RDFVariable("?this"), new List<RDFPatternMember> { focusNodeResource })
+                }.EvaluateSelectQuery(SelectQuery, dataGraph).SelectResults;
                 foreach (DataRow constraintResult in constraintResults.Rows)
                 {
                     //sh:value (optional): the value which caused the violation
@@ -96,9 +96,6 @@ namespace RDFSharp.Model
                                                              shape.Severity));
                 }
                 #endregion
-
-                //Release the per-focus-node pre-binding, so the carried query is left pristine for reuse/serialization
-                SelectQuery.QueryValues = null;
             }
 
             return report;
