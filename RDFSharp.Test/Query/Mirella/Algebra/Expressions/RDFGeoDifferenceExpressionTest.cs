@@ -301,7 +301,7 @@ public class RDFGeoDifferenceExpressionTest
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
         Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(new RDFTypedLiteral("LINESTRING (9.18854 45, 9.18854 54)", RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT)));
+        Assert.IsTrue(expressionResult.Equals(new RDFTypedLiteral("LINESTRING (9.18854 49, 9.18854 54)", RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT)));
     }
 
     [TestMethod]

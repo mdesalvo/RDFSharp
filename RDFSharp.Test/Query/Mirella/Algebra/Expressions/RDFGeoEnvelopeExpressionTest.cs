@@ -92,7 +92,7 @@ public class RDFGeoEnvelopeExpressionTest
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
         Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(new RDFTypedLiteral("POLYGON ((10.39965817 45.2226772, 10.39002572 45.29217802, 10.65424624 45.30159609, 10.66361721 45.23207186, 10.39965817 45.2226772))", RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT)));
+        Assert.IsTrue(expressionResult.Equals(new RDFTypedLiteral("POLYGON ((10.39965817 45.2226772, 10.39960773 45.29537024, 10.66130663 45.29516196, 10.66102373 45.22246924, 10.39965817 45.2226772))", RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT)));
     }
 
     [TestMethod]

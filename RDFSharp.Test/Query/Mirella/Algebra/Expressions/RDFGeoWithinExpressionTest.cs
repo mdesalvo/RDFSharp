@@ -16,6 +16,7 @@
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NetTopologySuite.Geometries;
+using ProjNet.CoordinateSystems.Transformations;
 using RDFSharp.Model;
 using RDFSharp.Query;
 using System.Collections.Generic;
@@ -418,25 +419,65 @@ public class RDFGeoConverterTest
 {
     #region Tests
     [TestMethod]
-    public void ShouldGetLAZGeometryFromWGS84()
+    public void ShouldProjectGeometryToDynamicLAEACenteredOnIt()
     {
         Geometry milanWGS84 = new Point(9.188540, 45.464664);
-        Geometry milanLAZ = RDFGeoConverter.GetLambertAzimuthalGeometryFromWGS84(milanWGS84);
+        (MathTransform forward, _) = RDFGeoConverter.CreateDynamicLAEATransforms(9.188540, 45.464664);
+        Geometry milanLAEA = RDFGeoConverter.ApplyTransform(milanWGS84, forward);
 
-        Assert.IsNotNull(milanLAZ);
-        Assert.IsTrue(string.Equals(milanLAZ.ToText(), "POINT (-899167.1609069 4413535.43188373)", System.StringComparison.Ordinal));
-        Assert.AreEqual(42106, milanLAZ.SRID);
+        Assert.IsNotNull(milanLAEA);
+        Assert.AreEqual(0d, milanLAEA.Coordinate.X, 1e-6);
+        Assert.AreEqual(0d, milanLAEA.Coordinate.Y, 1e-6);
     }
 
     [TestMethod]
-    public void ShouldGetWGS84GeometryFromLAZ()
+    public void ShouldProjectGeometryBackToWGS84FromDynamicLAEA()
     {
-        Geometry milanLAZ = RDFGeoConverter.GetLambertAzimuthalGeometryFromWGS84(new Point(9.188540, 45.464664));
-        Geometry milanWGS84 = RDFGeoConverter.GetWGS84GeometryFromLambertAzimuthal(milanLAZ);
+        Geometry romeWGS84 = new Point(12.496365, 41.902782);
+        (MathTransform forward, MathTransform inverse) = RDFGeoConverter.CreateDynamicLAEATransforms(9.188540, 45.464664);
+        Geometry romeLAEA = RDFGeoConverter.ApplyTransform(romeWGS84, forward);
+        Geometry romeRoundTrip = RDFGeoConverter.ApplyTransform(romeLAEA, inverse);
 
-        Assert.IsNotNull(milanWGS84);
-        Assert.IsTrue(string.Equals(milanWGS84.ToText(), "POINT (9.18854 45.464664)", System.StringComparison.Ordinal));
-        Assert.AreEqual(4326, milanWGS84.SRID);
+        Assert.AreNotEqual(romeWGS84.Coordinate.X, romeLAEA.Coordinate.X);
+        Assert.AreEqual(12.496365, romeRoundTrip.Coordinate.X, 1e-6);
+        Assert.AreEqual(41.902782, romeRoundTrip.Coordinate.Y, 1e-6);
+        Assert.AreEqual(12.496365, romeWGS84.Coordinate.X, 0d);
+    }
+
+    [TestMethod]
+    public void ShouldGetDynamicLAEACenterOfSingleGeometryAsItsCentroid()
+    {
+        (double centerLon, double centerLat) = RDFGeoConverter.GetDynamicLAEACenter(new Point(9.188540, 45.464664));
+
+        Assert.AreEqual(9.188540, centerLon, 1e-9);
+        Assert.AreEqual(45.464664, centerLat, 1e-9);
+    }
+
+    [TestMethod]
+    public void ShouldGetDynamicLAEACenterOfTwoGeometriesAsGreatCircleMidpoint()
+    {
+        (double centerLon, double centerLat) = RDFGeoConverter.GetDynamicLAEACenter(new Point(0, 0), new Point(90, 0));
+
+        Assert.AreEqual(45d, centerLon, 1e-9);
+        Assert.AreEqual(0d, centerLat, 1e-9);
+    }
+
+    [TestMethod]
+    public void ShouldGetDynamicLAEACenterAcrossAntimeridian()
+    {
+        (double centerLon, double centerLat) = RDFGeoConverter.GetDynamicLAEACenter(new Point(179.9, 0), new Point(-179.9, 0));
+
+        Assert.AreEqual(180d, System.Math.Abs(centerLon), 1e-9);
+        Assert.AreEqual(0d, centerLat, 1e-9);
+    }
+
+    [TestMethod]
+    public void ShouldGetDynamicLAEACenterOfAntipodalGeometriesAsFirstCentroid()
+    {
+        (double centerLon, double centerLat) = RDFGeoConverter.GetDynamicLAEACenter(new Point(10, 20), new Point(-170, -20));
+
+        Assert.AreEqual(10d, centerLon, 1e-9);
+        Assert.AreEqual(20d, centerLat, 1e-9);
     }
     #endregion
 }

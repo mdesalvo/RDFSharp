@@ -123,11 +123,11 @@ RDFSelectQueryResult result = await distances.ApplyToGraphAsync(sales);
 | ?NAME | ?KM |
 |---|---|
 | `Enoteca del Campo` | `2^^http://www.w3.org/2001/XMLSchema#double` |
-| `Bottega Arno` | `45^^http://www.w3.org/2001/XMLSchema#double` |
-| `Cantinetta della Torre` | `87^^http://www.w3.org/2001/XMLSchema#double` |
-| `Vineria Due Torri` | `122^^http://www.w3.org/2001/XMLSchema#double` |
-| `Enoteca Sette Colli` | `178^^http://www.w3.org/2001/XMLSchema#double` |
-| `Enoteca dei Navigli` | `278^^http://www.w3.org/2001/XMLSchema#double` |
+| `Bottega Arno` | `48^^http://www.w3.org/2001/XMLSchema#double` |
+| `Cantinetta della Torre` | `86^^http://www.w3.org/2001/XMLSchema#double` |
+| `Vineria Due Torri` | `128^^http://www.w3.org/2001/XMLSchema#double` |
+| `Enoteca Sette Colli` | `186^^http://www.w3.org/2001/XMLSchema#double` |
+| `Enoteca dei Navigli` | `291^^http://www.w3.org/2001/XMLSchema#double` |
 
 </div>
 

@@ -15,6 +15,7 @@
 */
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using NetTopologySuite.Geometries;
 using NetTopologySuite.IO;
@@ -120,11 +121,8 @@ namespace RDFSharp.Query
                     if (this is RDFGeoIsEmptyExpression)
                         return leftGeometry.IsEmpty ? RDFTypedLiteral.True : RDFTypedLiteral.False;
 
-                    //Project left geometry from WGS84 to Lambert Azimuthal
-                    Geometry leftGeometryLAZ = RDFGeoConverter.GetLambertAzimuthalGeometryFromWGS84(leftGeometry);
-
                     //Determine if requested GEO function needs right geometry
-                    Geometry rightGeometryLAZ = null;
+                    Geometry rightGeometry = null;
                     if (HasRightArgument)
                     {
                         //If so, it must be a well-formed GEO literal (WKT/GML)
@@ -132,12 +130,9 @@ namespace RDFSharp.Query
                              && rightArgumentTypedLiteral.HasGeographicDatatype())
                         {
                             //Parse WGS84 WKT/GML right geometry
-                            Geometry rightGeometry = rightArgumentTypedLiteral.Datatype.ToString().Equals(RDFVocabulary.GEOSPARQL.WKT_LITERAL.ToString()) ?
+                            rightGeometry = rightArgumentTypedLiteral.Datatype.ToString().Equals(RDFVocabulary.GEOSPARQL.WKT_LITERAL.ToString()) ?
                                 WKTReader.Read(rightArgumentTypedLiteral.Value) : GMLReader.Read(rightArgumentTypedLiteral.Value);
                             rightGeometry.SRID = 4326;
-
-                            //Project right geometry from WGS84 to Lambert Azimuthal
-                            rightGeometryLAZ = RDFGeoConverter.GetLambertAzimuthalGeometryFromWGS84(rightGeometry);
                         }
 
                         //Otherwise, return null to signal binding error
@@ -147,13 +142,19 @@ namespace RDFSharp.Query
                         }
                     }
 
+                    //Project both geometries with a single Lambert Azimuthal centered on them, so that metric results stay accurate wherever they lie
+                    (double centerLongitude, double centerLatitude) = RDFGeoConverter.GetDynamicLAEACenter(leftGeometry, rightGeometry);
+                    (MathTransform forwardTransform, MathTransform inverseTransform) = RDFGeoConverter.CreateDynamicLAEATransforms(centerLongitude, centerLatitude);
+                    Geometry leftGeometryLAZ = RDFGeoConverter.ApplyTransform(leftGeometry, forwardTransform);
+                    Geometry rightGeometryLAZ = rightGeometry == null ? null : RDFGeoConverter.ApplyTransform(rightGeometry, forwardTransform);
+
                     //Execute GEO functions on LAZ geometries
                     switch (this)
                     {
                         case RDFGeoBoundaryExpression _:
                         {
                             Geometry boundaryGeometryLAZ = leftGeometryLAZ.Boundary;
-                            Geometry boundaryGeometryWGS84 = RDFGeoConverter.GetWGS84GeometryFromLambertAzimuthal(boundaryGeometryLAZ);
+                            Geometry boundaryGeometryWGS84 = RDFGeoConverter.ApplyTransform(boundaryGeometryLAZ, inverseTransform);
                             string wktBoundaryGeometryWGS84 = WKTWriter.Write(boundaryGeometryWGS84).Replace("LINEARRING", "LINESTRING");
                             expressionResult = new RDFTypedLiteral(wktBoundaryGeometryWGS84, RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT);
                             break;
@@ -170,7 +171,7 @@ namespace RDFSharp.Query
                                     return null;
                             }
                             Geometry bufferGeometryLAZ = leftGeometryLAZ.Buffer(bufferMeters);
-                            Geometry bufferGeometryWGS84 = RDFGeoConverter.GetWGS84GeometryFromLambertAzimuthal(bufferGeometryLAZ);
+                            Geometry bufferGeometryWGS84 = RDFGeoConverter.ApplyTransform(bufferGeometryLAZ, inverseTransform);
                             expressionResult = new RDFTypedLiteral(WKTWriter.Write(bufferGeometryWGS84), RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT);
                             break;
                         }
@@ -180,7 +181,7 @@ namespace RDFSharp.Query
                         case RDFGeoConvexHullExpression _:
                         {
                             Geometry convexHullGeometryLAZ = leftGeometryLAZ.ConvexHull();
-                            Geometry convexHullGeometryWGS84 = RDFGeoConverter.GetWGS84GeometryFromLambertAzimuthal(convexHullGeometryLAZ);
+                            Geometry convexHullGeometryWGS84 = RDFGeoConverter.ApplyTransform(convexHullGeometryLAZ, inverseTransform);
                             expressionResult = new RDFTypedLiteral(WKTWriter.Write(convexHullGeometryWGS84), RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT);
                             break;
                         }
@@ -190,7 +191,7 @@ namespace RDFSharp.Query
                         case RDFGeoDifferenceExpression _:
                         {
                             Geometry differenceGeometryLAZ = leftGeometryLAZ.Difference(rightGeometryLAZ);
-                            Geometry differenceGeometryWGS84 = RDFGeoConverter.GetWGS84GeometryFromLambertAzimuthal(differenceGeometryLAZ);
+                            Geometry differenceGeometryWGS84 = RDFGeoConverter.ApplyTransform(differenceGeometryLAZ, inverseTransform);
                             expressionResult = new RDFTypedLiteral(WKTWriter.Write(differenceGeometryWGS84), RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT);
                             break;
                         }
@@ -241,7 +242,7 @@ namespace RDFSharp.Query
                         case RDFGeoEnvelopeExpression _:
                         {
                             Geometry envelopeGeometryLAZ = leftGeometryLAZ.Envelope;
-                            Geometry envelopeGeometryWGS84 = RDFGeoConverter.GetWGS84GeometryFromLambertAzimuthal(envelopeGeometryLAZ);
+                            Geometry envelopeGeometryWGS84 = RDFGeoConverter.ApplyTransform(envelopeGeometryLAZ, inverseTransform);
                             expressionResult = new RDFTypedLiteral(WKTWriter.Write(envelopeGeometryWGS84), RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT);
                             break;
                         }
@@ -254,7 +255,7 @@ namespace RDFSharp.Query
                         case RDFGeoIntersectionExpression _:
                         {
                             Geometry intersectionGeometryLAZ = leftGeometryLAZ.Intersection(rightGeometryLAZ);
-                            Geometry intersectionGeometryWGS84 = RDFGeoConverter.GetWGS84GeometryFromLambertAzimuthal(intersectionGeometryLAZ);
+                            Geometry intersectionGeometryWGS84 = RDFGeoConverter.ApplyTransform(intersectionGeometryLAZ, inverseTransform);
                             expressionResult = new RDFTypedLiteral(WKTWriter.Write(intersectionGeometryWGS84), RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT);
                             break;
                         }
@@ -306,7 +307,7 @@ namespace RDFSharp.Query
                         case RDFGeoSymDifferenceExpression _:
                         {
                             Geometry symDifferenceGeometryLAZ = leftGeometryLAZ.SymmetricDifference(rightGeometryLAZ);
-                            Geometry symDifferenceGeometryWGS84 = RDFGeoConverter.GetWGS84GeometryFromLambertAzimuthal(symDifferenceGeometryLAZ);
+                            Geometry symDifferenceGeometryWGS84 = RDFGeoConverter.ApplyTransform(symDifferenceGeometryLAZ, inverseTransform);
                             expressionResult = new RDFTypedLiteral(WKTWriter.Write(symDifferenceGeometryWGS84), RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT);
                             break;
                         }
@@ -316,7 +317,7 @@ namespace RDFSharp.Query
                         case RDFGeoUnionExpression _:
                         {
                             Geometry unionGeometryLAZ = leftGeometryLAZ.Union(rightGeometryLAZ);
-                            Geometry unionGeometryWGS84 = RDFGeoConverter.GetWGS84GeometryFromLambertAzimuthal(unionGeometryLAZ);
+                            Geometry unionGeometryWGS84 = RDFGeoConverter.ApplyTransform(unionGeometryLAZ, inverseTransform);
                             expressionResult = new RDFTypedLiteral(WKTWriter.Write(unionGeometryWGS84), RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT);
                             break;
                         }
@@ -341,63 +342,73 @@ namespace RDFSharp.Query
     internal static class RDFGeoConverter
     {
         #region Properties
-        /// <summary>
-        /// Projected system used when coordinates of geometries span across multiple UTM zones
-        /// </summary>
-        internal static readonly CoordinateSystem LambertAzimutalWGS84 = new CoordinateSystemFactory().CreateFromWkt(
-@"PROJCS[""WGS84 / Lambert Azim Mozambique"",
-    GEOGCS[""WGS 84"",
-        DATUM[""WGS_1984"",
-            SPHEROID[""WGS_1984"",6378137.0,298.257223563]],
-        PRIMEM[""Greenwich"",0.0],
-        UNIT[""degree"",0.017453292519943295],
-        AXIS[""Longitude"",EAST],
-        AXIS[""Latitude"",NORTH]],
-    PROJECTION[""Lambert_Azimuthal_Equal_Area""],
-    PARAMETER[""latitude_of_center"",5.0],
-    PARAMETER[""longitude_of_center"",20.0],
-    PARAMETER[""false_easting"",0.0],
-    PARAMETER[""false_northing"",0.0],
-    UNIT[""m"",1.0],
-    AXIS[""x"",EAST],
-    AXIS[""y"",NORTH],
-    AUTHORITY[""EPSG"",""42106""]]");
+        private static readonly CoordinateSystemFactory LAEASystemFactory = new CoordinateSystemFactory();
+        private static readonly CoordinateTransformationFactory LAEATransformationFactory = new CoordinateTransformationFactory();
         #endregion
 
         #region Methods
         /// <summary>
-        /// Projects the given WGS84 geometry to an equivalent Lambert Azimuthal geometry
+        /// Creates the forward (WGS84 to LAEA) and inverse (LAEA to WGS84) transforms of a Lambert Azimuthal Equal-Area projection centered on the given point
         /// </summary>
-        internal static Geometry GetLambertAzimuthalGeometryFromWGS84(Geometry wgs84Geometry)
+        internal static (MathTransform forward, MathTransform inverse) CreateDynamicLAEATransforms(double centerLon, double centerLat)
         {
-            ICoordinateTransformation coordinateTransformation = new CoordinateTransformationFactory().CreateFromCoordinateSystems(
-                GeographicCoordinateSystem.WGS84, LambertAzimutalWGS84);
-            Geometry lazGeometry = TransformGeometry(wgs84Geometry, coordinateTransformation.MathTransform);
-            lazGeometry.SRID = Convert.ToInt32(coordinateTransformation.TargetCS.AuthorityCode);
-            return lazGeometry;
+            List<ProjectionParameter> projectionParameters = new List<ProjectionParameter>
+            {
+                new ProjectionParameter("latitude_of_center", centerLat),
+                new ProjectionParameter("longitude_of_center", centerLon),
+                new ProjectionParameter("false_easting", 0),
+                new ProjectionParameter("false_northing", 0)
+            };
+            IProjection projection = LAEASystemFactory.CreateProjection("DynLAEA", "Lambert_Azimuthal_Equal_Area", projectionParameters);
+            ProjectedCoordinateSystem projectedCoordinateSystem = LAEASystemFactory.CreateProjectedCoordinateSystem(
+                "DynLAEA", GeographicCoordinateSystem.WGS84, projection, LinearUnit.Metre,
+                new AxisInfo("E", AxisOrientationEnum.East), new AxisInfo("N", AxisOrientationEnum.North));
+            MathTransform forward = LAEATransformationFactory.CreateFromCoordinateSystems(GeographicCoordinateSystem.WGS84, projectedCoordinateSystem).MathTransform;
+            MathTransform inverse = LAEATransformationFactory.CreateFromCoordinateSystems(projectedCoordinateSystem, GeographicCoordinateSystem.WGS84).MathTransform;
+            return (forward, inverse);
         }
 
         /// <summary>
-        /// Projects the given Lambert Azimuthal geometry to an equivalent WGS84 geometry
+        /// Applies the given transform to a copy of the geometry
         /// </summary>
-        internal static Geometry GetWGS84GeometryFromLambertAzimuthal(Geometry projectedGeometry)
+        internal static Geometry ApplyTransform(Geometry geometry, MathTransform transform)
         {
-            ICoordinateTransformation coordinateTransformation = new CoordinateTransformationFactory().CreateFromCoordinateSystems(
-                LambertAzimutalWGS84, GeographicCoordinateSystem.WGS84);
-            Geometry wgs84Geometry = TransformGeometry(projectedGeometry, coordinateTransformation.MathTransform);
-            wgs84Geometry.SRID = Convert.ToInt32(coordinateTransformation.TargetCS.AuthorityCode);
-            return wgs84Geometry;
+            Geometry transformedGeometry = geometry.Copy();
+            transformedGeometry.Apply(new MathTransformFilter(transform));
+            transformedGeometry.GeometryChanged();
+            return transformedGeometry;
+        }
+
+        /// <summary>
+        /// Gets the center of the LAEA projection for one WGS84 geometry (its centroid) or for two (the great-circle midpoint of their centroids)
+        /// </summary>
+        internal static (double centerLon, double centerLat) GetDynamicLAEACenter(Geometry wgs84Geometry, Geometry otherWgs84Geometry = null)
+        {
+            Point centroid = wgs84Geometry.Centroid;
+            if (otherWgs84Geometry == null)
+                return (centroid.X, centroid.Y);
+
+            //A center halfway keeps distance(A,B) equal to distance(B,A) and halves the angular distance of both geometries from it
+            //(the LAEA radial scale error grows as cos(c/2) with the angular distance c). Summing 3D unit vectors makes the midpoint right across the antimeridian too
+            Point otherCentroid = otherWgs84Geometry.Centroid;
+            double lonRadians = centroid.X * Math.PI / 180d;
+            double latRadians = centroid.Y * Math.PI / 180d;
+            double otherLonRadians = otherCentroid.X * Math.PI / 180d;
+            double otherLatRadians = otherCentroid.Y * Math.PI / 180d;
+            double sumX = Math.Cos(latRadians) * Math.Cos(lonRadians) + Math.Cos(otherLatRadians) * Math.Cos(otherLonRadians);
+            double sumY = Math.Cos(latRadians) * Math.Sin(lonRadians) + Math.Cos(otherLatRadians) * Math.Sin(otherLonRadians);
+            double sumZ = Math.Sin(latRadians) + Math.Sin(otherLatRadians);
+            double horizontalLength = Math.Sqrt(sumX * sumX + sumY * sumY);
+
+            //Antipodal centroids have no unique midpoint: any center is equally far from both
+            if (Math.Sqrt(horizontalLength * horizontalLength + sumZ * sumZ) < 1e-9)
+                return (centroid.X, centroid.Y);
+
+            return (Math.Atan2(sumY, sumX) * 180d / Math.PI, Math.Atan2(sumZ, horizontalLength) * 180d / Math.PI);
         }
         #endregion
 
         #region Utilities
-        private static Geometry TransformGeometry(Geometry geometry, MathTransform mathTransform)
-        {
-            geometry = geometry.Copy();
-            geometry.Apply(new MathTransformFilter(mathTransform));
-            return geometry;
-        }
-
         private sealed class MathTransformFilter : ICoordinateSequenceFilter
         {
             private readonly MathTransform _mathTransform;
