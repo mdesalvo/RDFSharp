@@ -9,10 +9,6 @@ https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-triples/manifest.ttl#nt-syntax-b
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-triples/manifest.ttl#nt-syntax-bad-esc-02 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-triples/manifest.ttl#nt-syntax-bad-esc-03 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-triples/manifest.ttl#nt-syntax-bad-string-05 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-triples/manifest.ttl#nt-syntax-bad-uri-02 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-triples/manifest.ttl#nt-syntax-bad-uri-03 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-triples/manifest.ttl#nt-syntax-bad-uri-04 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-triples/manifest.ttl#nt-syntax-bad-uri-05 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-triples/manifest.ttl#nt-syntax-bad-uri-09 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#comment_following_triple N2 a comment right after a statement is refused
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nq-syntax-bnode-01 S1 blank node graph names are refused
@@ -27,10 +23,6 @@ https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nt-syntax-bad
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nt-syntax-bad-esc-02 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nt-syntax-bad-esc-03 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nt-syntax-bad-string-05 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nt-syntax-bad-uri-02 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nt-syntax-bad-uri-03 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nt-syntax-bad-uri-04 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nt-syntax-bad-uri-05 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nt-syntax-bad-uri-09 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#IRI-resolution-01 T8 relative IRI resolution (RFC 3986) fails
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#IRI-resolution-02 T8 relative IRI resolution (RFC 3986) fails
@@ -62,9 +54,6 @@ https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-numeric-escape-10 T1 Turtle/TriG accept lone surrogate escapes
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-prefix-01 T3 Turtle/TriG accept undeclared prefixes (resolved to the default namespace)
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-prefix-02 T3 Turtle/TriG accept undeclared prefixes (resolved to the default namespace)
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-uri-escape-01 T2 Turtle/TriG accept IRI escapes of forbidden characters
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-uri-escape-02 T2 Turtle/TriG accept IRI escapes of forbidden characters
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-uri-escape-03 T2 Turtle/TriG accept IRI escapes of forbidden characters
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-ns-dots T7 prefix names with dots or non-ASCII letters are refused
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#IRI-resolution-01 T8 relative IRI resolution (RFC 3986) fails
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#IRI-resolution-02 T8 relative IRI resolution (RFC 3986) fails
@@ -124,9 +113,6 @@ https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-numeric-escape-10 T1 Turtle/TriG accept lone surrogate escapes
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-prefix-01 T3 Turtle/TriG accept undeclared prefixes (resolved to the default namespace)
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-prefix-02 T3 Turtle/TriG accept undeclared prefixes (resolved to the default namespace)
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-uri-escape-01 T2 Turtle/TriG accept IRI escapes of forbidden characters
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-uri-escape-02 T2 Turtle/TriG accept IRI escapes of forbidden characters
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-uri-escape-03 T2 Turtle/TriG accept IRI escapes of forbidden characters
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-minimal-whitespace-01 T9 TriG refuses statements without whitespace between terms
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-ns-dots T7 prefix names with dots or non-ASCII letters are refused
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-turtle-bad-01 T5 TriG accepts other invalid documents
