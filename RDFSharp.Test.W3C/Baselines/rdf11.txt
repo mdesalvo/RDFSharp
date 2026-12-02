@@ -1,0 +1,3 @@
+# Known failures of the RDF 1.1 syntax suites: one per line as "<test IRI> reason", where the IRI is the published one of the manifest entry.
+# A line starting with "#" is a comment and blank lines are ignored.
+# A listed test that fails is reported as inconclusive; a listed test that passes fails the run until the line is removed; a line matching no test fails the run as stale.

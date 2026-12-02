@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <AssemblyTitle>RDFSharp.Test.W3C</AssemblyTitle>
+        <AssemblyName>RDFSharp.Test.W3C</AssemblyName>
+        <AssemblyVersion>$(Version)</AssemblyVersion>
+        <Version>4.0.3</Version>
+        <Authors>Marco De Salvo</Authors>
+        <Copyright>Marco De Salvo</Copyright>
+        <TargetFramework>net10.0</TargetFramework>
+        <IsPackable>false</IsPackable>
+        <Product>RDFSharp</Product>
+        <OutputType>Library</OutputType>
+        <Title>RDFSharp.Test.W3C</Title>
+        <Description>RDFSharp W3C conformance suites</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.*" />
+        <PackageReference Include="MSTest.TestAdapter" Version="4.*" />
+        <PackageReference Include="MSTest.TestFramework" Version="4.*" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\RDFSharp\RDFSharp.csproj" />
+    </ItemGroup>
+    <ItemGroup>
+        <None Update="Suites\**" CopyToOutputDirectory="PreserveNewest" />
+        <None Update="Baselines\**" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+</Project>

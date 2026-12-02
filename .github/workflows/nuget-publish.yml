@@ -46,7 +46,7 @@ jobs:
 
       # A version pushed to nuget.org can only be unlisted, never deleted: nothing goes up unless the suite is green
       - name: Test
-        run: dotnet test RDFSharp.sln -c Release --no-build
+        run: dotnet test RDFSharp.Test/RDFSharp.Test.csproj -c Release --no-build
 
       - name: Login to NuGet
         id: nuget

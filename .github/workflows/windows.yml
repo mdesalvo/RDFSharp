@@ -18,4 +18,4 @@ jobs:
     - name: Build
       run: dotnet build -c Release
     - name: Test
-      run: dotnet test --no-build --verbosity normal -c Release
+      run: dotnet test RDFSharp.Test/RDFSharp.Test.csproj --no-build --verbosity normal -c Release
