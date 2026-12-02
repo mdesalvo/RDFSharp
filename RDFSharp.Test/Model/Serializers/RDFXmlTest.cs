@@ -1608,5 +1608,15 @@ public class RDFXmlTest
         Assert.AreEqual(1, reloadedGraph.TriplesCount);
         Assert.AreEqual(value, ((RDFLiteral)reloadedGraph.Single().Object).Value);
     }
+
+    [TestMethod]
+    public void ShouldResolveRelativeIriAgainstAuthorityOnlyBase()
+    {
+        string rdfXml = "<?xml version=\"1.0\"?><rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\" xmlns:ex=\"http://example.org/\" xml:base=\"http://example.org\"><rdf:Description rdf:about=\"relfile\"><ex:p>x</ex:p></rdf:Description></rdf:RDF>";
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(rdfXml)), null);
+
+        Assert.AreEqual("http://example.org/relfile", graph.Single().Subject.ToString());
+        Assert.AreEqual("http://example.org", graph.Context.OriginalString);
+    }
     #endregion
 }

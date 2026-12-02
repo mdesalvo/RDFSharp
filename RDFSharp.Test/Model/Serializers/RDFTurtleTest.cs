@@ -8987,5 +8987,16 @@ public class RDFTurtleTest
             writer.WriteLine("<http://ex/s> <http://ex/p> \"x\"^^<http://ex/d\\u003Eq> .");
         Assert.ThrowsExactly<RDFModelException>(() => RDFTurtle.Deserialize(new MemoryStream(stream.ToArray()), null));
     }
+
+    [TestMethod]
+    public void ShouldKeepBlankNodeLabelHavingCharacterBeyondBasicMultilingualPlane()
+    {
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine("<http://ex/s> <http://ex/p> _:a\U00010000b .");
+        RDFGraph graph = RDFTurtle.Deserialize(new MemoryStream(stream.ToArray()), null);
+
+        Assert.AreEqual("bnode:a\U00010000b", graph.Single().Object.ToString());
+    }
     #endregion
 }
