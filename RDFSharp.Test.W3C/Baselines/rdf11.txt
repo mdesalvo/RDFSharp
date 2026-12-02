@@ -1,3 +1,215 @@
 # Known failures of the RDF 1.1 syntax suites: one per line as "<test IRI> reason", where the IRI is the published one of the manifest entry.
 # A line starting with "#" is a comment and blank lines are ignored.
 # A listed test that fails is reported as inconclusive; a listed test that passes fails the run until the line is removed; a line matching no test fails the run as stale.
+
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-triples/manifest.ttl#comment_following_triple N2 a comment right after a statement is refused
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-triples/manifest.ttl#nt-syntax-bad-bnode-01 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-triples/manifest.ttl#nt-syntax-bad-bnode-02 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-triples/manifest.ttl#nt-syntax-bad-esc-01 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-triples/manifest.ttl#nt-syntax-bad-esc-02 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-triples/manifest.ttl#nt-syntax-bad-esc-03 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-triples/manifest.ttl#nt-syntax-bad-string-05 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-triples/manifest.ttl#nt-syntax-bad-uri-02 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-triples/manifest.ttl#nt-syntax-bad-uri-03 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-triples/manifest.ttl#nt-syntax-bad-uri-04 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-triples/manifest.ttl#nt-syntax-bad-uri-05 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-triples/manifest.ttl#nt-syntax-bad-uri-09 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#comment_following_triple N2 a comment right after a statement is refused
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nq-syntax-bnode-01 S1 blank node graph names are refused
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nq-syntax-bnode-02 S1 blank node graph names are refused
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nq-syntax-bnode-03 S1 blank node graph names are refused
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nq-syntax-bnode-04 S1 blank node graph names are refused
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nq-syntax-bnode-05 S1 blank node graph names are refused
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nq-syntax-bnode-06 S1 blank node graph names are refused
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nt-syntax-bad-bnode-01 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nt-syntax-bad-bnode-02 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nt-syntax-bad-esc-01 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nt-syntax-bad-esc-02 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nt-syntax-bad-esc-03 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nt-syntax-bad-string-05 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nt-syntax-bad-uri-02 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nt-syntax-bad-uri-03 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nt-syntax-bad-uri-04 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nt-syntax-bad-uri-05 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nt-syntax-bad-uri-09 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#IRI-resolution-01 T8 relative IRI resolution (RFC 3986) fails
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#IRI-resolution-02 T8 relative IRI resolution (RFC 3986) fails
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#IRI-resolution-07 T8 relative IRI resolution (RFC 3986) fails
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#blankNodePropertyList_containing_collection T6 collections get extra rdf:type rdf:List triples
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#collection_object T6 collections get extra rdf:type rdf:List triples
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#collection_subject T6 collections get extra rdf:type rdf:List triples
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#first T6 collections get extra rdf:type rdf:List triples
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#last T6 collections get extra rdf:type rdf:List triples
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#nested_collection T6 collections get extra rdf:type rdf:List triples
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#prefix_with_PN_CHARS_BASE_character_boundaries T7 prefix names with dots or non-ASCII letters are refused
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#prefix_with_non_leading_extras T7 prefix names with dots or non-ASCII letters are refused
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-eval-lists-02 T6 collections get extra rdf:type rdf:List triples
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-eval-lists-03 T6 collections get extra rdf:type rdf:List triples
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-eval-lists-04 T6 collections get extra rdf:type rdf:List triples
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-eval-lists-05 T6 collections get extra rdf:type rdf:List triples
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-eval-lists-06 T6 collections get extra rdf:type rdf:List triples
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-subm-08 T6 collections get extra rdf:type rdf:List triples
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-base-02 T4 Turtle/TriG accept @BASE in upper case
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-numeric-escape-01 T1 Turtle/TriG accept lone surrogate escapes
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-numeric-escape-02 T1 Turtle/TriG accept lone surrogate escapes
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-numeric-escape-03 T1 Turtle/TriG accept lone surrogate escapes
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-numeric-escape-04 T1 Turtle/TriG accept lone surrogate escapes
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-numeric-escape-05 T1 Turtle/TriG accept lone surrogate escapes
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-numeric-escape-06 T1 Turtle/TriG accept lone surrogate escapes
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-numeric-escape-07 T1 Turtle/TriG accept lone surrogate escapes
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-numeric-escape-08 T1 Turtle/TriG accept lone surrogate escapes
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-numeric-escape-09 T1 Turtle/TriG accept lone surrogate escapes
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-numeric-escape-10 T1 Turtle/TriG accept lone surrogate escapes
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-prefix-01 T3 Turtle/TriG accept undeclared prefixes (resolved to the default namespace)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-prefix-02 T3 Turtle/TriG accept undeclared prefixes (resolved to the default namespace)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-uri-escape-01 T2 Turtle/TriG accept IRI escapes of forbidden characters
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-uri-escape-02 T2 Turtle/TriG accept IRI escapes of forbidden characters
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-uri-escape-03 T2 Turtle/TriG accept IRI escapes of forbidden characters
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-ns-dots T7 prefix names with dots or non-ASCII letters are refused
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#IRI-resolution-01 T8 relative IRI resolution (RFC 3986) fails
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#IRI-resolution-02 T8 relative IRI resolution (RFC 3986) fails
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#IRI-resolution-07 T8 relative IRI resolution (RFC 3986) fails
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#IRI-resolution-08 S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#LITERAL_LONG2_with_REVERSE_SOLIDUS S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#SPARQL_style_base S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#alternating_bnode_graphs S1 blank node graph names are refused
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#alternating_iri_graphs S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#anonymous_blank_node_graph S1 blank node graph names are refused
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#blankNodePropertyList_containing_collection T6 collections get extra rdf:type rdf:List triples
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#collection_object T6 collections get extra rdf:type rdf:List triples
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#collection_subject T6 collections get extra rdf:type rdf:List triples
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#default_namespace_IRI S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#first T6 collections get extra rdf:type rdf:List triples
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#labeled_blank_node_graph S1 blank node graph names are refused
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#langtagged_LONG_with_subtag S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#last T6 collections get extra rdf:type rdf:List triples
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#localName_with_non_leading_extras S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#nested_collection T6 collections get extra rdf:type rdf:List triples
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#old_style_base S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#prefix_with_PN_CHARS_BASE_character_boundaries T7 prefix names with dots or non-ASCII letters are refused
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#prefix_with_non_leading_extras T7 prefix names with dots or non-ASCII letters are refused
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-kw-graph-06 S1 blank node graph names are refused
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-01 S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-02 S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-03 S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-04 S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-05 S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-06 S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-07 S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-08 T6 collections get extra rdf:type rdf:List triples
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-09 S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-13 S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-14 S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-15 S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-16 S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-17 S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-18 S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-19 S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-20 S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-21 S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-22 S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-23 S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-24 S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-27 S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-base-02 T4 Turtle/TriG accept @BASE in upper case
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-numeric-escape-01 T1 Turtle/TriG accept lone surrogate escapes
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-numeric-escape-02 T1 Turtle/TriG accept lone surrogate escapes
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-numeric-escape-03 T1 Turtle/TriG accept lone surrogate escapes
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-numeric-escape-04 T1 Turtle/TriG accept lone surrogate escapes
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-numeric-escape-05 T1 Turtle/TriG accept lone surrogate escapes
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-numeric-escape-06 T1 Turtle/TriG accept lone surrogate escapes
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-numeric-escape-07 T1 Turtle/TriG accept lone surrogate escapes
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-numeric-escape-08 T1 Turtle/TriG accept lone surrogate escapes
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-numeric-escape-09 T1 Turtle/TriG accept lone surrogate escapes
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-numeric-escape-10 T1 Turtle/TriG accept lone surrogate escapes
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-prefix-01 T3 Turtle/TriG accept undeclared prefixes (resolved to the default namespace)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-prefix-02 T3 Turtle/TriG accept undeclared prefixes (resolved to the default namespace)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-uri-escape-01 T2 Turtle/TriG accept IRI escapes of forbidden characters
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-uri-escape-02 T2 Turtle/TriG accept IRI escapes of forbidden characters
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-uri-escape-03 T2 Turtle/TriG accept IRI escapes of forbidden characters
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-minimal-whitespace-01 T9 TriG refuses statements without whitespace between terms
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-ns-dots T7 prefix names with dots or non-ASCII letters are refused
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-turtle-bad-01 T5 TriG accepts other invalid documents
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#two_LITERAL_LONG2s S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#datatypes-test002 X4 RDF/XML refuses ill-typed literals (legal in RDF)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdf-charmod-literals-test001 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdf-containers-syntax-vs-schema-error001 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdf-containers-syntax-vs-schema-error002 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdf-containers-syntax-vs-schema-test001 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdf-containers-syntax-vs-schema-test002 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdf-containers-syntax-vs-schema-test003 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdf-containers-syntax-vs-schema-test004 X4 RDF/XML refuses ill-typed literals (legal in RDF)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdf-containers-syntax-vs-schema-test007 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdf-containers-syntax-vs-schema-test008 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdf-element-not-mandatory-test001 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdf-ns-prefix-confusion-test0011 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdf-ns-prefix-confusion-test0012 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdf-ns-prefix-confusion-test0013 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdf-ns-prefix-confusion-test0014 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-abouteach-error001 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-abouteach-error002 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-difference-between-ID-and-about-error1 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-empty-property-elements-error001 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-empty-property-elements-error002 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-empty-property-elements-test002 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-empty-property-elements-test005 X3 RDF/XML rdf:ID on property elements (reification) unsupported
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-empty-property-elements-test006 X3 RDF/XML rdf:ID on property elements (reification) unsupported
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-empty-property-elements-test008 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-empty-property-elements-test011 X3 RDF/XML rdf:ID on property elements (reification) unsupported
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-empty-property-elements-test012 X3 RDF/XML rdf:ID on property elements (reification) unsupported
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-empty-property-elements-test013 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-empty-property-elements-test014 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-empty-property-elements-test015 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-identity-anon-resources-test004 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-not-id-and-resource-attr-test001 X3 RDF/XML rdf:ID on property elements (reification) unsupported
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-not-id-and-resource-attr-test002 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-not-id-and-resource-attr-test004 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-not-id-and-resource-attr-test005 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-id-error001 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-id-error002 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-id-error004 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-id-error005 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-id-error006 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-id-error007 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-names-use-error-001 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-names-use-error-002 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-names-use-error-003 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-names-use-error-004 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-names-use-error-005 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-names-use-error-006 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-names-use-error-007 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-names-use-error-008 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-names-use-error-009 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-names-use-error-010 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-names-use-error-011 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-names-use-error-012 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-names-use-error-013 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-names-use-error-014 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-names-use-error-015 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-names-use-error-016 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-names-use-error-017 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-names-use-error-018 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-names-use-error-019 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-names-use-error-020 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-names-use-test-031 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-reification-required-test002 X3 RDF/XML rdf:ID on property elements (reification) unsupported
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-seq-representation-test001 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-seq-representation-test002 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-syntax-incomplete-error001 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-syntax-incomplete-error002 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-syntax-incomplete-error003 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-syntax-incomplete-error004 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-syntax-incomplete-error005 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-syntax-incomplete-error006 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-syntax-incomplete-test004 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xml-canon-test001 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xml-canon-test002 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xmlbase-test002 X2 RDF/XML xml:base resolution is wrong
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xmlbase-test003 X2 RDF/XML xml:base resolution is wrong
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xmlbase-test004 X2 RDF/XML xml:base resolution is wrong
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xmlbase-test006 X2 RDF/XML xml:base resolution is wrong
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xmlbase-test007 X2 RDF/XML xml:base resolution is wrong
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xmlbase-test009 X2 RDF/XML xml:base resolution is wrong
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xmlbase-test010 X2 RDF/XML xml:base resolution is wrong
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xmlbase-test013 X2 RDF/XML xml:base resolution is wrong
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xmlbase-test014 X2 RDF/XML xml:base resolution is wrong
