@@ -96,7 +96,7 @@ public class RDFGeoConvexHullExpressionTest
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
         Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(new RDFTypedLiteral("POINT (12.496365 41.90278199)", RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT)));
+        Assert.IsTrue(expressionResult.Equals(new RDFTypedLiteral("POINT (12.496365 41.902782)", RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT)));
     }
 
     [TestMethod]

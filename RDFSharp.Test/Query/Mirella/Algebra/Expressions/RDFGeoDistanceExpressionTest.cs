@@ -18,6 +18,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RDFSharp.Model;
 using RDFSharp.Query;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace RDFSharp.Test.Query;
 
@@ -183,7 +184,70 @@ public class RDFGeoDistanceExpressionTest
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
         Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(new RDFTypedLiteral("455836.97006716643", RDFModelEnums.RDFDatatypes.XSD_DOUBLE)));
+        Assert.IsTrue(expressionResult.Equals(new RDFTypedLiteral("477105.5835606832", RDFModelEnums.RDFDatatypes.XSD_DOUBLE)));
+    }
+
+    [TestMethod]
+    [DataRow("POINT (11.3308 43.3188)")] //Siena
+    [DataRow("POINT (11.2558 43.7696)")] //Florence
+    [DataRow("POINT (10.4017 43.7228)")] //Pisa
+    [DataRow("POINT (11.3426 44.4949)")] //Bologna
+    [DataRow("POINT (12.4964 41.9028)")] //Rome
+    [DataRow("POINT (9.19 45.4642)")] //Milan
+    public void ShouldApplyExpressionAndCalculateDistanceWithinHalfPercentOfGreatCircleDistance(string destinationWKT)
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?UNUSED");
+        table.AddRow(new string[1]);
+
+        RDFGeoDistanceExpression expression = new RDFGeoDistanceExpression(
+            new RDFConstantExpression(new RDFTypedLiteral("POINT (11.33 43.34)", RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT)),
+            new RDFTypedLiteral(destinationWKT, RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        double distance = double.Parse(((RDFTypedLiteral)expressionResult).Value, System.Globalization.CultureInfo.InvariantCulture);
+        double[] destinationCoordinates = destinationWKT.Substring(7, destinationWKT.Length - 8).Split(' ').Select(coordinate => double.Parse(coordinate, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+        double greatCircleDistance = HaversineDistance(11.33, 43.34, destinationCoordinates[0], destinationCoordinates[1]);
+
+        Assert.AreEqual(greatCircleDistance, distance, greatCircleDistance * 0.005);
+    }
+
+    [TestMethod]
+    public void ShouldApplyExpressionAndCalculateSameDistanceRegardlessOfArgumentsOrder()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?FLORENCE");
+        table.AddColumn("?MILAN");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?FLORENCE", new RDFTypedLiteral("POINT (11.2558 43.7696)", RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT).ToString() },
+            { "?MILAN", new RDFTypedLiteral("POINT (9.19 45.4642)", RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT).ToString() }
+        });
+
+        RDFPatternMember florenceToMilan = new RDFGeoDistanceExpression(new RDFVariable("?FLORENCE"), new RDFVariable("?MILAN")).ApplyExpression(table.Rows[0]);
+        RDFPatternMember milanToFlorence = new RDFGeoDistanceExpression(new RDFVariable("?MILAN"), new RDFVariable("?FLORENCE")).ApplyExpression(table.Rows[0]);
+
+        Assert.IsNotNull(florenceToMilan);
+        Assert.IsTrue(florenceToMilan.Equals(milanToFlorence));
+    }
+
+    [TestMethod]
+    public void ShouldApplyExpressionAndCalculateDistanceAcrossAntimeridian()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?UNUSED");
+        table.AddRow(new string[1]);
+
+        RDFGeoDistanceExpression expression = new RDFGeoDistanceExpression(
+            new RDFConstantExpression(new RDFTypedLiteral("POINT (179.9 0)", RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT)),
+            new RDFTypedLiteral("POINT (-179.9 0)", RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        double distance = double.Parse(((RDFTypedLiteral)expressionResult).Value, System.Globalization.CultureInfo.InvariantCulture);
+        double greatCircleDistance = HaversineDistance(179.9, 0, -179.9, 0);
+
+        Assert.AreEqual(22239d, greatCircleDistance, 1d);
+        Assert.AreEqual(greatCircleDistance, distance, greatCircleDistance * 0.005);
     }
 
     [TestMethod]
@@ -204,7 +268,7 @@ public class RDFGeoDistanceExpressionTest
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
         Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(new RDFTypedLiteral("455836.97006716643", RDFModelEnums.RDFDatatypes.XSD_DOUBLE)));
+        Assert.IsTrue(expressionResult.Equals(new RDFTypedLiteral("477105.5835606832", RDFModelEnums.RDFDatatypes.XSD_DOUBLE)));
     }
 
     [TestMethod]
@@ -225,7 +289,7 @@ public class RDFGeoDistanceExpressionTest
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
         Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(new RDFTypedLiteral("455836.97006716643", RDFModelEnums.RDFDatatypes.XSD_DOUBLE)));
+        Assert.IsTrue(expressionResult.Equals(new RDFTypedLiteral("477105.5835606832", RDFModelEnums.RDFDatatypes.XSD_DOUBLE)));
     }
 
     [TestMethod]
@@ -246,7 +310,7 @@ public class RDFGeoDistanceExpressionTest
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
         Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(new RDFTypedLiteral("455836.97006716643", RDFModelEnums.RDFDatatypes.XSD_DOUBLE)));
+        Assert.IsTrue(expressionResult.Equals(new RDFTypedLiteral("477105.5835606832", RDFModelEnums.RDFDatatypes.XSD_DOUBLE)));
     }
 
     [TestMethod]
@@ -267,7 +331,7 @@ public class RDFGeoDistanceExpressionTest
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
         Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(new RDFTypedLiteral("455836.97006716643", RDFModelEnums.RDFDatatypes.XSD_DOUBLE)));
+        Assert.IsTrue(expressionResult.Equals(new RDFTypedLiteral("477105.5835606832", RDFModelEnums.RDFDatatypes.XSD_DOUBLE)));
     }
 
     [TestMethod]
@@ -288,7 +352,7 @@ public class RDFGeoDistanceExpressionTest
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
         Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(new RDFTypedLiteral("455836.97006716643", RDFModelEnums.RDFDatatypes.XSD_DOUBLE)));
+        Assert.IsTrue(expressionResult.Equals(new RDFTypedLiteral("477105.5835606832", RDFModelEnums.RDFDatatypes.XSD_DOUBLE)));
     }
 
     [TestMethod]
@@ -413,6 +477,19 @@ public class RDFGeoDistanceExpressionTest
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
         Assert.IsNull(expressionResult);
+    }
+    #endregion
+
+    #region Utilities
+    private static double HaversineDistance(double firstLongitude, double firstLatitude, double secondLongitude, double secondLatitude)
+    {
+        double firstLatitudeRadians = firstLatitude * System.Math.PI / 180d;
+        double secondLatitudeRadians = secondLatitude * System.Math.PI / 180d;
+        double deltaLatitudeRadians = (secondLatitude - firstLatitude) * System.Math.PI / 180d;
+        double deltaLongitudeRadians = (secondLongitude - firstLongitude) * System.Math.PI / 180d;
+        double haversine = System.Math.Pow(System.Math.Sin(deltaLatitudeRadians / 2d), 2d)
+                            + System.Math.Cos(firstLatitudeRadians) * System.Math.Cos(secondLatitudeRadians) * System.Math.Pow(System.Math.Sin(deltaLongitudeRadians / 2d), 2d);
+        return 2d * 6371008.8 * System.Math.Asin(System.Math.Sqrt(haversine));
     }
     #endregion
 }

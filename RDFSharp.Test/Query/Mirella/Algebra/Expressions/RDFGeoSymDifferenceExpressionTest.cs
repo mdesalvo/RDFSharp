@@ -202,7 +202,7 @@ public class RDFGeoSymDifferenceExpressionTest
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
         Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(new RDFTypedLiteral("MULTIPOLYGON (((9.068707 44.99966885, 8.91677856 44.40631625, 7.66708374 45.05606124, 9.18869019 45.46590974, 9.11421696 45.17676565, 8.21258185 44.91372599, 9.068707 44.99966885)), ((9.068707 44.99966885, 9.11421696 45.17676565, 9.15740607 45.18925924, 9.70122931 45.06135959, 9.068707 44.99966885)))", RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT)));
+        Assert.IsTrue(expressionResult.Equals(new RDFTypedLiteral("MULTIPOLYGON (((9.0681268 45.00102998, 8.91677856 44.40631625, 7.66708374 45.05606124, 9.18869019 45.46590974, 9.11344054 45.17666877, 8.21258185 44.91372599, 9.0681268 45.00102998)), ((9.0681268 45.00102998, 9.11344054 45.17666877, 9.15740607 45.18925924, 9.70122931 45.06135959, 9.0681268 45.00102998)))", RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT)));
     }
 
     [TestMethod]
@@ -301,7 +301,7 @@ public class RDFGeoSymDifferenceExpressionTest
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
         Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(new RDFTypedLiteral("MULTILINESTRING ((9.18854 45, 9.18854 54), (9.18854 45, 9.18854 49))", RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT)));
+        Assert.IsTrue(expressionResult.Equals(new RDFTypedLiteral("LINESTRING (9.18854 49, 9.18854 54)", RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT)));
     }
 
     [TestMethod]
