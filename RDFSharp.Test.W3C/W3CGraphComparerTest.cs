@@ -14,7 +14,9 @@
    limitations under the License.
 */
 
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RDFSharp.Model;
@@ -81,13 +83,67 @@ public class W3CGraphComparerTest
 
         Assert.IsNotNull(W3CGraphComparer.FindDifference(expected, actual));
     }
+
+    [TestMethod]
+    [Timeout(10000)]
+    public void ShouldRejectQuicklyReportsDifferingInHowResultsShareValues()
+    {
+        // Two results exchange their blank node values: the nodes keep alike statements so only the colours of their neighbours tell the graphs apart
+        List<W3CQuad> expected = ReportWithSharedValues("_:e", false);
+        List<W3CQuad> actual = ReportWithSharedValues("_:a", true);
+
+        Assert.IsNotNull(W3CGraphComparer.FindDifference(expected, actual));
+    }
+
+    [TestMethod]
+    [Timeout(10000)]
+    public void ShouldMatchReportsWithSharedValuesAndRenamedBlankNodes()
+    {
+        // The same size as the rejected pair: the refinement must not turn the symmetric results into a reason to refuse an isomorphic graph
+        List<W3CQuad> expected = ReportWithSharedValues("_:e", false);
+        List<W3CQuad> actual = ReportWithSharedValues("_:a", false);
+        actual.Reverse();
+
+        Assert.IsNull(W3CGraphComparer.FindDifference(expected, actual));
+    }
     #endregion
 
     #region Utilities
     /// <summary>
+    /// Builds a report of twenty results that look alike: five shapes each seen by four results and four blank node values each shared by five results.
+    /// </summary>
+    private static List<W3CQuad> ReportWithSharedValues(string prefix, bool exchangeValues)
+    {
+        List<W3CQuad> quads = new List<W3CQuad>();
+
+        // The statements of the results come before the ones of the values: a search that binds nodes in order of appearance reaches the values last
+        for (int resultIndex = 0; resultIndex < 20; resultIndex++)
+        {
+            string result = $"{prefix}result{resultIndex}";
+            quads.Add(new W3CQuad($"{prefix}report", "<http://ex/result>", result, string.Empty));
+            quads.Add(new W3CQuad(result, "<http://ex/focusNode>", "<http://ex/focus>", string.Empty));
+            quads.Add(new W3CQuad(result, "<http://ex/sourceShape>", $"<http://ex/shape{resultIndex % 5}>", string.Empty));
+        }
+        for (int resultIndex = 0; resultIndex < 20; resultIndex++)
+        {
+            // The values are shared by the results of the same block of five: the shape repeats in every block
+            int valueIndex = resultIndex / 5;
+
+            // The first result of the first block and the second result of the second block take each other's value
+            if (exchangeValues && resultIndex == 0)
+                valueIndex = 1;
+            else if (exchangeValues && resultIndex == 6)
+                valueIndex = 0;
+
+            quads.Add(new W3CQuad($"{prefix}result{resultIndex}", "<http://ex/value>", $"{prefix}value{valueIndex}", string.Empty));
+        }
+        return quads;
+    }
+
+    /// <summary>
     /// Parses N-Triples text with RDFSharp and gives its statements.
     /// </summary>
-    private static System.Collections.Generic.List<W3CQuad> Quads(string nTriples)
+    private static List<W3CQuad> Quads(string nTriples)
     {
         using MemoryStream stream = new MemoryStream(Encoding.UTF8.GetBytes(nTriples));
         return W3CGraphComparer.ToQuads(RDFGraph.FromStream(RDFModelEnums.RDFFormats.NTriples, stream));

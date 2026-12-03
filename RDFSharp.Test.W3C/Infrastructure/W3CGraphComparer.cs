@@ -16,6 +16,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using RDFSharp.Model;
 using RDFSharp.Query;
@@ -86,19 +87,45 @@ internal static class W3CGraphComparer
         if (expectedBlank.Count != actualBlank.Count)
             return $"{expectedBlank.Count} statements with blank nodes expected but {actualBlank.Count} found";
 
-        // Candidates of a blank node are the nodes of the other side that occur in statements of the same shape
+        // Two nodes can only be images of each other when they have the same colour: refinement tells them apart by the colours of their neighbours
         Dictionary<string, List<W3CQuad>> expectedByNode = IndexByBlankNode(expectedBlank);
         Dictionary<string, List<W3CQuad>> actualByNode = IndexByBlankNode(actualBlank);
-        Dictionary<string, string> actualSignatures = actualByNode.ToDictionary(node => node.Key, node => Signature(node.Key, node.Value));
+        Dictionary<string, string> colourIds = new Dictionary<string, string>();
+        Dictionary<string, string> expectedColours = Colour(expectedByNode, null);
+        Dictionary<string, string> actualColours = Colour(actualByNode, null);
+        int distinctColours = colourIds.Count;
+
+        // Every round splits the colours that the neighbourhood tells apart: it ends when a round splits nothing (at the latest after one round per node)
+        for (int round = 0; round < Math.Max(expectedByNode.Count, actualByNode.Count); round++)
+        {
+            // The ids of a round are shared by the two sides so that equal colours get equal ids
+            colourIds = new Dictionary<string, string>();
+            expectedColours = Colour(expectedByNode, expectedColours);
+            actualColours = Colour(actualByNode, actualColours);
+            if (colourIds.Count == distinctColours)
+                break;
+            distinctColours = colourIds.Count;
+        }
+
+        // A colour that the two sides do not have the same number of times rules out any bijection without searching
+        Dictionary<string, int> expectedColourCounts = expectedColours.Values.GroupBy(colour => colour).ToDictionary(group => group.Key, group => group.Count());
+        Dictionary<string, int> actualColourCounts = actualColours.Values.GroupBy(colour => colour).ToDictionary(group => group.Key, group => group.Count());
+        HashSet<string> unbalancedColours = new HashSet<string>(expectedColourCounts.Keys.Concat(actualColourCounts.Keys)
+            .Where(colour => expectedColourCounts.GetValueOrDefault(colour) != actualColourCounts.GetValueOrDefault(colour)));
+        if (unbalancedColours.Count > 0)
+            return Describe("not matched in the expected graph", expectedBlank.Where(quad => BlankNodesOf(quad).Any(node => unbalancedColours.Contains(expectedColours[node]))).ToList(),
+                            "not matched in the actual graph", actualBlank.Where(quad => BlankNodesOf(quad).Any(node => unbalancedColours.Contains(actualColours[node]))).ToList());
+
+        // The candidates of a blank node are the nodes of the other side with its final colour
         Dictionary<string, List<string>> candidates = expectedByNode.ToDictionary(
             node => node.Key,
-            node => actualSignatures.Where(candidate => candidate.Value == Signature(node.Key, node.Value)).Select(candidate => candidate.Key).ToList());
+            node => actualColours.Where(candidate => candidate.Value == expectedColours[node.Key]).Select(candidate => candidate.Key).ToList());
 
         // The nodes with fewest candidates are bound first: the search then fails early on the tight spots
         List<string> searchOrder = expectedByNode.Keys.OrderBy(node => candidates[node].Count).ToList();
         Dictionary<string, string> mapping = new Dictionary<string, string>();
         Dictionary<string, string> deepestMapping = new Dictionary<string, string>();
-        if (candidates.Values.All(nodeCandidates => nodeCandidates.Count > 0) && Bind(0))
+        if (Bind(0))
             return null;
 
         // The deepest partial bijection shows where the two graphs part: its leftovers are reported
@@ -107,6 +134,25 @@ internal static class W3CGraphComparer
                         "not matched in the actual graph", actualBlank.Where(quad => !explained.Contains(quad)).ToList());
 
         #region Utilities
+        // Gives every node the id of its previous colour joined to the shape of its statements: the first round starts from the shape alone
+        Dictionary<string, string> Colour(Dictionary<string, List<W3CQuad>> quadsByNode, Dictionary<string, string> previousColours)
+        {
+            Dictionary<string, string> colours = new Dictionary<string, string>();
+            foreach (KeyValuePair<string, List<W3CQuad>> node in quadsByNode)
+            {
+                string colour = (previousColours == null ? string.Empty : previousColours[node.Key] + "|") + Signature(node.Key, node.Value, previousColours);
+
+                // The colour text grows with every round: a short id keeps it from doing so in the next one
+                if (!colourIds.TryGetValue(colour, out string colourId))
+                {
+                    colourId = colourIds.Count.ToString(CultureInfo.InvariantCulture);
+                    colourIds[colour] = colourId;
+                }
+                colours[node.Key] = colourId;
+            }
+            return colours;
+        }
+
         // Tries every candidate for the node at the given position and recurses: true when all the nodes are bound consistently
         bool Bind(int position)
         {
@@ -170,16 +216,16 @@ internal static class W3CGraphComparer
                 .ToDictionary(group => group.Key, group => group.ToList());
 
     /// <summary>
-    /// Describes the shape of a blank node: its statements with the node itself as "#" and every other blank node as "_".
+    /// Describes the shape of a blank node: its statements with the node itself as "#" and every other blank node as "_" followed by its colour when there is one.
     /// </summary>
-    private static string Signature(string node, List<W3CQuad> quads)
+    private static string Signature(string node, List<W3CQuad> quads, Dictionary<string, string> colours)
     {
         // The shape ignores how other blank nodes are named: two nodes that are images of each other always agree on it
         IEnumerable<string> shapes = quads.Select(quad => new W3CQuad(Shape(quad.Subject), quad.Predicate, Shape(quad.Object), Shape(quad.Graph)).ToString());
         return string.Join("\n", shapes.OrderBy(shape => shape, StringComparer.Ordinal));
 
         #region Utilities
-        string Shape(string term) => !W3CQuad.IsBlankNode(term) ? term : term == node ? "#" : "_";
+        string Shape(string term) => !W3CQuad.IsBlankNode(term) ? term : term == node ? "#" : colours == null ? "_" : "_" + colours[term];
         #endregion
     }
 
