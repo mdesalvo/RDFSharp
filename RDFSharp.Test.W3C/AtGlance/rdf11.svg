@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="250" viewBox="0 0 320 250" role="img" aria-labelledby="t d">
+<title id="t">RDF 1.1: 80.2% of the W3C tests pass</title>
+<desc id="d">796 of 993 tests pass, in the yellow zone (red below 50%, orange below 75%, yellow below 95%, green from 95%).</desc>
+<rect x="0.5" y="0.5" width="319" height="249" rx="10" fill="#ffffff" stroke="rgba(11,11,11,0.10)"/>
+<text x="160" y="30" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="16" font-weight="600" fill="#0b0b0b">RDF 1.1</text>
+<path d="M45.00,175.00 A115,115 0 0 1 160.00,60.00 L160.00,84.00 A91,91 0 0 0 69.00,175.00 Z" fill="#dc3c3d" stroke="#ffffff" stroke-width="2"/>
+<path d="M160.00,60.00 A115,115 0 0 1 241.32,93.68 L224.35,110.65 A91,91 0 0 0 160.00,84.00 Z" fill="#f18a59" stroke="#ffffff" stroke-width="2"/>
+<path d="M241.32,93.68 A115,115 0 0 1 273.58,157.01 L249.88,160.76 A91,91 0 0 0 224.35,110.65 Z" fill="#fbb315" stroke="#ffffff" stroke-width="2"/>
+<path d="M273.58,157.01 A115,115 0 0 1 275.00,175.00 L251.00,175.00 A91,91 0 0 0 249.88,160.76 Z" fill="#0aac23" stroke="#ffffff" stroke-width="2"/>
+<text x="160.0" y="50.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#5c5c5c">50</text>
+<text x="251.2" y="87.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#5c5c5c">75</text>
+<text x="287.4" y="158.8" text-anchor="start" font-family="system-ui,sans-serif" font-size="11" fill="#5c5c5c">95</text>
+<text x="57.0" y="191" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#5c5c5c">0</text>
+<text x="263.0" y="191" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#5c5c5c">100</text>
+<line x1="160" y1="175" x2="227.39" y2="126.55" stroke="#0b0b0b" stroke-width="3" stroke-linecap="round"/>
+<circle cx="160" cy="175" r="6" fill="#0b0b0b"/>
+<text x="160" y="213" text-anchor="middle" font-family="system-ui,sans-serif" font-size="24" font-weight="700" fill="#0b0b0b">80.2%</text>
+<text x="160" y="233" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#5c5c5c">796 of 993 tests · yellow zone</text>
+</svg>
