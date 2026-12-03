@@ -14,13 +14,16 @@
    limitations under the License.
 */
 
+using System.Collections.Generic;
+
 namespace RDFSharp.Test.W3C;
 
 /// <summary>
 /// One entry of a W3C manifest, with the published IRIs of its files and the local paths they are read from.
 /// </summary>
-/// <remarks>ResultPath is null when the entry declares no mf:result.</remarks>
-public sealed record W3CTestCase(string Id, string Type, string Name, string ActionPath, string ActionUrl, string ResultPath)
+/// <remarks>ResultPath and ResultUrl are null when the entry declares no mf:result or a dataset of files as result.</remarks>
+public sealed record W3CTestCase(string Id, string Type, string Name, string ActionPath, string ActionUrl, string ResultPath, string ResultUrl,
+                                 IReadOnlyList<W3CGraphFile> ActionGraphs, IReadOnlyList<W3CGraphFile> ResultGraphs)
 {
     /// <summary>
     /// Label that the test runner shows: the fragment of the test IRI followed by its mf:name when the two differ.

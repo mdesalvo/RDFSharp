@@ -1,0 +1,143 @@
+# Known failures of the SPARQL 1.1 suites: one per line as "<test IRI> reason", where the IRI is the one of the manifest entry.
+# A line starting with "#" is a comment and blank lines are ignored.
+# A listed test that fails is reported as inconclusive; a listed test that passes fails the run until the line is removed; a line matching no test fails the run as stale.
+
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/bindings/manifest#graph-from-named-1 Q1 FROM and FROM NAMED are refused by design (the caller supplies the dataset)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/bindings/manifest#graph-from-named-2 Q1 FROM and FROM NAMED are refused by design (the caller supplies the dataset)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/bindings/manifest#graph-from-named-3 Q1 FROM and FROM NAMED are refused by design (the caller supplies the dataset)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/construct/manifest#constructwhere04 Q1 FROM and FROM NAMED are refused by design (the caller supplies the dataset)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_42 Q1 FROM and FROM NAMED are refused by design (the caller supplies the dataset)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/basic-update/manifest#insert-using-01 Q2 WITH and USING are refused by design (the caller supplies the dataset)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/basic-update/manifest#insert-where-03 Q2 WITH and USING are refused by design (the caller supplies the dataset)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/basic-update/manifest#insert-where-04 Q2 WITH and USING are refused by design (the caller supplies the dataset)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/delete/manifest#dawg-delete-using-01 Q2 WITH and USING are refused by design (the caller supplies the dataset)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/delete/manifest#dawg-delete-using-02a Q2 WITH and USING are refused by design (the caller supplies the dataset)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/delete/manifest#dawg-delete-using-03 Q2 WITH and USING are refused by design (the caller supplies the dataset)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/delete/manifest#dawg-delete-using-04 Q2 WITH and USING are refused by design (the caller supplies the dataset)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/delete/manifest#dawg-delete-using-05 Q2 WITH and USING are refused by design (the caller supplies the dataset)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/delete/manifest#dawg-delete-using-06a Q2 WITH and USING are refused by design (the caller supplies the dataset)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/delete/manifest#dawg-delete-with-01 Q2 WITH and USING are refused by design (the caller supplies the dataset)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/delete/manifest#dawg-delete-with-02 Q2 WITH and USING are refused by design (the caller supplies the dataset)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/delete/manifest#dawg-delete-with-03 Q2 WITH and USING are refused by design (the caller supplies the dataset)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/delete/manifest#dawg-delete-with-04 Q2 WITH and USING are refused by design (the caller supplies the dataset)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/delete/manifest#dawg-delete-with-05 Q2 WITH and USING are refused by design (the caller supplies the dataset)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/delete/manifest#dawg-delete-with-06 Q2 WITH and USING are refused by design (the caller supplies the dataset)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-update-1/manifest#test_32 Q2 WITH and USING are refused by design (the caller supplies the dataset)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-update-1/manifest#test_33 Q2 WITH and USING are refused by design (the caller supplies the dataset)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-update-1/manifest#test_34 Q2 WITH and USING are refused by design (the caller supplies the dataset)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/bindings/manifest#graph Q3 an empty GRAPH pattern is refused
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/bindings/manifest#graph-no-var Q3 an empty GRAPH pattern is refused
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/property-path/manifest#pp06 Q3 an empty GRAPH pattern is refused
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/property-path/manifest#pp07 Q3 an empty GRAPH pattern is refused
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/property-path/manifest#pp34 Q3 an empty GRAPH pattern is refused
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/property-path/manifest#pp35 Q3 an empty GRAPH pattern is refused
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/subquery/manifest#subquery15 Q3 an empty GRAPH pattern is refused
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-err-02 Q4 XSD constructor functions (casts) are not supported
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-group-fn Q4 XSD constructor functions (casts) are not supported
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-bool Q4 XSD constructor functions (casts) are not supported
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-decimal Q4 XSD constructor functions (casts) are not supported
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-double Q4 XSD constructor functions (casts) are not supported
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-float Q4 XSD constructor functions (casts) are not supported
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-int Q4 XSD constructor functions (casts) are not supported
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-string Q4 XSD constructor functions (casts) are not supported
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#coalesce-empty Q5 CONCAT and COALESCE with fewer than 2 arguments are refused
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#coalesce01 Q5 CONCAT and COALESCE with fewer than 2 arguments are refused
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#concat-empty Q5 CONCAT and COALESCE with fewer than 2 arguments are refused
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#concat-single Q5 CONCAT and COALESCE with fewer than 2 arguments are refused
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/basic-update/manifest#insert-data-same-bnode Q6 blank nodes in INSERT DATA templates are refused
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-update-1/manifest#test_53 Q6 blank nodes in INSERT DATA templates are refused
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_4 Q7 other valid syntax is refused (path in a collection, + before a variable, empty request)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_pp_coll Q7 other valid syntax is refused (path in a collection, + before a variable, empty request)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-update-1/manifest#test_38 Q7 other valid syntax is refused (path in a collection, + before a variable, empty request)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-update-1/manifest#test_39 Q7 other valid syntax is refused (path in a collection, + before a variable, empty request)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-update-1/manifest#test_40 Q7 other valid syntax is refused (path in a collection, + before a variable, empty request)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg08 Q8 invalid queries and updates are accepted
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg09 Q8 invalid queries and updates are accepted
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg10 Q8 invalid queries and updates are accepted
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg11 Q8 invalid queries and updates are accepted
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg12 Q8 invalid queries and updates are accepted
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/grouping/manifest#group06 Q8 invalid queries and updates are accepted
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/grouping/manifest#group07 Q8 invalid queries and updates are accepted
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_43 Q8 invalid queries and updates are accepted
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_44 Q8 invalid queries and updates are accepted
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_45 Q8 invalid queries and updates are accepted
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_49 Q8 invalid queries and updates are accepted
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_50 Q8 invalid queries and updates are accepted
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_51 Q8 invalid queries and updates are accepted
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_65 Q8 invalid queries and updates are accepted
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_codepoint_invalid_escaped_bad_06 Q8 invalid queries and updates are accepted
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_group_by_values_scope_03 Q8 invalid queries and updates are accepted
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_pn_bad_05 Q8 invalid queries and updates are accepted
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_pn_bad_07 Q8 invalid queries and updates are accepted
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-update-1/manifest#test_50 Q8 invalid queries and updates are accepted
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-update-1/manifest#test_51 Q8 invalid queries and updates are accepted
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#bnode01 R1 the SRX reader refuses blank node bindings
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#bnode02 R1 the SRX reader refuses blank node bindings
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#plus-1-corrected R1 the SRX reader refuses blank node bindings
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#plus-2-corrected R1 the SRX reader refuses blank node bindings
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-empty-group-count-1 R2 the expected results are in a format RDFSharp cannot read (SRJ, TSV, result-set graph)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-empty-group-count-2 R2 the expected results are in a format RDFSharp cannot read (SRJ, TSV, result-set graph)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-empty-group-count-graph R2 the expected results are in a format RDFSharp cannot read (SRJ, TSV, result-set graph)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/csv-tsv-res/manifest#tsv01 R2 the expected results are in a format RDFSharp cannot read (SRJ, TSV, result-set graph)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/csv-tsv-res/manifest#tsv02 R2 the expected results are in a format RDFSharp cannot read (SRJ, TSV, result-set graph)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/csv-tsv-res/manifest#tsv03 R2 the expected results are in a format RDFSharp cannot read (SRJ, TSV, result-set graph)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/json-res/manifest#jsonres01 R2 the expected results are in a format RDFSharp cannot read (SRJ, TSV, result-set graph)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/json-res/manifest#jsonres02 R2 the expected results are in a format RDFSharp cannot read (SRJ, TSV, result-set graph)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/json-res/manifest#jsonres03 R2 the expected results are in a format RDFSharp cannot read (SRJ, TSV, result-set graph)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/json-res/manifest#jsonres04 R2 the expected results are in a format RDFSharp cannot read (SRJ, TSV, result-set graph)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/csv-tsv-res/manifest#csv01 R3 no CSV or TSV results writer
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/csv-tsv-res/manifest#csv02 R3 no CSV or TSV results writer
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/csv-tsv-res/manifest#csv03 R3 no CSV or TSV results writer
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/csv-tsv-res/manifest#csv04 R3 no CSV or TSV results writer
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-avg-02 N1 numeric results in a non-canonical lexical form (the value is right)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-max-01 N1 numeric results in a non-canonical lexical form (the value is right)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-max-02 N1 numeric results in a non-canonical lexical form (the value is right)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-max-distinct N1 numeric results in a non-canonical lexical form (the value is right)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-min-02 N1 numeric results in a non-canonical lexical form (the value is right)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-min-distinct N1 numeric results in a non-canonical lexical form (the value is right)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-sum-02 N1 numeric results in a non-canonical lexical form (the value is right)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#ceil01 N1 numeric results in a non-canonical lexical form (the value is right)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#floor01 N1 numeric results in a non-canonical lexical form (the value is right)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#round01 N1 numeric results in a non-canonical lexical form (the value is right)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#seconds N1 numeric results in a non-canonical lexical form (the value is right)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#hours D1 dates and times lose their timezone
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#timezone D1 dates and times lose their timezone
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#tz D1 dates and times lose their timezone
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/negation/manifest#temporal-proximity-by-exclusion-nex-1 D1 dates and times lose their timezone
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#length01-non-bmp U1 string functions count UTF-16 code units instead of characters
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#substring01-non-bmp U1 string functions count UTF-16 code units instead of characters
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#substring02-non-bmp U1 string functions count UTF-16 code units instead of characters
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-groupconcat-04 L1 string functions drop the language tag
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-groupconcat-05 L1 string functions drop the language tag
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-groupconcat-06 L1 string functions drop the language tag
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#concat02 L1 string functions drop the language tag
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#replace01 L1 string functions drop the language tag
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#if01 E1 functions return a value where SPARQL requires a type error
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#strafter02 E1 functions return a value where SPARQL requires a type error
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#strbefore02 E1 functions return a value where SPARQL requires a type error
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#strdt01 E1 functions return a value where SPARQL requires a type error
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#strdt03-rdf11 E1 functions return a value where SPARQL requires a type error
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/project-expression/manifest#projexp07 E1 functions return a value where SPARQL requires a type error
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#iri01 F1 IRI()/URI() and the REPLACE i flag give wrong results
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#replace-case-insensitive F1 IRI()/URI() and the REPLACE i flag give wrong results
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-avg-03 A1 aggregates over an empty set without GROUP BY give no row
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-empty-group-max-2 A1 aggregates over an empty set without GROUP BY give no row
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/grouping/manifest#group04 A2 GROUP BY (expression AS ?var) leaves the variable unbound
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/negation/manifest#full-minuend M1 MINUS gives wrong results on partially bound solutions
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/negation/manifest#partial-minuend M1 MINUS gives wrong results on partially bound solutions
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/exists/manifest#exists-graph-variable G1 wrong results on datasets with named graphs
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/negation/manifest#graph-minus G1 wrong results on datasets with named graphs
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/subquery/manifest#subquery03 G1 wrong results on datasets with named graphs
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/subquery/manifest#subquery04 G1 wrong results on datasets with named graphs
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/subquery/manifest#subquery16 G1 wrong results on datasets with named graphs
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/property-path/manifest#pp11 P1 property paths give wrong results (duplicates, alternatives in sequences, constant start)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/property-path/manifest#pp31 P1 property paths give wrong results (duplicates, alternatives in sequences, constant start)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/property-path/manifest#zero_or_more_set_start P1 property paths give wrong results (duplicates, alternatives in sequences, constant start)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/property-path/manifest#zero_or_one_set_start P1 property paths give wrong results (duplicates, alternatives in sequences, constant start)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/bindings/manifest#values-construct-group-by V1 post-query VALUES combined with GROUP BY gives wrong results
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/bindings/manifest#values-group-by-projection V1 post-query VALUES combined with GROUP BY gives wrong results
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/bindings/manifest#values-group-by-select-expression V1 post-query VALUES combined with GROUP BY gives wrong results
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/bindings/manifest#values-group-order-by V1 post-query VALUES combined with GROUP BY gives wrong results
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/construct/manifest#constructlist C1 CONSTRUCT templates with collections produce no triples
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/basic-update/manifest#insert-where-same-bnode B1 blank nodes of two INSERT WHERE operations in one request are merged
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/basic-update/manifest#insert-where-same-bnode2 B1 blank nodes of two INSERT WHERE operations in one request are merged
