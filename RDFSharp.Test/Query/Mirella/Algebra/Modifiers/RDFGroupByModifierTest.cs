@@ -508,9 +508,9 @@ public class RDFGroupByModifierTest
         Assert.IsTrue(result.Rows[0]["?CNT"].Equals($"0^^{RDFVocabulary.XSD.INTEGER}", StringComparison.Ordinal));
         Assert.IsTrue(result.Rows[0]["?SUM"].Equals($"0^^{RDFVocabulary.XSD.INTEGER}", StringComparison.Ordinal));
         Assert.IsTrue(result.Rows[0]["?AVG"].Equals($"0^^{RDFVocabulary.XSD.INTEGER}", StringComparison.Ordinal));
-        Assert.AreEqual(string.Empty, result.Rows[0]["?MAX"]);
-        Assert.AreEqual(string.Empty, result.Rows[0]["?MIN"]);
-        Assert.AreEqual(string.Empty, result.Rows[0]["?SMP"]);
+        Assert.IsTrue(result.Rows[0].IsUnbound("?MAX"));
+        Assert.IsTrue(result.Rows[0].IsUnbound("?MIN"));
+        Assert.IsTrue(result.Rows[0].IsUnbound("?SMP"));
     }
 
     [TestMethod]

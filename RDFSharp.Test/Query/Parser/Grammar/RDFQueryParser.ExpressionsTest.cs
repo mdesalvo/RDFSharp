@@ -338,8 +338,8 @@ public partial class RDFQueryParserTest
 
     /// <summary>
     /// "SPARQL 100%" iso-functionality gate for Parser finding #1: each boolean string/lang built-in newly
-    /// representable as a bare FILTER constraint is exercised BOTH ways — built through the fluent API (the new
-    /// <c>RDFFilter</c> constructors) and obtained by parsing the printed SPARQL — and the two must be
+    /// representable as a bare FILTER constraint is exercised BOTH ways, built through the fluent API (the new
+    /// <c>RDFFilter</c> constructors) and obtained by parsing the printed SPARQL; the two must be
     /// interchangeable on printing round-trip AND on evaluation against a sample graph (see
     /// <see cref="RDFTestUtilities.AssertIso(RDFSelectQuery, RDFGraph)"/>).
     /// </summary>
@@ -422,8 +422,8 @@ public partial class RDFQueryParserTest
 
     /// <summary>
     /// "SPARQL 100%" iso-functionality gate for IP2 (composable expressions): each newly representable form
-    /// (logical-NOT expression, NOT IN, IN with variables, and dynamic-argument REGEX/SUBSTR) is exercised BOTH
-    /// ways — built through the fluent API and obtained by parsing the printed SPARQL — and the two must be
+    /// (logical-NOT expression, NOT IN, IN with variables and dynamic-argument REGEX/SUBSTR) is exercised BOTH
+    /// ways, built through the fluent API and obtained by parsing the printed SPARQL; the two must be
     /// interchangeable on printing round-trip AND on evaluation against a sample graph.
     /// </summary>
     [TestMethod]
@@ -479,6 +479,87 @@ public partial class RDFQueryParserTest
             .AddProjectionVariable(new RDFVariable("?v"),
                 new RDFSubstringExpression(objectVariable, new RDFVariableExpression(numberVariable)));
         RDFTestUtilities.AssertIso(dynamicSubstringQuery, sampleGraph);
+    }
+    #endregion
+
+    #region CastFunctions
+
+    [TestMethod]
+    public void ShouldParseXsdCastFunctionAndRoundTrip()
+    {
+        RDFSelectQuery query = RDFSelectQuery.FromString("PREFIX xsd: <http://www.w3.org/2001/XMLSchema#> SELECT ?s WHERE { ?s ?p ?v FILTER(xsd:integer(?v) > 10) }");
+
+        RDFFilter expressionFilter = SingleFilterOf(query);
+        RDFComparisonExpression comparison = (RDFComparisonExpression)expressionFilter.Expression;
+        RDFCastExpression cast = (RDFCastExpression)comparison.LeftArgument;
+        Assert.AreEqual(RDFModelEnums.RDFDatatypes.XSD_INTEGER, cast.TargetDatatype);
+
+        //The printed query keeps the cast as a function call and parses back to the same text
+        string printedQuery = query.ToString();
+        Assert.IsTrue(printedQuery.Contains("xsd:integer(?V)"));
+        RDFSelectQuery reparsedQuery = RDFSelectQuery.FromString(printedQuery);
+        Assert.AreEqual(RDFTestUtilities.NormalizeEOL(printedQuery), RDFTestUtilities.NormalizeEOL(reparsedQuery.ToString()));
+    }
+
+    [TestMethod]
+    public void ShouldParseEveryXsdCastFunction()
+    {
+        (string, RDFModelEnums.RDFDatatypes)[] casts =
+        [
+            ("boolean", RDFModelEnums.RDFDatatypes.XSD_BOOLEAN),
+            ("double", RDFModelEnums.RDFDatatypes.XSD_DOUBLE),
+            ("float", RDFModelEnums.RDFDatatypes.XSD_FLOAT),
+            ("decimal", RDFModelEnums.RDFDatatypes.XSD_DECIMAL),
+            ("integer", RDFModelEnums.RDFDatatypes.XSD_INTEGER),
+            ("dateTime", RDFModelEnums.RDFDatatypes.XSD_DATETIME),
+            ("string", RDFModelEnums.RDFDatatypes.XSD_STRING)
+        ];
+        foreach ((string localName, RDFModelEnums.RDFDatatypes datatype) in casts)
+        {
+            RDFSelectQuery query = RDFSelectQuery.FromString($"SELECT ?s WHERE {{ ?s ?p ?v FILTER(<http://www.w3.org/2001/XMLSchema#{localName}>(?v) = ?v) }}");
+
+            RDFComparisonExpression comparison = (RDFComparisonExpression)SingleFilterOf(query).Expression;
+            RDFCastExpression cast = (RDFCastExpression)comparison.LeftArgument;
+            Assert.AreEqual(datatype, cast.TargetDatatype);
+        }
+    }
+
+    [TestMethod]
+    public void ShouldThrowOnXsdCastFunctionWithWrongArgumentCount()
+    {
+        Assert.ThrowsExactly<RDFQueryException>(() =>
+            RDFSelectQuery.FromString("SELECT ?s WHERE { ?s ?p ?v FILTER(<http://www.w3.org/2001/XMLSchema#integer>(?v, ?v) > 10) }"));
+        Assert.ThrowsExactly<RDFQueryException>(() =>
+            RDFSelectQuery.FromString("SELECT ?s WHERE { ?s ?p ?v FILTER(<http://www.w3.org/2001/XMLSchema#integer>() > 10) }"));
+    }
+
+    [TestMethod]
+    public async Task ShouldEvaluateXsdCastFunctionsOverTheirSourceTerms()
+    {
+        RDFResource predicate = new RDFResource("http://ex.org/p");
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(new RDFResource("http://ex.org/int"), predicate, new RDFPlainLiteral("13")));
+        graph.AddTriple(new RDFTriple(new RDFResource("http://ex.org/dec"), predicate, new RDFPlainLiteral("+33.3300")));
+        graph.AddTriple(new RDFTriple(new RDFResource("http://ex.org/str"), predicate, new RDFPlainLiteral("string")));
+        graph.AddTriple(new RDFTriple(new RDFResource("http://ex.org/iri"), predicate, new RDFResource("http://ex.org/z")));
+        graph.AddTriple(new RDFTriple(new RDFResource("http://ex.org/bool"), predicate, new RDFPlainLiteral("true")));
+
+        //Only the simple literal "13" is a well-formed integer: the other terms are cast errors that drop the solution
+        RDFSelectQuery integerQuery = RDFSelectQuery.FromString("PREFIX xsd: <http://www.w3.org/2001/XMLSchema#> SELECT ?s WHERE { ?s <http://ex.org/p> ?v FILTER(datatype(xsd:integer(?v)) = xsd:integer) }");
+        RDFSelectQueryResult integerResult = await integerQuery.ApplyToGraphAsync(graph);
+        Assert.AreEqual(1, integerResult.SelectResults.Rows.Count);
+        Assert.AreEqual("http://ex.org/int", integerResult.SelectResults.Rows[0]["?S"].ToString());
+
+        //Every term (IRI included) has a string form
+        RDFSelectQuery stringQuery = RDFSelectQuery.FromString("PREFIX xsd: <http://www.w3.org/2001/XMLSchema#> SELECT ?s WHERE { ?s <http://ex.org/p> ?v FILTER(datatype(xsd:string(?v)) = xsd:string) }");
+        RDFSelectQueryResult stringResult = await stringQuery.ApplyToGraphAsync(graph);
+        Assert.AreEqual(5, stringResult.SelectResults.Rows.Count);
+
+        //Only the simple literal "true" is a well-formed boolean
+        RDFSelectQuery booleanQuery = RDFSelectQuery.FromString("PREFIX xsd: <http://www.w3.org/2001/XMLSchema#> SELECT ?s WHERE { ?s <http://ex.org/p> ?v FILTER(datatype(xsd:boolean(?v)) = xsd:boolean) }");
+        RDFSelectQueryResult booleanResult = await booleanQuery.ApplyToGraphAsync(graph);
+        Assert.AreEqual(1, booleanResult.SelectResults.Rows.Count);
+        Assert.AreEqual("http://ex.org/bool", booleanResult.SelectResults.Rows[0]["?S"].ToString());
     }
     #endregion
 }

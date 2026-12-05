@@ -5,7 +5,7 @@ Run of December 3, 2026 on branch `v4.1` with `RDFSharp.Test.W3C`. A test is eit
 | Suite | Tests | Pass | Baselined | Pass rate |
 | --- | --- | --- | --- | --- |
 | RDF 1.1 | 993 | 796 | 197 | 80.2% |
-| SPARQL 1.1 | 524 | 385 | 139 | 73.5% |
+| SPARQL 1.1 | 524 | 396 | 128 | 75.6% |
 | SHACL 1.0 | 120 | 69 | 51 | 57.5% |
 
 ## RDF 1.1
@@ -1060,22 +1060,22 @@ RDFSharp passes 796 of the 993 RDF 1.1 syntax tests (80.2%). Suites from w3c/rdf
 
 ## SPARQL 1.1
 
-RDFSharp passes 385 of the 524 SPARQL 1.1 tests in scope (73.5%). Suites from w3c/rdf-tests at commit c68f2340. Out of scope: `service`, `protocol`, `graph-store-protocol`, `service-description` and `entailment`, which test HTTP servers, remote endpoints or reasoners. Expected results are read only with RDFSharp's own readers; language tags compare without case and `xsd:string` equals a simple literal (RDF 1.1), numbers are not canonicalized.
+RDFSharp passes 396 of the 524 SPARQL 1.1 tests in scope (75.6%). Suites from w3c/rdf-tests at commit c68f2340. Out of scope: `service`, `protocol`, `graph-store-protocol`, `service-description` and `entailment`, which test HTTP servers, remote endpoints or reasoners. Expected results are read only with RDFSharp's own readers; language tags compare without case and `xsd:string` equals a simple literal (RDF 1.1), numbers are not canonicalized.
 
 | Folder | Kind | Tests | Pass | Baselined |
 | --- | --- | --- | --- | --- |
-| aggregates | Query | 47 | 25 | 22 |
+| aggregates | Query | 47 | 28 | 19 |
 | bind | Query | 10 | 10 | 0 |
 | bindings | Query | 30 | 21 | 9 |
 | cast | Query | 6 | 0 | 6 |
 | construct | Query | 7 | 5 | 2 |
 | csv-tsv-res | Query | 7 | 0 | 7 |
 | exists | Query | 6 | 5 | 1 |
-| functions | Query | 76 | 49 | 27 |
+| functions | Query | 76 | 56 | 20 |
 | grouping | Query | 6 | 3 | 3 |
 | json-res | Query | 4 | 0 | 4 |
 | negation | Query | 12 | 8 | 4 |
-| project-expression | Query | 7 | 6 | 1 |
+| project-expression | Query | 7 | 7 | 0 |
 | property-path | Query | 33 | 25 | 8 |
 | subquery | Query | 16 | 12 | 4 |
 | syntax-fed | Query | 3 | 3 | 0 |
@@ -1099,21 +1099,19 @@ RDFSharp passes 385 of the 524 SPARQL 1.1 tests in scope (73.5%). Suites from w3
 | Q1 | FROM and FROM NAMED are refused by design (the caller supplies the dataset) | 5 |
 | Q2 | WITH and USING are refused by design (the caller supplies the dataset) | 18 |
 | Q3 | an empty GRAPH pattern is refused | 7 |
-| Q4 | XSD constructor functions (casts) are not supported | 8 |
-| Q5 | CONCAT and COALESCE with fewer than 2 arguments are refused | 4 |
 | Q6 | blank nodes in INSERT DATA templates are refused | 2 |
 | Q7 | other valid syntax is refused (path in a collection, + before a variable, empty request) | 5 |
 | Q8 | invalid queries and updates are accepted | 20 |
-| R1 | the SRX reader refuses blank node bindings | 4 |
 | R2 | the expected results are in a format RDFSharp cannot read (SRJ, TSV, result-set graph) | 10 |
 | R3 | no CSV or TSV results writer | 4 |
-| N1 | numeric results in a non-canonical lexical form (the value is right) | 11 |
+| N1 | numeric results in a non-canonical lexical form (the value is right) | 16 |
+| N2 | typed literals are stored in normalized form by design ("0"^^xsd:boolean is kept as "false") | 2 |
 | D1 | dates and times lose their timezone | 4 |
 | U1 | string functions count UTF-16 code units instead of characters | 3 |
 | L1 | string functions drop the language tag | 5 |
-| E1 | functions return a value where SPARQL requires a type error | 6 |
+| E1 | functions return a value where SPARQL requires a type error | 5 |
 | F1 | IRI()/URI() and the REPLACE i flag give wrong results | 2 |
-| A1 | aggregates over an empty set without GROUP BY give no row | 2 |
+| F2 | BNODE(str) gives the same blank node in every solution instead of one per solution | 1 |
 | A2 | GROUP BY (expression AS ?var) leaves the variable unbound | 1 |
 | M1 | MINUS gives wrong results on partially bound solutions | 2 |
 | G1 | wrong results on datasets with named graphs | 5 |
@@ -1138,18 +1136,6 @@ RDFSharp passes 385 of the 524 SPARQL 1.1 tests in scope (73.5%). Suites from w3
 | pp34 ((pp34) Named Graph 1) | property-path | Baselined | Q3 |
 | pp35 ((pp35) Named Graph 2) | property-path | Baselined | Q3 |
 | subquery15 (sq15 - Subquery with OFFSET/LIMIT over VALUES inside GRAPH) | subquery | Baselined | Q3 |
-| agg-err-02 (Protect from error in AVG) | aggregates | Baselined | Q4 |
-| agg-group-fn (GROUP BY with a function) | aggregates | Baselined | Q4 |
-| cast-bool (xsd:boolean cast) | cast | Baselined | Q4 |
-| cast-decimal (xsd:decimal cast) | cast | Baselined | Q4 |
-| cast-double (xsd:double cast) | cast | Baselined | Q4 |
-| cast-float (xsd:float cast) | cast | Baselined | Q4 |
-| cast-int (xsd:integer cast) | cast | Baselined | Q4 |
-| cast-string (xsd:string cast) | cast | Baselined | Q4 |
-| coalesce-empty (COALESCE() without arguments) | functions | Baselined | Q5 |
-| coalesce01 (COALESCE()) | functions | Baselined | Q5 |
-| concat-empty (CONCAT() without parameter) | functions | Baselined | Q5 |
-| concat-single (CONCAT() with a single parameter) | functions | Baselined | Q5 |
 | test_4 (syntax-select-expr-04.rq) | syntax-query | Baselined | Q7 |
 | test_pp_coll (syn-pp-in-collection) | syntax-query | Baselined | Q7 |
 | agg08 (COUNT 8) | aggregates | Baselined | Q8 |
@@ -1170,10 +1156,6 @@ RDFSharp passes 385 of the 524 SPARQL 1.1 tests in scope (73.5%). Suites from w3
 | test_group_by_values_scope_03 (GROUP BY with trailing VALUES variable reassigned by SELECT expression) | syntax-query | Baselined | Q8 |
 | test_pn_bad_05 (syn-bad-pname-05) | syntax-query | Baselined | Q8 |
 | test_pn_bad_07 (syn-bad-pname-07) | syntax-query | Baselined | Q8 |
-| bnode01 (BNODE(str)) | functions | Baselined | R1 |
-| bnode02 (BNODE()) | functions | Baselined | R1 |
-| plus-1-corrected | functions | Baselined | R1 |
-| plus-2-corrected | functions | Baselined | R1 |
 | agg-empty-group-count-1 (COUNT: no match, with group) | aggregates | Baselined | R2 |
 | agg-empty-group-count-2 (COUNT: no match, no group) | aggregates | Baselined | R2 |
 | agg-empty-group-count-graph (COUNT: no GROUP BY inside of GRAPH) | aggregates | Baselined | R2 |
@@ -1189,16 +1171,23 @@ RDFSharp passes 385 of the 524 SPARQL 1.1 tests in scope (73.5%). Suites from w3
 | csv03 (csv03 - CSV Result Format) | csv-tsv-res | Baselined | R3 |
 | csv04 (csv04 - CSV Result Format with CRLF line endings) | csv-tsv-res | Baselined | R3 |
 | agg-avg-02 (AVG with GROUP BY) | aggregates | Baselined | N1 |
+| agg-err-02 (Protect from error in AVG) | aggregates | Baselined | N1 |
 | agg-max-01 (MAX) | aggregates | Baselined | N1 |
 | agg-max-02 (MAX with GROUP BY) | aggregates | Baselined | N1 |
 | agg-max-distinct (MAX DISTINCT with GROUP BY) | aggregates | Baselined | N1 |
 | agg-min-02 (MIN with GROUP BY) | aggregates | Baselined | N1 |
 | agg-min-distinct (MIN DISTINCT with GROUP BY) | aggregates | Baselined | N1 |
 | agg-sum-02 (SUM with GROUP BY) | aggregates | Baselined | N1 |
+| cast-decimal (xsd:decimal cast) | cast | Baselined | N1 |
+| cast-double (xsd:double cast) | cast | Baselined | N1 |
+| cast-float (xsd:float cast) | cast | Baselined | N1 |
+| cast-string (xsd:string cast) | cast | Baselined | N1 |
 | ceil01 (CEIL()) | functions | Baselined | N1 |
 | floor01 (FLOOR()) | functions | Baselined | N1 |
 | round01 (ROUND()) | functions | Baselined | N1 |
 | seconds (SECONDS()) | functions | Baselined | N1 |
+| cast-bool (xsd:boolean cast) | cast | Baselined | N2 |
+| cast-int (xsd:integer cast) | cast | Baselined | N2 |
 | hours (HOURS()) | functions | Baselined | D1 |
 | timezone (TIMEZONE()) | functions | Baselined | D1 |
 | tz (TZ()) | functions | Baselined | D1 |
@@ -1216,11 +1205,9 @@ RDFSharp passes 385 of the 524 SPARQL 1.1 tests in scope (73.5%). Suites from w3
 | strbefore02 (STRBEFORE() datatyping) | functions | Baselined | E1 |
 | strdt01 (STRDT()) | functions | Baselined | E1 |
 | strdt03-rdf11 (STRDT() TypeErrors (updated for RDF 1.1)) | functions | Baselined | E1 |
-| projexp07 (Expression has variable that may be unbound) | project-expression | Baselined | E1 |
 | iri01 (IRI()/URI()) | functions | Baselined | F1 |
 | replace-case-insensitive (REPLACE() with the 'i' option) | functions | Baselined | F1 |
-| agg-avg-03 (AVG with empty group (value defined to be 0)) | aggregates | Baselined | A1 |
-| agg-empty-group-max-2 (agg on empty set, no grouping) | aggregates | Baselined | A1 |
+| bnode01 (BNODE(str)) | functions | Baselined | F2 |
 | group04 (Group-4) | grouping | Baselined | A2 |
 | full-minuend (Subtraction with MINUS from a fully bound minuend) | negation | Baselined | M1 |
 | partial-minuend (Subtraction with MINUS from a partially bound minuend) | negation | Baselined | M1 |
@@ -1239,12 +1226,15 @@ RDFSharp passes 385 of the 524 SPARQL 1.1 tests in scope (73.5%). Suites from w3
 | values-group-order-by (Post-query VALUES with GROUP BY and ORDER BY) | bindings | Baselined | V1 |
 | constructlist (CONSTRUCT list) | construct | Baselined | C1 |
 | agg-avg-01 (AVG) | aggregates | Pass |  |
+| agg-avg-03 (AVG with empty group (value defined to be 0)) | aggregates | Pass |  |
 | agg-avg-distinct (AVG DISTINCT with GROUP BY) | aggregates | Pass |  |
 | agg-count-distinct (COUNT DISTINCT with GROUP BY) | aggregates | Pass |  |
 | agg-count-rows-distinct (COUNT(DISTINCT *) with GROUP BY) | aggregates | Pass |  |
 | agg-empty-group-max-1 (agg on empty set, explicit grouping) | aggregates | Pass |  |
+| agg-empty-group-max-2 (agg on empty set, no grouping) | aggregates | Pass |  |
 | agg-err-01 (Error in AVG) | aggregates | Pass |  |
 | agg-group-builtin (GROUP BY with a built-in function) | aggregates | Pass |  |
+| agg-group-fn (GROUP BY with a function) | aggregates | Pass |  |
 | agg-groupconcat-01 (GROUP_CONCAT 1) | aggregates | Pass |  |
 | agg-groupconcat-02 (GROUP_CONCAT 2) | aggregates | Pass |  |
 | agg-groupconcat-03 (GROUP_CONCAT with SEPARATOR) | aggregates | Pass |  |
@@ -1305,6 +1295,11 @@ RDFSharp passes 385 of the 524 SPARQL 1.1 tests in scope (73.5%). Suites from w3
 | exists04 (Nested positive exists) | exists | Pass |  |
 | exists05 (Nested negative exists in positive exists) | exists | Pass |  |
 | abs01 (ABS()) | functions | Pass |  |
+| bnode02 (BNODE()) | functions | Pass |  |
+| coalesce-empty (COALESCE() without arguments) | functions | Pass |  |
+| coalesce01 (COALESCE()) | functions | Pass |  |
+| concat-empty (CONCAT() without parameter) | functions | Pass |  |
+| concat-single (CONCAT() with a single parameter) | functions | Pass |  |
 | concat01 (CONCAT()) | functions | Pass |  |
 | contains01 (CONTAINS()) | functions | Pass |  |
 | day (DAY()) | functions | Pass |  |
@@ -1326,6 +1321,8 @@ RDFSharp passes 385 of the 524 SPARQL 1.1 tests in scope (73.5%). Suites from w3
 | notin01 (NOT IN 1) | functions | Pass |  |
 | notin02 (NOT IN 2) | functions | Pass |  |
 | now01 (NOW()) | functions | Pass |  |
+| plus-1-corrected | functions | Pass |  |
+| plus-2-corrected | functions | Pass |  |
 | rand01 (RAND()) | functions | Pass |  |
 | replace02 (REPLACE() with overlapping pattern) | functions | Pass |  |
 | replace03 (REPLACE() with captured substring) | functions | Pass |  |
@@ -1370,6 +1367,7 @@ RDFSharp passes 385 of the 524 SPARQL 1.1 tests in scope (73.5%). Suites from w3
 | projexp04 (Reuse a project expression variable in order by) | project-expression | Pass |  |
 | projexp05 (Expression may return no value) | project-expression | Pass |  |
 | projexp06 (Expression has undefined variable) | project-expression | Pass |  |
+| projexp07 (Expression has variable that may be unbound) | project-expression | Pass |  |
 | nps_a (Negated Property Set with the rdf:type property written using 'a') | property-path | Pass |  |
 | nps_a_inverse (Negated Property Set with the inverse rdf:type property written using '^a') | property-path | Pass |  |
 | nps_direct_and_inverse (Negated Property Set with both direct and inverse properties) | property-path | Pass |  |

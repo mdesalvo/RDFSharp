@@ -32,14 +32,13 @@ http://www.w3.org/2009/sparql/docs/tests/data-sparql11/property-path/manifest#pp
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/property-path/manifest#pp34 Q3 an empty GRAPH pattern is refused
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/property-path/manifest#pp35 Q3 an empty GRAPH pattern is refused
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/subquery/manifest#subquery15 Q3 an empty GRAPH pattern is refused
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-err-02 Q4 XSD constructor functions (casts) are not supported
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-group-fn Q4 XSD constructor functions (casts) are not supported
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-bool Q4 XSD constructor functions (casts) are not supported
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-decimal Q4 XSD constructor functions (casts) are not supported
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-double Q4 XSD constructor functions (casts) are not supported
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-float Q4 XSD constructor functions (casts) are not supported
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-int Q4 XSD constructor functions (casts) are not supported
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-string Q4 XSD constructor functions (casts) are not supported
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-err-02 N1 numeric results in a non-canonical lexical form (the value is right)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-bool N2 typed literals are stored in normalized form by design ("0"^^xsd:boolean is kept as "false")
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-decimal N1 numeric results in a non-canonical lexical form (the value is right)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-double N1 numeric results in a non-canonical lexical form (the value is right)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-float N1 numeric results in a non-canonical lexical form (the value is right)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-int N2 typed literals are stored in normalized form by design ("0"^^xsd:boolean is kept as "false")
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-string N1 numeric results in a non-canonical lexical form (the value is right)
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/basic-update/manifest#insert-data-same-bnode Q6 blank nodes in INSERT DATA templates are refused
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-update-1/manifest#test_53 Q6 blank nodes in INSERT DATA templates are refused
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_4 Q7 other valid syntax is refused (path in a collection, + before a variable, empty request)
