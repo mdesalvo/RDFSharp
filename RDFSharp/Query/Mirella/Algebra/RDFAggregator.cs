@@ -364,6 +364,12 @@ namespace RDFSharp.Query
                 partitionState = new RDFAggregatorPartitionState(initValue);
                 ExecutionRegistry.Add(partitionKey, partitionState);
             }
+
+            //A state seeded without a result (the empty implicit group or a poisoned partition) takes the aggregator's own starting value
+            if (partitionState.ExecutionResult == null)
+                return initValue;
+
+            //The partition's running result, as accumulated by the aggregator
             return (T)partitionState.ExecutionResult;
         }
 

@@ -466,5 +466,103 @@ public class RDFGroupByModifierTest
         Assert.AreEqual(1, result.RowsCount);
         Assert.IsTrue(result.Rows[0]["?CNT"].Equals($"3^^{RDFVocabulary.XSD.INTEGER}", StringComparison.Ordinal));
     }
+
+    [TestMethod]
+    public void ShouldApplyImplicitGroupByModifierWithCountAllOnEmptyTable()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddColumn("?C");
+
+        //Implicit grouping over zero solutions still yields one group => COUNT(*) = 0 in a single result row
+        RDFGroupByModifier modifier = new RDFGroupByModifier();
+        modifier.AddAggregator(new RDFCountAggregator(new RDFVariable("?CNT")));
+        RDFTable result = modifier.ApplyModifier(table);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(1, result.ColumnsCount);
+        Assert.AreEqual("?CNT", result.Columns[0].Name);
+        Assert.AreEqual(1, result.RowsCount);
+        Assert.IsTrue(result.Rows[0]["?CNT"].Equals($"0^^{RDFVocabulary.XSD.INTEGER}", StringComparison.Ordinal));
+    }
+
+    [TestMethod]
+    public void ShouldApplyImplicitGroupByModifierWithAllAggregatorsOnEmptyTable()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+
+        //Implicit grouping over zero solutions: counts and sums fall back to 0, extremes and sample stay unbound
+        RDFGroupByModifier modifier = new RDFGroupByModifier();
+        modifier.AddAggregator(new RDFCountAggregator(new RDFVariable("?A"), new RDFVariable("?CNT")));
+        modifier.AddAggregator(new RDFSumAggregator(new RDFVariable("?A"), new RDFVariable("?SUM")));
+        modifier.AddAggregator(new RDFAvgAggregator(new RDFVariable("?A"), new RDFVariable("?AVG")));
+        modifier.AddAggregator(new RDFMaxAggregator(new RDFVariable("?A"), new RDFVariable("?MAX"), RDFQueryEnums.RDFMinMaxAggregatorFlavors.Numeric));
+        modifier.AddAggregator(new RDFMinAggregator(new RDFVariable("?A"), new RDFVariable("?MIN"), RDFQueryEnums.RDFMinMaxAggregatorFlavors.Numeric));
+        modifier.AddAggregator(new RDFSampleAggregator(new RDFVariable("?A"), new RDFVariable("?SMP")));
+        RDFTable result = modifier.ApplyModifier(table);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(6, result.ColumnsCount);
+        Assert.AreEqual(1, result.RowsCount);
+        Assert.IsTrue(result.Rows[0]["?CNT"].Equals($"0^^{RDFVocabulary.XSD.INTEGER}", StringComparison.Ordinal));
+        Assert.IsTrue(result.Rows[0]["?SUM"].Equals($"0^^{RDFVocabulary.XSD.INTEGER}", StringComparison.Ordinal));
+        Assert.IsTrue(result.Rows[0]["?AVG"].Equals($"0^^{RDFVocabulary.XSD.INTEGER}", StringComparison.Ordinal));
+        Assert.AreEqual(string.Empty, result.Rows[0]["?MAX"]);
+        Assert.AreEqual(string.Empty, result.Rows[0]["?MIN"]);
+        Assert.AreEqual(string.Empty, result.Rows[0]["?SMP"]);
+    }
+
+    [TestMethod]
+    public void ShouldApplyExplicitGroupByModifierOnEmptyTableWithoutGroups()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddColumn("?C");
+
+        //Explicit grouping over zero solutions has no groups => no result rows
+        RDFGroupByModifier modifier = new RDFGroupByModifier([new RDFVariable("?C")]);
+        modifier.AddAggregator(new RDFCountAggregator(new RDFVariable("?CNT")));
+        RDFTable result = modifier.ApplyModifier(table);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(0, result.RowsCount);
+    }
+
+    [TestMethod]
+    public void ShouldFilterEmptyImplicitGroupWithHavingExpression()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+
+        //The single empty group has COUNT(*) = 0 => HAVING COUNT(*) > 0 discards it
+        RDFGroupByModifier modifier = new RDFGroupByModifier()
+            .AddAggregator(new RDFCountAggregator(new RDFVariable("?CNT")))
+            .SetHavingExpression(new RDFComparisonExpression(
+                RDFQueryEnums.RDFComparisonFlavors.GreaterThan,
+                new RDFVariableExpression(new RDFVariable("?CNT")),
+                new RDFConstantExpression(new RDFTypedLiteral("0", RDFModelEnums.RDFDatatypes.XSD_INTEGER))));
+        RDFTable result = modifier.ApplyModifier(table);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(0, result.RowsCount);
+    }
+
+    [TestMethod]
+    public void ShouldReapplyImplicitGroupByModifierOnEmptyTableWithoutAccumulatingState()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+
+        //The context reset between applications must not carry the seeded empty group over
+        RDFGroupByModifier modifier = new RDFGroupByModifier();
+        modifier.AddAggregator(new RDFCountAggregator(new RDFVariable("?CNT")));
+        RDFTable firstResult = modifier.ApplyModifier(table);
+        RDFTable secondResult = modifier.ApplyModifier(table);
+
+        Assert.AreEqual(1, firstResult.RowsCount);
+        Assert.AreEqual(1, secondResult.RowsCount);
+        Assert.IsTrue(secondResult.Rows[0]["?CNT"].Equals($"0^^{RDFVocabulary.XSD.INTEGER}", StringComparison.Ordinal));
+    }
     #endregion
 }

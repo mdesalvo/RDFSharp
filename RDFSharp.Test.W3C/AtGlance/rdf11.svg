@@ -15,5 +15,4 @@
 <line x1="160" y1="175" x2="227.39" y2="126.55" stroke="#0b0b0b" stroke-width="3" stroke-linecap="round"/>
 <circle cx="160" cy="175" r="6" fill="#0b0b0b"/>
 <text x="160" y="213" text-anchor="middle" font-family="system-ui,sans-serif" font-size="24" font-weight="700" fill="#0b0b0b">80.2%</text>
-<text x="160" y="233" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#5c5c5c">796 of 993 tests · yellow zone</text>
 </svg>

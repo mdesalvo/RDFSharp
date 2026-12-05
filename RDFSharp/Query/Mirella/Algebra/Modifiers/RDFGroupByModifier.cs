@@ -334,6 +334,12 @@ namespace RDFSharp.Query
                 string partitionKey = GetPartitionKey(tableRow);
                 Aggregators.ForEach(ag => ag.ExecutePartition(partitionKey, tableRow));
             }
+
+            //The SPARQL implicit group (aggregates without GROUP BY) still yields one group over zero solutions, so each aggregator
+            //gets the empty partition key (the one GetPartitionKey builds without partition conditions) with no result accumulated.
+            //An explicit GROUP BY over zero solutions has no groups and must keep projecting no rows.
+            if (PartitionConditions.Count == 0 && table.RowsCount == 0)
+                Aggregators.ForEach(ag => ag.Context.AddPartitionKey<object>(string.Empty, null));
         }
 
         /// <summary>

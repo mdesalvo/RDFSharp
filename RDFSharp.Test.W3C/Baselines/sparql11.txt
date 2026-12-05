@@ -120,8 +120,6 @@ http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#strdt0
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/project-expression/manifest#projexp07 E1 functions return a value where SPARQL requires a type error
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#iri01 F1 IRI()/URI() and the REPLACE i flag give wrong results
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#replace-case-insensitive F1 IRI()/URI() and the REPLACE i flag give wrong results
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-avg-03 A1 aggregates over an empty set without GROUP BY give no row
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-empty-group-max-2 A1 aggregates over an empty set without GROUP BY give no row
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/grouping/manifest#group04 A2 GROUP BY (expression AS ?var) leaves the variable unbound
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/negation/manifest#full-minuend M1 MINUS gives wrong results on partially bound solutions
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/negation/manifest#partial-minuend M1 MINUS gives wrong results on partially bound solutions
