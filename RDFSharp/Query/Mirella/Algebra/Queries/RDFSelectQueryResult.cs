@@ -125,7 +125,8 @@ namespace RDFSharp.Query
                                     case RDFResource _ when rdfTerm.ToString().StartsWith("bnode:", StringComparison.OrdinalIgnoreCase):
                                     {
                                         XmlNode bnodeElement = sparqlDoc.CreateNode(XmlNodeType.Element, "bnode", null);
-                                        XmlText bnodeElText = sparqlDoc.CreateTextNode(rdfTerm.ToString());
+                                        //The SRX format carries the bare blank node label: RDFSharp's internal "bnode:" prefix stays out of it
+                                        XmlText bnodeElText = sparqlDoc.CreateTextNode(rdfTerm.ToString().Substring(6));
                                         bnodeElement.AppendChild(bnodeElText);
                                         bindingElement.AppendChild(bnodeElement);
                                         break;
@@ -307,15 +308,35 @@ namespace RDFSharp.Query
                                                 //The result row is keyed by column names so the binding name gets the same normalization as the head variables
                                                 string bindingColumnName = ToColumnName(bindingNode.Attributes["name"].Value);
 
-                                                #region URI / BNODE
-                                                if (string.Equals(bindingNode.FirstChild.Name, "URI", StringComparison.OrdinalIgnoreCase)
-                                                    || string.Equals(bindingNode.FirstChild.Name, "BNODE", StringComparison.OrdinalIgnoreCase))
+                                                #region URI
+                                                if (string.Equals(bindingNode.FirstChild.Name, "URI", StringComparison.OrdinalIgnoreCase))
                                                 {
+                                                    //A "uri" node holds the resource itself so it must be an absolute Uri
                                                     if (RDFModelUtilities.GetUriFromString(bindingNode.InnerText) == null)
                                                         throw new Exception("one \"uri\" node contained data not corresponding to a valid Uri.");
 
                                                     foundUri = true;
                                                     results.Add(bindingColumnName, bindingNode.InnerText);
+                                                }
+                                                #endregion
+
+                                                #region BNODE
+                                                else if (string.Equals(bindingNode.FirstChild.Name, "BNODE", StringComparison.OrdinalIgnoreCase))
+                                                {
+                                                    //A "bnode" node holds a blank node label (e.g. "b0") which is not a Uri: RDFSharp names blank nodes with the "bnode:" prefix,
+                                                    //that the documents it writes already carry whereas other SPARQL endpoints answer the bare label
+                                                    string blankNodeValue = bindingNode.InnerText.StartsWith("bnode:", StringComparison.OrdinalIgnoreCase)
+                                                                                ? bindingNode.InnerText
+                                                                                : "bnode:" + bindingNode.InnerText;
+
+                                                    //The label becomes part of the blank node Uri so it must not contain spaces or characters forbidden in a Uri
+                                                    if (RDFModelUtilities.GetUriFromString(blankNodeValue) == null)
+                                                        throw new Exception("one \"bnode\" node contained a label not usable as a blank node.");
+
+                                                    //The binding carries a resource, so the row needs no "literal" child
+                                                    foundUri = true;
+                                                    //The row holds the blank node under its RDFSharp name, as every other reader gives it
+                                                    results.Add(bindingColumnName, blankNodeValue);
                                                 }
                                                 #endregion
 

@@ -71,10 +71,7 @@ http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#tes
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_pn_bad_07 Q8 invalid queries and updates are accepted
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-update-1/manifest#test_50 Q8 invalid queries and updates are accepted
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-update-1/manifest#test_51 Q8 invalid queries and updates are accepted
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#bnode01 R1 the SRX reader refuses blank node bindings
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#bnode02 R1 the SRX reader refuses blank node bindings
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#plus-1-corrected R1 the SRX reader refuses blank node bindings
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#plus-2-corrected R1 the SRX reader refuses blank node bindings
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#bnode01 F2 BNODE(str) gives the same blank node in every solution instead of one per solution
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-empty-group-count-1 R2 the expected results are in a format RDFSharp cannot read (SRJ, TSV, result-set graph)
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-empty-group-count-2 R2 the expected results are in a format RDFSharp cannot read (SRJ, TSV, result-set graph)
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-empty-group-count-graph R2 the expected results are in a format RDFSharp cannot read (SRJ, TSV, result-set graph)

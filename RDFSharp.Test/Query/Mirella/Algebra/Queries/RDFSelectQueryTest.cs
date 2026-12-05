@@ -2183,6 +2183,56 @@ public class RDFSelectQueryTest
     }
 
     [TestMethod]
+    public async Task ShouldApplySelectQueryToSPARQLEndpointAsyncAndHaveResultsWithBnodeLabel()
+    {
+        server
+            .Given(
+                Request.Create()
+                    .WithPath("/RDFSelectQueryTest/ShouldApplySelectQueryToSPARQLEndpointAsyncAndHaveResultsWithBnodeLabel/sparql")
+                    .UsingGet()
+                    .WithParam(queryParams => queryParams.ContainsKey("query")))
+            .RespondWith(
+                Response.Create()
+                    .WithBody(
+                        """
+                        <?xml version="1.0" encoding="utf-8"?>
+                        <sparql xmlns="http://www.w3.org/2005/sparql-results#">
+                          <head>
+                            <variable name="?S" />
+                          </head>
+                          <results>
+                            <result>
+                              <binding name="?S">
+                                <bnode>b0</bnode>
+                              </binding>
+                            </result>
+                            <result>
+                              <binding name="?S">
+                                <uri>http://example.org/a</uri>
+                              </binding>
+                            </result>
+                          </results>
+                        </sparql>
+                        """, encoding: Encoding.UTF8)
+                    .WithHeader("Content-Type", "application/sparql-results+xml")
+                    .WithStatusCode(HttpStatusCode.OK));
+
+        RDFSelectQuery query = new RDFSelectQuery()
+            .AddPrefix(RDFNamespaceRegister.GetByPrefix(RDFVocabulary.RDF.PREFIX))
+            .AddPatternGroup(new RDFPatternGroup()
+                .AddPattern(new RDFPattern(new RDFVariable("?S"), RDFVocabulary.RDF.TYPE, RDFVocabulary.RDFS.CLASS)));
+        RDFSPARQLEndpoint endpoint = new RDFSPARQLEndpoint(new Uri(server.Url + "/RDFSelectQueryTest/ShouldApplySelectQueryToSPARQLEndpointAsyncAndHaveResultsWithBnodeLabel/sparql"));
+        RDFSelectQueryResult result = await query.ApplyToSPARQLEndpointAsync(endpoint);
+
+        Assert.IsNotNull(result);
+        Assert.IsNotNull(result.SelectResults);
+        Assert.AreEqual(2, result.SelectResultsCount);
+        Assert.AreEqual(1, result.SelectResults.Columns.Count);
+        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("bnode:b0"));
+        Assert.IsTrue(result.SelectResults.Rows[1]["?S"].Equals("http://example.org/a"));
+    }
+
+    [TestMethod]
     public async Task ShouldApplySelectQueryToSPARQLEndpointAsyncAndNotHaveResults()
     {
         server

@@ -64,6 +64,10 @@ public class RDFSelectQueryResultTest
     byte[] streamData = stream.ToArray();
 
     Assert.IsGreaterThan(100, streamData.Length);
+    //The SRX blank node carries the bare label, without RDFSharp's internal prefix
+    string streamText = System.Text.Encoding.UTF8.GetString(streamData);
+    Assert.Contains("<bnode>12345</bnode>", streamText);
+    Assert.DoesNotContain("bnode:12345", streamText);
 
     RDFSelectQueryResult selectResult2 = RDFSelectQueryResult.FromSparqlXmlResult(new MemoryStream(streamData));
 
@@ -480,7 +484,7 @@ public class RDFSelectQueryResultTest
   }
 
   [TestMethod]
-  public void ShouldThrowExceptionOnDeserializingSelectQueryResultBecauseBnodeBindingWithInvalidUri()
+  public void ShouldDeserializeSelectQueryResultWithShortBnodeLabel()
   {
     MemoryStream stream = new MemoryStream();
     using (StreamWriter writer = new StreamWriter(stream))
@@ -495,6 +499,118 @@ public class RDFSelectQueryResultTest
             <result>
               <binding name="?S">
                 <bnode>hello</bnode>
+              </binding>
+            </result>
+          </results>
+        </sparql>
+        """);
+
+    RDFSelectQueryResult selectResult = RDFSelectQueryResult.FromSparqlXmlResult(new MemoryStream(stream.ToArray()));
+
+    Assert.IsNotNull(selectResult);
+    Assert.AreEqual(1, selectResult.SelectResultsCount);
+    Assert.IsTrue(selectResult.SelectResults.Rows[0]["?S"].Equals("bnode:hello"));
+  }
+
+  [TestMethod]
+  public void ShouldDeserializeSelectQueryResultWithPrefixedBnodeLabel()
+  {
+    MemoryStream stream = new MemoryStream();
+    using (StreamWriter writer = new StreamWriter(stream))
+      writer.WriteLine(
+        """
+        <?xml version="1.0" encoding="utf-8"?>
+        <sparql xmlns="http://www.w3.org/2005/sparql-results#">
+          <head>
+            <variable name="?S"/>
+          </head>
+          <results>
+            <result>
+              <binding name="?S">
+                <bnode>bnode:12345</bnode>
+              </binding>
+            </result>
+          </results>
+        </sparql>
+        """);
+
+    RDFSelectQueryResult selectResult = RDFSelectQueryResult.FromSparqlXmlResult(new MemoryStream(stream.ToArray()));
+
+    Assert.IsNotNull(selectResult);
+    Assert.AreEqual(1, selectResult.SelectResultsCount);
+    Assert.IsTrue(selectResult.SelectResults.Rows[0]["?S"].Equals("bnode:12345"));
+  }
+
+  [TestMethod]
+  public void ShouldDeserializeSelectQueryResultWithBnodeLabelLookingLikeUri()
+  {
+    MemoryStream stream = new MemoryStream();
+    using (StreamWriter writer = new StreamWriter(stream))
+      writer.WriteLine(
+        """
+        <?xml version="1.0" encoding="utf-8"?>
+        <sparql xmlns="http://www.w3.org/2005/sparql-results#">
+          <head>
+            <variable name="?S"/>
+          </head>
+          <results>
+            <result>
+              <binding name="?S">
+                <bnode>nodeID://b10</bnode>
+              </binding>
+            </result>
+          </results>
+        </sparql>
+        """);
+
+    RDFSelectQueryResult selectResult = RDFSelectQueryResult.FromSparqlXmlResult(new MemoryStream(stream.ToArray()));
+
+    Assert.IsNotNull(selectResult);
+    Assert.AreEqual(1, selectResult.SelectResultsCount);
+    Assert.IsTrue(selectResult.SelectResults.Rows[0]["?S"].Equals("bnode:nodeID://b10"));
+  }
+
+  [TestMethod]
+  public void ShouldThrowExceptionOnDeserializingSelectQueryResultBecauseBnodeBindingWithSpaceInLabel()
+  {
+    MemoryStream stream = new MemoryStream();
+    using (StreamWriter writer = new StreamWriter(stream))
+      writer.WriteLine(
+        """
+        <?xml version="1.0" encoding="utf-8"?>
+        <sparql xmlns="http://www.w3.org/2005/sparql-results#">
+          <head>
+            <variable name="?S"/>
+          </head>
+          <results>
+            <result>
+              <binding name="?S">
+                <bnode>hello world</bnode>
+              </binding>
+            </result>
+          </results>
+        </sparql>
+        """);
+
+    Assert.ThrowsExactly<RDFQueryException>(() => RDFSelectQueryResult.FromSparqlXmlResult(new MemoryStream(stream.ToArray())));
+  }
+
+  [TestMethod]
+  public void ShouldThrowExceptionOnDeserializingSelectQueryResultBecauseBnodeBindingWithForbiddenCharInLabel()
+  {
+    MemoryStream stream = new MemoryStream();
+    using (StreamWriter writer = new StreamWriter(stream))
+      writer.WriteLine(
+        """
+        <?xml version="1.0" encoding="utf-8"?>
+        <sparql xmlns="http://www.w3.org/2005/sparql-results#">
+          <head>
+            <variable name="?S"/>
+          </head>
+          <results>
+            <result>
+              <binding name="?S">
+                <bnode>&lt;hello</bnode>
               </binding>
             </result>
           </results>
