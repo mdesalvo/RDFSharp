@@ -14,6 +14,7 @@
    limitations under the License.
 */
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -26,7 +27,7 @@ namespace RDFSharp.Test.Query;
 /// <summary>
 /// Unit tests for the aggregate-function half of RDFQueryParser: the seven SPARQL aggregates
 /// (COUNT/SUM/MIN/MAX/AVG/SAMPLE/GROUP_CONCAT) in the SELECT projection, their DISTINCT and SEPARATOR
-/// options, and the model-imposed failures (COUNT(*), expression arguments, aggregates without GROUP BY).
+/// options and the model-imposed failures (COUNT(*), expression arguments, aggregates without GROUP BY).
 /// </summary>
 public partial class RDFQueryParserTest
 {
@@ -165,7 +166,7 @@ public partial class RDFQueryParserTest
     [TestMethod]
     public void ShouldParseAggregateWithoutGroupBy()
     {
-        //Aggregates without GROUP BY are now representable (IP3.1) as implicit grouping (single group), and the
+        //Aggregates without GROUP BY are now representable (IP3.1) as implicit grouping (single group) and the
         //printed form carries NO 'GROUP BY' clause
         RDFSelectQuery query = RDFSelectQuery.FromString("SELECT (COUNT(?e) AS ?cnt) WHERE { ?e ?p ?c }");
 
@@ -192,7 +193,56 @@ public partial class RDFQueryParserTest
         Assert.AreEqual(1, result.SelectResults.Rows.Count);
         Assert.AreEqual($"0^^{RDFVocabulary.XSD.INTEGER}", result.SelectResults.Rows[0]["?n"]);
         Assert.AreEqual($"0^^{RDFVocabulary.XSD.INTEGER}", result.SelectResults.Rows[0]["?avg"]);
-        Assert.AreEqual(string.Empty, result.SelectResults.Rows[0]["?max"]);
+        Assert.AreEqual(DBNull.Value, result.SelectResults.Rows[0]["?max"]);
+    }
+
+    [TestMethod]
+    public async Task ShouldProjectUnboundAggregateAndLetCoalesceFallBackOnIt()
+    {
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(
+            new RDFResource("http://ex/s"), new RDFResource("http://ex/p"), new RDFPlainLiteral("abc")));
+
+        //AVG over a non-numeric value is a SPARQL error: the aggregate stays unbound and COALESCE skips it
+        RDFSelectQuery query = RDFSelectQuery.FromString(
+            "SELECT ?a (COALESCE(?a, \"fallback\") AS ?c) WHERE { { SELECT (AVG(?o) AS ?a) WHERE { ?s <http://ex/p> ?o } } }");
+        RDFSelectQueryResult result = await query.ApplyToGraphAsync(graph);
+
+        Assert.AreEqual(1, result.SelectResults.Rows.Count);
+        Assert.AreEqual(DBNull.Value, result.SelectResults.Rows[0]["?a"]);
+        Assert.AreEqual("fallback", result.SelectResults.Rows[0]["?c"]);
+    }
+
+    [TestMethod]
+    public async Task ShouldProjectUnboundMaxForImplicitGroupOverNoSolutions()
+    {
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(
+            new RDFResource("http://ex/s"), new RDFResource("http://ex/p"), new RDFPlainLiteral("abc")));
+
+        //The implicit group over zero solutions yields one row where MAX has no value to project
+        RDFSelectQuery query = RDFSelectQuery.FromString(
+            "SELECT (MAX(?o) AS ?m) WHERE { ?s <http://ex/none> ?o }");
+        RDFSelectQueryResult result = await query.ApplyToGraphAsync(graph);
+
+        Assert.AreEqual(1, result.SelectResults.Rows.Count);
+        Assert.AreEqual(DBNull.Value, result.SelectResults.Rows[0]["?m"]);
+    }
+
+    [TestMethod]
+    public async Task ShouldEvaluateBoundOnUnboundAggregateAsFalse()
+    {
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(
+            new RDFResource("http://ex/s"), new RDFResource("http://ex/p"), new RDFPlainLiteral("abc")));
+
+        //BOUND over the unbound MAX of the empty implicit group is false
+        RDFSelectQuery query = RDFSelectQuery.FromString(
+            "SELECT (BOUND(?m) AS ?b) WHERE { { SELECT (MAX(?o) AS ?m) WHERE { ?s <http://ex/none> ?o } } }");
+        RDFSelectQueryResult result = await query.ApplyToGraphAsync(graph);
+
+        Assert.AreEqual(1, result.SelectResults.Rows.Count);
+        Assert.AreEqual($"false^^{RDFVocabulary.XSD.BOOLEAN}", result.SelectResults.Rows[0]["?b"]);
     }
 
     [TestMethod]

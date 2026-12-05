@@ -204,6 +204,44 @@ public class RDFBoundExpressionTest
     }
 
     [TestMethod]
+    public void ShouldApplyExpressionWithExpressionAndCalculateResultOnEmptyPlainLiteral()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFPlainLiteral(string.Empty).ToString() }
+        });
+
+        //A bound empty literal is a bound term: only an unbound variable (null cell) is not
+        RDFBoundExpression expression = new RDFBoundExpression(
+            new RDFVariableExpression(new RDFVariable("?A")));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(RDFTypedLiteral.True));
+    }
+
+    [TestMethod]
+    public void ShouldApplyExpressionWithVariableAndCalculateResultOnEmptyPlainLiteral()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFPlainLiteral(string.Empty).ToString() }
+        });
+
+        //A bound empty literal is a bound term: only an unbound variable (null cell) is not
+        RDFBoundExpression expression = new RDFBoundExpression(
+            new RDFVariable("?A"));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(RDFTypedLiteral.True));
+    }
+
+    [TestMethod]
     public void ShouldApplyExpressionWithVariableAndCalculateResultOnPlainLiteral()
     {
         RDFTable table = new RDFTable();

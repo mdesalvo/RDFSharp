@@ -90,9 +90,8 @@ namespace RDFSharp.Query
                         expressionResult = RDFTypedLiteral.False;
                         break;
                     default:
-                        //We cannot accept an empty plain literal as semantically valid bound result
-                        expressionResult = leftArgumentPMember.Equals(RDFPlainLiteral.Empty)
-                                            ? RDFTypedLiteral.False : RDFTypedLiteral.True;
+                        //Any term is bound: a bound empty literal included, since an unbound variable reaches here as null
+                        expressionResult = RDFTypedLiteral.True;
                         break;
                 }
                 #endregion

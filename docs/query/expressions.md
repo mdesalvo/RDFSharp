@@ -417,6 +417,7 @@ Each class below is built from variables, constants and other expressions as in 
 | Date and time | `RDFTimezoneExpression`, `RDFTzExpression` | `TIMEZONE`, `TZ` | the time zone as a duration, as a text |
 | Date and time | `RDFNowExpression` | `NOW` | the current date and time |
 | Hash | `RDFMD5Expression`, `RDFSHA1Expression`, `RDFSHA256Expression`, `RDFSHA384Expression`, `RDFSHA512Expression` | `MD5` `SHA1` `SHA256` `SHA384` `SHA512` | the hexadecimal digest of a string |
+| Conversion | `RDFCastExpression` | `xsd:boolean` `xsd:double` `xsd:float` `xsd:decimal` `xsd:integer` `xsd:dateTime` `xsd:string` | the value converted to the XSD datatype; a value that cannot be converted gives no value |
 | Term | `RDFStrExpression` | `STR` | the lexical form of a term, without language or datatype |
 | Term | `RDFLangExpression`, `RDFLangDirExpression`, `RDFHasLangExpression`, `RDFHasLangDirExpression`, `RDFLangMatchesExpression` | `LANG` `LANGDIR` `HASLANG` `HASLANGDIR` `LANGMATCHES` | the language tag and its direction of a literal, whether it has one, whether it matches a range |
 | Term | `RDFDatatypeExpression` | `DATATYPE` | the datatype of a literal |

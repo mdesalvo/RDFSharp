@@ -337,7 +337,7 @@ namespace RDFSharp.Query
 
         /// <summary>
         /// Extracts the lexical value of a constant string-literal argument (used for REGEX/REPLACE patterns and
-        /// flags, and the STRLANGDIR direction), rejecting any argument that is not a plain literal constant.
+        /// flags and the STRLANGDIR direction), rejecting any argument that is not a plain literal constant.
         /// </summary>
         private static string RequireLiteralString(RDFQueryParserContext parserContext, RDFExpression argument, string argumentLabel)
         {
@@ -495,12 +495,40 @@ namespace RDFSharp.Query
 
         /// <summary>
         /// Parses the argument list of an IRI-named <c>FunctionCall</c> (the IRI has already been read) and dispatches
-        /// it to the matching expression. The only IRI functions the engine understands are the GeoSPARQL
-        /// <c>geof:</c> (and a few <c>geosparql:</c>) functions; any other function IRI is rejected with a precise
-        /// "not supported" message, per the F6 design decision.
+        /// it to the matching expression. The IRI functions the engine understands are the XPath constructor functions
+        /// (<c>xsd:</c> casts) and the GeoSPARQL <c>geof:</c> (and a few <c>geosparql:</c>) functions; any other function
+        /// IRI is rejected with a precise "not supported" message, per the F6 design decision.
         /// </summary>
         private static RDFExpression ParseIriFunctionCall(RDFQueryParserContext parserContext, RDFResource functionIri)
-            => DispatchGeoFunctionCall(parserContext, functionIri, ParseExpressionArgumentList(parserContext));
+        {
+            //The argument list follows the function IRI whatever the function is: it is read before the function is identified
+            List<RDFExpression> arguments = ParseExpressionArgumentList(parserContext);
+
+            //The XPath constructor functions are the XSD datatype IRIs: each one converts its single argument to that datatype
+            string functionIriString = functionIri.ToString();
+            RDFModelEnums.RDFDatatypes castDatatype;
+            if (string.Equals(functionIriString, RDFVocabulary.XSD.BOOLEAN.ToString(), StringComparison.Ordinal))
+                castDatatype = RDFModelEnums.RDFDatatypes.XSD_BOOLEAN;
+            else if (string.Equals(functionIriString, RDFVocabulary.XSD.DOUBLE.ToString(), StringComparison.Ordinal))
+                castDatatype = RDFModelEnums.RDFDatatypes.XSD_DOUBLE;
+            else if (string.Equals(functionIriString, RDFVocabulary.XSD.FLOAT.ToString(), StringComparison.Ordinal))
+                castDatatype = RDFModelEnums.RDFDatatypes.XSD_FLOAT;
+            else if (string.Equals(functionIriString, RDFVocabulary.XSD.DECIMAL.ToString(), StringComparison.Ordinal))
+                castDatatype = RDFModelEnums.RDFDatatypes.XSD_DECIMAL;
+            else if (string.Equals(functionIriString, RDFVocabulary.XSD.INTEGER.ToString(), StringComparison.Ordinal))
+                castDatatype = RDFModelEnums.RDFDatatypes.XSD_INTEGER;
+            else if (string.Equals(functionIriString, RDFVocabulary.XSD.DATETIME.ToString(), StringComparison.Ordinal))
+                castDatatype = RDFModelEnums.RDFDatatypes.XSD_DATETIME;
+            else if (string.Equals(functionIriString, RDFVocabulary.XSD.STRING.ToString(), StringComparison.Ordinal))
+                castDatatype = RDFModelEnums.RDFDatatypes.XSD_STRING;
+            else
+                //Not a cast: the IRI can only be a GeoSPARQL function
+                return DispatchGeoFunctionCall(parserContext, functionIri, arguments);
+
+            //A cast converts exactly one value
+            RequireGeoArgumentCount(parserContext, arguments, 1, functionIri);
+            return new RDFCastExpression(arguments[0], castDatatype);
+        }
         #endregion
     }
 }

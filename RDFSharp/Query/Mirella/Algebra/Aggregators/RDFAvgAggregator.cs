@@ -140,7 +140,7 @@ namespace RDFSharp.Query
             //Add aggregator value to bindings (a poisoned partition projects an unbound value)
             bindings.Add(Metadata.ProjectionVariable.VariableName,
                 Context.IsPartitionKeyPoisoned(partitionKey)
-                    ? string.Empty
+                    ? null
                     : Context.GetPartitionKeyExecutionResult(partitionKey, RDFTypedLiteral.Zero).ToString());
 
             //Add bindings to result's table

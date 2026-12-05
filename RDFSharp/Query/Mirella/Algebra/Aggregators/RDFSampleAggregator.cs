@@ -98,8 +98,8 @@ namespace RDFSharp.Query
             //Get bindings from context
             Dictionary<string, string> bindings = GetProjectionBindings(partitionKey);
 
-            //Add aggregator value to bindings
-            string aggregatorValue = Context.GetPartitionKeyExecutionResult(partitionKey, string.Empty);
+            //Add aggregator value to bindings (a group with no value, like the seeded empty implicit group, projects an unbound value)
+            string aggregatorValue = Context.GetPartitionKeyExecutionResult<string>(partitionKey, null);
             bindings.Add(Metadata.ProjectionVariable.VariableName, aggregatorValue);
 
             //Add bindings to result's table
