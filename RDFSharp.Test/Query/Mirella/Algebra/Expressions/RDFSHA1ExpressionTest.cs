@@ -73,8 +73,7 @@ public class RDFSHA1ExpressionTest
             new RDFVariableExpression(new RDFVariable("?A")));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("da39a3ee5e6b4b0d3255bfef95601890afd80709")));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]
@@ -197,8 +196,7 @@ public class RDFSHA1ExpressionTest
             new RDFVariable("?A"));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("da39a3ee5e6b4b0d3255bfef95601890afd80709")));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]

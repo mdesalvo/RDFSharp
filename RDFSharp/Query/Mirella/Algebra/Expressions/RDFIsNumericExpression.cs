@@ -80,8 +80,12 @@ namespace RDFSharp.Query
                 if (LeftArgument is RDFExpression leftArgumentExpression)
                     leftArgumentPMember = leftArgumentExpression.ApplyExpression(row);
                 else
-                    leftArgumentPMember = RDFQueryUtilities.ParseRDFPatternMember((row[LeftArgument.ToString()] ?? string.Empty));
+                    leftArgumentPMember = row.GetPatternMember(LeftArgument.ToString());
                 #endregion
+
+                //An UNBOUND or errored argument makes the test an error in SPARQL, never a false
+                if (leftArgumentPMember == null)
+                    return null;
 
                 #region Calculate Result
                 expressionResult = leftArgumentPMember is RDFTypedLiteral leftArgumentPMemberTLit

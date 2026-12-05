@@ -73,8 +73,7 @@ public class RDFMD5ExpressionTest
             new RDFVariableExpression(new RDFVariable("?A")));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("d41d8cd98f00b204e9800998ecf8427e")));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]
@@ -197,8 +196,7 @@ public class RDFMD5ExpressionTest
             new RDFVariable("?A"));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("d41d8cd98f00b204e9800998ecf8427e")));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]

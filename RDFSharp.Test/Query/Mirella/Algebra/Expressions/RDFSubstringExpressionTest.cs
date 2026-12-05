@@ -377,8 +377,7 @@ public class RDFSubstringExpressionTest
             new RDFVariableExpression(new RDFVariable("?A")), 1);
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(RDFPlainLiteral.Empty));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]
@@ -1220,8 +1219,7 @@ public class RDFSubstringExpressionTest
             new RDFVariable("?A"), 1);
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(RDFPlainLiteral.Empty));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]

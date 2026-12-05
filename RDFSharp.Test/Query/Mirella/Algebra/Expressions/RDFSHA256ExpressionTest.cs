@@ -73,8 +73,7 @@ public class RDFSHA256ExpressionTest
             new RDFVariableExpression(new RDFVariable("?A")));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]
@@ -197,8 +196,7 @@ public class RDFSHA256ExpressionTest
             new RDFVariable("?A"));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]

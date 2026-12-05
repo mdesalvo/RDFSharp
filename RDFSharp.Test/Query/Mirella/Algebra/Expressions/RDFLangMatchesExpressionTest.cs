@@ -278,7 +278,7 @@ public class RDFLangMatchesExpressionTest
     }
 
     [TestMethod]
-    public void ShouldCreateExactLangMatchesExpressionAndCalculateResultFalseOnNullLeftColumn()
+    public void ShouldCreateExactLangMatchesExpressionAndCalculateErrorOnNullLeftColumn()
     {
         RDFTable table = new RDFTable();
         table.AddColumn("?A");
@@ -291,8 +291,7 @@ public class RDFLangMatchesExpressionTest
         RDFLangMatchesExpression expression = new RDFLangMatchesExpression(new RDFVariable("?B"), new RDFConstantExpression(RDFPlainLiteral.Empty));
         RDFPatternMember result = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(result);
-        Assert.IsTrue(result.Equals(RDFTypedLiteral.True));
+        Assert.IsNull(result);
     }
 
     [TestMethod]
@@ -445,7 +444,7 @@ public class RDFLangMatchesExpressionTest
     }
 
     [TestMethod]
-    public void ShouldCreateNoLangMatchesExpressionAndCalculateResultTrueOnRightVariable()
+    public void ShouldCreateNoLangMatchesExpressionAndCalculateErrorOnUnboundRightVariable()
     {
         RDFTable table = new RDFTable();
         table.AddColumn("?A");
@@ -459,8 +458,7 @@ public class RDFLangMatchesExpressionTest
         RDFLangMatchesExpression expression = new RDFLangMatchesExpression(new RDFVariable("?B"), new RDFVariableExpression(new RDFVariable("?A")));
         RDFPatternMember result = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(result);
-        Assert.IsTrue(result.Equals(RDFTypedLiteral.True));
+        Assert.IsNull(result);
     }
 
     [TestMethod]

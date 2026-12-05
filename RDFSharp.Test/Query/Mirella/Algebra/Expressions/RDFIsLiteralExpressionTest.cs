@@ -73,8 +73,7 @@ public class RDFIsLiteralExpressionTest
             new RDFVariableExpression(new RDFVariable("?A")));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(RDFTypedLiteral.True));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]
@@ -180,8 +179,7 @@ public class RDFIsLiteralExpressionTest
             new RDFVariable("?A"));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(RDFTypedLiteral.True));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]

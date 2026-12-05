@@ -299,7 +299,7 @@ public class RDFConcatExpressionTest
     }
 
     [TestMethod]
-    public void ShouldApplyExpressionAndCalculateResultAllEmpties()
+    public void ShouldApplyExpressionAndCalculateErrorOnUnboundOperands()
     {
         RDFTable table = new RDFTable();
         table.AddColumn("?V1");
@@ -315,8 +315,7 @@ public class RDFConcatExpressionTest
             new RDFAddExpression(new RDFVariable("?V1"), new RDFVariable("?V2")));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(RDFPlainLiteral.Empty));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]
@@ -338,8 +337,7 @@ public class RDFConcatExpressionTest
             new RDFConcatExpression(new RDFConcatExpression(new RDFVariable("?C"), new RDFVariable("?C")), new RDFVariable("?C")));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("CCC")));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]
@@ -361,8 +359,7 @@ public class RDFConcatExpressionTest
             new RDFAddExpression(new RDFVariable("?A"), new RDFVariable("?B")));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("CCC")));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]
@@ -404,6 +401,126 @@ public class RDFConcatExpressionTest
         RDFConcatExpression expression = new RDFConcatExpression(
             new RDFVariable("?A"),
             new RDFVariable("?Q"));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNull(expressionResult);
+    }
+
+    [TestMethod]
+    public void ShouldCreateNullaryConcatExpression()
+    {
+        RDFConcatExpression expression = new RDFConcatExpression();
+
+        Assert.IsNotNull(expression);
+        Assert.IsNull(expression.LeftArgument);
+        Assert.IsNull(expression.RightArgument);
+        Assert.IsTrue(expression.ToString().Equals("(CONCAT())", System.StringComparison.Ordinal));
+        Assert.IsTrue(expression.ToString([]).Equals("(CONCAT())", System.StringComparison.Ordinal));
+    }
+
+    [TestMethod]
+    public void ShouldCreateUnaryEConcatExpression()
+    {
+        RDFConcatExpression expression = new RDFConcatExpression(new RDFVariableExpression(new RDFVariable("?V1")));
+
+        Assert.IsNotNull(expression);
+        Assert.IsNotNull(expression.LeftArgument);
+        Assert.IsNull(expression.RightArgument);
+        Assert.IsTrue(expression.ToString().Equals("(CONCAT(?V1))", System.StringComparison.Ordinal));
+        Assert.IsTrue(expression.ToString([]).Equals("(CONCAT(?V1))", System.StringComparison.Ordinal));
+    }
+
+    [TestMethod]
+    public void ShouldCreateUnaryVConcatExpression()
+    {
+        RDFConcatExpression expression = new RDFConcatExpression(new RDFVariable("?V1"));
+
+        Assert.IsNotNull(expression);
+        Assert.IsNotNull(expression.LeftArgument);
+        Assert.IsNull(expression.RightArgument);
+        Assert.IsTrue(expression.ToString().Equals("(CONCAT(?V1))", System.StringComparison.Ordinal));
+        Assert.IsTrue(expression.ToString([]).Equals("(CONCAT(?V1))", System.StringComparison.Ordinal));
+    }
+
+    [TestMethod]
+    public void ShouldApplyNullaryExpressionAndCalculateEmptyPlainLiteral()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFPlainLiteral("hello").ToString() }
+        });
+
+        RDFConcatExpression expression = new RDFConcatExpression();
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral(string.Empty)));
+    }
+
+    [TestMethod]
+    public void ShouldApplyUnaryExpressionAndCalculatePlainLiteralOfBoundLiteral()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFTypedLiteral("12", RDFModelEnums.RDFDatatypes.XSD_INTEGER).ToString() }
+        });
+
+        RDFConcatExpression expression = new RDFConcatExpression(new RDFVariable("?A"));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("12")));
+    }
+
+    [TestMethod]
+    public void ShouldApplyUnaryExpressionAndCalculatePlainLiteralOfBoundResource()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFResource("http://example.org/").ToString() }
+        });
+
+        RDFConcatExpression expression = new RDFConcatExpression(new RDFVariable("?A"));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("http://example.org/")));
+    }
+
+    [TestMethod]
+    public void ShouldApplyUnaryExpressionWithExpressionArgumentAndCalculateResult()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFPlainLiteral("hello").ToString() }
+        });
+
+        RDFConcatExpression expression = new RDFConcatExpression(new RDFVariableExpression(new RDFVariable("?A")));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("hello")));
+    }
+
+    [TestMethod]
+    public void ShouldApplyUnaryExpressionAndNotCalculateResultBecauseUnknownVariable()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFPlainLiteral("hello").ToString() }
+        });
+
+        RDFConcatExpression expression = new RDFConcatExpression(new RDFVariable("?Q"));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
         Assert.IsNull(expressionResult);

@@ -139,7 +139,7 @@ namespace RDFSharp.Query
                 if (LeftArgument is RDFExpression leftArgumentExpression)
                     leftArgumentPMember = leftArgumentExpression.ApplyExpression(row);
                 else
-                    leftArgumentPMember = RDFQueryUtilities.ParseRDFPatternMember((row[LeftArgument.ToString()] ?? string.Empty));
+                    leftArgumentPMember = row.GetPatternMember(LeftArgument.ToString());
 
                 //Resolve the effective start/length (fixed integers, or evaluated per-row expressions)
                 if (!TryResolveInteger(StartExpression, Start, row, out int start))

@@ -73,8 +73,7 @@ public class RDFHasLangDirExpressionTest
             new RDFVariableExpression(new RDFVariable("?A")));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(RDFTypedLiteral.False));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]
@@ -199,8 +198,7 @@ public class RDFHasLangDirExpressionTest
             new RDFVariableExpression(new RDFVariable("?Q")));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(RDFTypedLiteral.False));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]

@@ -77,7 +77,11 @@ namespace RDFSharp.Query
             bool isNowExpression = this is RDFNowExpression;
             bool isUUIDExpression = this is RDFUUIDExpression;
             bool isStrUUIDExpression = this is RDFStrUUIDExpression;
-            if (leftArgument == null && !isRandExpression && !isBNodeExpression && !isNowExpression && !isUUIDExpression && !isStrUUIDExpression)
+            bool isConcatExpression = this is RDFConcatExpression;
+            bool isCoalesceExpression = this is RDFCoalesceExpression;
+            //CONCAT and COALESCE are variadic in SPARQL: they accept a missing left argument only in their nullary form
+            bool isNullaryVariadicExpression = (isConcatExpression || isCoalesceExpression) && rightArgument == null;
+            if (leftArgument == null && !isRandExpression && !isBNodeExpression && !isNowExpression && !isUUIDExpression && !isStrUUIDExpression && !isNullaryVariadicExpression)
                 throw new RDFQueryException("Cannot create expression because given \"leftArgument\" parameter is null");
             #endregion
 
