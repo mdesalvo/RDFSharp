@@ -141,14 +141,14 @@ namespace RDFSharp.Query
                 if (LeftArgument is RDFExpression leftArgumentExpression)
                     leftArgumentPMember = leftArgumentExpression.ApplyExpression(row);
                 else
-                    leftArgumentPMember = RDFQueryUtilities.ParseRDFPatternMember((row[LeftArgument.ToString()] ?? string.Empty));
+                    leftArgumentPMember = row.GetPatternMember(LeftArgument.ToString());
 
                 //Evaluate right argument (Expression VS Variable)
                 RDFPatternMember rightArgumentPMember;
                 if (RightArgument is RDFExpression rightArgumentExpression)
                     rightArgumentPMember = rightArgumentExpression.ApplyExpression(row);
                 else
-                    rightArgumentPMember = RDFQueryUtilities.ParseRDFPatternMember((row[RightArgument.ToString()] ?? string.Empty));
+                    rightArgumentPMember = row.GetPatternMember(RightArgument.ToString());
                 #endregion
 
                 //Resolve the effective direction suffix (fixed enum, or evaluated per-row expression)

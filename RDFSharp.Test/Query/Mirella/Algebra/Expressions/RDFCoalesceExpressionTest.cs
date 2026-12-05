@@ -353,5 +353,218 @@ public class RDFCoalesceExpressionTest
 
         Assert.IsNull(expressionResult);
     }
+
+    [TestMethod]
+    public void ShouldCreateNullaryCoalesceExpression()
+    {
+        RDFCoalesceExpression expression = new RDFCoalesceExpression();
+
+        Assert.IsNotNull(expression);
+        Assert.IsNull(expression.LeftArgument);
+        Assert.IsNull(expression.RightArgument);
+        Assert.IsTrue(expression.ToString().Equals("(COALESCE())", System.StringComparison.Ordinal));
+        Assert.IsTrue(expression.ToString([]).Equals("(COALESCE())", System.StringComparison.Ordinal));
+    }
+
+    [TestMethod]
+    public void ShouldCreateUnaryECoalesceExpression()
+    {
+        RDFCoalesceExpression expression = new RDFCoalesceExpression(new RDFVariableExpression(new RDFVariable("?V1")));
+
+        Assert.IsNotNull(expression);
+        Assert.IsNotNull(expression.LeftArgument);
+        Assert.IsNull(expression.RightArgument);
+        Assert.IsTrue(expression.ToString().Equals("(COALESCE(?V1))", System.StringComparison.Ordinal));
+        Assert.IsTrue(expression.ToString([]).Equals("(COALESCE(?V1))", System.StringComparison.Ordinal));
+    }
+
+    [TestMethod]
+    public void ShouldCreateUnaryVCoalesceExpression()
+    {
+        RDFCoalesceExpression expression = new RDFCoalesceExpression(new RDFVariable("?V1"));
+
+        Assert.IsNotNull(expression);
+        Assert.IsNotNull(expression.LeftArgument);
+        Assert.IsNull(expression.RightArgument);
+        Assert.IsTrue(expression.ToString().Equals("(COALESCE(?V1))", System.StringComparison.Ordinal));
+        Assert.IsTrue(expression.ToString([]).Equals("(COALESCE(?V1))", System.StringComparison.Ordinal));
+    }
+
+    [TestMethod]
+    public void ShouldApplyNullaryExpressionAndCalculateNull()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFResource("http://example.org/").ToString() }
+        });
+
+        RDFCoalesceExpression expression = new RDFCoalesceExpression();
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNull(expressionResult);
+    }
+
+    [TestMethod]
+    public void ShouldApplyUnaryExpressionAndCalculateBoundVariable()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFResource("http://example.org/").ToString() }
+        });
+
+        RDFCoalesceExpression expression = new RDFCoalesceExpression(new RDFVariable("?A"));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(new RDFResource("http://example.org/")));
+    }
+
+    [TestMethod]
+    public void ShouldApplyUnaryExpressionWithExpressionArgumentAndCalculateBoundValue()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFPlainLiteral("hello").ToString() }
+        });
+
+        RDFCoalesceExpression expression = new RDFCoalesceExpression(new RDFVariableExpression(new RDFVariable("?A")));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("hello")));
+    }
+
+    [TestMethod]
+    public void ShouldApplyUnaryExpressionAndCalculateNullBecauseUnboundVariable()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddColumn("?B");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFResource("http://example.org/").ToString() }
+        });
+
+        RDFCoalesceExpression expression = new RDFCoalesceExpression(new RDFVariable("?B"));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNull(expressionResult);
+    }
+
+    [TestMethod]
+    public void ShouldApplyUnaryExpressionAndCalculateNullBecauseUnknownVariable()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFResource("http://example.org/").ToString() }
+        });
+
+        RDFCoalesceExpression expression = new RDFCoalesceExpression(new RDFVariable("?Q"));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNull(expressionResult);
+    }
+
+    [TestMethod]
+    public void ShouldApplyUnaryExpressionAndCalculateNullBecauseErrorExpression()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFResource("http://example.org/").ToString() }
+        });
+
+        RDFCoalesceExpression expression = new RDFCoalesceExpression(
+            new RDFAddExpression(new RDFConstantExpression(RDFTypedLiteral.One), new RDFVariable("?A")));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNull(expressionResult);
+    }
+
+    [TestMethod]
+    public void ShouldApplyExpressionWithVEAndSkipUnboundVariableLeft()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddColumn("?B");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFResource("http://example.org/").ToString() }
+        });
+
+        //An UNBOUND variable is an error: COALESCE moves on to the next argument
+        RDFCoalesceExpression expression = new RDFCoalesceExpression(
+            new RDFVariable("?B"),
+            new RDFConstantExpression(new RDFTypedLiteral("-1", RDFModelEnums.RDFDatatypes.XSD_INTEGER)));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(new RDFTypedLiteral("-1", RDFModelEnums.RDFDatatypes.XSD_INTEGER)));
+    }
+
+    [TestMethod]
+    public void ShouldApplyExpressionWithVVAndSkipUnboundVariableLeft()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddColumn("?B");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFResource("http://example.org/").ToString() }
+        });
+
+        RDFCoalesceExpression expression = new RDFCoalesceExpression(new RDFVariable("?B"), new RDFVariable("?A"));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(new RDFResource("http://example.org/")));
+    }
+
+    [TestMethod]
+    public void ShouldApplyExpressionWithVVAndCalculateNullBecauseUnboundVariableRight()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddColumn("?B");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFResource("http://example.org/").ToString() }
+        });
+
+        RDFCoalesceExpression expression = new RDFCoalesceExpression(new RDFVariable("?Q"), new RDFVariable("?B"));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNull(expressionResult);
+    }
+
+    [TestMethod]
+    public void ShouldApplyExpressionWithEEAndSkipUnboundVariableExpressionLeft()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddColumn("?B");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFResource("http://example.org/").ToString() }
+        });
+
+        //The parser wraps every variable into a variable expression: it must behave as the bare variable
+        RDFCoalesceExpression expression = new RDFCoalesceExpression(
+            new RDFVariableExpression(new RDFVariable("?B")),
+            new RDFConstantExpression(new RDFTypedLiteral("-1", RDFModelEnums.RDFDatatypes.XSD_INTEGER)));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(new RDFTypedLiteral("-1", RDFModelEnums.RDFDatatypes.XSD_INTEGER)));
+    }
     #endregion
 }

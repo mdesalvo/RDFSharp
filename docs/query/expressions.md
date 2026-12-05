@@ -404,8 +404,8 @@ Each class below is built from variables, constants and other expressions as in 
 | Test | `RDFBoundExpression`, `RDFExistsExpression` | `BOUND`, `EXISTS` | whether a variable has a value, whether a group of patterns has a match |
 | Test | `RDFIsBlankExpression`, `RDFIsLiteralExpression`, `RDFIsNumericExpression`, `RDFIsUriExpression` | `ISBLANK` `ISLITERAL` `ISNUMERIC` `ISURI` | the kind of a term |
 | Conditional | `RDFIfExpression` | `IF` | one of two values according to a condition |
-| Conditional | `RDFCoalesceExpression` | `COALESCE` | the first of its two arguments that gives a value |
-| String | `RDFConcatExpression` | `CONCAT` | two strings joined |
+| Conditional | `RDFCoalesceExpression` | `COALESCE` | the first of its arguments (none, one or two) that gives a value; with none it is always an error |
+| String | `RDFConcatExpression` | `CONCAT` | its strings joined: none gives the empty string, one gives that string |
 | String | `RDFStrLenExpression`, `RDFSubstringExpression` | `STRLEN`, `SUBSTR` | the length of a string, a part of it |
 | String | `RDFUpperCaseExpression`, `RDFLowerCaseExpression` | `UCASE`, `LCASE` | the string in upper or lower case |
 | String | `RDFContainsExpression`, `RDFStrStartsExpression`, `RDFStrEndsExpression` | `CONTAINS` `STRSTARTS` `STRENDS` | whether a string has a given part, start or end |

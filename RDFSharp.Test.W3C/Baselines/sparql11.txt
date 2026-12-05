@@ -40,10 +40,6 @@ http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-double
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-float Q4 XSD constructor functions (casts) are not supported
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-int Q4 XSD constructor functions (casts) are not supported
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-string Q4 XSD constructor functions (casts) are not supported
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#coalesce-empty Q5 CONCAT and COALESCE with fewer than 2 arguments are refused
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#coalesce01 Q5 CONCAT and COALESCE with fewer than 2 arguments are refused
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#concat-empty Q5 CONCAT and COALESCE with fewer than 2 arguments are refused
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#concat-single Q5 CONCAT and COALESCE with fewer than 2 arguments are refused
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/basic-update/manifest#insert-data-same-bnode Q6 blank nodes in INSERT DATA templates are refused
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-update-1/manifest#test_53 Q6 blank nodes in INSERT DATA templates are refused
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_4 Q7 other valid syntax is refused (path in a collection, + before a variable, empty request)
@@ -114,7 +110,6 @@ http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#straft
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#strbefore02 E1 functions return a value where SPARQL requires a type error
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#strdt01 E1 functions return a value where SPARQL requires a type error
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#strdt03-rdf11 E1 functions return a value where SPARQL requires a type error
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/project-expression/manifest#projexp07 E1 functions return a value where SPARQL requires a type error
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#iri01 F1 IRI()/URI() and the REPLACE i flag give wrong results
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#replace-case-insensitive F1 IRI()/URI() and the REPLACE i flag give wrong results
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/grouping/manifest#group04 A2 GROUP BY (expression AS ?var) leaves the variable unbound

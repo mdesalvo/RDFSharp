@@ -295,7 +295,7 @@ public class RDFContainsExpressionTest
     }
 
     [TestMethod]
-    public void ShouldApplyExpressionAndCalculateResultEvenOnNullLeft()
+    public void ShouldApplyExpressionAndCalculateErrorOnNullLeft()
     {
         RDFTable table = new RDFTable();
         table.AddColumn("?A");
@@ -311,12 +311,11 @@ public class RDFContainsExpressionTest
             new RDFVariable("?B"));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(RDFTypedLiteral.False));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]
-    public void ShouldApplyExpressionAndCalculateResultEvenOnNullRight()
+    public void ShouldApplyExpressionAndCalculateErrorOnNullRight()
     {
         RDFTable table = new RDFTable();
         table.AddColumn("?A");
@@ -332,12 +331,11 @@ public class RDFContainsExpressionTest
             new RDFVariable("?B"));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(RDFTypedLiteral.True));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]
-    public void ShouldApplyExpressionAndCalculateResultEvenOnNullLeftAndRight1()
+    public void ShouldApplyExpressionAndCalculateErrorOnNullLeftAndRight1()
     {
         RDFTable table = new RDFTable();
         table.AddColumn("?A");
@@ -353,12 +351,11 @@ public class RDFContainsExpressionTest
             new RDFVariable("?B"));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(RDFTypedLiteral.True));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]
-    public void ShouldApplyExpressionAndCalculateResultEvenOnNullLeftAndRight2()
+    public void ShouldApplyExpressionAndCalculateErrorOnNullLeftAndRight2()
     {
         RDFTable table = new RDFTable();
         table.AddColumn("?A");
@@ -374,8 +371,7 @@ public class RDFContainsExpressionTest
             new RDFVariable("?B"));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(RDFTypedLiteral.True));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]

@@ -144,7 +144,7 @@ namespace RDFSharp.Query
                 if (LeftArgument is RDFExpression leftArgumentExpression)
                     leftArgumentPMember = leftArgumentExpression.ApplyExpression(row);
                 else
-                    leftArgumentPMember = RDFQueryUtilities.ParseRDFPatternMember((row[LeftArgument.ToString()] ?? string.Empty));
+                    leftArgumentPMember = row.GetPatternMember(LeftArgument.ToString());
 
                 //Resolve the effective regular expression (fixed, or compiled per-row from evaluated pattern/flags)
                 Regex effectiveRegex = ResolveRegex(row);

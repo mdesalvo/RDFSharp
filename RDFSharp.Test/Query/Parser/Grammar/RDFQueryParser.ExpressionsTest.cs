@@ -17,6 +17,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RDFSharp.Model;
 using RDFSharp.Query;
@@ -50,6 +51,113 @@ public partial class RDFQueryParserTest
         RDFComparisonExpression comparison = (RDFComparisonExpression)expressionFilter.Expression;
         RDFConcatExpression outerConcat = (RDFConcatExpression)comparison.LeftArgument;
         Assert.IsInstanceOfType<RDFConcatExpression>(outerConcat.LeftArgument);
+    }
+
+    [TestMethod]
+    public void ShouldParseVariadicBuiltInsWithFewerThanTwoArguments()
+    {
+        //CONCAT() and COALESCE() map to the nullary forms while CONCAT(x) and COALESCE(x) map to the unary ones
+        RDFSelectQuery query = RDFSelectQuery.FromString("SELECT (CONCAT() AS ?a) (CONCAT(?x) AS ?b) (COALESCE(?x) AS ?c) (COALESCE() AS ?d) WHERE { ?s ?p ?x }");
+
+        RDFConcatExpression nullaryConcat = (RDFConcatExpression)query.ProjectionVars.Single(pv => pv.Key.VariableName == "?A").Value.Item2;
+        Assert.IsNull(nullaryConcat.LeftArgument);
+        Assert.IsNull(nullaryConcat.RightArgument);
+        RDFConcatExpression unaryConcat = (RDFConcatExpression)query.ProjectionVars.Single(pv => pv.Key.VariableName == "?B").Value.Item2;
+        Assert.IsNotNull(unaryConcat.LeftArgument);
+        Assert.IsNull(unaryConcat.RightArgument);
+        RDFCoalesceExpression unaryCoalesce = (RDFCoalesceExpression)query.ProjectionVars.Single(pv => pv.Key.VariableName == "?C").Value.Item2;
+        Assert.IsNotNull(unaryCoalesce.LeftArgument);
+        Assert.IsNull(unaryCoalesce.RightArgument);
+        RDFCoalesceExpression nullaryCoalesce = (RDFCoalesceExpression)query.ProjectionVars.Single(pv => pv.Key.VariableName == "?D").Value.Item2;
+        Assert.IsNull(nullaryCoalesce.LeftArgument);
+        Assert.IsNull(nullaryCoalesce.RightArgument);
+    }
+
+    [TestMethod]
+    public void ShouldRoundTripVariadicBuiltInsWithFewerThanTwoArguments()
+    {
+        RDFSelectQuery query = RDFSelectQuery.FromString("SELECT (CONCAT() AS ?a) (CONCAT(?x) AS ?b) (COALESCE(?x) AS ?c) (COALESCE() AS ?d) WHERE { ?s ?p ?x }");
+
+        //The printed query parses again into a query that prints the very same text
+        string printedQuery = query.ToString();
+        RDFSelectQuery reparsedQuery = RDFSelectQuery.FromString(printedQuery);
+
+        Assert.IsTrue(printedQuery.Contains("(CONCAT())"));
+        Assert.IsTrue(printedQuery.Contains("(CONCAT(?X))"));
+        Assert.IsTrue(printedQuery.Contains("(COALESCE(?X))"));
+        Assert.IsTrue(printedQuery.Contains("(COALESCE())"));
+        Assert.AreEqual(RDFTestUtilities.NormalizeEOL(printedQuery), RDFTestUtilities.NormalizeEOL(reparsedQuery.ToString()));
+    }
+
+    [TestMethod]
+    public async Task ShouldEvaluateVariadicBuiltInsWithFewerThanTwoArguments()
+    {
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(new RDFResource("http://ex.org/s"), new RDFResource("http://ex.org/p"), new RDFPlainLiteral("hello")));
+        RDFSelectQuery query = RDFSelectQuery.FromString("SELECT (CONCAT() AS ?a) (CONCAT(?x) AS ?b) (COALESCE(?x) AS ?c) (COALESCE() AS ?d) WHERE { ?s ?p ?x }");
+
+        RDFSelectQueryResult result = await query.ApplyToGraphAsync(graph);
+
+        //CONCAT() is the empty literal while CONCAT(x) and COALESCE(x) carry the value of ?x and COALESCE() is an error (unbound)
+        Assert.AreEqual(1, result.SelectResults.Rows.Count);
+        Assert.AreEqual(string.Empty, result.SelectResults.Rows[0]["?A"].ToString());
+        Assert.AreEqual("hello", result.SelectResults.Rows[0]["?B"].ToString());
+        Assert.AreEqual("hello", result.SelectResults.Rows[0]["?C"].ToString());
+        Assert.IsTrue(result.SelectResults.Rows[0].IsNull("?D"));
+    }
+
+    [TestMethod]
+    public async Task ShouldCoalesceUnboundVariableIntoNextArgument()
+    {
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(new RDFResource("http://ex.org/s"), new RDFResource("http://ex.org/p"), new RDFPlainLiteral("hello")));
+        RDFSelectQuery query = RDFSelectQuery.FromString("SELECT (COALESCE(?z, -1) AS ?a) (COALESCE(?z) AS ?b) WHERE { ?s ?p ?x OPTIONAL { ?s <http://ex.org/q> ?z } }");
+
+        RDFSelectQueryResult result = await query.ApplyToGraphAsync(graph);
+
+        //?z is UNBOUND: COALESCE skips it in favor of -1 while the unary form has nothing left and stays unbound
+        Assert.AreEqual(1, result.SelectResults.Rows.Count);
+        Assert.AreEqual("-1^^http://www.w3.org/2001/XMLSchema#integer", result.SelectResults.Rows[0]["?A"].ToString());
+        Assert.IsTrue(result.SelectResults.Rows[0].IsNull("?B"));
+    }
+
+    [TestMethod]
+    public async Task ShouldErrOnUnboundVariableInsideFunctions()
+    {
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(new RDFResource("http://ex.org/withOpt"), new RDFResource("http://ex.org/p"), new RDFPlainLiteral("x")));
+        graph.AddTriple(new RDFTriple(new RDFResource("http://ex.org/withOpt"), new RDFResource("http://ex.org/opt"), new RDFPlainLiteral("value")));
+        graph.AddTriple(new RDFTriple(new RDFResource("http://ex.org/withoutOpt"), new RDFResource("http://ex.org/p"), new RDFPlainLiteral("x")));
+        RDFSelectQuery query = RDFSelectQuery.FromString(
+            "SELECT ?s (STRLEN(?o) AS ?len) (COALESCE(?o, \"fallback\") AS ?c) WHERE { ?s <http://ex.org/p> ?x OPTIONAL { ?s <http://ex.org/opt> ?o } }");
+
+        RDFSelectQueryResult result = await query.ApplyToGraphAsync(graph);
+
+        //Where ?o is UNBOUND STRLEN is an error (no binding) and COALESCE moves on to its fallback
+        Assert.AreEqual(2, result.SelectResults.Rows.Count);
+        DataRow rowWithOpt = result.SelectResults.Rows.Cast<DataRow>().Single(row => row["?S"].ToString() == "http://ex.org/withOpt");
+        Assert.AreEqual("5^^http://www.w3.org/2001/XMLSchema#integer", rowWithOpt["?LEN"].ToString());
+        Assert.AreEqual("value", rowWithOpt["?C"].ToString());
+        DataRow rowWithoutOpt = result.SelectResults.Rows.Cast<DataRow>().Single(row => row["?S"].ToString() == "http://ex.org/withoutOpt");
+        Assert.IsTrue(rowWithoutOpt.IsNull("?LEN"));
+        Assert.AreEqual("fallback", rowWithoutOpt["?C"].ToString());
+    }
+
+    [TestMethod]
+    public async Task ShouldDropRowsWhereFilterFunctionReadsUnboundVariable()
+    {
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(new RDFResource("http://ex.org/withOpt"), new RDFResource("http://ex.org/p"), new RDFPlainLiteral("x")));
+        graph.AddTriple(new RDFTriple(new RDFResource("http://ex.org/withOpt"), new RDFResource("http://ex.org/opt"), new RDFPlainLiteral("value")));
+        graph.AddTriple(new RDFTriple(new RDFResource("http://ex.org/withoutOpt"), new RDFResource("http://ex.org/p"), new RDFPlainLiteral("x")));
+        RDFSelectQuery query = RDFSelectQuery.FromString(
+            "SELECT ?s WHERE { ?s <http://ex.org/p> ?x OPTIONAL { ?s <http://ex.org/opt> ?o } FILTER(ISLITERAL(?o)) }");
+
+        RDFSelectQueryResult result = await query.ApplyToGraphAsync(graph);
+
+        //ISLITERAL over an UNBOUND variable is an error: the row is filtered out instead of passing as a literal
+        Assert.AreEqual(1, result.SelectResults.Rows.Count);
+        Assert.AreEqual("http://ex.org/withOpt", result.SelectResults.Rows[0]["?S"].ToString());
     }
 
     [TestMethod]

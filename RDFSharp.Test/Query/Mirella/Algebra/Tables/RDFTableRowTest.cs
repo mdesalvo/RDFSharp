@@ -17,6 +17,7 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.Collections.Generic;
+using RDFSharp.Model;
 using RDFSharp.Query;
 
 namespace RDFSharp.Test.Query;
@@ -153,6 +154,53 @@ public class RDFTableRowTest
         //Absent and null names answer gracefully (no throw), like DataColumnCollection.Contains
         Assert.IsFalse(row.HasColumn("?X"));
         Assert.IsFalse(row.HasColumn(null));
+    }
+
+    [TestMethod]
+    public void ShouldGetPatternMemberOfBoundResource()
+    {
+        RDFTableRow row = BuildRow("http://ex.org/s", "http://ex.org/p", "http://ex.org/o");
+
+        RDFPatternMember patternMember = row.GetPatternMember("?S");
+
+        Assert.IsInstanceOfType<RDFResource>(patternMember);
+        Assert.IsTrue(patternMember.Equals(new RDFResource("http://ex.org/s")));
+    }
+
+    [TestMethod]
+    public void ShouldGetPatternMemberOfBoundLiteral()
+    {
+        RDFTableRow row = BuildRow("http://ex.org/s", new RDFPlainLiteral("hello", "en").ToString(), "http://ex.org/o");
+
+        RDFPatternMember patternMember = row.GetPatternMember("?P");
+
+        Assert.IsInstanceOfType<RDFPlainLiteral>(patternMember);
+        Assert.IsTrue(patternMember.Equals(new RDFPlainLiteral("hello", "en")));
+    }
+
+    [TestMethod]
+    public void ShouldGetNullPatternMemberOfUnboundCell()
+    {
+        RDFTableRow row = BuildRow("http://ex.org/s", null, "http://ex.org/o");
+
+        Assert.IsNull(row.GetPatternMember("?P"));
+    }
+
+    [TestMethod]
+    public void ShouldGetPatternMemberOfEmptyLiteralAsBound()
+    {
+        //A bound empty literal is a value: only a null cell is UNBOUND
+        RDFTableRow row = BuildRow("http://ex.org/s", new RDFPlainLiteral(string.Empty).ToString(), "http://ex.org/o");
+
+        Assert.IsTrue(row.GetPatternMember("?P").Equals(RDFPlainLiteral.Empty));
+    }
+
+    [TestMethod]
+    public void ShouldThrowGettingPatternMemberOfUnknownColumn()
+    {
+        RDFTableRow row = BuildRow("http://ex.org/s", "http://ex.org/p", "http://ex.org/o");
+
+        Assert.ThrowsExactly<RDFQueryException>(() => row.GetPatternMember("?X"));
     }
 
     //IP3.1 — full-row signature (used to tell distinct solutions apart, e.g. COUNT(DISTINCT *))

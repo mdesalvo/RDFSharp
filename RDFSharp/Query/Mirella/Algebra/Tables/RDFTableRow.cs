@@ -15,6 +15,7 @@
 */
 
 using System.Collections.Generic;
+using RDFSharp.Model;
 
 namespace RDFSharp.Query
 {
@@ -98,6 +99,18 @@ namespace RDFSharp.Query
         /// <exception cref="RDFQueryException">the column is null or does not belong to the table</exception>
         internal bool IsBound(string column)
             => _cells[ResolveOrdinal(column)] != null;
+
+        /// <summary>
+        /// Gets the term bound to the given variable in this solution, or null when the variable is UNBOUND
+        /// </summary>
+        /// <exception cref="RDFQueryException">the column is null or does not belong to the table</exception>
+        internal RDFPatternMember GetPatternMember(string column)
+        {
+            string cell = _cells[ResolveOrdinal(column)];
+
+            //SPARQL makes an unbound variable an error inside a function: it must never be read as an empty literal
+            return cell == null ? null : RDFQueryUtilities.ParseRDFPatternMember(cell);
+        }
 
         /// <summary>
         /// Resolves the ordinal of the given (possibly non-normalized) column name,

@@ -88,7 +88,7 @@ namespace RDFSharp.Query
                 if (LeftArgument is RDFExpression argumentExpression)
                     argumentPMember = argumentExpression.ApplyExpression(row);
                 else
-                    argumentPMember = RDFQueryUtilities.ParseRDFPatternMember((row[LeftArgument.ToString()] ?? string.Empty));
+                    argumentPMember = row.GetPatternMember(LeftArgument.ToString());
                 #endregion
 
                 #region Calculate Result

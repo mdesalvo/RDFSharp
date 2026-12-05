@@ -222,8 +222,7 @@ public class RDFReplaceExpressionTest
             new Regex("^hello$"));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(RDFPlainLiteral.Empty));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]
@@ -244,8 +243,7 @@ public class RDFReplaceExpressionTest
             new Regex("^hello$"));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(RDFPlainLiteral.Empty));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]
@@ -266,8 +264,7 @@ public class RDFReplaceExpressionTest
             new Regex("^hello$"));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(RDFPlainLiteral.Empty));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]
@@ -356,8 +353,7 @@ public class RDFReplaceExpressionTest
             new Regex("^hello$"));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(RDFPlainLiteral.Empty));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]
@@ -378,8 +374,7 @@ public class RDFReplaceExpressionTest
             new Regex("^hello$"));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(RDFPlainLiteral.Empty));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]
@@ -400,8 +395,7 @@ public class RDFReplaceExpressionTest
             new Regex("^hello$"));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(RDFPlainLiteral.Empty));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]
@@ -490,8 +484,7 @@ public class RDFReplaceExpressionTest
             new Regex("^hello$"));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(RDFPlainLiteral.Empty));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]
@@ -512,8 +505,7 @@ public class RDFReplaceExpressionTest
             new Regex("^hello$"));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(RDFPlainLiteral.Empty));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]
@@ -534,8 +526,7 @@ public class RDFReplaceExpressionTest
             new Regex("^hello$"));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(RDFPlainLiteral.Empty));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]
@@ -624,8 +615,7 @@ public class RDFReplaceExpressionTest
             new Regex("^hello$"));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(RDFPlainLiteral.Empty));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]
@@ -646,8 +636,7 @@ public class RDFReplaceExpressionTest
             new Regex("^hello$"));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(RDFPlainLiteral.Empty));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]
@@ -668,8 +657,7 @@ public class RDFReplaceExpressionTest
             new Regex("^hello$"));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(RDFPlainLiteral.Empty));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]

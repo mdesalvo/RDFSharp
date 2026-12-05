@@ -27,6 +27,21 @@ namespace RDFSharp.Query
     {
         #region Ctors
         /// <summary>
+        /// Builds a string concat function without arguments (it yields the empty simple literal)
+        /// </summary>
+        public RDFConcatExpression() : base(null as RDFExpression, null as RDFExpression) { }
+
+        /// <summary>
+        /// Builds a string concat function with the given single argument
+        /// </summary>
+        public RDFConcatExpression(RDFExpression argument) : base(argument, null as RDFExpression) { }
+
+        /// <summary>
+        /// Builds a string concat function with the given single argument
+        /// </summary>
+        public RDFConcatExpression(RDFVariable argument) : base(argument, null as RDFExpression) { }
+
+        /// <summary>
         /// Builds a string concat function with given arguments
         /// </summary>
         public RDFConcatExpression(RDFExpression leftArgument, RDFExpression rightArgument) : base(leftArgument, rightArgument) { }
@@ -59,15 +74,26 @@ namespace RDFSharp.Query
 
             //(CONCAT(L,R))
             sb.Append("(CONCAT(");
-            if (LeftArgument is RDFExpression expLeftArgument)
-                sb.Append(expLeftArgument.ToString(prefixes));
-            else
-                sb.Append(RDFQueryPrinter.PrintPatternMember((RDFPatternMember)LeftArgument, prefixes));
-            sb.Append(", ");
-            if (RightArgument is RDFExpression expRightArgument)
-                sb.Append(expRightArgument.ToString(prefixes));
-            else
-                sb.Append(RDFQueryPrinter.PrintPatternMember((RDFPatternMember)RightArgument, prefixes));
+
+            //The nullary form prints no argument at all
+            if (LeftArgument != null)
+            {
+                if (LeftArgument is RDFExpression expLeftArgument)
+                    sb.Append(expLeftArgument.ToString(prefixes));
+                else
+                    sb.Append(RDFQueryPrinter.PrintPatternMember((RDFPatternMember)LeftArgument, prefixes));
+            }
+
+            //Only the binary form prints a second argument
+            if (RightArgument != null)
+            {
+                sb.Append(", ");
+                if (RightArgument is RDFExpression expRightArgument)
+                    sb.Append(expRightArgument.ToString(prefixes));
+                else
+                    sb.Append(RDFQueryPrinter.PrintPatternMember((RDFPatternMember)RightArgument, prefixes));
+            }
+
             sb.Append("))");
 
             return sb.ToString();
@@ -87,6 +113,10 @@ namespace RDFSharp.Query
                 return null;
             if (RightArgument is RDFVariable && !row.HasColumn(RightArgument.ToString()))
                 return null;
+
+            //CONCAT() has nothing to join: SPARQL defines its result as the empty simple literal
+            if (LeftArgument == null)
+                return new RDFPlainLiteral(string.Empty);
             #endregion
 
             try
@@ -97,14 +127,19 @@ namespace RDFSharp.Query
                 if (LeftArgument is RDFExpression leftArgumentExpression)
                     leftArgumentPMember = leftArgumentExpression.ApplyExpression(row);
                 else
-                    leftArgumentPMember = RDFQueryUtilities.ParseRDFPatternMember((row[LeftArgument.ToString()] ?? string.Empty));
+                    leftArgumentPMember = row.GetPatternMember(LeftArgument.ToString());
 
                 //Evaluate right argument (Expression VS Variable)
-                RDFPatternMember rightArgumentPMember;
+                RDFPatternMember rightArgumentPMember = null;
                 if (RightArgument is RDFExpression rightArgumentExpression)
                     rightArgumentPMember = rightArgumentExpression.ApplyExpression(row);
-                else
-                    rightArgumentPMember = RDFQueryUtilities.ParseRDFPatternMember((row[RightArgument.ToString()] ?? string.Empty));
+                //The unary form has no right argument: the left one is converted with nothing appended
+                else if (RightArgument != null)
+                    rightArgumentPMember = row.GetPatternMember(RightArgument.ToString());
+
+                //An errored or UNBOUND argument makes the whole CONCAT an error: it is never joined as an empty string
+                if (leftArgumentPMember == null || (RightArgument != null && rightArgumentPMember == null))
+                    return null;
                 #endregion
 
                 #region Calculate Result
@@ -131,7 +166,7 @@ namespace RDFSharp.Query
                         break;
                 }
 
-                expressionResult = new RDFPlainLiteral(string.Concat(leftArgumentPMember?.ToString(), rightArgumentPMember?.ToString()));
+                expressionResult = new RDFPlainLiteral(string.Concat(leftArgumentPMember.ToString(), rightArgumentPMember?.ToString()));
                 #endregion
             }
             catch { /* Just a no-op, since type errors are normal when trying to face variable's bindings */ }

@@ -246,13 +246,18 @@ namespace RDFSharp.Query
         }
 
         /// <summary>
-        /// Folds the (≥2) arguments of a SPARQL variadic <c>CONCAT</c> into the engine's binary
-        /// <see cref="RDFConcatExpression"/> nodes, left-associatively.
+        /// Builds the nullary or unary <see cref="RDFConcatExpression"/> for 0 or 1 arguments of a SPARQL variadic <c>CONCAT</c>
+        /// and folds 2 or more into binary nodes, left-associatively.
         /// </summary>
         private static RDFExpression FoldConcatExpression(RDFQueryParserContext parserContext, List<RDFExpression> arguments)
         {
-            if (arguments.Count < 2)
-                throw new RDFQueryException("Cannot parse SPARQL 'CONCAT': the engine requires at least 2 arguments " + GetCoordinates(parserContext));
+            //CONCAT() has its own nullary form
+            if (arguments.Count == 0)
+                return new RDFConcatExpression();
+
+            //CONCAT(x) has its own unary form
+            if (arguments.Count == 1)
+                return new RDFConcatExpression(arguments[0]);
 
             RDFExpression foldedExpression = arguments[0];
             for (int argumentIndex = 1; argumentIndex < arguments.Count; argumentIndex++)
@@ -261,13 +266,18 @@ namespace RDFSharp.Query
         }
 
         /// <summary>
-        /// Folds the (≥2) arguments of a SPARQL variadic <c>COALESCE</c> into the engine's binary
-        /// <see cref="RDFCoalesceExpression"/> nodes, left-associatively (first non-error/non-unbound value wins).
+        /// Builds the nullary or unary <see cref="RDFCoalesceExpression"/> for 0 or 1 arguments of a SPARQL variadic <c>COALESCE</c>
+        /// and folds 2 or more into binary nodes, left-associatively (first non-error/non-unbound value wins).
         /// </summary>
         private static RDFExpression FoldCoalesceExpression(RDFQueryParserContext parserContext, List<RDFExpression> arguments)
         {
-            if (arguments.Count < 2)
-                throw new RDFQueryException("Cannot parse SPARQL 'COALESCE': the engine requires at least 2 arguments " + GetCoordinates(parserContext));
+            //COALESCE() has its own nullary form
+            if (arguments.Count == 0)
+                return new RDFCoalesceExpression();
+
+            //COALESCE(x) has its own unary form
+            if (arguments.Count == 1)
+                return new RDFCoalesceExpression(arguments[0]);
 
             RDFExpression foldedExpression = arguments[0];
             for (int argumentIndex = 1; argumentIndex < arguments.Count; argumentIndex++)

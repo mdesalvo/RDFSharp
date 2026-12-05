@@ -82,8 +82,7 @@ public class RDFRegexExpressionTest
             new RDFVariableExpression(new RDFVariable("?A")), new Regex("^hello$"));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(RDFTypedLiteral.False));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]
@@ -189,8 +188,7 @@ public class RDFRegexExpressionTest
             new RDFVariable("?A"), new Regex("^hello$"));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(RDFTypedLiteral.False));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]

@@ -89,7 +89,7 @@ namespace RDFSharp.Query
                 if (LeftArgument is RDFExpression leftArgumentExpression)
                     leftArgumentPMember = leftArgumentExpression.ApplyExpression(row);
                 else
-                    leftArgumentPMember = RDFQueryUtilities.ParseRDFPatternMember((row[LeftArgument.ToString()] ?? string.Empty));
+                    leftArgumentPMember = row.GetPatternMember(LeftArgument.ToString());
 
                 //Evaluate right argument (Expression VS Variable VS TypedLiteral)
                 RDFPatternMember rightArgumentPMember;
@@ -99,7 +99,7 @@ namespace RDFSharp.Query
                         rightArgumentPMember = rightArgumentExpression.ApplyExpression(row);
                         break;
                     case RDFVariable _:
-                        rightArgumentPMember = RDFQueryUtilities.ParseRDFPatternMember((row[RightArgument.ToString()] ?? string.Empty));
+                        rightArgumentPMember = row.GetPatternMember(RightArgument.ToString());
                         break;
                     default:
                         rightArgumentPMember = (RDFTypedLiteral)RightArgument;
