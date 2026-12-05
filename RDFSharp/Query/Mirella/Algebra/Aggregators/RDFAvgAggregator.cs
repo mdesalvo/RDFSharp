@@ -107,12 +107,20 @@ namespace RDFSharp.Query
                 if (!Context.IsPartitionKeyPoisoned(partitionKey))
                 {
                     RDFTypedLiteral aggregatorValue = Context.GetPartitionKeyExecutionResult(partitionKey, RDFTypedLiteral.Zero);
-                    RDFTypedLiteral finalAggregatorValue = RDFArithmeticEngine.ComputeNumericOperation(aggregatorValue,
-                        new RDFTypedLiteral(((long)Context.GetPartitionKeyExecutionCounter(partitionKey)).ToString(CultureInfo.InvariantCulture), RDFModelEnums.RDFDatatypes.XSD_INTEGER), '/');
-                    if (finalAggregatorValue == null)
-                        Context.MarkPartitionKeyAsPoisoned(partitionKey);
-                    else
-                        Context.UpdatePartitionKeyExecutionResult(partitionKey, finalAggregatorValue);
+                    //Rows folded into the partition: the divisor of the average
+                    double rowCount = Context.GetPartitionKeyExecutionCounter(partitionKey);
+
+                    //A zero count can only come from the seeded empty implicit group (any unbound or non-numeric row poisons
+                    //the partition before counting): the SPARQL average of an empty multiset is the starting sum 0^^xsd:integer
+                    if (rowCount > 0)
+                    {
+                        RDFTypedLiteral finalAggregatorValue = RDFArithmeticEngine.ComputeNumericOperation(aggregatorValue,
+                            new RDFTypedLiteral(((long)rowCount).ToString(CultureInfo.InvariantCulture), RDFModelEnums.RDFDatatypes.XSD_INTEGER), '/');
+                        if (finalAggregatorValue == null)
+                            Context.MarkPartitionKeyAsPoisoned(partitionKey);
+                        else
+                            Context.UpdatePartitionKeyExecutionResult(partitionKey, finalAggregatorValue);
+                    }
                 }
                 //Update result's table
                 UpdateProjectionTable(partitionKey, projFuncTable);

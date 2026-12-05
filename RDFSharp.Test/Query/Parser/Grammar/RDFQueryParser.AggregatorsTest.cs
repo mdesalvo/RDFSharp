@@ -16,6 +16,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RDFSharp.Model;
 using RDFSharp.Query;
@@ -173,6 +174,25 @@ public partial class RDFQueryParserTest
         Assert.IsFalse(query.ToString().Contains("GROUP BY"));
         Assert.AreEqual(RDFTestUtilities.NormalizeEOL(query.ToString()),
             RDFTestUtilities.NormalizeEOL(RDFSelectQuery.FromString(query.ToString()).ToString()));
+    }
+
+    [TestMethod]
+    public async Task ShouldProjectOneRowForImplicitGroupWhenNoSolutionMatches()
+    {
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(
+            new RDFResource("http://example.org/s"), new RDFResource("http://example.org/present"),
+            new RDFTypedLiteral("5", RDFModelEnums.RDFDatatypes.XSD_INTEGER)));
+
+        //The implicit group over zero solutions still yields one row: COUNT and AVG start from 0 and MAX stays unbound
+        RDFSelectQuery query = RDFSelectQuery.FromString(
+            "SELECT (COUNT(*) AS ?n) (AVG(?o) AS ?avg) (MAX(?o) AS ?max) WHERE { ?s <http://example.org/missing> ?o }");
+        RDFSelectQueryResult result = await query.ApplyToGraphAsync(graph);
+
+        Assert.AreEqual(1, result.SelectResults.Rows.Count);
+        Assert.AreEqual($"0^^{RDFVocabulary.XSD.INTEGER}", result.SelectResults.Rows[0]["?n"]);
+        Assert.AreEqual($"0^^{RDFVocabulary.XSD.INTEGER}", result.SelectResults.Rows[0]["?avg"]);
+        Assert.AreEqual(string.Empty, result.SelectResults.Rows[0]["?max"]);
     }
 
     [TestMethod]
