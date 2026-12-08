@@ -33,8 +33,6 @@ https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#collection_sub
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#first T6 collections get extra rdf:type rdf:List triples
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#last T6 collections get extra rdf:type rdf:List triples
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#nested_collection T6 collections get extra rdf:type rdf:List triples
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#prefix_with_PN_CHARS_BASE_character_boundaries T7 prefix names with dots or non-ASCII letters are refused
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#prefix_with_non_leading_extras T7 prefix names with dots or non-ASCII letters are refused
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-eval-lists-02 T6 collections get extra rdf:type rdf:List triples
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-eval-lists-03 T6 collections get extra rdf:type rdf:List triples
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-eval-lists-04 T6 collections get extra rdf:type rdf:List triples
@@ -54,7 +52,6 @@ https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-numeric-escape-10 T1 Turtle/TriG accept lone surrogate escapes
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-prefix-01 T3 Turtle/TriG accept undeclared prefixes (resolved to the default namespace)
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-prefix-02 T3 Turtle/TriG accept undeclared prefixes (resolved to the default namespace)
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-ns-dots T7 prefix names with dots or non-ASCII letters are refused
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#IRI-resolution-01 T8 an IRI with a one-letter scheme like <g:h> is refused
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#IRI-resolution-02 T8 an IRI with a one-letter scheme like <g:h> is refused
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#IRI-resolution-07 T8 an IRI with a one-letter scheme like <g:h> is refused
@@ -75,8 +72,6 @@ https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#last T6 collecti
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#localName_with_non_leading_extras S2 TriG puts default graph triples in a named graph
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#nested_collection T6 collections get extra rdf:type rdf:List triples
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#old_style_base S2 TriG puts default graph triples in a named graph
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#prefix_with_PN_CHARS_BASE_character_boundaries T7 prefix names with dots or non-ASCII letters are refused
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#prefix_with_non_leading_extras T7 prefix names with dots or non-ASCII letters are refused
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-kw-graph-06 S1 blank node graph names are refused
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-01 S2 TriG puts default graph triples in a named graph
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-02 S2 TriG puts default graph triples in a named graph
@@ -114,7 +109,6 @@ https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-prefix-01 T3 Turtle/TriG accept undeclared prefixes (resolved to the default namespace)
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-prefix-02 T3 Turtle/TriG accept undeclared prefixes (resolved to the default namespace)
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-minimal-whitespace-01 T9 TriG refuses statements without whitespace between terms
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-ns-dots T7 prefix names with dots or non-ASCII letters are refused
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-turtle-bad-01 T5 TriG accepts other invalid documents
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#two_LITERAL_LONG2s S2 TriG puts default graph triples in a named graph
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#datatypes-test002 X4 RDF/XML refuses ill-typed literals (legal in RDF)
@@ -137,10 +131,8 @@ https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-abouteach-e
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-difference-between-ID-and-about-error1 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-empty-property-elements-error001 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-empty-property-elements-error002 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-empty-property-elements-test002 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-empty-property-elements-test005 X3 RDF/XML rdf:ID on property elements (reification) unsupported
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-empty-property-elements-test006 X3 RDF/XML rdf:ID on property elements (reification) unsupported
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-empty-property-elements-test008 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-empty-property-elements-test011 X3 RDF/XML rdf:ID on property elements (reification) unsupported
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-empty-property-elements-test012 X3 RDF/XML rdf:ID on property elements (reification) unsupported
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-empty-property-elements-test013 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)

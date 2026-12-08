@@ -404,6 +404,11 @@ namespace RDFSharp.Model
                         xmlReader.XmlResolver = null;
                         xmlReader.Normalization = false;
 
+                        //Entities are expanded by the reader, which also computes the namespaces of the elements from the expanded
+                        //declarations: xmlns:ex="&ex;" names the namespace the entity stands for, not the text "&ex;". The limit on the
+                        //characters produced by entities still applies, so a document made of nested entities is refused
+                        xmlReader.EntityHandling = EntityHandling.ExpandEntities;
+
                         #region document
                         XmlDocument xmlDoc = new XmlDocument { XmlResolver = null };
                         xmlDoc.Load(xmlReader);
@@ -418,20 +423,12 @@ namespace RDFSharp.Model
                         XmlNode rdfRDF = GetRdfRootNode(xmlDoc, nsMgr);
                         #endregion
 
-                        #region prefixes
-                        //Select "xmlns" attributes and try to add them to the namespace register
-                        XmlAttributeCollection xmlnsAttrs = GetXmlnsNamespaces(rdfRDF, nsMgr);
-
-                        //Try to get the "xml:base" attribute, which is needed to resolve eventual relative #IDs in "rdf:about" nodes
-                        //If it is not found, set it to the graph Uri
+                        #region base
+                        //The base of the document is the "xml:base" of rdf:RDF, otherwise its default namespace, otherwise the graph Uri
                         Uri xmlBase = null;
-                        if (xmlnsAttrs?.Count > 0)
-                        {
-                            XmlAttribute xmlBaseAttr = rdfRDF.Attributes?["xml:base"]
-                                                        ?? rdfRDF.Attributes?["xmlns"];
-                            if (xmlBaseAttr != null)
-                                xmlBase = RDFModelUtilities.GetUriFromString(xmlBaseAttr.Value);
-                        }
+                        XmlAttribute xmlBaseAttr = rdfRDF.Attributes["xml:base"] ?? rdfRDF.Attributes["xmlns"];
+                        if (xmlBaseAttr != null)
+                            xmlBase = RDFModelUtilities.GetUriFromString(xmlBaseAttr.Value);
                         //Always keep in synch the Context and the xmlBase
                         if (xmlBase != null)
                             result.SetContext(xmlBase);
@@ -678,14 +675,22 @@ namespace RDFSharp.Model
 
                         #region plain literal
 
-                        //Check if predicate has a unique textual child
+                        //Check if predicate has a unique textual child: entities are already expanded by the reader, so text
+                        //written with entity references reaches here as a single piece of text
                         bool hasOneChildNode = predNode.HasChildNodes && predNode.ChildNodes.Count == 1;
-                        if (hasOneChildNode &&
-                            (predNode.ChildNodes[0].NodeType == XmlNodeType.Text
-                             || predNode.ChildNodes[0].NodeType == XmlNodeType.EntityReference))
+                        if (hasOneChildNode && predNode.ChildNodes[0].NodeType == XmlNodeType.Text)
                         {
                             RDFPlainLiteral pLit = new RDFPlainLiteral(RDFModelUtilities.ASCII_To_Unicode(HttpUtility.HtmlDecode(predNode.InnerText)), xmlLangPred?.Value);
                             result.AddTriple(new RDFTriple(subj, pred, pLit));
+                            continue;
+                        }
+
+                        //An empty property element whose attributes are only "xml*" ones stands for the empty literal (section 7.2.21),
+                        //as does one whose content was an entity expanding to nothing: with property attributes it would describe
+                        //a blank node instead, which is left to the nested description below
+                        if (!predNode.HasChildNodes && predNode.Attributes.OfType<XmlAttribute>().All(predAttr => GetAttributeUri(predAttr) == null))
+                        {
+                            result.AddTriple(new RDFTriple(subj, pred, new RDFPlainLiteral(string.Empty, xmlLangPred?.Value)));
                             continue;
                         }
                         #endregion
@@ -716,31 +721,6 @@ namespace RDFSharp.Model
             //The document element must be rdf:RDF in the RDF namespace: an "RDF" element without namespace is no RDF/XML
             return xmlDoc.SelectSingleNode("rdf:RDF", nsMgr)
                     ?? throw new Exception("Given file has not a valid \"rdf:RDF\" root node");
-        }
-
-        /// <summary>
-        /// Gives the collection of "xmlns" attributes of the "rdf:RDF" root node
-        /// </summary>
-        private static XmlAttributeCollection GetXmlnsNamespaces(XmlNode rdfRDF, XmlNamespaceManager nsMgr)
-        {
-            XmlAttributeCollection xmlns = rdfRDF.Attributes;
-            if (xmlns?.Count > 0)
-            {
-                foreach (XmlAttribute xmlnsNamespace in xmlns)
-                    if (!string.Equals(xmlnsNamespace.LocalName, "xmlns", StringComparison.OrdinalIgnoreCase)
-                         && !string.Equals(xmlnsNamespace.Name, "xml:lang", StringComparison.OrdinalIgnoreCase)
-                         && !string.Equals(xmlnsNamespace.Name, "xml:base", StringComparison.OrdinalIgnoreCase))
-                    {
-                        //Try to resolve the current namespace against the namespace register;
-                        //if not resolved, create new namespace with scope limited to actual node
-                        RDFNamespace ns = RDFNamespaceRegister.GetByPrefix(xmlnsNamespace.LocalName)
-                                          ?? RDFNamespaceRegister.GetByUri(xmlnsNamespace.Value)
-                                          ?? new RDFNamespace(xmlnsNamespace.LocalName, xmlnsNamespace.Value);
-
-                        nsMgr.AddNamespace(ns.NamespacePrefix, ns.NamespaceUri.OriginalString);
-                    }
-            }
-            return xmlns;
         }
 
         /// <summary>

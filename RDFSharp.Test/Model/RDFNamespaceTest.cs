@@ -27,6 +27,8 @@ public class RDFNamespaceTest
     [TestMethod]
     [DataRow("ex", "http://example.org/")]
     [DataRow(" ex ", " http://example.org/")]
+    [DataRow("j.0", "http://example.org/")]
+    [DataRow("città", "http://example.org/")]
     public void ShouldCreateNamespace(string prefix, string uri)
     {
         RDFNamespace ns = new RDFNamespace(prefix, uri);
@@ -55,6 +57,8 @@ public class RDFNamespaceTest
 
     [TestMethod]
     [DataRow("ex%", "http://example.org/")]
+    [DataRow("ex.", "http://example.org/")]
+    [DataRow(".ex", "http://example.org/")]
     public void ShouldNotCreateNamespaceBecauseOfInvalidPrefix(string prefix, string uri)
         => Assert.ThrowsExactly<RDFModelException>(() => _ = new RDFNamespace(prefix, uri));
 

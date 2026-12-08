@@ -2321,6 +2321,22 @@ public class RDFTurtleTest
     }
 
     [TestMethod]
+    [DataRow("j.0")]
+    [DataRow("e.g")]
+    [DataRow("città")]
+    public void ShouldDeserializeGraphWithPrefixOfTurtleGrammar(string prefix)
+    {
+        //Prefixes with inner dots or letters of any script follow PN_PREFIX, so they declare a namespace like any other
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"@prefix {prefix}: <http://ex.org/r#>.{Environment.NewLine}{prefix}:s {prefix}:p {prefix}:o.");
+        RDFGraph graph = RDFTurtle.Deserialize(new MemoryStream(stream.ToArray()), null);
+
+        Assert.AreEqual(1, graph.TriplesCount);
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://ex.org/r#s"), new RDFResource("http://ex.org/r#p"), new RDFResource("http://ex.org/r#o"))));
+    }
+
+    [TestMethod]
     public void ShouldThrowExceptionOnDeserializingGraphWithSPOTripleBecauseUnrecognizedDirective()
     {
         MemoryStream stream = new MemoryStream();

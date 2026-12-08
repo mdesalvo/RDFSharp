@@ -301,6 +301,43 @@ namespace RDFSharp.Model
         }
 
         /// <summary>
+        /// Checks that the given prefix follows the PN_PREFIX grammar of Turtle, TriG and SPARQL, with the openings RDFSharp always admitted
+        /// </summary>
+        internal static bool FollowsPrefixGrammar(string prefix)
+        {
+            //An empty prefix names no namespace, while a final dot would close the prefixed name before its colon in Turtle
+            if (string.IsNullOrEmpty(prefix) || prefix[prefix.Length - 1] == '.')
+                return false;
+
+            //The prefix is read by Unicode code points, because letters of the higher planes are lawful in it
+            for (int charIndex = 0; charIndex < prefix.Length; charIndex++)
+            {
+                //A lone surrogate is half of a character, so a prefix holding one is no name
+                bool isSurrogatePair = char.IsSurrogatePair(prefix, charIndex);
+                if (char.IsSurrogate(prefix, charIndex) && !isSurrogatePair)
+                    return false;
+
+                //The opening character decides how the prefix may start, the others form its body
+                bool isOpeningChar = charIndex == 0;
+
+                //A letter outside the Basic Multilingual Plane spans two UTF-16 units, read together as one code point
+                int codePoint = char.ConvertToUtf32(prefix, charIndex);
+                if (isSurrogatePair)
+                    charIndex++;
+
+                //PN_PREFIX opens with a letter: an ASCII digit, "_" or "-" are admitted too, as RDFSharp never refused them.
+                //The body adds digits, "_", "-", the middle dot, combining marks and inner dots to the letters
+                bool isPrefixChar = isOpeningChar ? RDFTurtle.IsPN_CHARS_BASE(codePoint) || (codePoint >= '0' && codePoint <= '9') || codePoint == '_' || codePoint == '-'
+                                                  : RDFTurtle.IsPN_CHARS(codePoint) || codePoint == '.';
+                if (!isPrefixChar)
+                    return false;
+            }
+
+            //Every character of the prefix belongs to the grammar
+            return true;
+        }
+
+        /// <summary>
         /// Searches the given Uri in the namespace register for getting its dereferenceable representation;<br/>
         /// if not found, just returns the given Uri
         /// </summary>

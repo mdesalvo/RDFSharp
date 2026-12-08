@@ -1622,7 +1622,8 @@ namespace RDFSharp.Model
         /// </summary>
         internal static bool IsPN_CHARS(int codePoint)
             => IsPN_CHARS_U(codePoint)
-                || char.IsNumber((char)codePoint)
+                //A code point above the Basic Multilingual Plane is no digit: cut to 16 bits, U+F0031 would read as "1"
+                || (codePoint <= char.MaxValue && char.IsNumber((char)codePoint))
                 || codePoint == '-'
                 || codePoint == 0x00B7
                 || (codePoint >= 0x0300 && codePoint <= 0x036F)
@@ -1638,7 +1639,8 @@ namespace RDFSharp.Model
         /// Check if the supplied code point represents a valid prefixed name base character
         /// </summary>
         internal static bool IsPN_CHARS_BASE(int codePoint)
-            => char.IsLetter((char)codePoint)
+            //A code point above the Basic Multilingual Plane is judged by the ranges below: cut to 16 bits, U+F0041 would read as "A"
+            => (codePoint <= char.MaxValue && char.IsLetter((char)codePoint))
                 || (codePoint >= 0x00C0 && codePoint <= 0x00D6)
                 || (codePoint >= 0x00D8 && codePoint <= 0x00F6)
                 || (codePoint >= 0x00F8 && codePoint <= 0x02FF)

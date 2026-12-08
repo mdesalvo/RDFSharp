@@ -19,6 +19,7 @@ using RDFSharp.Model;
 using System;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace RDFSharp.Test.Model;
@@ -1817,6 +1818,80 @@ public class RDFXmlTest
         Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://example.org/dir/s"), RDFVocabulary.RDF.TYPE, new RDFResource("http://example.org/D"))));
         Assert.IsTrue(graph.Any(t => t.Predicate.Equals(RDFVocabulary.RDF.TYPE) && t.Object.Equals(RDFVocabulary.RDF.BAG)));
         Assert.IsTrue(graph.Any(t => t.Predicate.Equals(new RDFResource(RDFVocabulary.RDF.BASE_URI + "li")) && t.Object.Equals(new RDFResource("http://example.org/dir/i1"))));
+    }
+
+    [TestMethod]
+    [DataRow("j.0")]
+    [DataRow("a.")]
+    [DataRow("_x")]
+    public void ShouldDeserializeGraphWithNamespacePrefixOfXml(string prefix)
+    {
+        //Any prefix that XML accepts declares a namespace, including the dotted ones written by Jena and those ending with a dot
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"{XmlHeader}{Environment.NewLine}<rdf:RDF {XmlNsRDF} xmlns:{prefix}=\"http://ex.org/r#\">{Environment.NewLine}{" ",2}<rdf:Description rdf:about=\"http://ex.org/r#a\"><{prefix}:p rdf:resource=\"http://ex.org/r#b\"/></rdf:Description>{Environment.NewLine}</rdf:RDF>");
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null);
+
+        Assert.AreEqual(1, graph.TriplesCount);
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://ex.org/r#a"), new RDFResource("http://ex.org/r#p"), new RDFResource("http://ex.org/r#b"))));
+    }
+
+    [TestMethod]
+    public void ShouldDeserializeGraphWithNamespaceDeclaredThroughEntity()
+    {
+        //A namespace declared with an entity names the namespace the entity stands for, in prefixed and default declarations alike
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"{XmlHeader}{Environment.NewLine}<!DOCTYPE rdf:RDF [ <!ENTITY ex \"http://ex.org/r#\"> <!ENTITY ey \"http://ey.org/r#\"> ]>{Environment.NewLine}<rdf:RDF xmlns:ex=\"&ex;\" {XmlNsRDF}>{Environment.NewLine}{" ",2}<rdf:Description rdf:about=\"&ex;a\"><ex:p rdf:resource=\"&ex;b\"/><q xmlns=\"&ey;\">v</q></rdf:Description>{Environment.NewLine}</rdf:RDF>");
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null);
+
+        Assert.AreEqual(2, graph.TriplesCount);
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://ex.org/r#a"), new RDFResource("http://ex.org/r#p"), new RDFResource("http://ex.org/r#b"))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://ex.org/r#a"), new RDFResource("http://ey.org/r#q"), new RDFPlainLiteral("v"))));
+    }
+
+    [TestMethod]
+    public void ShouldThrowExceptionOnDeserializingGraphBecauseNestedEntitiesExceedTheLimit()
+    {
+        //Nested entities expanding to a billion characters ("billion laughs") are stopped by the limit on characters coming from entities,
+        //also now that the reader expands them itself, in content and in namespace declarations alike
+        StringBuilder dtd = new StringBuilder("<!DOCTYPE rdf:RDF [ <!ENTITY l0 \"lollollollollollollollollollol\">");
+        for (int level = 1; level <= 9; level++)
+            dtd.Append($"<!ENTITY l{level} \"{string.Concat(Enumerable.Repeat($"&l{level - 1};", 10))}\">");
+        dtd.Append(" ]>");
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"{XmlHeader}{Environment.NewLine}{dtd}{Environment.NewLine}<rdf:RDF xmlns:ex=\"http://ex.org/&l9;\" {XmlNsRDF}>{Environment.NewLine}{" ",2}<rdf:Description rdf:about=\"http://ex.org/a\"><ex:p>&l9;</ex:p></rdf:Description>{Environment.NewLine}</rdf:RDF>");
+
+        RDFModelException exception = Assert.ThrowsExactly<RDFModelException>(() => RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null));
+        Assert.Contains("MaxCharactersFromEntities", exception.Message);
+    }
+
+    [TestMethod]
+    public void ShouldDeserializeGraphWithEmptyPropertyElementAsEmptyLiteral()
+    {
+        //An empty property element, also with xml:lang or with an entity expanding to nothing, stands for the empty literal
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"{XmlHeader}{Environment.NewLine}<!DOCTYPE rdf:RDF [ <!ENTITY none \"\"> ]>{Environment.NewLine}<rdf:RDF xmlns:eg=\"http://example.org/\" {XmlNsRDF}>{Environment.NewLine}{" ",2}<rdf:Description rdf:about=\"http://example.org/s\"><eg:p/><eg:q xml:lang=\"en\"></eg:q><eg:r>&none;</eg:r></rdf:Description>{Environment.NewLine}</rdf:RDF>");
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null);
+
+        Assert.AreEqual(3, graph.TriplesCount);
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://example.org/s"), new RDFResource("http://example.org/p"), RDFPlainLiteral.Empty)));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://example.org/s"), new RDFResource("http://example.org/q"), new RDFPlainLiteral(string.Empty, "en"))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://example.org/s"), new RDFResource("http://example.org/r"), RDFPlainLiteral.Empty)));
+    }
+
+    [TestMethod]
+    public void ShouldDeserializeGraphWithoutEmptyLiteralForEmptyPropertyElementHavingPropertyAttributes()
+    {
+        //Property attributes on an empty property element describe a blank node, which the parser does not build: no empty literal appears
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"{XmlHeader}{Environment.NewLine}<rdf:RDF xmlns:eg=\"http://example.org/\" {XmlNsRDF}>{Environment.NewLine}{" ",2}<rdf:Description rdf:about=\"http://example.org/s\"><eg:p eg:q=\"v\"/></rdf:Description>{Environment.NewLine}</rdf:RDF>");
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null);
+
+        Assert.IsFalse(graph.Any(t => t.Object.Equals(RDFPlainLiteral.Empty)));
     }
 
     [TestMethod]

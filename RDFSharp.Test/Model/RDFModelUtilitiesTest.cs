@@ -240,6 +240,46 @@ public class RDFModelUtilitiesTest
         Assert.AreEqual("http://a/b/c/y", RDFModelUtilities.ResolveRelativeIri("http://a/b/c/d;p?q", deepReference));
     }
 
+    //PN_PREFIX of Turtle, TriG and SPARQL, plus the openings RDFSharp always admitted (ASCII digit, "_" and "-")
+    [TestMethod]
+    [DataRow("ex", true)]
+    [DataRow("j.0", true)]
+    [DataRow("e.g", true)]
+    [DataRow("a·̀ͯ‿.⁀", true)]
+    [DataRow("città", true)]
+    [DataRow("a\U00010000", true)]
+    [DataRow("\U00010000a", true)]
+    [DataRow("1ex", true)]
+    [DataRow("_ex", true)]
+    [DataRow("-ex", true)]
+    [DataRow("x-y_z9", true)]
+    [DataRow("", false)]
+    [DataRow(null, false)]
+    [DataRow("ex.", false)]
+    [DataRow(".ex", false)]
+    [DataRow("·ex", false)]
+    [DataRow("e x", false)]
+    [DataRow("e:x", false)]
+    [DataRow("e/x", false)]
+    [DataRow("e#x", false)]
+    [DataRow("a\U000F0041", false)]
+    [DataRow("\U000F0041", false)]
+    [DataRow("a\U000F0031", false)]
+    public void ShouldCheckPrefixGrammar(string prefix, bool expectedResult)
+        => Assert.AreEqual(expectedResult, RDFModelUtilities.FollowsPrefixGrammar(prefix));
+
+    [TestMethod]
+    public void ShouldNotFollowPrefixGrammarBecauseLoneSurrogate()
+    {
+        //Half of a character outside the Basic Multilingual Plane is no character: built here, since test data would turn it into U+FFFD
+        string highSurrogate = ((char)0xD800).ToString();
+        string lowSurrogate = ((char)0xDC00).ToString();
+
+        Assert.IsFalse(RDFModelUtilities.FollowsPrefixGrammar($"a{highSurrogate}"));
+        Assert.IsFalse(RDFModelUtilities.FollowsPrefixGrammar($"{lowSurrogate}a"));
+        Assert.IsFalse(RDFModelUtilities.FollowsPrefixGrammar($"a{highSurrogate}b"));
+    }
+
     [TestMethod]
     public void ShouldNotResolveRelativeIriBecauseNullBase()
         => Assert.ThrowsExactly<RDFModelException>(() => RDFModelUtilities.ResolveRelativeIri(null, "x"));

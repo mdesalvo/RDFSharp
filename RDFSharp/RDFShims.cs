@@ -42,8 +42,6 @@ namespace RDFSharp
         internal const string StartingQuotePattern = @"^""";
         internal const string EndingQuotePattern = @"""$";
         internal const string LongLiteralPattern = "[\n\r\t\"]";
-        /*Prefix*/
-        internal const string PrefixPattern = @"^[a-zA-Z0-9_\-]+$";
         /*Unicode*/
         internal const string EightBytesUnicodePattern = @"\\U([0-9A-Fa-f]{8})";
         internal const string FourBytesUnicodePattern = @"\\u([0-9A-Fa-f]{4})";
@@ -131,13 +129,6 @@ namespace RDFSharp
         internal static readonly Lazy<Regex> EightBytesUnicodeRegex = new Lazy<Regex>(GeneratedEightBytesUnicodeRegex);
         [GeneratedRegex(EightBytesUnicodePattern)]
         private static partial Regex GeneratedEightBytesUnicodeRegex();
-
-        /// <summary>
-        /// Regex for validation of prefixes
-        /// </summary>
-        internal static readonly Lazy<Regex> PrefixRegex = new Lazy<Regex>(GeneratedPrefixRegex);
-        [GeneratedRegex(PrefixPattern)]
-        private static partial Regex GeneratedPrefixRegex();
 
         /// <summary>
         /// Regex to catch 4-byte Unicode strings
@@ -378,11 +369,6 @@ namespace RDFSharp
         /// Regex to catch literals which must be escaped as long literals in Turtle
         /// </summary>
         internal static readonly Lazy<Regex> LongLiteralRegex = new Lazy<Regex>(() => new Regex(LongLiteralPattern, RegexOptions.Compiled));
-
-        /// <summary>
-        /// Regex for validation of prefixes
-        /// </summary>
-        internal static readonly Lazy<Regex> PrefixRegex = new Lazy<Regex>(() => new Regex(PrefixPattern, RegexOptions.Compiled));
 
         /// <summary>
         /// Regex to catch 8-byte Unicode strings
