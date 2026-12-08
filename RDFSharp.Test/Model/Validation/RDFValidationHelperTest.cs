@@ -18,8 +18,11 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RDFSharp.Model;
 using RDFSharp.Query;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 
 namespace RDFSharp.Test.Model;
 
@@ -1203,6 +1206,174 @@ public class RDFValidationHelperTest
         Assert.IsNotNull(detectedShape);
         Assert.AreEqual(1, detectedShape.ConstraintsCount);
         Assert.IsTrue(detectedShape.Constraints[0] is RDFSPARQLConstraint);
+    }
+
+    [TestMethod]
+    public void ShouldNotDetectSPARQLConstraintBecauseMissingSelect()
+    {
+        //An sh:sparql node carrying only sh:prefixes has no query to run, so it gives no constraint
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:nodeShape"), RDFVocabulary.RDF.TYPE, RDFVocabulary.SHACL.NODE_SHAPE));
+        graph.AddTriple(new RDFTriple(new RDFResource("ex:nodeShape"), RDFVocabulary.SHACL.SPARQL, new RDFResource("bnode:c")));
+        graph.AddTriple(new RDFTriple(new RDFResource("bnode:c"), RDFVocabulary.SHACL.PREFIXES, new RDFResource("ex:prefixes")));
+        RDFShapesGraph shapesGraph = RDFValidationHelper.FromRDFGraph(graph);
+
+        RDFNodeShape detectedShape = shapesGraph.SelectShape("ex:nodeShape") as RDFNodeShape;
+        Assert.IsNotNull(detectedShape);
+        Assert.AreEqual(0, detectedShape.ConstraintsCount);
+    }
+
+    [TestMethod]
+    public async Task ShouldDetectSPARQLConstraintWithDeclaredPrefixes()
+    {
+        //The repro of #482: the query uses ex: without PREFIX, the shapes graph declares it via sh:prefixes/sh:declare
+        const string shapesTurtle = """
+            @prefix ex: <http://example.org/> .
+            @prefix sh: <http://www.w3.org/ns/shacl#> .
+            @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+            ex: sh:declare [ sh:prefix "ex" ; sh:namespace "http://example.org/"^^xsd:anyURI ] .
+
+            ex:PersonShape a sh:NodeShape ;
+              sh:targetClass ex:Person ;
+              sh:sparql [
+                sh:prefixes ex: ;
+                sh:select "SELECT $this ?value WHERE { $this ex:age ?value . FILTER (?value < 0) }" ] .
+            """;
+        const string dataTurtle = """
+            @prefix ex: <http://example.org/> .
+
+            ex:Alice a ex:Person ; ex:age -3 .
+            ex:Bob a ex:Person ; ex:age 40 .
+            """;
+        RDFGraph shapesData = await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(Encoding.UTF8.GetBytes(shapesTurtle)));
+        RDFGraph dataGraph = await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(Encoding.UTF8.GetBytes(dataTurtle)));
+        RDFShapesGraph shapesGraph = RDFValidationHelper.FromRDFGraph(shapesData);
+        RDFValidationReport validationReport = await shapesGraph.ValidateAsync(dataGraph);
+
+        Assert.IsFalse(validationReport.Conforms);
+        Assert.AreEqual(1, validationReport.ResultsCount);
+        Assert.IsTrue(validationReport.Results[0].FocusNode.Equals(new RDFResource("http://example.org/Alice")));
+
+        //The declared prefix stays on the query, so the shape written back to RDF loads again without any sh:prefixes
+        RDFShapesGraph reloadedShapesGraph = RDFValidationHelper.FromRDFGraph(shapesGraph.ToRDFGraph());
+        RDFValidationReport reloadedValidationReport = await reloadedShapesGraph.ValidateAsync(dataGraph);
+        Assert.AreEqual(1, reloadedValidationReport.ResultsCount);
+    }
+
+    [TestMethod]
+    public async Task ShouldDetectSPARQLTargetWithDeclaredPrefixes()
+    {
+        //A SPARQL target reads its prefixes the same way: here two sh:prefixes values each declare one of the two prefixes used
+        const string shapesTurtle = """
+            @prefix ex: <http://example.org/> .
+            @prefix sh: <http://www.w3.org/ns/shacl#> .
+            @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+            ex:exPrefixes sh:declare [ sh:prefix "ex" ; sh:namespace "http://example.org/"^^xsd:anyURI ] .
+            ex:kindPrefixes sh:declare [ sh:prefix "kind" ; sh:namespace "http://example.org/kind#"^^xsd:anyURI ] .
+
+            ex:PetShape a sh:NodeShape ;
+              sh:target [
+                a sh:SPARQLTarget ;
+                sh:prefixes ex:exPrefixes, ex:kindPrefixes ;
+                sh:select "SELECT ?this WHERE { ?this ex:kind kind:Pet }" ] ;
+              sh:property [ sh:path ex:name ; sh:minCount 1 ] .
+            """;
+        const string dataTurtle = """
+            @prefix ex: <http://example.org/> .
+            @prefix kind: <http://example.org/kind#> .
+
+            ex:Rex ex:kind kind:Pet .
+            ex:Tom ex:kind kind:Pet ; ex:name "Tom" .
+            ex:Car ex:kind kind:Thing .
+            """;
+        RDFGraph shapesData = await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(Encoding.UTF8.GetBytes(shapesTurtle)));
+        RDFGraph dataGraph = await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(Encoding.UTF8.GetBytes(dataTurtle)));
+        RDFShapesGraph shapesGraph = RDFValidationHelper.FromRDFGraph(shapesData);
+        RDFValidationReport validationReport = await shapesGraph.ValidateAsync(dataGraph);
+
+        Assert.AreEqual(1, validationReport.ResultsCount);
+        Assert.IsTrue(validationReport.Results[0].FocusNode.Equals(new RDFResource("http://example.org/Rex")));
+    }
+
+    [TestMethod]
+    public async Task ShouldLetQueryPrefixWinOverDeclaredPrefix()
+    {
+        //The shapes graph binds ex: to a wrong namespace, the query rebinds it: the binding written in the query wins
+        const string shapesTurtle = """
+            @prefix ex: <http://example.org/> .
+            @prefix sh: <http://www.w3.org/ns/shacl#> .
+
+            ex:prefixes sh:declare [ sh:prefix "ex" ; sh:namespace "http://wrong.example.org/" ] .
+
+            ex:PersonShape a sh:NodeShape ;
+              sh:targetNode ex:Alice ;
+              sh:sparql [
+                sh:prefixes ex:prefixes ;
+                sh:select "PREFIX ex: <http://example.org/> SELECT $this ?value WHERE { $this ex:age ?value . FILTER (?value < 0) }" ] .
+            """;
+        const string dataTurtle = """
+            @prefix ex: <http://example.org/> .
+
+            ex:Alice ex:age -3 .
+            """;
+        RDFGraph shapesData = await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(Encoding.UTF8.GetBytes(shapesTurtle)));
+        RDFGraph dataGraph = await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(Encoding.UTF8.GetBytes(dataTurtle)));
+        RDFShapesGraph shapesGraph = RDFValidationHelper.FromRDFGraph(shapesData);
+        RDFValidationReport validationReport = await shapesGraph.ValidateAsync(dataGraph);
+
+        Assert.AreEqual(1, validationReport.ResultsCount);
+    }
+
+    [TestMethod]
+    public async Task ShouldSkipIncompletePrefixDeclarations()
+    {
+        //Declarations without a label, without a namespace, or with an IRI where literals are due bind nothing;
+        //literal values of sh:prefixes and sh:declare are not declaration nodes, so they are passed over
+        const string shapesTurtle = """
+            @prefix ex: <http://example.org/> .
+            @prefix sh: <http://www.w3.org/ns/shacl#> .
+
+            ex:prefixes sh:declare
+                [ sh:prefix "ex" ; sh:namespace "http://example.org/" ] ,
+                [ sh:namespace "http://example.org/nolabel#" ] ,
+                [ sh:prefix "nons" ] ,
+                [ sh:prefix "iri" ; sh:namespace <http://example.org/iri#> ] ,
+                "not a declaration" .
+
+            ex:PersonShape a sh:NodeShape ;
+              sh:sparql [
+                sh:prefixes ex:prefixes, "not a prefixes node" ;
+                sh:select "SELECT $this WHERE { $this ex:age ?value }" ] .
+            """;
+        RDFGraph shapesData = await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(Encoding.UTF8.GetBytes(shapesTurtle)));
+        RDFShapesGraph shapesGraph = RDFValidationHelper.FromRDFGraph(shapesData);
+
+        RDFSPARQLConstraint detectedConstraint = shapesGraph.SelectShape("http://example.org/PersonShape").Constraints[0] as RDFSPARQLConstraint;
+        Assert.IsNotNull(detectedConstraint);
+        Assert.AreEqual(1, detectedConstraint.SelectQuery.Prefixes.Count);
+        Assert.AreEqual("ex", detectedConstraint.SelectQuery.Prefixes[0].NamespacePrefix);
+    }
+
+    [TestMethod]
+    public async Task ShouldThrowOnSPARQLConstraintWithUndeclaredPrefix()
+    {
+        //A prefix declared on a node that sh:prefixes does not point to stays unknown to the query
+        const string shapesTurtle = """
+            @prefix ex: <http://example.org/> .
+            @prefix sh: <http://www.w3.org/ns/shacl#> .
+
+            ex:otherPrefixes sh:declare [ sh:prefix "zz" ; sh:namespace "http://example.org/zz#" ] .
+
+            ex:PersonShape a sh:NodeShape ;
+              sh:sparql [
+                sh:prefixes ex:prefixes ;
+                sh:select "SELECT $this WHERE { $this zz:age ?value }" ] .
+            """;
+        RDFGraph shapesData = await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(Encoding.UTF8.GetBytes(shapesTurtle)));
+
+        Assert.ThrowsExactly<RDFQueryException>(() => RDFValidationHelper.FromRDFGraph(shapesData));
     }
 
     [TestMethod]
