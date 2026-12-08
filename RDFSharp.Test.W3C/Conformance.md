@@ -4,13 +4,13 @@ Run of December 3, 2026 on branch `v4.1` with `RDFSharp.Test.W3C`. A test is eit
 
 | Suite | Tests | Pass | Baselined | Pass rate |
 | --- | --- | --- | --- | --- |
-| RDF 1.1 | 993 | 805 | 188 | 81.1% |
+| RDF 1.1 | 993 | 807 | 186 | 81.3% |
 | SPARQL 1.1 | 524 | 396 | 128 | 75.6% |
 | SHACL 1.0 | 120 | 69 | 51 | 57.5% |
 
 ## RDF 1.1
 
-RDFSharp passes 805 of the 993 RDF 1.1 syntax tests (81.1%). Suites from w3c/rdf-tests at commit c68f2340; `rdf-mt` is left out because RDFSharp has no entailment.
+RDFSharp passes 807 of the 993 RDF 1.1 syntax tests (81.3%). Suites from w3c/rdf-tests at commit c68f2340; `rdf-mt` is left out because RDFSharp has no entailment.
 
 | Suite | Tests | Pass | Baselined |
 | --- | --- | --- | --- |
@@ -18,7 +18,7 @@ RDFSharp passes 805 of the 993 RDF 1.1 syntax tests (81.1%). Suites from w3c/rdf
 | N-Quads | 87 | 73 | 14 |
 | Turtle | 313 | 282 | 31 |
 | TriG | 357 | 295 | 62 |
-| RDF/XML | 166 | 93 | 73 |
+| RDF/XML | 166 | 95 | 71 |
 
 | Code | Cause | Tests |
 | --- | --- | --- |
@@ -35,7 +35,6 @@ RDFSharp passes 805 of the 993 RDF 1.1 syntax tests (81.1%). Suites from w3c/rdf
 | S1 | blank node graph names are refused | 10 |
 | S2 | TriG puts default graph triples in a named graph | 30 |
 | X1 | RDF/XML accepts forbidden rdf: names and rdf:ID misuse | 39 |
-| X2 | RDF/XML xml:base on an inner element is ignored | 2 |
 | X3 | RDF/XML rdf:ID on property elements (reification) unsupported | 6 |
 | X4 | RDF/XML refuses ill-typed literals (legal in RDF) | 2 |
 | X5 | RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification) | 24 |
@@ -930,8 +929,6 @@ RDFSharp passes 805 of the 993 RDF 1.1 syntax tests (81.1%). Suites from w3c/rdf
 | rdfms-syntax-incomplete-error004 | Baselined | X1 |
 | rdfms-syntax-incomplete-error005 | Baselined | X1 |
 | rdfms-syntax-incomplete-error006 | Baselined | X1 |
-| xmlbase-test006 | Baselined | X2 |
-| xmlbase-test014 | Baselined | X2 |
 | rdfms-empty-property-elements-test005 | Baselined | X3 |
 | rdfms-empty-property-elements-test006 | Baselined | X3 |
 | rdfms-empty-property-elements-test011 | Baselined | X3 |
@@ -1051,12 +1048,14 @@ RDFSharp passes 805 of the 993 RDF 1.1 syntax tests (81.1%). Suites from w3c/rdf
 | xmlbase-test002 | Pass |  |
 | xmlbase-test003 | Pass |  |
 | xmlbase-test004 | Pass |  |
+| xmlbase-test006 | Pass |  |
 | xmlbase-test007 | Pass |  |
 | xmlbase-test008 | Pass |  |
 | xmlbase-test009 | Pass |  |
 | xmlbase-test010 | Pass |  |
 | xmlbase-test011 | Pass |  |
 | xmlbase-test013 | Pass |  |
+| xmlbase-test014 | Pass |  |
 
 ## SPARQL 1.1
 

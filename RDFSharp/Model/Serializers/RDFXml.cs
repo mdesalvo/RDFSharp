@@ -477,11 +477,13 @@ namespace RDFSharp.Model
                 if (subjNode.NodeType != XmlNodeType.Element)
                     continue;
 
-                //Assert resource as subject
+                //The node element resolves its subject, its property attributes and its property elements against its own base
+                Uri subjBase = GetElementBase(subjNode, xmlBase);
+
+                //Assert resource as subject: an enclosing rdf:parseType="Resource" element gives its blank node, otherwise the
+                //node element names its own subject, which is a fresh blank node when it names none
                 XmlAttribute xmlLangSubj = GetXmlLangAttribute(subjNode) ?? xmlLangParent;
-                RDFResource subj = subjectParent
-                                    ?? GetSubjectNode(subjNode, xmlBase, result, hashContext)
-                                    ?? new RDFResource();
+                RDFResource subj = subjectParent ?? GetSubjectNode(subjNode, subjBase, result, hashContext);
                 subjects.Add(subj);
                 #endregion
 
@@ -500,7 +502,8 @@ namespace RDFSharp.Model
                              || attrName.Equals("rdf:parseType", StringComparison.OrdinalIgnoreCase)
                              || attrName.Equals("rdf:ID", StringComparison.OrdinalIgnoreCase)
                              || attrName.Equals("rdf:nodeID", StringComparison.OrdinalIgnoreCase)
-                             || attrName.Equals("xml:lang", StringComparison.OrdinalIgnoreCase))
+                             || attrName.Equals("xml:lang", StringComparison.OrdinalIgnoreCase)
+                             || attrName.Equals("xml:base", StringComparison.OrdinalIgnoreCase))
                         {
                             continue;
                         }
@@ -518,7 +521,7 @@ namespace RDFSharp.Model
                         }
 
                         //Treat other attributes as SPL
-                        RDFResource subjAttrPred = string.IsNullOrEmpty(subjAttr.NamespaceURI) ? new RDFResource(string.Concat(xmlBase.OriginalString, subjAttr.LocalName), hashContext)
+                        RDFResource subjAttrPred = string.IsNullOrEmpty(subjAttr.NamespaceURI) ? new RDFResource(string.Concat(subjBase.OriginalString, subjAttr.LocalName), hashContext)
                                                                                                : new RDFResource(string.Concat(subjAttr.NamespaceURI, subjAttr.LocalName), hashContext);
                         RDFPlainLiteral plit = new RDFPlainLiteral(RDFModelUtilities.ASCII_To_Unicode(HttpUtility.HtmlDecode(subjAttr.Value)), xmlLangSubj?.Value);
                         result.AddTriple(new RDFTriple(subj, subjAttrPred, plit));
@@ -535,12 +538,15 @@ namespace RDFSharp.Model
                         if (predNode.NodeType != XmlNodeType.Element)
                             continue;
 
+                        //The property element resolves its object, its reification and the descriptions nested in it against its own base
+                        Uri predBase = GetElementBase(predNode, subjBase);
+
                         //Get the predicate
                         RDFResource pred;
                         XmlAttribute xmlLangPred = GetXmlLangAttribute(predNode) ?? xmlLangSubj;
                         if (predNode.NamespaceURI.Length == 0)
                         {
-                            pred = new RDFResource(string.Concat(xmlBase.OriginalString, predNode.LocalName), hashContext);
+                            pred = new RDFResource(string.Concat(predBase.OriginalString, predNode.LocalName), hashContext);
                         }
                         else
                         {
@@ -558,7 +564,7 @@ namespace RDFSharp.Model
                         XmlAttribute rdfCollect = GetParseTypeCollectionAttribute(predNode);
                         if (rdfCollect != null)
                         {
-                            ParseCollectionElements(xmlBase, predNode, subj, pred, result, xmlLangPred, hashContext);
+                            ParseCollectionElements(predBase, predNode, subj, pred, result, xmlLangPred, hashContext);
                             continue;
                         }
                         #endregion
@@ -609,9 +615,10 @@ namespace RDFSharp.Model
                                 RDFTriple parsetypeResourceTriple = new RDFTriple(subj, pred, parsetypeResource);
                                 result.AddTriple(parsetypeResourceTriple);
 
-                                //Check if predicate has children (nested resource descriptions)
+                                //Check if predicate has children (nested resource descriptions): they are parsed on the property element
+                                //itself, which applies its own "xml:base" there, so they start from the base of the node element
                                 if (predNode.HasChildNodes)
-                                    ParseNodeList(predNode.SelectNodes("."), result, xmlBase, xmlLangPred, hashContext, parsetypeResource);
+                                    ParseNodeList(predNode.SelectNodes("."), result, subjBase, xmlLangPred, hashContext, parsetypeResource);
                             }
                             #endregion
 
@@ -623,12 +630,12 @@ namespace RDFSharp.Model
                                 if (rdfId != null)
                                 {
                                     //"rdf:ID" at predicate level appends the parsed triple and also its reification statements;
-                                    //The subject of reification is the value of "rdf:ID" attribute resolved against xmlBase
-                                    RDFTriple rdfIdTriple = GetRdfIdTriple(predNode, subj, pred, xmlBase, xmlLangPred, hashContext);
+                                    //The subject of reification is the value of "rdf:ID" attribute resolved against the base of the property element
+                                    RDFTriple rdfIdTriple = GetRdfIdTriple(predNode, subj, pred, predBase, xmlLangPred, hashContext);
                                     if (rdfIdTriple != null)
                                     {
                                         result.AddTriple(rdfIdTriple);
-                                        RDFResource rdfIdReificationSubject = new RDFResource(ResolveRelativeNode(rdfId, xmlBase), hashContext);
+                                        RDFResource rdfIdReificationSubject = new RDFResource(ResolveRelativeNode(rdfId, predBase), hashContext);
                                         foreach (RDFTriple reifRDFIdTriple in ReifyRdfIdPredicateTriple(rdfIdReificationSubject, rdfIdTriple))
                                             result.AddTriple(reifRDFIdTriple);
                                     }
@@ -642,7 +649,7 @@ namespace RDFSharp.Model
                                 #region rdf:about,rdf:resource,rdf:nodeID
                                 else
                                 {
-                                    string objValue = ResolveRelativeNode(rdfObject, xmlBase);
+                                    string objValue = ResolveRelativeNode(rdfObject, predBase);
                                     RDFResource obj = new RDFResource(objValue, hashContext);
                                     RDFTriple objTriple = new RDFTriple(subj, pred, obj);
                                     result.AddTriple(objTriple);
@@ -695,7 +702,7 @@ namespace RDFSharp.Model
                         //At last, check if predicate has children (nested resource descriptions)
                         if (predNode.HasChildNodes)
                         {
-                            foreach (RDFResource nestedResource in ParseNodeList(predNode.ChildNodes, result, xmlBase, xmlLangPred, hashContext))
+                            foreach (RDFResource nestedResource in ParseNodeList(predNode.ChildNodes, result, predBase, xmlLangPred, hashContext))
                                 result.AddTriple(new RDFTriple(subj, pred, nestedResource));
                         }
                         #endregion
@@ -805,6 +812,25 @@ namespace RDFSharp.Model
                 }
             }
             return result.ToList();
+        }
+
+        /// <summary>
+        /// Gives the base in scope on the given element: its own "xml:base" resolved against the base of its parent, otherwise that base
+        /// </summary>
+        private static Uri GetElementBase(XmlNode element, Uri parentBase)
+        {
+            //An element without its own "xml:base" inherits the base of its parent, which is the case of almost every element
+            XmlAttribute xmlBaseAttr = element.Attributes["xml:base"];
+            if (xmlBaseAttr == null)
+                return parentBase;
+
+            //A relative "xml:base" resolves against the base of the parent like any other reference of the document (XML Base section 4.2):
+            //"sub/" inside "http://ex.org/dir/file" gives "http://ex.org/dir/sub/", while "" keeps the parent base without its fragment
+            string elementBase = RDFModelUtilities.ResolveRelativeIri(parentBase.OriginalString, xmlBaseAttr.Value);
+
+            //The resolved base becomes the base of everything inside the element, so it has to be a valid absolute IRI
+            return RDFModelUtilities.GetUriFromString(elementBase)
+                    ?? throw new RDFModelException($"Cannot resolve xml:base '{xmlBaseAttr.Value}' to a valid absolute Uri");
         }
 
         /// <summary>

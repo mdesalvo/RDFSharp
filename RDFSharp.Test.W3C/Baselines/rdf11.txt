@@ -188,5 +188,3 @@ https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-syntax-inco
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-syntax-incomplete-error006 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xml-canon-test001 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xml-canon-test002 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xmlbase-test006 X2 RDF/XML xml:base on an inner element is ignored
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xmlbase-test014 X2 RDF/XML xml:base on an inner element is ignored

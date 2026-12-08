@@ -1562,6 +1562,110 @@ public class RDFXmlTest
     }
 
     [TestMethod]
+    public void ShouldDeserializeGraphApplyingXmlBaseOfNodeElement()
+    {
+        //An absolute xml:base on a node element replaces the document base for its rdf:ID and is not turned into a triple
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"{XmlHeader}{Environment.NewLine}<rdf:RDF xmlns:eg=\"http://example.org/\" xml:base=\"http://example.org/dir/file\" {XmlNsRDF}>{Environment.NewLine}{" ",2}<rdf:Description rdf:ID=\"frag\" eg:value=\"v\" xml:base=\"http://example.org/file2\"/>{Environment.NewLine}{" ",2}<eg:type rdf:about=\"relFile\"/>{Environment.NewLine}</rdf:RDF>");
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null);
+
+        Assert.IsNotNull(graph);
+        Assert.AreEqual(2, graph.TriplesCount);
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://example.org/file2#frag"), new RDFResource("http://example.org/value"), new RDFPlainLiteral("v"))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://example.org/dir/relFile"), RDFVocabulary.RDF.TYPE, new RDFResource("http://example.org/type"))));
+    }
+
+    [TestMethod]
+    public void ShouldDeserializeGraphInheritingRelativeXmlBaseOfNodeElement()
+    {
+        //A relative xml:base resolves against the base of the parent and reaches the property elements and the descriptions nested in them
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"{XmlHeader}{Environment.NewLine}<rdf:RDF xmlns:eg=\"http://example.org/\" xml:base=\"http://example.org/dir/file\" {XmlNsRDF}>{Environment.NewLine}{" ",2}<rdf:Description rdf:about=\"a\" xml:base=\"sub/\">{Environment.NewLine}{" ",4}<eg:link rdf:resource=\"b\"/>{Environment.NewLine}{" ",4}<eg:nested>{Environment.NewLine}{" ",6}<rdf:Description rdf:about=\"c\" xml:base=\"deeper/\">{Environment.NewLine}{" ",8}<eg:link rdf:resource=\"../d\"/>{Environment.NewLine}{" ",6}</rdf:Description>{Environment.NewLine}{" ",4}</eg:nested>{Environment.NewLine}{" ",2}</rdf:Description>{Environment.NewLine}{" ",2}<rdf:Description rdf:about=\"e\">{Environment.NewLine}{" ",4}<eg:link rdf:resource=\"f\"/>{Environment.NewLine}{" ",2}</rdf:Description>{Environment.NewLine}</rdf:RDF>");
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null);
+
+        Assert.IsNotNull(graph);
+        Assert.AreEqual(4, graph.TriplesCount);
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://example.org/dir/sub/a"), new RDFResource("http://example.org/link"), new RDFResource("http://example.org/dir/sub/b"))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://example.org/dir/sub/a"), new RDFResource("http://example.org/nested"), new RDFResource("http://example.org/dir/sub/deeper/c"))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://example.org/dir/sub/deeper/c"), new RDFResource("http://example.org/link"), new RDFResource("http://example.org/dir/sub/d"))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://example.org/dir/e"), new RDFResource("http://example.org/link"), new RDFResource("http://example.org/dir/f"))));
+    }
+
+    [TestMethod]
+    public void ShouldDeserializeGraphApplyingXmlBaseOfPropertyElement()
+    {
+        //An xml:base on a property element applies to its object and to the reification of its rdf:ID, not to the subject
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"{XmlHeader}{Environment.NewLine}<rdf:RDF xmlns:eg=\"http://example.org/\" xml:base=\"http://example.org/dir/file\" {XmlNsRDF}>{Environment.NewLine}{" ",2}<rdf:Description rdf:about=\"a\">{Environment.NewLine}{" ",4}<eg:link rdf:resource=\"b\" xml:base=\"http://other.org/x/\"/>{Environment.NewLine}{" ",4}<eg:link rdf:ID=\"st\" rdf:resource=\"c\" xml:base=\"http://other.org/doc\"/>{Environment.NewLine}{" ",2}</rdf:Description>{Environment.NewLine}</rdf:RDF>");
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null);
+
+        Assert.IsNotNull(graph);
+        Assert.AreEqual(6, graph.TriplesCount);
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://example.org/dir/a"), new RDFResource("http://example.org/link"), new RDFResource("http://other.org/x/b"))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://example.org/dir/a"), new RDFResource("http://example.org/link"), new RDFResource("http://other.org/c"))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://other.org/doc#st"), RDFVocabulary.RDF.TYPE, RDFVocabulary.RDF.STATEMENT)));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://other.org/doc#st"), RDFVocabulary.RDF.OBJECT, new RDFResource("http://other.org/c"))));
+    }
+
+    [TestMethod]
+    public void ShouldDeserializeGraphApplyingXmlBaseOfParseTypeResourcePropertyElementOnce()
+    {
+        //The properties of an rdf:parseType="Resource" element resolve against its xml:base, applied once even when relative
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"{XmlHeader}{Environment.NewLine}<rdf:RDF xmlns:eg=\"http://example.org/\" xml:base=\"http://example.org/dir/file\" {XmlNsRDF}>{Environment.NewLine}{" ",2}<rdf:Description rdf:about=\"a\">{Environment.NewLine}{" ",4}<eg:part rdf:parseType=\"Resource\" xml:base=\"sub/\">{Environment.NewLine}{" ",6}<eg:link rdf:resource=\"b\"/>{Environment.NewLine}{" ",4}</eg:part>{Environment.NewLine}{" ",2}</rdf:Description>{Environment.NewLine}</rdf:RDF>");
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null);
+
+        Assert.IsNotNull(graph);
+        Assert.AreEqual(2, graph.TriplesCount);
+        Assert.IsTrue(graph.Any(t => t.Subject.Equals(new RDFResource("http://example.org/dir/a")) && t.Predicate.Equals(new RDFResource("http://example.org/part")) && t.Object is RDFResource { IsBlank: true }));
+        Assert.IsTrue(graph.Any(t => t.Subject is RDFResource { IsBlank: true } && t.Predicate.Equals(new RDFResource("http://example.org/link")) && t.Object.Equals(new RDFResource("http://example.org/dir/sub/b"))));
+    }
+
+    [TestMethod]
+    public void ShouldDeserializeGraphApplyingXmlBaseOfParseTypeCollectionPropertyElement()
+    {
+        //The items of an rdf:parseType="Collection" element resolve against its xml:base
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"{XmlHeader}{Environment.NewLine}<rdf:RDF xmlns:eg=\"http://example.org/\" xml:base=\"http://example.org/dir/file\" {XmlNsRDF}>{Environment.NewLine}{" ",2}<rdf:Description rdf:about=\"a\">{Environment.NewLine}{" ",4}<eg:list rdf:parseType=\"Collection\" xml:base=\"items/\">{Environment.NewLine}{" ",6}<rdf:Description rdf:about=\"i1\"/>{Environment.NewLine}{" ",4}</eg:list>{Environment.NewLine}{" ",2}</rdf:Description>{Environment.NewLine}</rdf:RDF>");
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null);
+
+        Assert.IsNotNull(graph);
+        Assert.IsTrue(graph.Any(t => t.Predicate.Equals(RDFVocabulary.RDF.FIRST) && t.Object.Equals(new RDFResource("http://example.org/dir/items/i1"))));
+        Assert.IsFalse(graph.Any(t => t.Predicate.ToString().StartsWith(RDFVocabulary.XML.BASE_URI, StringComparison.Ordinal)));
+    }
+
+    [TestMethod]
+    public void ShouldDeserializeGraphApplyingEmptyXmlBaseOfNodeElement()
+    {
+        //An empty xml:base keeps the base of the parent without its fragment
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"{XmlHeader}{Environment.NewLine}<rdf:RDF xmlns:eg=\"http://example.org/\" xml:base=\"http://example.org/dir/file#frag\" {XmlNsRDF}>{Environment.NewLine}{" ",2}<rdf:Description rdf:about=\"#x\" xml:base=\"\" eg:value=\"v\"/>{Environment.NewLine}</rdf:RDF>");
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null);
+
+        Assert.IsNotNull(graph);
+        Assert.AreEqual(1, graph.TriplesCount);
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://example.org/dir/file#x"), new RDFResource("http://example.org/value"), new RDFPlainLiteral("v"))));
+    }
+
+    [TestMethod]
+    [DataRow("//[x/")]
+    [DataRow("a b/")]
+    public void ShouldThrowExceptionOnDeserializingGraphBecauseXmlBaseOfNodeElementIsNotValid(string xmlBase)
+    {
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"{XmlHeader}{Environment.NewLine}<rdf:RDF xmlns:eg=\"http://example.org/\" xml:base=\"http://example.org/dir/file\" {XmlNsRDF}>{Environment.NewLine}{" ",2}<rdf:Description rdf:about=\"a\" xml:base=\"{xmlBase}\" eg:value=\"v\"/>{Environment.NewLine}</rdf:RDF>");
+
+        Assert.ThrowsExactly<RDFModelException>(() => RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null));
+    }
+
+    [TestMethod]
     public void ShouldDeserializeGraphResolvingAbsolutePathAndNetworkPathReferencesAgainstXmlBase()
     {
         MemoryStream stream = new MemoryStream();
