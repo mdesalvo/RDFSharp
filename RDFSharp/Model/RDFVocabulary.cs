@@ -2122,6 +2122,16 @@ namespace RDFSharp.Model
             public static readonly RDFResource WITH_RESTRICTIONS = new RDFResource($"{BASE_URI}withRestrictions");
 
             /// <summary>
+            /// owl:datatypeComplementOf [OWL2]
+            /// </summary>
+            public static readonly RDFResource DATATYPE_COMPLEMENT_OF = new RDFResource($"{BASE_URI}datatypeComplementOf");
+
+            /// <summary>
+            /// owl:onProperties [OWL2]
+            /// </summary>
+            public static readonly RDFResource ON_PROPERTIES = new RDFResource($"{BASE_URI}onProperties");
+
+            /// <summary>
             /// owl:propertyDisjointWith [OWL2]
             /// </summary>
             public static readonly RDFResource PROPERTY_DISJOINT_WITH = new RDFResource($"{BASE_URI}propertyDisjointWith");
@@ -2200,6 +2210,11 @@ namespace RDFSharp.Model
             /// owl:Axiom [OWL2]
             /// </summary>
             public static readonly RDFResource AXIOM = new RDFResource($"{BASE_URI}Axiom");
+
+            /// <summary>
+            /// owl:Annotation [OWL2]
+            /// </summary>
+            public static readonly RDFResource ANNOTATION = new RDFResource($"{BASE_URI}Annotation");
 
             /// <summary>
             /// owl:annotatedSource [OWL2]
