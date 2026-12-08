@@ -1946,6 +1946,61 @@ public class RDFXmlTest
         Assert.IsTrue(graph.Any(t => t.Subject is RDFResource { IsBlank: true } && t.Predicate.Equals(RDFVocabulary.RDF.REST) && t.Object.Equals(RDFVocabulary.RDF.NIL)));
     }
 
+    [TestMethod]
+    [DataRow("a a")]
+    [DataRow("a b a")]
+    [DataRow("a a b")]
+    [DataRow("b a a")]
+    [DataRow("a a a a")]
+    public void ShouldDeserializeGraphWithCollectionRepeatingTheSameResource(string itemNames)
+    {
+        string[] names = itemNames.Split(' ');
+        string items = string.Concat(names.Select(name => $"<rdf:Description rdf:about=\"http://example.org/{name}\"/>"));
+        string xml = $"<rdf:RDF {XmlNsRDF} xmlns:ex=\"http://example.org/\"><rdf:Description rdf:about=\"http://example.org/s\"><ex:list rdf:parseType=\"Collection\">{items}</ex:list></rdf:Description></rdf:RDF>";
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(Encoding.UTF8.GetBytes(xml)), null);
+
+        RDFResource node = (RDFResource)graph[new RDFResource("http://example.org/s"), new RDFResource("http://example.org/list"), null, null].Single().Object;
+        for (int i = 0; i < names.Length; i++)
+        {
+            Assert.IsTrue(node.IsBlank);
+            Assert.AreEqual(1, graph[node, RDFVocabulary.RDF.TYPE, RDFVocabulary.RDF.LIST, null].TriplesCount);
+            Assert.AreEqual(new RDFResource($"http://example.org/{names[i]}"), graph[node, RDFVocabulary.RDF.FIRST, null, null].Single().Object);
+            node = (RDFResource)graph[node, RDFVocabulary.RDF.REST, null, null].Single().Object;
+        }
+        Assert.AreEqual(RDFVocabulary.RDF.NIL, node);
+        Assert.AreEqual(0, graph[RDFVocabulary.RDF.NIL, null, null, null].TriplesCount);
+        Assert.AreEqual(1 + 3 * names.Length, graph.TriplesCount);
+    }
+
+    [TestMethod]
+    public void ShouldDeserializeGraphWithCollectionRepeatingTheSameBlankNode()
+    {
+        string xml = $"<rdf:RDF {XmlNsRDF} xmlns:ex=\"http://example.org/\"><rdf:Description rdf:about=\"http://example.org/s\"><ex:list rdf:parseType=\"Collection\"><rdf:Description rdf:nodeID=\"x\"/><rdf:Description rdf:nodeID=\"x\"/></ex:list></rdf:Description></rdf:RDF>";
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(Encoding.UTF8.GetBytes(xml)), null);
+
+        RDFResource firstNode = (RDFResource)graph[new RDFResource("http://example.org/s"), new RDFResource("http://example.org/list"), null, null].Single().Object;
+        RDFResource secondNode = (RDFResource)graph[firstNode, RDFVocabulary.RDF.REST, null, null].Single().Object;
+        RDFResource firstItem = (RDFResource)graph[firstNode, RDFVocabulary.RDF.FIRST, null, null].Single().Object;
+        RDFResource secondItem = (RDFResource)graph[secondNode, RDFVocabulary.RDF.FIRST, null, null].Single().Object;
+        Assert.IsTrue(secondNode.IsBlank);
+        Assert.AreNotEqual(firstNode, secondNode);
+        Assert.IsTrue(firstItem.IsBlank);
+        Assert.AreEqual(firstItem, secondItem);
+        Assert.AreEqual(RDFVocabulary.RDF.NIL, graph[secondNode, RDFVocabulary.RDF.REST, null, null].Single().Object);
+        Assert.AreEqual(0, graph[RDFVocabulary.RDF.NIL, null, null, null].TriplesCount);
+        Assert.AreEqual(7, graph.TriplesCount);
+    }
+
+    [TestMethod]
+    public void ShouldDeserializeGraphWithCollectionGivingItsLanguageToTheLiteralsOfItsItems()
+    {
+        string xml = $"<rdf:RDF {XmlNsRDF} xmlns:ex=\"http://example.org/\"><rdf:Description rdf:about=\"http://example.org/s\"><ex:list rdf:parseType=\"Collection\" xml:lang=\"it\"><rdf:Description rdf:about=\"http://example.org/a\" ex:label=\"ciao\"/></ex:list></rdf:Description></rdf:RDF>";
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(Encoding.UTF8.GetBytes(xml)), null);
+
+        Assert.AreEqual(new RDFPlainLiteral("ciao", "it"), graph[new RDFResource("http://example.org/a"), new RDFResource("http://example.org/label"), null, null].Single().Object);
+        Assert.AreEqual(5, graph.TriplesCount);
+    }
+
     [TestCleanup]
     public void Cleanup()
     {

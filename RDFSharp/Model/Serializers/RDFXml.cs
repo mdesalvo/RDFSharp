@@ -1038,17 +1038,18 @@ namespace RDFSharp.Model
             {
                 XmlAttribute xmlLangPred = GetXmlLangAttribute(predNode) ?? xmlLangSubj;
                 List<RDFResource> elems = ParseNodeList(predNode.ChildNodes, result, xmlBase, xmlLangPred, hashContext);
-                RDFResource lastElement = elems.Last();
-                foreach (RDFResource elem in elems)
+                //Each item gets its own list node, chained in document order: items are told apart by their
+                //position, since a collection may list the same resource more than once
+                for (int i = 0; i < elems.Count; i++)
                 {
                     // obj -> rdf:type -> rdf:list
                     result.AddTriple(new RDFTriple(obj, RDFVocabulary.RDF.TYPE, RDFVocabulary.RDF.LIST));
 
                     // obj -> rdf:first -> res
-                    result.AddTriple(new RDFTriple(obj, RDFVocabulary.RDF.FIRST, elem));
+                    result.AddTriple(new RDFTriple(obj, RDFVocabulary.RDF.FIRST, elems[i]));
 
                     //Last element of a collection must give a triple to a "rdf:nil" object
-                    RDFResource newObj = !elem.Equals(lastElement)
+                    RDFResource newObj = i < elems.Count - 1
                         ? new RDFResource()      // obj -> rdf:rest -> newObj
                         : RDFVocabulary.RDF.NIL; // obj -> rdf:rest -> rdf:nil
                     result.AddTriple(new RDFTriple(obj, RDFVocabulary.RDF.REST, newObj));
