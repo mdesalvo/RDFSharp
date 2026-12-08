@@ -944,12 +944,16 @@ namespace RDFSharp.Model
             {
                 #region STRING CATEGORY
                 case RDFModelEnums.RDFDatatypes.RDF_XMLLITERAL:
+                    //An XML literal is a fragment of element content (RDF 1.1 Concepts, 5.1), so it may hold several top-level elements
+                    //or bare text: it is well-balanced and self-contained when wrapping it in an arbitrary element gives a namespace-conformant
+                    //document, which also keeps out an XML declaration, a doctype, an unbalanced tag and an undeclared prefix or entity
                     try
                     {
-                        _ = XDocument.Parse(literalValue);
+                        _ = XDocument.Parse(string.Concat("<XMLLiteral>", literalValue, "</XMLLiteral>"));
                         return (true, literalValue);
                     }
-                    catch { return (false, literalValue); }
+                    //Content that breaks the wrapping document lies outside the lexical space, so the literal is ill-typed
+                    catch (XmlException) { return (false, literalValue); }
 
                 case RDFModelEnums.RDFDatatypes.RDF_JSON:
                     bool isValidJson = (literalValue.StartsWith("{", StringComparison.Ordinal) && literalValue.EndsWith("}", StringComparison.Ordinal))
