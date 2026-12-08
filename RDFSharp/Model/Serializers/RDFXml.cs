@@ -847,26 +847,20 @@ namespace RDFSharp.Model
         /// </summary>
         private static string ResolveRelativeNode(XmlAttribute attr, Uri xmlBase)
         {
-            if (attr != null && xmlBase != null)
-            {
-                string attrValue = attr.Value;
+            //The value is read as written: the parser has already chosen the attribute, so it is never missing here
+            string attrValue = attr.Value;
 
-                //"rdf:nodeID" names a blank node of this document, which takes the "bnode:" prefix and has nothing to do with the base
-                if (string.Equals(attr.LocalName, "rdf:nodeID", StringComparison.OrdinalIgnoreCase)
-                     || string.Equals(attr.LocalName, "nodeID", StringComparison.OrdinalIgnoreCase))
-                    return attrValue.StartsWith("bnode:", StringComparison.OrdinalIgnoreCase) ? attrValue : $"bnode:{attrValue}";
+            //"rdf:nodeID" names a blank node of this document, which takes the "bnode:" prefix and has nothing to do with the base
+            if (string.Equals(attr.LocalName, "nodeID", StringComparison.OrdinalIgnoreCase))
+                return attrValue.StartsWith("bnode:", StringComparison.OrdinalIgnoreCase) ? attrValue : $"bnode:{attrValue}";
 
-                //"rdf:ID" stands for the fragment "#name" of the base: a value already written with its "#" is still accepted
-                if ((string.Equals(attr.LocalName, "rdf:ID", StringComparison.OrdinalIgnoreCase)
-                      || string.Equals(attr.LocalName, "ID", StringComparison.OrdinalIgnoreCase))
-                     && !attrValue.StartsWith("#", StringComparison.Ordinal))
-                    attrValue = $"#{attrValue}";
+            //"rdf:ID" stands for the fragment "#name" of the base: a value already written with its "#" is still accepted
+            if (string.Equals(attr.LocalName, "ID", StringComparison.OrdinalIgnoreCase) && !attrValue.StartsWith("#", StringComparison.Ordinal))
+                attrValue = $"#{attrValue}";
 
-                //"rdf:about", "rdf:resource" and "rdf:ID" are IRI references, so they resolve against the base as RFC 3986 defines:
-                //"doc1#A" or "../up#C" replace the last segments of the base path instead of being glued after it
-                return RDFModelUtilities.ResolveRelativeIri(xmlBase.OriginalString, attrValue);
-            }
-            throw new RDFModelException("Cannot resolve relative node because given \"attr\" or \"xmlBase\" parameters are null");
+            //"rdf:about", "rdf:resource" and "rdf:ID" are IRI references, so they resolve against the base as RFC 3986 defines:
+            //"doc1#A" or "../up#C" replace the last segments of the base path instead of being glued after it
+            return RDFModelUtilities.ResolveRelativeIri(xmlBase.OriginalString, attrValue);
         }
 
         /// <summary>

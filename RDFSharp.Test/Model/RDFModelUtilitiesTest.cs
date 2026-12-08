@@ -190,6 +190,56 @@ public class RDFModelUtilitiesTest
     public void ShouldResolveRelativeIriFromMalformedInput(string baseIri, string iriReference, string expectedIri)
         => Assert.AreEqual(expectedIri, RDFModelUtilities.ResolveRelativeIri(baseIri, iriReference));
 
+    //Paths that do not start with "/" reach the dot-segment rules meant for relative paths: a relative base or a reference with a scheme
+    [TestMethod]
+    [DataRow("", "./x", "x")]
+    [DataRow("", ".", "")]
+    [DataRow("", "..", "")]
+    [DataRow("", "../..", "")]
+    [DataRow("", "a/../b", "/b")]
+    [DataRow("", "a/./b/.", "a/b/")]
+    [DataRow("http://example.org/", "urn:./x", "urn:x")]
+    [DataRow("http://example.org/", "urn:..", "urn:")]
+    public void ShouldResolveRelativeIriRemovingDotSegmentsOfRelativePaths(string baseIri, string iriReference, string expectedIri)
+        => Assert.AreEqual(expectedIri, RDFModelUtilities.ResolveRelativeIri(baseIri, iriReference));
+
+    //Lawful IRIs that stress the split and the walk: IPv6 hosts, user information, ports, colons inside segments, delimiters inside
+    //queries and fragments, escaped dots, empty segments, letter case, bases without authority and Windows file bases
+    [TestMethod]
+    [DataRow("http://[::1]:8080/a/b", "../c", "http://[::1]:8080/c")]
+    [DataRow("http://user:pw@host/a/b", "c", "http://user:pw@host/a/c")]
+    [DataRow("http://user@host:8080/a/b", "//other:9090/x/./y", "http://other:9090/x/y")]
+    [DataRow("http://a/b/c/d;p?q", "./g:h", "http://a/b/c/g:h")]
+    [DataRow("http://a/b/c/d;p?q", "g?y/x?z#s?t#u", "http://a/b/c/g?y/x?z#s?t#u")]
+    [DataRow("http://a/b?", "#f", "http://a/b?#f")]
+    [DataRow("http://a/b/c/d;p?q", "%2E%2E/g", "http://a/b/c/%2E%2E/g")]
+    [DataRow("http://a/b/c/d;p?q", "g//h/../i", "http://a/b/c/g//i")]
+    [DataRow("http://a/b/c/d;p?q", "//g/./h/../i?y", "http://g/i?y")]
+    [DataRow("http://a/b/c/d;p?q", "//g?y", "http://g?y")]
+    [DataRow("http://a/b/c/d;p?q", "HTTP://X.ORG/A/../B", "HTTP://X.ORG/B")]
+    [DataRow("http://a/b/c/d;p?q", "http:", "http:")]
+    [DataRow("http://a/b/c/d;p?q", "/", "http://a/")]
+    [DataRow("http://a/b/c/d;p?q#frag", "?y", "http://a/b/c/d;p?y")]
+    [DataRow("http://a/b/c/d;p?q", "g;x=1/../../y", "http://a/b/y")]
+    [DataRow("http://a/b/c/d;p?q", "ü/../x", "http://a/b/c/x")]
+    [DataRow("http://a/b/c/", "..", "http://a/b/")]
+    [DataRow("http://a/b/../c/d", "e", "http://a/c/e")]
+    [DataRow("http://a", "?y", "http://a?y")]
+    [DataRow("http://a", "../../x", "http://a/x")]
+    [DataRow("mailto:someone@example.org", "#x", "mailto:someone@example.org#x")]
+    [DataRow("file:///C:/dir/file.ttl", "../other.ttl", "file:///C:/other.ttl")]
+    public void ShouldResolveRelativeIriInHardCases(string baseIri, string iriReference, string expectedIri)
+        => Assert.AreEqual(expectedIri, RDFModelUtilities.ResolveRelativeIri(baseIri, iriReference));
+
+    [TestMethod]
+    public void ShouldResolveRelativeIriClimbingOutOfDeepPath()
+    {
+        //Ten thousand segments climbed back one by one land on the directory of the base, in a single pass over the path
+        string deepReference = string.Concat(string.Concat(Enumerable.Repeat("x/", 10000)), string.Concat(Enumerable.Repeat("../", 10000)), "y");
+
+        Assert.AreEqual("http://a/b/c/y", RDFModelUtilities.ResolveRelativeIri("http://a/b/c/d;p?q", deepReference));
+    }
+
     [TestMethod]
     public void ShouldNotResolveRelativeIriBecauseNullBase()
         => Assert.ThrowsExactly<RDFModelException>(() => RDFModelUtilities.ResolveRelativeIri(null, "x"));

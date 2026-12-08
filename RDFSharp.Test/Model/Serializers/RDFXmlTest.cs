@@ -1549,6 +1549,19 @@ public class RDFXmlTest
     }
 
     [TestMethod]
+    public void ShouldDeserializeGraphWithIdAttributeAlreadyWrittenWithHash()
+    {
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"{XmlHeader}{Environment.NewLine}<rdf:RDF xmlns:autoNS1=\"http://pred/\" xml:base=\"http://ex.org/dir/doc\" {XmlNsRDF}>{Environment.NewLine}{" ",2}<rdf:Description rdf:ID=\"#snack\">{Environment.NewLine}{" ",4}<autoNS1:pred rdf:resource=\"http://obj/\"/>{Environment.NewLine}{" ",2}</rdf:Description>{Environment.NewLine}</rdf:RDF>");
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null);
+
+        Assert.IsNotNull(graph);
+        Assert.AreEqual(1, graph.TriplesCount);
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://ex.org/dir/doc#snack"), new RDFResource("http://pred/pred"), new RDFResource("http://obj/"))));
+    }
+
+    [TestMethod]
     public void ShouldDeserializeGraphResolvingAbsolutePathAndNetworkPathReferencesAgainstXmlBase()
     {
         MemoryStream stream = new MemoryStream();

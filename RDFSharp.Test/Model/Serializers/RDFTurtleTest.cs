@@ -2281,6 +2281,46 @@ public class RDFTurtleTest
     }
 
     [TestMethod]
+    [DataRow("//[x/y")]
+    [DataRow("//a:99999/y")]
+    public void ShouldThrowExceptionOnDeserializingGraphBecauseRelativeIriResolvesToInvalidAuthority(string iriReference)
+    {
+        //A network-path reference carries its own authority: an invalid host or port leaves no IRI to build a resource from
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"@base <http://example.org/>.{Environment.NewLine}<{iriReference}> <http://pred/> <http://obj/>.");
+        Assert.ThrowsExactly<RDFModelException>(() => RDFTurtle.Deserialize(new MemoryStream(stream.ToArray()), null));
+    }
+
+    [TestMethod]
+    [DataRow("http://example.org/a b")]
+    [DataRow("http://example.org/a<b")]
+    [DataRow("http://example.org/a\"b")]
+    [DataRow("http://example.org/a{b")]
+    [DataRow("http://example.org/a}b")]
+    [DataRow("http://example.org/a|b")]
+    [DataRow("http://example.org/a^b")]
+    [DataRow("http://example.org/a`b")]
+    public void ShouldThrowExceptionOnDeserializingGraphBecauseIriHasIllegalCharacter(string iri)
+    {
+        //Space and the characters <"{}|^` cannot appear unescaped inside an IRIREF of Turtle
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"<{iri}> <http://pred/> <http://obj/>.");
+        Assert.ThrowsExactly<RDFModelException>(() => RDFTurtle.Deserialize(new MemoryStream(stream.ToArray()), null));
+    }
+
+    [TestMethod]
+    public void ShouldThrowExceptionOnDeserializingGraphBecauseAbsoluteIriHasInvalidAuthority()
+    {
+        //An absolute IRI with a host that is no valid name or address cannot become a resource
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine("<http://[x/y> <http://pred/> <http://obj/>.");
+        Assert.ThrowsExactly<RDFModelException>(() => RDFTurtle.Deserialize(new MemoryStream(stream.ToArray()), null));
+    }
+
+    [TestMethod]
     public void ShouldThrowExceptionOnDeserializingGraphWithSPOTripleBecauseUnrecognizedDirective()
     {
         MemoryStream stream = new MemoryStream();
