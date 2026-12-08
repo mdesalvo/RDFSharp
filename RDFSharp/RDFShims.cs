@@ -55,6 +55,8 @@ namespace RDFSharp
         internal const string TimeGeneralYearPattern = "^-?([1-9][0-9]{3,}|0[0-9]{3})(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00))?$";
         internal const string DayTimeDurationPattern = @"^-?P(([0-9]+D(T([0-9]+H([0-9]+M([0-9]+(\.[0-9]+)?S)?)?|[0-9]+M([0-9]+(\.[0-9]+)?S)?|[0-9]+(\.[0-9]+)?S))?)|T([0-9]+H([0-9]+M([0-9]+(\.[0-9]+)?S)?)?|[0-9]+M([0-9]+(\.[0-9]+)?S)?|[0-9]+(\.[0-9]+)?S))$";
         internal const string GeoRelatesPattern = "^[012TF\\*]{9}$";
+        /*IRI*/
+        internal const string IriReferencePattern = @"^(?:(?<scheme>[^:/?#]+):)?(?://(?<authority>[^/?#]*))?(?<path>[^?#]*)(?:\?(?<query>[^#]*))?(?:#(?<fragment>.*))?$";
         /*SPARQL parser*/
         internal const string TurtleCoordinatesPattern = @"\s*\[LINE:\d+,COL:\d+\]";
         /*NTriples*/
@@ -192,6 +194,13 @@ namespace RDFSharp
         internal static readonly Lazy<Regex> GeoRelatesRegex = new Lazy<Regex>(GeneratedGeoRelatesRegex);
         [GeneratedRegex(GeoRelatesPattern, RegexOptions.IgnoreCase)]
         private static partial Regex GeneratedGeoRelatesRegex();
+
+        /// <summary>
+        /// Regex to split an IRI reference into scheme, authority, path, query and fragment (RFC 3986 Appendix B)
+        /// </summary>
+        internal static readonly Lazy<Regex> IriReferenceRegex = new Lazy<Regex>(GeneratedIriReferenceRegex);
+        [GeneratedRegex(IriReferencePattern, RegexOptions.Singleline)]
+        private static partial Regex GeneratedIriReferenceRegex();
 
         /// <summary>
         /// Regex to catch the "[LINE:x,COL:y]" coordinates that the Turtle reader writes into its error messages, at the end or in the middle
@@ -419,6 +428,11 @@ namespace RDFSharp
         /// Regex to validates geof:sfRelate arguments
         /// </summary>
         internal static readonly Lazy<Regex> GeoRelatesRegex = new Lazy<Regex>(() => new Regex(GeoRelatesPattern, RegexOptions.Compiled | RegexOptions.IgnoreCase));
+
+        /// <summary>
+        /// Regex to split an IRI reference into scheme, authority, path, query and fragment (RFC 3986 Appendix B)
+        /// </summary>
+        internal static readonly Lazy<Regex> IriReferenceRegex = new Lazy<Regex>(() => new Regex(IriReferencePattern, RegexOptions.Compiled | RegexOptions.Singleline));
 
         /// <summary>
         /// Regex to catch the "[LINE:x,COL:y]" coordinates that the Turtle reader writes into its error messages, at the end or in the middle

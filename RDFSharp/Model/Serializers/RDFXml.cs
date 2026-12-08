@@ -628,7 +628,7 @@ namespace RDFSharp.Model
                                     if (rdfIdTriple != null)
                                     {
                                         result.AddTriple(rdfIdTriple);
-                                        RDFResource rdfIdReificationSubject = new RDFResource(string.Concat(xmlBase.OriginalString, rdfId.Value), hashContext);
+                                        RDFResource rdfIdReificationSubject = new RDFResource(ResolveRelativeNode(rdfId, xmlBase), hashContext);
                                         foreach (RDFTriple reifRDFIdTriple in ReifyRdfIdPredicateTriple(rdfIdReificationSubject, rdfIdTriple))
                                             result.AddTriple(reifRDFIdTriple);
                                     }
@@ -843,50 +843,24 @@ namespace RDFSharp.Model
         }
 
         /// <summary>
-        /// Checks if the given attribute is absolute Uri, relative Uri, "rdf:ID" relative Uri, "rdf:nodeID" blank node Uri
+        /// Gives the IRI or the blank node named by the given "rdf:about", "rdf:resource", "rdf:ID" or "rdf:nodeID" attribute
         /// </summary>
         private static string ResolveRelativeNode(XmlAttribute attr, Uri xmlBase)
         {
-            if (attr != null && xmlBase != null)
-            {
-                string attrValue = attr.Value;
-                string xmlBaseString = xmlBase.OriginalString;
+            //The value is read as written: the parser has already chosen the attribute, so it is never missing here
+            string attrValue = attr.Value;
 
-                //Adjust corner case for clashes on namespace ending characters ("#", "/")
-                if (xmlBaseString.EndsWith("#", StringComparison.Ordinal) && attrValue.StartsWith("#", StringComparison.Ordinal))
-                    attrValue = attrValue.TrimStart('#');
-                if (xmlBaseString.EndsWith("/", StringComparison.Ordinal) && attrValue.StartsWith("/", StringComparison.Ordinal))
-                    attrValue = attrValue.TrimStart('/');
+            //"rdf:nodeID" names a blank node of this document, which takes the "bnode:" prefix and has nothing to do with the base
+            if (string.Equals(attr.LocalName, "nodeID", StringComparison.OrdinalIgnoreCase))
+                return attrValue.StartsWith("bnode:", StringComparison.OrdinalIgnoreCase) ? attrValue : $"bnode:{attrValue}";
 
-                //"rdf:ID" relative Uri: must be resolved against the xmlBase namespace
-                if (string.Equals(attr.LocalName, "rdf:ID", StringComparison.OrdinalIgnoreCase)
-                     || string.Equals(attr.LocalName, "ID", StringComparison.OrdinalIgnoreCase))
-                {
-                    //This kind of syntax requires the attribute value to start with "#"
-                    if (!attrValue.StartsWith("#", StringComparison.Ordinal))
-                        attrValue = $"#{attrValue}";
-                    if (xmlBaseString.EndsWith("#", StringComparison.Ordinal))
-                        xmlBaseString = xmlBaseString.TrimEnd('#');
-                    attrValue = RDFModelUtilities.GetUriFromString(string.Concat(xmlBaseString, attrValue)).OriginalString;
-                }
+            //"rdf:ID" stands for the fragment "#name" of the base: a value already written with its "#" is still accepted
+            if (string.Equals(attr.LocalName, "ID", StringComparison.OrdinalIgnoreCase) && !attrValue.StartsWith("#", StringComparison.Ordinal))
+                attrValue = $"#{attrValue}";
 
-                //"rdf:nodeID" relative Uri: must be resolved against the "bnode:" prefix
-                else if (string.Equals(attr.LocalName, "rdf:nodeID", StringComparison.OrdinalIgnoreCase)
-                          || string.Equals(attr.LocalName, "nodeID", StringComparison.OrdinalIgnoreCase))
-                {
-                    if (!attrValue.StartsWith("bnode:", StringComparison.OrdinalIgnoreCase))
-                        attrValue = $"bnode:{attrValue}";
-                }
-
-                //"rdf:about" or "rdf:resource" relative Uri: must be resolved against the xmlBase namespace
-                else if (RDFModelUtilities.GetUriFromString(attrValue) == null)
-                {
-                    attrValue = RDFModelUtilities.GetUriFromString(string.Concat(xmlBaseString, attrValue)).OriginalString;
-                }
-
-                return attrValue;
-            }
-            throw new RDFModelException("Cannot resolve relative node because given \"attr\" or \"xmlBase\" parameters are null");
+            //"rdf:about", "rdf:resource" and "rdf:ID" are IRI references, so they resolve against the base as RFC 3986 defines:
+            //"doc1#A" or "../up#C" replace the last segments of the base path instead of being glued after it
+            return RDFModelUtilities.ResolveRelativeIri(xmlBase.OriginalString, attrValue);
         }
 
         /// <summary>

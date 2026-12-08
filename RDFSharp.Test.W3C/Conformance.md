@@ -4,13 +4,13 @@ Run of December 3, 2026 on branch `v4.1` with `RDFSharp.Test.W3C`. A test is eit
 
 | Suite | Tests | Pass | Baselined | Pass rate |
 | --- | --- | --- | --- | --- |
-| RDF 1.1 | 993 | 796 | 197 | 80.2% |
+| RDF 1.1 | 993 | 805 | 188 | 81.1% |
 | SPARQL 1.1 | 524 | 396 | 128 | 75.6% |
 | SHACL 1.0 | 120 | 69 | 51 | 57.5% |
 
 ## RDF 1.1
 
-RDFSharp passes 796 of the 993 RDF 1.1 syntax tests (80.2%). Suites from w3c/rdf-tests at commit c68f2340; `rdf-mt` is left out because RDFSharp has no entailment.
+RDFSharp passes 805 of the 993 RDF 1.1 syntax tests (81.1%). Suites from w3c/rdf-tests at commit c68f2340; `rdf-mt` is left out because RDFSharp has no entailment.
 
 | Suite | Tests | Pass | Baselined |
 | --- | --- | --- | --- |
@@ -18,7 +18,7 @@ RDFSharp passes 796 of the 993 RDF 1.1 syntax tests (80.2%). Suites from w3c/rdf
 | N-Quads | 87 | 73 | 14 |
 | Turtle | 313 | 282 | 31 |
 | TriG | 357 | 295 | 62 |
-| RDF/XML | 166 | 84 | 82 |
+| RDF/XML | 166 | 93 | 73 |
 
 | Code | Cause | Tests |
 | --- | --- | --- |
@@ -30,15 +30,15 @@ RDFSharp passes 796 of the 993 RDF 1.1 syntax tests (80.2%). Suites from w3c/rdf
 | T5 | TriG accepts other invalid documents | 1 |
 | T6 | collections get extra rdf:type rdf:List triples | 19 |
 | T7 | prefix names with dots or non-ASCII letters are refused | 6 |
-| T8 | relative IRI resolution (RFC 3986) fails | 6 |
+| T8 | an IRI with a one-letter scheme like <g:h> is refused | 6 |
 | T9 | TriG refuses statements without whitespace between terms | 1 |
 | S1 | blank node graph names are refused | 10 |
 | S2 | TriG puts default graph triples in a named graph | 30 |
 | X1 | RDF/XML accepts forbidden rdf: names and rdf:ID misuse | 39 |
-| X2 | RDF/XML xml:base resolution is wrong | 9 |
+| X2 | RDF/XML xml:base on an inner element is ignored | 2 |
 | X3 | RDF/XML rdf:ID on property elements (reification) unsupported | 6 |
 | X4 | RDF/XML refuses ill-typed literals (legal in RDF) | 2 |
-| X5 | RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification) | 26 |
+| X5 | RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification) | 24 |
 
 ### N-Triples
 
@@ -930,14 +930,7 @@ RDFSharp passes 796 of the 993 RDF 1.1 syntax tests (80.2%). Suites from w3c/rdf
 | rdfms-syntax-incomplete-error004 | Baselined | X1 |
 | rdfms-syntax-incomplete-error005 | Baselined | X1 |
 | rdfms-syntax-incomplete-error006 | Baselined | X1 |
-| xmlbase-test002 | Baselined | X2 |
-| xmlbase-test003 | Baselined | X2 |
-| xmlbase-test004 | Baselined | X2 |
 | xmlbase-test006 | Baselined | X2 |
-| xmlbase-test007 | Baselined | X2 |
-| xmlbase-test009 | Baselined | X2 |
-| xmlbase-test010 | Baselined | X2 |
-| xmlbase-test013 | Baselined | X2 |
 | xmlbase-test014 | Baselined | X2 |
 | rdfms-empty-property-elements-test005 | Baselined | X3 |
 | rdfms-empty-property-elements-test006 | Baselined | X3 |
@@ -965,12 +958,10 @@ RDFSharp passes 796 of the 993 RDF 1.1 syntax tests (80.2%). Suites from w3c/rdf
 | rdfms-empty-property-elements-test015 | Baselined | X5 |
 | rdfms-identity-anon-resources-test004 | Baselined | X5 |
 | rdfms-not-id-and-resource-attr-test002 | Baselined | X5 |
-| rdfms-not-id-and-resource-attr-test004 | Baselined | X5 |
 | rdfms-not-id-and-resource-attr-test005 | Baselined | X5 |
 | rdfms-rdf-names-use-test-031 | Baselined | X5 |
 | rdfms-seq-representation-test001 | Baselined | X5 |
 | rdfms-seq-representation-test002 | Baselined | X5 |
-| rdfms-syntax-incomplete-test004 | Baselined | X5 |
 | xml-canon-test001 | Baselined | X5 |
 | xml-canon-test002 | Baselined | X5 |
 | amp-in-url-test001 | Pass |  |
@@ -1000,6 +991,7 @@ RDFSharp passes 796 of the 993 RDF 1.1 syntax tests (80.2%). Suites from w3c/rdf
 | rdfms-identity-anon-resources-test002 | Pass |  |
 | rdfms-identity-anon-resources-test003 | Pass |  |
 | rdfms-identity-anon-resources-test005 | Pass |  |
+| rdfms-not-id-and-resource-attr-test004 | Pass |  |
 | rdfms-para196-test001 | Pass |  |
 | rdfms-rdf-id-error003 | Pass |  |
 | rdfms-rdf-names-use-test-001 | Pass |  |
@@ -1045,6 +1037,7 @@ RDFSharp passes 796 of the 993 RDF 1.1 syntax tests (80.2%). Suites from w3c/rdf
 | rdfms-syntax-incomplete-test001 | Pass |  |
 | rdfms-syntax-incomplete-test002 | Pass |  |
 | rdfms-syntax-incomplete-test003 | Pass |  |
+| rdfms-syntax-incomplete-test004 | Pass |  |
 | rdfms-uri-substructure-test001 | Pass |  |
 | rdfms-xmllang-test003 | Pass |  |
 | rdfms-xmllang-test004 | Pass |  |
@@ -1055,8 +1048,15 @@ RDFSharp passes 796 of the 993 RDF 1.1 syntax tests (80.2%). Suites from w3c/rdf
 | unrecognised-xml-attributes-test001 | Pass |  |
 | unrecognised-xml-attributes-test002 | Pass |  |
 | xmlbase-test001 | Pass |  |
+| xmlbase-test002 | Pass |  |
+| xmlbase-test003 | Pass |  |
+| xmlbase-test004 | Pass |  |
+| xmlbase-test007 | Pass |  |
 | xmlbase-test008 | Pass |  |
+| xmlbase-test009 | Pass |  |
+| xmlbase-test010 | Pass |  |
 | xmlbase-test011 | Pass |  |
+| xmlbase-test013 | Pass |  |
 
 ## SPARQL 1.1
 

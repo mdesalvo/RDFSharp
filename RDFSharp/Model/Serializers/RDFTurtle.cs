@@ -824,11 +824,15 @@ namespace RDFSharp.Model
 
             //No scheme: it is a relative reference, resolvable only against a base Uri
             if (string.IsNullOrEmpty(turtleContext.Resolver.BaseUri)
-                 || !Uri.TryCreate(turtleContext.Resolver.BaseUri, UriKind.Absolute, out Uri baseUri))
+                 || !Uri.TryCreate(turtleContext.Resolver.BaseUri, UriKind.Absolute, out _))
                 throw new RDFModelException("Found relative Uri reference '" + uriString + "' with no usable base Uri to resolve it against" + GetTurtleContextCoordinates(turtleContext));
 
-            //The two-argument Uri resolution already implements RFC 3986 §5.3 (dot-segment removal, '#'/'?'/'/'/'//' references, ...)
-            if (!Uri.TryCreate(baseUri, uriString, out Uri resolvedUri))
+            //The reference resolves against the base as RFC 3986 defines, on the IRIs as written: System.Uri would decode
+            //escapes like "%20", add a "/" after a bare authority and keep the dot segments of "/./g" in its original string
+            string resolvedUriString = RDFModelUtilities.ResolveRelativeIri(turtleContext.Resolver.BaseUri, uriString);
+
+            //A network-path reference may bring an authority that is no valid host or port, like "//[x" or "//a:99999"
+            if (!Uri.TryCreate(resolvedUriString, UriKind.Absolute, out Uri resolvedUri))
                 throw new RDFModelException("Uri is not well-formed" + GetTurtleContextCoordinates(turtleContext));
             return resolvedUri;
 
