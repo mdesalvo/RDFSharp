@@ -18,10 +18,10 @@ https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/node/nodeKin
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/node/pattern-001 H1 literal focus nodes (sh:targetNode or sh:targetObjectsOf literals) are not validated
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/node/pattern-002 H1 literal focus nodes (sh:targetNode or sh:targetObjectsOf literals) are not validated
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/targets/targetObjectsOf-001 H1 literal focus nodes (sh:targetNode or sh:targetObjectsOf literals) are not validated
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/node/datatype-001 H2 the Turtle reader refuses ill-typed literals (legal in RDF)
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/property/datatype-001 H2 the Turtle reader refuses ill-typed literals (legal in RDF)
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/property/datatype-ill-formed H2 the Turtle reader refuses ill-typed literals (legal in RDF)
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/property/or-datatypes-001 H2 the Turtle reader refuses ill-typed literals (legal in RDF)
+https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/node/datatype-001 H2 the Turtle reader refuses ill-typed literals by design (legal in RDF)
+https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/property/datatype-001 H2 the Turtle reader refuses ill-typed literals by design (legal in RDF)
+https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/property/datatype-ill-formed H2 the Turtle reader refuses ill-typed literals by design (legal in RDF)
+https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/property/or-datatypes-001 H2 the Turtle reader refuses ill-typed literals by design (legal in RDF)
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/node/maxLength-001 H3 IRIs with a one-letter scheme are refused by System.Uri (.NET limit)
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/node/minLength-001 H3 IRIs with a one-letter scheme are refused by System.Uri (.NET limit)
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/node/node-001 H4 sh:node also reports the results of the nested shape

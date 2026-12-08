@@ -1677,7 +1677,7 @@ RDFSharp passes 68 of the 120 approved SHACL tests (56.7%): 66 of 98 SHACL Core 
 | Code | Cause | Tests |
 | --- | --- | --- |
 | H1 | literal focus nodes (sh:targetNode or sh:targetObjectsOf literals) are not validated | 16 |
-| H2 | the Turtle reader refuses ill-typed literals (legal in RDF) | 4 |
+| H2 | the Turtle reader refuses ill-typed literals by design (legal in RDF) | 4 |
 | H3 | IRIs with a one-letter scheme are refused by System.Uri (.NET limit) | 2 |
 | H4 | sh:node also reports the results of the nested shape | 3 |
 | H5 | sh:datatype rdf:langString rejects language-tagged literals | 1 |
