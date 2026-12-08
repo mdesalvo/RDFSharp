@@ -18,7 +18,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using System.Web;
 
 namespace RDFSharp.Model
 {
@@ -221,11 +220,11 @@ namespace RDFSharp.Model
                                     int lastIndexOfLanguage = tokens[2].LastIndexOf('@');
                                     string pLitValue = tokens[2].Substring(0, lastIndexOfLanguage);
                                     string pLitLang = tokens[2].Substring(lastIndexOfLanguage + 1);
-                                    L = new RDFPlainLiteral(HttpUtility.HtmlDecode(pLitValue), pLitLang);
+                                    L = new RDFPlainLiteral(pLitValue, pLitLang);
                                 }
                                 else
                                 {
-                                    L = new RDFPlainLiteral(HttpUtility.HtmlDecode(tokens[2]));
+                                    L = new RDFPlainLiteral(tokens[2]);
                                 }
                             }
                             #endregion
@@ -238,7 +237,7 @@ namespace RDFSharp.Model
                                 string tLitDatatype = tokens[2].Substring(lastIndexOfDatatype + 2)
                                                                .TrimStart('<')
                                                                .TrimEnd('>');
-                                L = new RDFTypedLiteral(HttpUtility.HtmlDecode(tLitValue), RDFDatatypeRegister.GetDatatype(tLitDatatype));
+                                L = new RDFTypedLiteral(tLitValue, RDFDatatypeRegister.GetDatatype(tLitDatatype));
                             }
                             #endregion
                         }

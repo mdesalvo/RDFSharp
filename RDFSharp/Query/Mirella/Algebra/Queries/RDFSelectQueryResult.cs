@@ -19,7 +19,6 @@ using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using System.Threading.Tasks;
-using System.Web;
 using System.Xml;
 using RDFSharp.Model;
 
@@ -151,7 +150,7 @@ namespace RDFSharp.Query
                                                 xmlLang.AppendChild(xmlLangText);
                                                 litElement.Attributes.Append(xmlLang);
                                             }
-                                            XmlText plainLiteralText = sparqlDoc.CreateTextNode(RDFModelUtilities.EscapeControlCharsForXML(HttpUtility.HtmlDecode(rdfTermLit.Value)));
+                                            XmlText plainLiteralText = sparqlDoc.CreateTextNode(RDFModelUtilities.EscapeControlCharsForXML(rdfTermLit.Value));
                                             litElement.AppendChild(plainLiteralText);
                                         }
                                         else
@@ -160,7 +159,7 @@ namespace RDFSharp.Query
                                             XmlText datatypeText = sparqlDoc.CreateTextNode(((RDFTypedLiteral)rdfTermLit).Datatype.URI.OriginalString);
                                             datatype.AppendChild(datatypeText);
                                             litElement.Attributes.Append(datatype);
-                                            XmlText typedLiteralText = sparqlDoc.CreateTextNode(RDFModelUtilities.EscapeControlCharsForXML(HttpUtility.HtmlDecode(rdfTermLit.Value)));
+                                            XmlText typedLiteralText = sparqlDoc.CreateTextNode(RDFModelUtilities.EscapeControlCharsForXML(rdfTermLit.Value));
                                             litElement.AppendChild(typedLiteralText);
                                         }
                                         bindingElement.AppendChild(litElement);

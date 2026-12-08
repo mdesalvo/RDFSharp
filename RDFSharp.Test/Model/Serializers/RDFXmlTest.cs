@@ -2123,5 +2123,40 @@ public class RDFXmlTest
         Assert.AreEqual("http://example.org/relfile", graph.Single().Subject.ToString());
         Assert.AreEqual("http://example.org", graph.Context.OriginalString);
     }
+
+    [TestMethod]
+    [DataRow("AT&amp;T")]
+    [DataRow("if a &lt; b &amp;&amp; c &gt; d")]
+    [DataRow("&copy; &nbsp; &#169; &#x20AC;")]
+    [DataRow("&amp;amp;")]
+    public void ShouldRoundTripLiteralsHavingEntityLikeSequences(string value)
+    {
+        RDFLiteral[] literals = [new RDFPlainLiteral(value), new RDFPlainLiteral(value, "en"), new RDFTypedLiteral(value, RDFModelEnums.RDFDatatypes.XSD_STRING)];
+        foreach (RDFLiteral literal in literals)
+        {
+            RDFGraph graph = new RDFGraph([new RDFTriple(new RDFResource("http://ex/s"), new RDFResource("http://ex/p"), literal)]);
+            MemoryStream stream = new MemoryStream();
+            graph.ToStream(RDFModelEnums.RDFFormats.RdfXml, stream);
+            RDFGraph reloadedGraph = RDFGraph.FromStream(RDFModelEnums.RDFFormats.RdfXml, new MemoryStream(stream.ToArray()));
+
+            Assert.AreEqual(1, reloadedGraph.TriplesCount);
+            Assert.AreEqual(value, ((RDFLiteral)reloadedGraph.Single().Object).Value);
+        }
+    }
+
+    [TestMethod]
+    public void ShouldDeserializeGraphKeepingEntityLikeSequencesInLiterals()
+    {
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"{XmlHeader}{Environment.NewLine}<rdf:RDF xmlns:autoNS1=\"http://pred/\" {XmlBaseDefault} {XmlNsRDF}>{Environment.NewLine}{" ",2}<rdf:Description rdf:about=\"http://subj/\" autoNS1:attr=\"AT&amp;amp;T\">{Environment.NewLine}{" ",4}<autoNS1:xml rdf:parseType=\"Literal\"><b>1 &lt; 2 &amp;amp; 3</b></autoNS1:xml>{Environment.NewLine}{" ",4}<autoNS1:idplain rdf:ID=\"t1\">&amp;copy;</autoNS1:idplain>{Environment.NewLine}{" ",4}<autoNS1:idtyped rdf:ID=\"t2\" rdf:datatype=\"{RDFVocabulary.XSD.STRING}\">&amp;lt;</autoNS1:idtyped>{Environment.NewLine}{" ",4}<autoNS1:idxml rdf:ID=\"t3\" rdf:parseType=\"Literal\"><b>1 &lt; 2</b></autoNS1:idxml>{Environment.NewLine}{" ",2}</rdf:Description>{Environment.NewLine}</rdf:RDF>");
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null);
+
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://subj/"), new RDFResource("http://pred/attr"), new RDFPlainLiteral("AT&amp;T"))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://subj/"), new RDFResource("http://pred/xml"), new RDFTypedLiteral("<b>1 &lt; 2 &amp;amp; 3</b>", RDFModelEnums.RDFDatatypes.RDF_XMLLITERAL))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://subj/"), new RDFResource("http://pred/idplain"), new RDFPlainLiteral("&copy;"))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://subj/"), new RDFResource("http://pred/idtyped"), new RDFTypedLiteral("&lt;", RDFModelEnums.RDFDatatypes.XSD_STRING))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://subj/"), new RDFResource("http://pred/idxml"), new RDFTypedLiteral("<b>1 &lt; 2</b>", RDFModelEnums.RDFDatatypes.RDF_XMLLITERAL))));
+    }
     #endregion
 }

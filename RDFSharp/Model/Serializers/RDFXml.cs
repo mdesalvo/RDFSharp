@@ -18,7 +18,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Web;
 using System.Xml;
 
 namespace RDFSharp.Model
@@ -344,7 +343,7 @@ namespace RDFSharp.Model
                                     #endregion
 
                                     //litVALUE</predPREF:predURI>"
-                                    XmlText litNodeDescText = rdfDoc.CreateTextNode(RDFModelUtilities.EscapeControlCharsForXML(HttpUtility.HtmlDecode(((RDFLiteral)triple.Object).Value)));
+                                    XmlText litNodeDescText = rdfDoc.CreateTextNode(RDFModelUtilities.EscapeControlCharsForXML(((RDFLiteral)triple.Object).Value));
                                     predNode.AppendChild(litNodeDescText);
                                 }
                                 #endregion
@@ -520,7 +519,7 @@ namespace RDFSharp.Model
 
                         //Treat other attributes as SPL, whose predicate is the IRI of the attribute
                         RDFResource subjAttrPred = new RDFResource(attrUri, hashContext);
-                        RDFPlainLiteral plit = new RDFPlainLiteral(RDFModelUtilities.ASCII_To_Unicode(HttpUtility.HtmlDecode(subjAttr.Value)), xmlLangSubj?.Value);
+                        RDFPlainLiteral plit = new RDFPlainLiteral(RDFModelUtilities.ASCII_To_Unicode(subjAttr.Value), xmlLangSubj?.Value);
                         result.AddTriple(new RDFTriple(subj, subjAttrPred, plit));
                     }
                 }
@@ -658,7 +657,7 @@ namespace RDFSharp.Model
                         {
                             //The datatype is an IRI reference like rdf:about and rdf:resource, so it resolves against the base of the element (section 2.14)
                             string datatypeUri = RDFModelUtilities.ResolveRelativeIri(predBase.OriginalString, rdfDatatype.Value);
-                            RDFTypedLiteral tLit = new RDFTypedLiteral(RDFModelUtilities.ASCII_To_Unicode(HttpUtility.HtmlDecode(predNode.InnerText)), RDFDatatypeRegister.GetDatatype(datatypeUri));
+                            RDFTypedLiteral tLit = new RDFTypedLiteral(RDFModelUtilities.ASCII_To_Unicode(predNode.InnerText), RDFDatatypeRegister.GetDatatype(datatypeUri));
                             result.AddTriple(new RDFTriple(subj, pred, tLit));
                             continue;
                         }
@@ -667,7 +666,7 @@ namespace RDFSharp.Model
                         XmlAttribute parseLiteral = GetParseTypeLiteralAttribute(predNode);
                         if (parseLiteral != null)
                         {
-                            RDFTypedLiteral tLit = new RDFTypedLiteral(RDFModelUtilities.ASCII_To_Unicode(HttpUtility.HtmlDecode(predNode.InnerXml)), RDFModelEnums.RDFDatatypes.RDF_XMLLITERAL);
+                            RDFTypedLiteral tLit = new RDFTypedLiteral(RDFModelUtilities.ASCII_To_Unicode(predNode.InnerXml), RDFModelEnums.RDFDatatypes.RDF_XMLLITERAL);
                             result.AddTriple(new RDFTriple(subj, pred, tLit));
                             continue;
                         }
@@ -680,7 +679,7 @@ namespace RDFSharp.Model
                         bool hasOneChildNode = predNode.HasChildNodes && predNode.ChildNodes.Count == 1;
                         if (hasOneChildNode && predNode.ChildNodes[0].NodeType == XmlNodeType.Text)
                         {
-                            RDFPlainLiteral pLit = new RDFPlainLiteral(RDFModelUtilities.ASCII_To_Unicode(HttpUtility.HtmlDecode(predNode.InnerText)), xmlLangPred?.Value);
+                            RDFPlainLiteral pLit = new RDFPlainLiteral(RDFModelUtilities.ASCII_To_Unicode(predNode.InnerText), xmlLangPred?.Value);
                             result.AddTriple(new RDFTriple(subj, pred, pLit));
                             continue;
                         }
@@ -981,13 +980,13 @@ namespace RDFSharp.Model
             {
                 //The datatype is an IRI reference like rdf:about and rdf:resource, so it resolves against the base of the element (section 2.14)
                 string datatypeUri = RDFModelUtilities.ResolveRelativeIri(xmlBase.OriginalString, rdfDatatypeAttr.Value);
-                RDFTypedLiteral tLit = new RDFTypedLiteral(RDFModelUtilities.ASCII_To_Unicode(HttpUtility.HtmlDecode(predNode.InnerText)), RDFDatatypeRegister.GetDatatype(datatypeUri));
+                RDFTypedLiteral tLit = new RDFTypedLiteral(RDFModelUtilities.ASCII_To_Unicode(predNode.InnerText), RDFDatatypeRegister.GetDatatype(datatypeUri));
                 return new RDFTriple(subject, predicate, tLit);
             }
             XmlAttribute parseLiteral = GetParseTypeLiteralAttribute(predNode);
             if (parseLiteral != null)
             {
-                RDFTypedLiteral tLit = new RDFTypedLiteral(RDFModelUtilities.ASCII_To_Unicode(HttpUtility.HtmlDecode(predNode.InnerXml)), RDFModelEnums.RDFDatatypes.RDF_XMLLITERAL);
+                RDFTypedLiteral tLit = new RDFTypedLiteral(RDFModelUtilities.ASCII_To_Unicode(predNode.InnerXml), RDFModelEnums.RDFDatatypes.RDF_XMLLITERAL);
                 return new RDFTriple(subject, predicate, tLit);
             }
 
@@ -996,7 +995,7 @@ namespace RDFSharp.Model
             if (hasOneChildNode &&
                     (predNode.ChildNodes[0].NodeType == XmlNodeType.Text || predNode.ChildNodes[0].NodeType == XmlNodeType.EntityReference))
             {
-                RDFPlainLiteral pLit = new RDFPlainLiteral(RDFModelUtilities.ASCII_To_Unicode(HttpUtility.HtmlDecode(predNode.InnerText)), xmlLangPred?.Value);
+                RDFPlainLiteral pLit = new RDFPlainLiteral(RDFModelUtilities.ASCII_To_Unicode(predNode.InnerText), xmlLangPred?.Value);
                 return new RDFTriple(subject, predicate, pLit);
             }
 

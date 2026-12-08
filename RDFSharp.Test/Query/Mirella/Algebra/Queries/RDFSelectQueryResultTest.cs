@@ -827,5 +827,29 @@ public class RDFSelectQueryResultTest
     Assert.AreEqual(1, reloadedResult.SelectResults.Columns.Count);
     Assert.AreEqual(hostileValue, reloadedResult.SelectResults.Rows[0]["?S"]);
   }
+
+  [TestMethod]
+  [DataRow("AT&amp;T")]
+  [DataRow("if a &lt; b &amp;&amp; c &gt; d")]
+  [DataRow("&copy; &nbsp; &#169; &#x20AC;")]
+  [DataRow("&amp;amp;")]
+  public void ShouldRoundTripSparqlXmlResultKeepingEntityLikeSequencesInLiterals(string value)
+  {
+    RDFSelectQueryResult selectResult = new RDFSelectQueryResult();
+    selectResult.SelectResults.Columns.Add(new DataColumn("?P", typeof(string)));
+    selectResult.SelectResults.Columns.Add(new DataColumn("?T", typeof(string)));
+    DataRow row = selectResult.SelectResults.NewRow();
+    row["?P"] = value;
+    row["?T"] = $"{value}^^{RDFVocabulary.XSD.STRING}";
+    selectResult.SelectResults.Rows.Add(row);
+    selectResult.SelectResults.AcceptChanges();
+
+    MemoryStream stream = new MemoryStream();
+    selectResult.ToSparqlXmlResult(stream);
+    RDFSelectQueryResult reloadedResult = RDFSelectQueryResult.FromSparqlXmlResult(new MemoryStream(stream.ToArray()));
+
+    Assert.AreEqual(value, reloadedResult.SelectResults.Rows[0]["?P"]);
+    Assert.AreEqual($"{value}^^{RDFVocabulary.XSD.STRING}", reloadedResult.SelectResults.Rows[0]["?T"]);
+  }
   #endregion
 }
