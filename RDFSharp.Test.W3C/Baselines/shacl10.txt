@@ -34,22 +34,23 @@ https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/path/path-co
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/path/path-strange-001 H8 ill-formed or repeated-step paths are read differently (list with sh:inversePath, repeated blank node step)
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/path/path-strange-002 H8 ill-formed or repeated-step paths are read differently (list with sh:inversePath, repeated blank node step)
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/property/uniqueLang-002 H9 sh:uniqueLang "1"^^xsd:boolean activates the constraint (the suite expects only the literal true to)
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/node/prefixes-001 S1 sh:prefixes and sh:declare are not supported
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/node/sparql-002 S1 sh:prefixes and sh:declare are not supported
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/node/sparql-003 S1 sh:prefixes and sh:declare are not supported
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/pre-binding-001 S1 sh:prefixes and sh:declare are not supported
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/pre-binding-002 S1 sh:prefixes and sh:declare are not supported
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/pre-binding-003 S1 sh:prefixes and sh:declare are not supported
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/pre-binding-004 S1 sh:prefixes and sh:declare are not supported
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/pre-binding-005 S1 sh:prefixes and sh:declare are not supported
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/pre-binding-007 S1 sh:prefixes and sh:declare are not supported
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/shapesGraph-001 S1 sh:prefixes and sh:declare are not supported
+https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/node/prefixes-001 S1 sh:declare reached through owl:imports is not read (OWL is out of the SHACL engine by design)
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/component/optional-001 S2 SPARQL-based constraint components (sh:validator) are not supported
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/component/propertyValidator-select-001 S2 SPARQL-based constraint components (sh:validator) are not supported
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/component/validator-001 S2 SPARQL-based constraint components (sh:validator) are not supported
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/unsupported-sparql-006 S2 SPARQL-based constraint components (sh:validator) are not supported
+https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/pre-binding-006 S3 SPARQL queries that break the pre-binding rules are not refused
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/unsupported-sparql-001 S3 SPARQL queries that break the pre-binding rules are not refused
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/unsupported-sparql-002 S3 SPARQL queries that break the pre-binding rules are not refused
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/unsupported-sparql-004 S3 SPARQL queries that break the pre-binding rules are not refused
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/node/sparql-001 S4 SPARQL constraint results lack sh:sourceConstraint and the property shape sh:resultPath
+https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/node/sparql-002 S4 SPARQL constraint results lack sh:sourceConstraint and the property shape sh:resultPath
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/property/sparql-001 S4 SPARQL constraint results lack sh:sourceConstraint and the property shape sh:resultPath
+https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/node/sparql-003 S5 SPARQL constraint results lack sh:sourceConstraint and sh:value is not the focus node when ?value is unbound
+https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/pre-binding-001 S5 SPARQL constraint results lack sh:sourceConstraint and sh:value is not the focus node when ?value is unbound
+https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/pre-binding-002 S5 SPARQL constraint results lack sh:sourceConstraint and sh:value is not the focus node when ?value is unbound
+https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/pre-binding-003 S5 SPARQL constraint results lack sh:sourceConstraint and sh:value is not the focus node when ?value is unbound
+https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/pre-binding-004 S5 SPARQL constraint results lack sh:sourceConstraint and sh:value is not the focus node when ?value is unbound
+https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/pre-binding-005 S5 SPARQL constraint results lack sh:sourceConstraint and sh:value is not the focus node when ?value is unbound
+https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/pre-binding-007 S5 SPARQL constraint results lack sh:sourceConstraint and sh:value is not the focus node when ?value is unbound
+https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/shapesGraph-001 S6 $shapesGraph and $currentShape are not pre-bound in SPARQL constraints

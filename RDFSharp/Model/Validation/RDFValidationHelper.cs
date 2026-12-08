@@ -14,6 +14,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
 using RDFSharp.Query;
 
@@ -337,10 +338,9 @@ namespace RDFSharp.Model
                 RDFGraph targetDefinition = graph[s: (RDFResource)target.Object];
                 if (targetDefinition.ContainsTriple(new RDFTriple((RDFResource)target.Object, RDFVocabulary.RDF.TYPE, RDFVocabulary.SHACL.SPARQL_TARGET)))
                 {
-                    RDFTriple targetSelect = targetDefinition.SelectTriples(p: RDFVocabulary.SHACL.SELECT)
-                                                             .FirstOrDefault(t => t.TripleFlavor == RDFModelEnums.RDFTripleFlavors.SPL);
-                    if (targetSelect != null)
-                        shape.AddTarget(new RDFTargetSPARQL(RDFSelectQuery.FromString(((RDFLiteral)targetSelect.Object).Value)));
+                    RDFSelectQuery targetQuery = DetectSPARQLSelectQuery(graph, targetDefinition);
+                    if (targetQuery != null)
+                        shape.AddTarget(new RDFTargetSPARQL(targetQuery));
                 }
             }
         }
@@ -671,11 +671,54 @@ namespace RDFSharp.Model
             {
                 //The sh:sparql object needs no sh:SPARQLConstraint type (SHACL 5.2): it only has to carry an sh:select query
                 RDFGraph sparqlConstraintDefinition = graph[s: (RDFResource)shapeSparqlConstraint.Object];
-                RDFTriple sparqlConstraintSelect = sparqlConstraintDefinition.SelectTriples(p: RDFVocabulary.SHACL.SELECT)
-                                                                             .FirstOrDefault(t => t.TripleFlavor == RDFModelEnums.RDFTripleFlavors.SPL);
-                if (sparqlConstraintSelect != null)
-                    shape.AddConstraint(new RDFSPARQLConstraint(RDFSelectQuery.FromString(((RDFLiteral)sparqlConstraintSelect.Object).Value)));
+                RDFSelectQuery sparqlConstraintQuery = DetectSPARQLSelectQuery(graph, sparqlConstraintDefinition);
+                if (sparqlConstraintQuery != null)
+                    shape.AddConstraint(new RDFSPARQLConstraint(sparqlConstraintQuery));
             }
+        }
+
+        /// <summary>
+        /// Parses the sh:select query of the given SHACL-SPARQL definition, giving it the prefixes declared through sh:prefixes
+        /// </summary>
+        private static RDFSelectQuery DetectSPARQLSelectQuery(RDFGraph graph, RDFGraph sparqlDefinition)
+        {
+            //The query text is the sh:select literal: a definition without it has no query to run
+            RDFTriple sparqlSelect = sparqlDefinition.SelectTriples(p: RDFVocabulary.SHACL.SELECT)
+                                                     .FirstOrDefault(t => t.TripleFlavor == RDFModelEnums.RDFTripleFlavors.SPL);
+            if (sparqlSelect == null)
+                return null;
+
+            //SHACL 5.2.1: the query may use prefixed names without declaring them, because the shapes graph declares them
+            //as sh:prefix/sh:namespace pairs under the sh:declare of the sh:prefixes values; they are prepended as PREFIX lines,
+            //so that a PREFIX written in the query comes later and still wins for its own label
+            StringBuilder sparqlText = new StringBuilder();
+            foreach (RDFTriple sparqlPrefixes in sparqlDefinition.SelectTriples(p: RDFVocabulary.SHACL.PREFIXES)
+                                                                 .Where(t => t.TripleFlavor == RDFModelEnums.RDFTripleFlavors.SPO))
+            {
+                //The sh:prefixes value is the node that groups the declarations, often the IRI of the shapes graph itself
+                foreach (RDFTriple prefixesDeclare in graph.SelectTriples(s: (RDFResource)sparqlPrefixes.Object, p: RDFVocabulary.SHACL.DECLARE)
+                                                           .Where(t => t.TripleFlavor == RDFModelEnums.RDFTripleFlavors.SPO))
+                {
+                    //Each declaration binds one label to one namespace, both written as literals
+                    RDFGraph prefixDeclaration = graph[s: (RDFResource)prefixesDeclare.Object];
+                    RDFTriple declarationPrefix = prefixDeclaration.SelectTriples(p: RDFVocabulary.SHACL.PREFIX_PROPERTY)
+                                                                   .FirstOrDefault(t => t.TripleFlavor == RDFModelEnums.RDFTripleFlavors.SPL);
+                    RDFTriple declarationNamespace = prefixDeclaration.SelectTriples(p: RDFVocabulary.SHACL.NAMESPACE)
+                                                                      .FirstOrDefault(t => t.TripleFlavor == RDFModelEnums.RDFTripleFlavors.SPL);
+
+                    //A declaration missing its label or its namespace binds nothing, so it gives no PREFIX line
+                    if (declarationPrefix != null && declarationNamespace != null)
+                        sparqlText.Append("PREFIX ")
+                                  .Append(((RDFLiteral)declarationPrefix.Object).Value)
+                                  .Append(": <")
+                                  .Append(((RDFLiteral)declarationNamespace.Object).Value)
+                                  .AppendLine(">");
+                }
+            }
+
+            //The declared prefixes stay on the parsed query, so its sh:select written back by ToGraph needs no sh:prefixes
+            sparqlText.Append(((RDFLiteral)sparqlSelect.Object).Value);
+            return RDFSelectQuery.FromString(sparqlText.ToString());
         }
         
         /// <summary>
