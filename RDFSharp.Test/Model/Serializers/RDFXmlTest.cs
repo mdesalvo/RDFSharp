@@ -1992,6 +1992,37 @@ public class RDFXmlTest
     }
 
     [TestMethod]
+    [DataRow("<ex:list rdf:parseType=\"Collection\"/>")]
+    [DataRow("<ex:list rdf:parseType=\"Collection\"></ex:list>")]
+    [DataRow("<ex:list rdf:parseType=\"Collection\">\n   \t</ex:list>")]
+    [DataRow("<ex:list rdf:parseType=\"Collection\"><!-- no items --></ex:list>")]
+    [DataRow("<ex:list rdf:parseType=\"Collection\" xml:lang=\"it\">\n  <!-- no items -->\n</ex:list>")]
+    public void ShouldDeserializeGraphWithEmptyCollectionAsNil(string propertyElement)
+    {
+        string xml = $"<rdf:RDF {XmlNsRDF} xmlns:ex=\"http://example.org/\"><rdf:Description rdf:about=\"http://example.org/s\">{propertyElement}</rdf:Description></rdf:RDF>";
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(Encoding.UTF8.GetBytes(xml)), null);
+
+        Assert.AreEqual(1, graph.TriplesCount);
+        Assert.AreEqual(new RDFTriple(new RDFResource("http://example.org/s"), new RDFResource("http://example.org/list"), RDFVocabulary.RDF.NIL), graph.Single());
+    }
+
+    [TestMethod]
+    public void ShouldDeserializeGraphWithEmptyCollectionNextToNonEmptyOne()
+    {
+        string xml = $"<rdf:RDF {XmlNsRDF} xmlns:ex=\"http://example.org/\"><rdf:Description rdf:about=\"http://example.org/s\"><ex:empty rdf:parseType=\"Collection\"/><ex:full rdf:parseType=\"Collection\"><rdf:Description rdf:about=\"http://example.org/a\"><ex:inner rdf:parseType=\"Collection\"/></rdf:Description></ex:full></rdf:Description></rdf:RDF>";
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(Encoding.UTF8.GetBytes(xml)), null);
+
+        Assert.AreEqual(RDFVocabulary.RDF.NIL, graph[new RDFResource("http://example.org/s"), new RDFResource("http://example.org/empty"), null, null].Single().Object);
+        Assert.AreEqual(RDFVocabulary.RDF.NIL, graph[new RDFResource("http://example.org/a"), new RDFResource("http://example.org/inner"), null, null].Single().Object);
+        RDFResource node = (RDFResource)graph[new RDFResource("http://example.org/s"), new RDFResource("http://example.org/full"), null, null].Single().Object;
+        Assert.IsTrue(node.IsBlank);
+        Assert.AreEqual(new RDFResource("http://example.org/a"), graph[node, RDFVocabulary.RDF.FIRST, null, null].Single().Object);
+        Assert.AreEqual(RDFVocabulary.RDF.NIL, graph[node, RDFVocabulary.RDF.REST, null, null].Single().Object);
+        Assert.AreEqual(0, graph[RDFVocabulary.RDF.NIL, null, null, null].TriplesCount);
+        Assert.AreEqual(6, graph.TriplesCount);
+    }
+
+    [TestMethod]
     public void ShouldDeserializeGraphWithCollectionGivingItsLanguageToTheLiteralsOfItsItems()
     {
         string xml = $"<rdf:RDF {XmlNsRDF} xmlns:ex=\"http://example.org/\"><rdf:Description rdf:about=\"http://example.org/s\"><ex:list rdf:parseType=\"Collection\" xml:lang=\"it\"><rdf:Description rdf:about=\"http://example.org/a\" ex:label=\"ciao\"/></ex:list></rdf:Description></rdf:RDF>";

@@ -1027,34 +1027,35 @@ namespace RDFSharp.Model
         private static void ParseCollectionElements(Uri xmlBase, XmlNode predNode, RDFResource subj, RDFResource pred,
             RDFGraph result, XmlAttribute xmlLangSubj, Dictionary<string, long> hashContext)
         {
-            //Attach the collection as the blank object of the current predicate
-            RDFResource obj = new RDFResource();
-            result.AddTriple(new RDFTriple(subj, pred, obj));
+            //The language declared on the collection element reaches the literals of its items, unless they declare their own
+            XmlAttribute xmlLangPred = GetXmlLangAttribute(predNode) ?? xmlLangSubj;
 
             //Parse the collection items: since parseType="Collection" is a
             //RDF/XML syntactic sugar available *only* for resource collections,
             //we can iterate detected collection items as resources
-            if (predNode.HasChildNodes)
+            List<RDFResource> elems = ParseNodeList(predNode.ChildNodes, result, xmlBase, xmlLangPred, hashContext);
+
+            //Attach the collection as the object of the current predicate: its first list node, or "rdf:nil" when
+            //it lists no node element, since the empty list is "rdf:nil" itself (RDF/XML Syntax §7.2.19)
+            RDFResource obj = elems.Count > 0 ? new RDFResource() : RDFVocabulary.RDF.NIL;
+            result.AddTriple(new RDFTriple(subj, pred, obj));
+
+            //Each item gets its own list node, chained in document order: items are told apart by their
+            //position, since a collection may list the same resource more than once
+            for (int i = 0; i < elems.Count; i++)
             {
-                XmlAttribute xmlLangPred = GetXmlLangAttribute(predNode) ?? xmlLangSubj;
-                List<RDFResource> elems = ParseNodeList(predNode.ChildNodes, result, xmlBase, xmlLangPred, hashContext);
-                //Each item gets its own list node, chained in document order: items are told apart by their
-                //position, since a collection may list the same resource more than once
-                for (int i = 0; i < elems.Count; i++)
-                {
-                    // obj -> rdf:type -> rdf:list
-                    result.AddTriple(new RDFTriple(obj, RDFVocabulary.RDF.TYPE, RDFVocabulary.RDF.LIST));
+                // obj -> rdf:type -> rdf:list
+                result.AddTriple(new RDFTriple(obj, RDFVocabulary.RDF.TYPE, RDFVocabulary.RDF.LIST));
 
-                    // obj -> rdf:first -> res
-                    result.AddTriple(new RDFTriple(obj, RDFVocabulary.RDF.FIRST, elems[i]));
+                // obj -> rdf:first -> res
+                result.AddTriple(new RDFTriple(obj, RDFVocabulary.RDF.FIRST, elems[i]));
 
-                    //Last element of a collection must give a triple to a "rdf:nil" object
-                    RDFResource newObj = i < elems.Count - 1
-                        ? new RDFResource()      // obj -> rdf:rest -> newObj
-                        : RDFVocabulary.RDF.NIL; // obj -> rdf:rest -> rdf:nil
-                    result.AddTriple(new RDFTriple(obj, RDFVocabulary.RDF.REST, newObj));
-                    obj = newObj;
-                }
+                //Last element of a collection must give a triple to a "rdf:nil" object
+                RDFResource newObj = i < elems.Count - 1
+                    ? new RDFResource()      // obj -> rdf:rest -> newObj
+                    : RDFVocabulary.RDF.NIL; // obj -> rdf:rest -> rdf:nil
+                result.AddTriple(new RDFTriple(obj, RDFVocabulary.RDF.REST, newObj));
+                obj = newObj;
             }
         }
 
