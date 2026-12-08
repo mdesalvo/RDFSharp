@@ -21,6 +21,7 @@ using System.Globalization;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 using RDFSharp.Query;
@@ -103,6 +104,200 @@ namespace RDFSharp.Model
 
             _ = Uri.TryCreate(uriString, UriKind.Absolute, out Uri tempUri);
             return tempUri;
+        }
+
+        /// <summary>
+        /// Resolves the given IRI reference against the given base IRI, as RFC 3986 section 5.2 defines
+        /// </summary>
+        /// <exception cref="RDFModelException"></exception>
+        internal static string ResolveRelativeIri(string baseIri, string iriReference)
+        {
+            #region Guards
+            if (baseIri == null)
+                throw new RDFModelException("Cannot resolve IRI reference because given \"baseIri\" parameter is null.");
+            if (iriReference == null)
+                throw new RDFModelException("Cannot resolve IRI reference because given \"iriReference\" parameter is null.");
+            #endregion
+
+            //The reference is split into scheme, authority, path, query and fragment (RFC 3986 Appendix B).
+            //Every part of the pattern is optional and the path takes any run of characters, so the split
+            //succeeds on any string, a malformed one included: a missing part is just a group without success
+            GroupCollection referenceComponents = RDFShims.IriReferenceRegex.Value.Match(iriReference).Groups;
+
+            //The path of the reference decides how much of the base path survives in the target
+            string referencePath = referenceComponents["path"].Value;
+
+            //The target starts from the scheme and the authority of the reference: the base fills them in below when they are missing
+            Group targetScheme = referenceComponents["scheme"];
+            Group targetAuthority = referenceComponents["authority"];
+
+            //A "?" with nothing after it is still a query, so its presence is read from the group and never from its text
+            Group targetQuery = referenceComponents["query"];
+
+            //The fragment always comes from the reference: the one of the base never survives, so "" names the base document itself
+            Group targetFragment = referenceComponents["fragment"];
+
+            //Each kind of reference below builds the path of the target in its own way
+            string targetPath;
+
+            //A reference with its own scheme is already an absolute IRI, so it only loses its dot segments
+            if (targetScheme.Success)
+                targetPath = RemoveDotSegments(referencePath);
+
+            //A network-path reference ("//host/x") brings its own authority and path, so it takes only the scheme of the base
+            else if (targetAuthority.Success)
+            {
+                targetScheme = RDFShims.IriReferenceRegex.Value.Match(baseIri).Groups["scheme"];
+                targetPath = RemoveDotSegments(referencePath);
+            }
+
+            //Any other reference stays on the scheme and the authority of the base
+            else
+            {
+                //The base is split like the reference: only these references read it, a full IRI never pays for it
+                GroupCollection baseComponents = RDFShims.IriReferenceRegex.Value.Match(baseIri).Groups;
+                string basePath = baseComponents["path"].Value;
+
+                //Scheme and authority of the base pass to the target unchanged
+                targetScheme = baseComponents["scheme"];
+                targetAuthority = baseComponents["authority"];
+
+                //A same-document reference ("", "#frag", "?query") keeps the base path
+                if (referencePath.Length == 0)
+                {
+                    targetPath = basePath;
+
+                    //It keeps the base query too, unless it brings its own: "#frag" stays in the same query, "?query" moves away from it
+                    if (!targetQuery.Success)
+                        targetQuery = baseComponents["query"];
+                }
+
+                //An absolute-path reference ("/x") replaces the whole base path, starting again from the root of the authority
+                else if (referencePath[0] == '/')
+                    targetPath = RemoveDotSegments(referencePath);
+
+                //A relative-path reference against a base made of the sole authority hangs from its root (RFC 3986 section 5.2.3)
+                else if (targetAuthority.Success && basePath.Length == 0)
+                    targetPath = RemoveDotSegments($"/{referencePath}");
+
+                //A relative-path reference replaces the last segment of the base path, which is everything after its last "/":
+                //"doc1" against "/dir/doc2" gives "/dir/doc1", while a base path with no "/" is replaced entirely
+                else
+                    targetPath = RemoveDotSegments(string.Concat(basePath.Substring(0, basePath.LastIndexOf('/') + 1), referencePath));
+            }
+
+            //The target is written back from its components (RFC 3986 section 5.3), in a buffer sized on the two IRIs it comes from
+            StringBuilder targetIri = new StringBuilder(baseIri.Length + iriReference.Length);
+
+            //Only a relative base leaves the target without a scheme: it then stays a relative reference, never a broken ":path"
+            if (targetScheme.Success)
+                targetIri.Append(targetScheme.Value).Append(':');
+
+            //The authority keeps its "//" even when empty, as the one of "file:///etc" does
+            if (targetAuthority.Success)
+                targetIri.Append("//").Append(targetAuthority.Value);
+
+            //The path needs no delimiter: after an authority it is either empty or opened by its own "/"
+            targetIri.Append(targetPath);
+
+            //A query or a fragment present but empty, as in "x?" or "x#", keeps its delimiter: dropping it would give another IRI
+            if (targetQuery.Success)
+                targetIri.Append('?').Append(targetQuery.Value);
+            if (targetFragment.Success)
+                targetIri.Append('#').Append(targetFragment.Value);
+
+            //The resolved IRI goes back as text: whoever builds a resource from it still validates it as an absolute Uri
+            return targetIri.ToString();
+
+            #region Utilities
+            //Removes the "." and ".." segments of the given path, walking it once as the input buffer of RFC 3986 section 5.2.4
+            string RemoveDotSegments(string inputPath)
+            {
+                //A dot segment either opens the path or follows a "/": a path with neither, like "/dir/file.rdf", is already clean
+                if (!inputPath.StartsWith(".", StringComparison.Ordinal) && inputPath.IndexOf("/.", StringComparison.Ordinal) < 0)
+                    return inputPath;
+
+                //The rules only drop characters or turn two of them into one, so the output never outgrows the input
+                StringBuilder outputPath = new StringBuilder(inputPath.Length);
+
+                //The input buffer of the RFC is the rest of the path from this position on
+                int inputPosition = 0;
+
+                //Every rule consumes at least one character of the input, so the walk ends within one pass over the path
+                while (inputPosition < inputPath.Length)
+                {
+                    //Rules B, C and D need to tell a dot segment that closes the path from one followed by more segments
+                    int remainingLength = inputPath.Length - inputPosition;
+
+                    //Rule A: a leading "../" or "./" of a relative path has no directory to climb or to stay in, so it is dropped
+                    if (string.CompareOrdinal(inputPath, inputPosition, "../", 0, 3) == 0)
+                        inputPosition += 3;
+                    else if (string.CompareOrdinal(inputPath, inputPosition, "./", 0, 2) == 0)
+                        inputPosition += 2;
+
+                    //Rule B: a "/." segment stays in the same directory, so only its "/" is left
+                    else if (string.CompareOrdinal(inputPath, inputPosition, "/.", 0, 2) == 0
+                              && (remainingLength == 2 || inputPath[inputPosition + 2] == '/'))
+                    {
+                        //Closing the path, it leaves the output on a directory: "/a/." stands for "/a/"
+                        if (remainingLength == 2)
+                        {
+                            outputPath.Append('/');
+                            inputPosition = inputPath.Length;
+                        }
+
+                        //Followed by a segment, it is skipped up to the "/" that opens that segment
+                        else
+                            inputPosition += 2;
+                    }
+
+                    //Rule C: a "/.." segment climbs to the parent directory
+                    else if (string.CompareOrdinal(inputPath, inputPosition, "/..", 0, 3) == 0
+                              && (remainingLength == 3 || inputPath[inputPosition + 3] == '/'))
+                    {
+                        //The last segment already written goes away with its leading "/": with no "/" in the output, all of it goes away
+                        int lastSlashPosition = outputPath.Length - 1;
+                        while (lastSlashPosition >= 0 && outputPath[lastSlashPosition] != '/')
+                            lastSlashPosition--;
+                        outputPath.Length = Math.Max(lastSlashPosition, 0);
+
+                        //Closing the path, it leaves the output on the parent directory: "/a/b/.." stands for "/a/"
+                        if (remainingLength == 3)
+                        {
+                            outputPath.Append('/');
+                            inputPosition = inputPath.Length;
+                        }
+
+                        //Followed by a segment, it is skipped up to the "/" that opens that segment
+                        else
+                            inputPosition += 3;
+                    }
+
+                    //Rule D: a relative path left with a lone "." or ".." names no segment, so nothing more is written
+                    else if ((remainingLength == 1 && inputPath[inputPosition] == '.')
+                              || (remainingLength == 2 && inputPath[inputPosition] == '.' && inputPath[inputPosition + 1] == '.'))
+                        inputPosition = inputPath.Length;
+
+                    //Rule E: an ordinary segment is copied to the output with its leading "/", if any
+                    else
+                    {
+                        //The segment ends where the next one opens: the search starts past its first character, which may be its own "/"
+                        int nextSlashPosition = inputPath.IndexOf('/', inputPosition + 1);
+
+                        //The last segment of the path runs to its end
+                        if (nextSlashPosition < 0)
+                            nextSlashPosition = inputPath.Length;
+
+                        //The segment passes to the output as written, while the walk moves on to the "/" of the next one
+                        outputPath.Append(inputPath, inputPosition, nextSlashPosition - inputPosition);
+                        inputPosition = nextSlashPosition;
+                    }
+                }
+
+                //The cleaned path goes back to the target in place of the one written in the reference
+                return outputPath.ToString();
+            }
+            #endregion
         }
 
         /// <summary>

@@ -93,6 +93,111 @@ public class RDFModelUtilitiesTest
         Assert.AreEqual("http://example.org/a", result.OriginalString);
     }
 
+    //Normal and abnormal examples of RFC 3986 sections 5.4.1 and 5.4.2, all against the same base
+    [TestMethod]
+    [DataRow("g:h", "g:h")]
+    [DataRow("g", "http://a/b/c/g")]
+    [DataRow("./g", "http://a/b/c/g")]
+    [DataRow("g/", "http://a/b/c/g/")]
+    [DataRow("/g", "http://a/g")]
+    [DataRow("//g", "http://g")]
+    [DataRow("?y", "http://a/b/c/d;p?y")]
+    [DataRow("g?y", "http://a/b/c/g?y")]
+    [DataRow("#s", "http://a/b/c/d;p?q#s")]
+    [DataRow("g#s", "http://a/b/c/g#s")]
+    [DataRow("g?y#s", "http://a/b/c/g?y#s")]
+    [DataRow(";x", "http://a/b/c/;x")]
+    [DataRow("g;x", "http://a/b/c/g;x")]
+    [DataRow("g;x?y#s", "http://a/b/c/g;x?y#s")]
+    [DataRow("", "http://a/b/c/d;p?q")]
+    [DataRow(".", "http://a/b/c/")]
+    [DataRow("./", "http://a/b/c/")]
+    [DataRow("..", "http://a/b/")]
+    [DataRow("../", "http://a/b/")]
+    [DataRow("../g", "http://a/b/g")]
+    [DataRow("../..", "http://a/")]
+    [DataRow("../../", "http://a/")]
+    [DataRow("../../g", "http://a/g")]
+    [DataRow("../../../g", "http://a/g")]
+    [DataRow("../../../../g", "http://a/g")]
+    [DataRow("/./g", "http://a/g")]
+    [DataRow("/../g", "http://a/g")]
+    [DataRow("g.", "http://a/b/c/g.")]
+    [DataRow(".g", "http://a/b/c/.g")]
+    [DataRow("g..", "http://a/b/c/g..")]
+    [DataRow("..g", "http://a/b/c/..g")]
+    [DataRow("./../g", "http://a/b/g")]
+    [DataRow("./g/.", "http://a/b/c/g/")]
+    [DataRow("g/./h", "http://a/b/c/g/h")]
+    [DataRow("g/../h", "http://a/b/c/h")]
+    [DataRow("g;x=1/./y", "http://a/b/c/g;x=1/y")]
+    [DataRow("g;x=1/../y", "http://a/b/c/y")]
+    [DataRow("g?y/./x", "http://a/b/c/g?y/./x")]
+    [DataRow("g?y/../x", "http://a/b/c/g?y/../x")]
+    [DataRow("g#s/./x", "http://a/b/c/g#s/./x")]
+    [DataRow("g#s/../x", "http://a/b/c/g#s/../x")]
+    [DataRow("http:g", "http:g")]
+    public void ShouldResolveRelativeIriAsRFC3986Examples(string iriReference, string expectedIri)
+        => Assert.AreEqual(expectedIri, RDFModelUtilities.ResolveRelativeIri("http://a/b/c/d;p?q", iriReference));
+
+    //Cases met by RDF parsers: bases with a fragment or without a path, empty components, escapes and non-ASCII characters
+    [TestMethod]
+    [DataRow("http://example.org/dir/file#frag", "", "http://example.org/dir/file")]
+    [DataRow("http://example.org/dir/file#frag", "#foo", "http://example.org/dir/file#foo")]
+    [DataRow("http://example.org/dir/file#frag", "relpath", "http://example.org/dir/relpath")]
+    [DataRow("http://example.org/dir/doc2", "doc1#A", "http://example.org/dir/doc1#A")]
+    [DataRow("http://example.org/dir/doc2", "other/doc3#B", "http://example.org/dir/other/doc3#B")]
+    [DataRow("http://example.org/dir/doc2", "../up#C", "http://example.org/up#C")]
+    [DataRow("http://example.org/dir/", "/x", "http://example.org/x")]
+    [DataRow("http://example.org/ns#", "#A", "http://example.org/ns#A")]
+    [DataRow("http://example.org", "x", "http://example.org/x")]
+    [DataRow("http://example.org", "#x", "http://example.org#x")]
+    [DataRow("http://example.org/", "#x", "http://example.org/#x")]
+    [DataRow("http://example.org/b", "c?", "http://example.org/c?")]
+    [DataRow("http://example.org/b", "c#", "http://example.org/c#")]
+    [DataRow("http://example.org/b?q", "#", "http://example.org/b?q#")]
+    [DataRow("file:///etc/hosts", "passwd", "file:///etc/passwd")]
+    [DataRow("http://example.org/a%20b/c", "d%2Fe", "http://example.org/a%20b/d%2Fe")]
+    [DataRow("http://example.org/dir/c", "è#à", "http://example.org/dir/è#à")]
+    [DataRow("http://example.org/", "http://other.org/a/./b/../c", "http://other.org/a/c")]
+    [DataRow("http://example.org/", "bnode:12345", "bnode:12345")]
+    [DataRow("urn:example:base", "#frag", "urn:example:base#frag")]
+    [DataRow("urn:example:base", "rel", "urn:rel")]
+    public void ShouldResolveRelativeIri(string baseIri, string iriReference, string expectedIri)
+        => Assert.AreEqual(expectedIri, RDFModelUtilities.ResolveRelativeIri(baseIri, iriReference));
+
+    //Malformed IRIs never break the split into components: they resolve to some text, which the caller then validates
+    [TestMethod]
+    [DataRow("http://a/b/c/d;p?q", ":", "http://a/b/c/:")]
+    [DataRow("http://a/b/c/d;p?q", "::", "http://a/b/c/::")]
+    [DataRow("http://a/b/c/d;p?q", "?", "http://a/b/c/d;p?")]
+    [DataRow("http://a/b/c/d;p?q", "#", "http://a/b/c/d;p?q#")]
+    [DataRow("http://a/b/c/d;p?q", "?#", "http://a/b/c/d;p?#")]
+    [DataRow("http://a/b/c/d;p?q", "//", "http://")]
+    [DataRow("http://a/b/c/d;p?q", "///", "http:///")]
+    [DataRow("http://a/b/c/d;p?q", "/..", "http://a/")]
+    [DataRow("http://a/b/c/d;p?q", "....", "http://a/b/c/....")]
+    [DataRow("http://a/b/c/d;p?q", "%%", "http://a/b/c/%%")]
+    [DataRow("http://a/b/c/d;p?q", "a\nb", "http://a/b/c/a\nb")]
+    [DataRow("http://a/b/c/d;p?q", "x#a\nb", "http://a/b/c/x#a\nb")]
+    [DataRow("http://a/b/c/d;p?q", "x?a\nb", "http://a/b/c/x?a\nb")]
+    [DataRow("http://a/b/c/d;p?q", "\0", "http://a/b/c/\0")]
+    [DataRow("", "x", "x")]
+    [DataRow("", "", "")]
+    [DataRow("not an iri", "../x", "x")]
+    [DataRow("http:", "x", "http:x")]
+    [DataRow("dir/file", "x", "dir/x")]
+    public void ShouldResolveRelativeIriFromMalformedInput(string baseIri, string iriReference, string expectedIri)
+        => Assert.AreEqual(expectedIri, RDFModelUtilities.ResolveRelativeIri(baseIri, iriReference));
+
+    [TestMethod]
+    public void ShouldNotResolveRelativeIriBecauseNullBase()
+        => Assert.ThrowsExactly<RDFModelException>(() => RDFModelUtilities.ResolveRelativeIri(null, "x"));
+
+    [TestMethod]
+    public void ShouldNotResolveRelativeIriBecauseNullReference()
+        => Assert.ThrowsExactly<RDFModelException>(() => RDFModelUtilities.ResolveRelativeIri("http://example.org/", null));
+
     [TestMethod]
     [DataRow("http://example.org")]
     [DataRow("HTTP://Example.ORG/a")]

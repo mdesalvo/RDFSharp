@@ -24,9 +24,9 @@ https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nt-syntax-bad
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nt-syntax-bad-esc-03 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nt-syntax-bad-string-05 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nt-syntax-bad-uri-09 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#IRI-resolution-01 T8 relative IRI resolution (RFC 3986) fails
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#IRI-resolution-02 T8 relative IRI resolution (RFC 3986) fails
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#IRI-resolution-07 T8 relative IRI resolution (RFC 3986) fails
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#IRI-resolution-01 T8 an IRI with a one-letter scheme like <g:h> is refused
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#IRI-resolution-02 T8 an IRI with a one-letter scheme like <g:h> is refused
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#IRI-resolution-07 T8 an IRI with a one-letter scheme like <g:h> is refused
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#blankNodePropertyList_containing_collection T6 collections get extra rdf:type rdf:List triples
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#collection_object T6 collections get extra rdf:type rdf:List triples
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#collection_subject T6 collections get extra rdf:type rdf:List triples
@@ -55,9 +55,9 @@ https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-prefix-01 T3 Turtle/TriG accept undeclared prefixes (resolved to the default namespace)
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-prefix-02 T3 Turtle/TriG accept undeclared prefixes (resolved to the default namespace)
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-ns-dots T7 prefix names with dots or non-ASCII letters are refused
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#IRI-resolution-01 T8 relative IRI resolution (RFC 3986) fails
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#IRI-resolution-02 T8 relative IRI resolution (RFC 3986) fails
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#IRI-resolution-07 T8 relative IRI resolution (RFC 3986) fails
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#IRI-resolution-01 T8 an IRI with a one-letter scheme like <g:h> is refused
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#IRI-resolution-02 T8 an IRI with a one-letter scheme like <g:h> is refused
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#IRI-resolution-07 T8 an IRI with a one-letter scheme like <g:h> is refused
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#IRI-resolution-08 S2 TriG puts default graph triples in a named graph
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#LITERAL_LONG2_with_REVERSE_SOLIDUS S2 TriG puts default graph triples in a named graph
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#SPARQL_style_base S2 TriG puts default graph triples in a named graph
@@ -149,7 +149,6 @@ https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-empty-prope
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-identity-anon-resources-test004 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-not-id-and-resource-attr-test001 X3 RDF/XML rdf:ID on property elements (reification) unsupported
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-not-id-and-resource-attr-test002 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-not-id-and-resource-attr-test004 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-not-id-and-resource-attr-test005 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-id-error001 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-id-error002 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
@@ -187,15 +186,7 @@ https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-syntax-inco
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-syntax-incomplete-error004 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-syntax-incomplete-error005 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-syntax-incomplete-error006 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-syntax-incomplete-test004 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xml-canon-test001 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xml-canon-test002 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xmlbase-test002 X2 RDF/XML xml:base resolution is wrong
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xmlbase-test003 X2 RDF/XML xml:base resolution is wrong
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xmlbase-test004 X2 RDF/XML xml:base resolution is wrong
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xmlbase-test006 X2 RDF/XML xml:base resolution is wrong
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xmlbase-test007 X2 RDF/XML xml:base resolution is wrong
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xmlbase-test009 X2 RDF/XML xml:base resolution is wrong
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xmlbase-test010 X2 RDF/XML xml:base resolution is wrong
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xmlbase-test013 X2 RDF/XML xml:base resolution is wrong
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xmlbase-test014 X2 RDF/XML xml:base resolution is wrong
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xmlbase-test006 X2 RDF/XML xml:base on an inner element is ignored
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#xmlbase-test014 X2 RDF/XML xml:base on an inner element is ignored

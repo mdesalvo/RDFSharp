@@ -2265,6 +2265,22 @@ public class RDFTurtleTest
     }
 
     [TestMethod]
+    public void ShouldDeserializeGraphResolvingRelativeIrisAsWritten()
+    {
+        //Relative references keep their escapes and no "/" is added after a bare authority, while a relative @base resolves against the previous one
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"@base <http://example.org/a%20b/doc#frag>.{Environment.NewLine}<c%2Fd> <http://pred/> <//other.org>.{Environment.NewLine}<> <http://pred/> </./g>.{Environment.NewLine}@base <sub/>.{Environment.NewLine}<x> <http://pred/> <città#è>.");
+        RDFGraph graph = RDFTurtle.Deserialize(new MemoryStream(stream.ToArray()), null);
+
+        Assert.IsNotNull(graph);
+        Assert.AreEqual(3, graph.TriplesCount);
+        Assert.IsTrue(graph.Any(t => t.Subject.ToString() == "http://example.org/a%20b/c%2Fd" && t.Object.ToString() == "http://other.org"));
+        Assert.IsTrue(graph.Any(t => t.Subject.ToString() == "http://example.org/a%20b/doc" && t.Object.ToString() == "http://example.org/g"));
+        Assert.IsTrue(graph.Any(t => t.Subject.ToString() == "http://example.org/a%20b/sub/x" && t.Object.ToString() == "http://example.org/a%20b/sub/città#è"));
+    }
+
+    [TestMethod]
     public void ShouldThrowExceptionOnDeserializingGraphWithSPOTripleBecauseUnrecognizedDirective()
     {
         MemoryStream stream = new MemoryStream();
