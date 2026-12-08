@@ -1852,11 +1852,6 @@ namespace RDFSharp.Model
             public static readonly RDFResource CLASS = new RDFResource($"{BASE_URI}Class");
 
             /// <summary>
-            /// owl:Individual
-            /// </summary>
-            public static readonly RDFResource INDIVIDUAL = new RDFResource($"{BASE_URI}Individual");
-
-            /// <summary>
             /// owl:Thing
             /// </summary>
             public static readonly RDFResource THING = new RDFResource($"{BASE_URI}Thing");
@@ -2177,11 +2172,6 @@ namespace RDFSharp.Model
             public static readonly RDFResource PROPERTY_CHAIN_AXIOM = new RDFResource($"{BASE_URI}propertyChainAxiom");
 
             /// <summary>
-            /// owl:topProperty [OWL2]
-            /// </summary>
-            public static readonly RDFResource TOP_PROPERTY = new RDFResource($"{BASE_URI}topProperty");
-
-            /// <summary>
             /// owl:topObjectProperty [OWL2]
             /// </summary>
             public static readonly RDFResource TOP_OBJECT_PROPERTY = new RDFResource($"{BASE_URI}topObjectProperty");
@@ -2190,11 +2180,6 @@ namespace RDFSharp.Model
             /// owl:topDataProperty [OWL2]
             /// </summary>
             public static readonly RDFResource TOP_DATA_PROPERTY = new RDFResource($"{BASE_URI}topDataProperty");
-
-            /// <summary>
-            /// owl:bottomProperty [OWL2]
-            /// </summary>
-            public static readonly RDFResource BOTTOM_PROPERTY = new RDFResource($"{BASE_URI}bottomProperty");
 
             /// <summary>
             /// owl:bottomObjectProperty [OWL2]
