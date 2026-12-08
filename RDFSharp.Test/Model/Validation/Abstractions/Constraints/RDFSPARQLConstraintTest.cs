@@ -16,6 +16,7 @@
 
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RDFSharp.Model;
 using RDFSharp.Query;
@@ -281,6 +282,68 @@ public class RDFSPARQLConstraintTest
         ValidateWithNodeTargets(sparqlConstraint, dataGraph, "http://example.com/n");
 
         Assert.AreEqual(selectQueryBeforeValidation, sparqlConstraint.SelectQuery.ToString());
+    }
+
+    [TestMethod]
+    public async Task ShouldReportFocusNodeAsValueWhenNodeShapeQueryDoesNotProjectValue()
+    {
+        //SHACL 5.3.2: without a ?value binding the result value is the value node, which in a node shape is the focus node
+        RDFGraph dataGraph = new RDFGraph();
+        dataGraph.AddTriple(new RDFTriple(new RDFResource("http://example.com/n"), new RDFResource("http://example.com/label"), new RDFPlainLiteral("x")));
+
+        RDFShapesGraph shapesGraph = new RDFShapesGraph(new RDFResource("ex:ShapesGraph"));
+        RDFNodeShape nodeShape = new RDFNodeShape(new RDFResource("ex:NodeShape"));
+        nodeShape.AddTarget(new RDFTargetNode(new RDFResource("http://example.com/n")));
+        nodeShape.AddTarget(new RDFTargetNode(new RDFResource("http://example.com/m")));
+        nodeShape.AddConstraint(new RDFSPARQLConstraint(RDFSelectQuery.FromString(
+            "SELECT $this WHERE { FILTER NOT EXISTS { $this <http://example.com/label> ?l } }")));
+        shapesGraph.AddShape(nodeShape);
+        RDFValidationReport validationReport = await shapesGraph.ValidateAsync(dataGraph);
+
+        Assert.AreEqual(1, validationReport.ResultsCount);
+        Assert.IsTrue(validationReport.Results[0].ResultValue.Equals(new RDFResource("http://example.com/m")));
+        //The value reaches the report graph too
+        RDFGraph reportGraph = validationReport.ToRDFGraph();
+        Assert.AreEqual(1, reportGraph.SelectTriples(p: RDFVocabulary.SHACL.VALUE, o: new RDFResource("http://example.com/m")).Count);
+    }
+
+    [TestMethod]
+    public async Task ShouldReportFocusNodeAsValueWhenNodeShapeQueryLeavesValueUnbound()
+    {
+        //?value is projected but the OPTIONAL finds no nickname: an unbound ?value falls back to the focus node as well
+        RDFGraph dataGraph = new RDFGraph();
+        dataGraph.AddTriple(new RDFTriple(new RDFResource("http://example.com/n"), RDFVocabulary.FOAF.AGE, new RDFTypedLiteral("14", RDFModelEnums.RDFDatatypes.XSD_INTEGER)));
+
+        RDFShapesGraph shapesGraph = new RDFShapesGraph(new RDFResource("ex:ShapesGraph"));
+        RDFNodeShape nodeShape = new RDFNodeShape(new RDFResource("ex:NodeShape"));
+        nodeShape.AddTarget(new RDFTargetNode(new RDFResource("http://example.com/n")));
+        nodeShape.AddConstraint(new RDFSPARQLConstraint(RDFSelectQuery.FromString(
+            "PREFIX foaf: <http://xmlns.com/foaf/0.1/> SELECT $this ?value WHERE { $this foaf:age ?age . OPTIONAL { $this foaf:nick ?value } FILTER(?age < 18) }")));
+        shapesGraph.AddShape(nodeShape);
+        RDFValidationReport validationReport = await shapesGraph.ValidateAsync(dataGraph);
+
+        Assert.AreEqual(1, validationReport.ResultsCount);
+        Assert.IsTrue(validationReport.Results[0].ResultValue.Equals(new RDFResource("http://example.com/n")));
+    }
+
+    [TestMethod]
+    public async Task ShouldReportNoValueWhenPropertyShapeQueryDoesNotProjectValue()
+    {
+        //A property shape has one value node per path value, so without ?value no single one can stand for the result
+        RDFGraph dataGraph = new RDFGraph();
+        dataGraph.AddTriple(new RDFTriple(new RDFResource("http://example.com/n"), RDFVocabulary.FOAF.NICK, new RDFPlainLiteral("a")));
+        dataGraph.AddTriple(new RDFTriple(new RDFResource("http://example.com/n"), RDFVocabulary.FOAF.NICK, new RDFPlainLiteral("b")));
+
+        RDFShapesGraph shapesGraph = new RDFShapesGraph(new RDFResource("ex:ShapesGraph"));
+        RDFPropertyShape propertyShape = new RDFPropertyShape(new RDFResource("ex:PropertyShape"), RDFValidationHelper.SinglePredicatePath(RDFVocabulary.FOAF.NICK));
+        propertyShape.AddTarget(new RDFTargetNode(new RDFResource("http://example.com/n")));
+        propertyShape.AddConstraint(new RDFSPARQLConstraint(RDFSelectQuery.FromString(
+            "PREFIX foaf: <http://xmlns.com/foaf/0.1/> SELECT $this WHERE { FILTER NOT EXISTS { $this foaf:name ?name } }")));
+        shapesGraph.AddShape(propertyShape);
+        RDFValidationReport validationReport = await shapesGraph.ValidateAsync(dataGraph);
+
+        Assert.AreEqual(1, validationReport.ResultsCount);
+        Assert.IsNull(validationReport.Results[0].ResultValue);
     }
     #endregion
 

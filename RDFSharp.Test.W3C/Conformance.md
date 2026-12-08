@@ -1688,8 +1688,8 @@ RDFSharp passes 68 of the 120 approved SHACL tests (56.7%): 66 of 98 SHACL Core 
 | S1 | sh:declare reached through owl:imports is not read (OWL is out of the SHACL engine by design) | 1 |
 | S2 | SPARQL-based constraint components (sh:validator) are not supported | 4 |
 | S3 | SPARQL queries that break the pre-binding rules are not refused | 4 |
-| S4 | SPARQL constraint results lack sh:sourceConstraint and the property shape sh:resultPath | 3 |
-| S5 | SPARQL constraint results lack sh:sourceConstraint and sh:value is not the focus node when ?value is unbound | 7 |
+| S4 | SPARQL constraint results lack sh:sourceConstraint and the property shape sh:resultPath | 9 |
+| S5 | SPARQL constraint results lack sh:sourceConstraint and ignore the sh:message of the constraint | 1 |
 | S6 | $shapesGraph and $currentShape are not pre-bound in SPARQL constraints | 1 |
 
 ### SHACL Core
@@ -1810,14 +1810,14 @@ RDFSharp passes 68 of the 120 approved SHACL tests (56.7%): 66 of 98 SHACL Core 
 | sparql/pre-binding/unsupported-sparql-004 | Baselined | S3 |
 | sparql/node/sparql-001 | Baselined | S4 |
 | sparql/node/sparql-002 | Baselined | S4 |
+| sparql/node/sparql-003 | Baselined | S4 |
+| sparql/pre-binding/pre-binding-002 | Baselined | S4 |
+| sparql/pre-binding/pre-binding-003 | Baselined | S4 |
+| sparql/pre-binding/pre-binding-004 | Baselined | S4 |
+| sparql/pre-binding/pre-binding-005 | Baselined | S4 |
+| sparql/pre-binding/pre-binding-007 | Baselined | S4 |
 | sparql/property/sparql-001 | Baselined | S4 |
-| sparql/node/sparql-003 | Baselined | S5 |
 | sparql/pre-binding/pre-binding-001 | Baselined | S5 |
-| sparql/pre-binding/pre-binding-002 | Baselined | S5 |
-| sparql/pre-binding/pre-binding-003 | Baselined | S5 |
-| sparql/pre-binding/pre-binding-004 | Baselined | S5 |
-| sparql/pre-binding/pre-binding-005 | Baselined | S5 |
-| sparql/pre-binding/pre-binding-007 | Baselined | S5 |
 | sparql/pre-binding/shapesGraph-001 | Baselined | S6 |
 | sparql/pre-binding/unsupported-sparql-003 | Pass |  |
 | sparql/pre-binding/unsupported-sparql-005 | Pass |  |

@@ -70,8 +70,9 @@ namespace RDFSharp.Model
                 }.EvaluateSelectQuery(SelectQuery, dataGraph).SelectResults;
                 foreach (DataRow constraintResult in constraintResults.Rows)
                 {
-                    //sh:value (optional): the value which caused the violation
-                    RDFPatternMember resultValue = null;
+                    //sh:value: the ?value binding names the value which caused the violation; without it SHACL 5.3.2 falls back to
+                    //the value node, which in a node shape is the focus node itself (a property shape has many, so none is chosen)
+                    RDFPatternMember resultValue = shape is RDFNodeShape ? focusNode : null;
                     if (constraintResults.Columns.Contains("?VALUE") && !constraintResult.IsNull("?VALUE"))
                         resultValue = RDFQueryUtilities.ParseRDFPatternMember(constraintResult["?VALUE"].ToString());
 
