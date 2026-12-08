@@ -139,6 +139,7 @@ Every result answers the same questions:
 | `FocusNode` | which node broke the rule | `vrd:nero-2024` |
 | `SourceShape` | which shape holds the rule | the vintage shape |
 | `SourceConstraintComponent` | which kind of constraint failed | `sh:MinCountConstraintComponent` |
+| `SourceConstraint` | which SHACL-SPARQL check failed, when the rule is an `sh:sparql` query | none: the vintage rule is not a query |
 | `ResultPath` | along which property | `vr:vintage` (the library prints a path between the variables `?START` and `?END`) |
 | `ResultValue` | which value was wrong | none: a missing value has nothing to show |
 | `ResultMessages` | an explanation in words | "Must have a minimum of 1 occurrences" |

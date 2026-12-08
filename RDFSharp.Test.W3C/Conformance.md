@@ -6,7 +6,7 @@ Run of December 3, 2026 on branch `v4.1` with `RDFSharp.Test.W3C`. A test is eit
 | --- | --- | --- | --- | --- |
 | RDF 1.1 | 993 | 815 | 178 | 82.1% |
 | SPARQL 1.1 | 524 | 396 | 128 | 75.6% |
-| SHACL 1.0 | 120 | 68 | 52 | 56.7% |
+| SHACL 1.0 | 120 | 77 | 43 | 64.2% |
 
 ## RDF 1.1
 
@@ -1654,7 +1654,7 @@ RDFSharp passes 396 of the 524 SPARQL 1.1 tests in scope (75.6%). Suites from w3
 
 ## SHACL 1.0
 
-RDFSharp passes 68 of the 120 approved SHACL tests (56.7%): 66 of 98 SHACL Core and 2 of 22 SHACL-SPARQL. Suite from w3c/data-shapes at commit 0d4b2d0b; `sparql/component/nodeValidator-001` is out of scope because it is still `sht:proposed`. The runner follows the [W3C test suite page](https://w3c.github.io/data-shapes/data-shapes-test-suite/):
+RDFSharp passes 77 of the 120 approved SHACL tests (64.2%): 66 of 98 SHACL Core and 11 of 22 SHACL-SPARQL. Suite from w3c/data-shapes at commit 0d4b2d0b; `sparql/component/nodeValidator-001` is out of scope because it is still `sht:proposed`. The runner follows the [W3C test suite page](https://w3c.github.io/data-shapes/data-shapes-test-suite/):
 
 - The produced report must be isomorphic to the expected one (the subgraph of `mf:result`) after keeping only `sh:conforms`, `sh:result`, the report and result types, `sh:focusNode`, `sh:resultPath` with its path nodes, `sh:resultSeverity`, `sh:sourceConstraint`, `sh:sourceConstraintComponent`, `sh:sourceShape` and `sh:value`; `sh:resultMessage` is kept only where the test states the same text. This is full compliance, not only `sh:conforms`.
 - A test that expects `sht:Failure` passes when RDFSharp raises an error instead of producing a report.
@@ -1670,9 +1670,9 @@ RDFSharp passes 68 of the 120 approved SHACL tests (56.7%): 66 of 98 SHACL Core 
 | core/targets | 7 | 6 | 1 |
 | core/validation-reports | 1 | 1 | 0 |
 | sparql/component | 3 | 0 | 3 |
-| sparql/node | 4 | 0 | 4 |
-| sparql/pre-binding | 14 | 2 | 12 |
-| sparql/property | 1 | 0 | 1 |
+| sparql/node | 4 | 3 | 1 |
+| sparql/pre-binding | 14 | 7 | 7 |
+| sparql/property | 1 | 1 | 0 |
 
 | Code | Cause | Tests |
 | --- | --- | --- |
@@ -1688,7 +1688,6 @@ RDFSharp passes 68 of the 120 approved SHACL tests (56.7%): 66 of 98 SHACL Core 
 | S1 | sh:declare reached through owl:imports is not read (OWL is out of the SHACL engine by design) | 1 |
 | S2 | SPARQL-based constraint components (sh:validator) are not supported | 4 |
 | S3 | SPARQL queries that break the pre-binding rules are not refused | 4 |
-| S4 | SPARQL constraint results lack sh:sourceConstraint and the property shape sh:resultPath | 9 |
 | S5 | SPARQL constraint results lack sh:sourceConstraint and ignore the sh:message of the constraint | 1 |
 | S6 | $shapesGraph and $currentShape are not pre-bound in SPARQL constraints | 1 |
 
@@ -1808,16 +1807,16 @@ RDFSharp passes 68 of the 120 approved SHACL tests (56.7%): 66 of 98 SHACL Core 
 | sparql/pre-binding/unsupported-sparql-001 | Baselined | S3 |
 | sparql/pre-binding/unsupported-sparql-002 | Baselined | S3 |
 | sparql/pre-binding/unsupported-sparql-004 | Baselined | S3 |
-| sparql/node/sparql-001 | Baselined | S4 |
-| sparql/node/sparql-002 | Baselined | S4 |
-| sparql/node/sparql-003 | Baselined | S4 |
-| sparql/pre-binding/pre-binding-002 | Baselined | S4 |
-| sparql/pre-binding/pre-binding-003 | Baselined | S4 |
-| sparql/pre-binding/pre-binding-004 | Baselined | S4 |
-| sparql/pre-binding/pre-binding-005 | Baselined | S4 |
-| sparql/pre-binding/pre-binding-007 | Baselined | S4 |
-| sparql/property/sparql-001 | Baselined | S4 |
 | sparql/pre-binding/pre-binding-001 | Baselined | S5 |
 | sparql/pre-binding/shapesGraph-001 | Baselined | S6 |
+| sparql/node/sparql-001 | Pass |  |
+| sparql/node/sparql-002 | Pass |  |
+| sparql/node/sparql-003 | Pass |  |
+| sparql/pre-binding/pre-binding-002 | Pass |  |
+| sparql/pre-binding/pre-binding-003 | Pass |  |
+| sparql/pre-binding/pre-binding-004 | Pass |  |
+| sparql/pre-binding/pre-binding-005 | Pass |  |
+| sparql/pre-binding/pre-binding-007 | Pass |  |
 | sparql/pre-binding/unsupported-sparql-003 | Pass |  |
 | sparql/pre-binding/unsupported-sparql-005 | Pass |  |
+| sparql/property/sparql-001 | Pass |  |

@@ -1262,6 +1262,35 @@ public class RDFValidationHelperTest
     }
 
     [TestMethod]
+    public async Task ShouldKeepSPARQLConstraintNodeAsSourceConstraint()
+    {
+        //The loaded constraint keeps the IRI of its sh:sparql node: results and the exported shape both name it
+        const string shapesTurtle = """
+            @prefix ex: <http://example.org/> .
+            @prefix sh: <http://www.w3.org/ns/shacl#> .
+
+            ex:PersonShape a sh:NodeShape ;
+              sh:targetNode ex:Alice ;
+              sh:sparql ex:NegativeAgeCheck .
+            ex:NegativeAgeCheck sh:select "SELECT $this WHERE { $this <http://example.org/age> ?age . FILTER (?age < 0) }" .
+            """;
+        const string dataTurtle = """
+            @prefix ex: <http://example.org/> .
+
+            ex:Alice ex:age -3 .
+            """;
+        RDFGraph shapesData = await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(Encoding.UTF8.GetBytes(shapesTurtle)));
+        RDFGraph dataGraph = await RDFGraph.FromStreamAsync(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(Encoding.UTF8.GetBytes(dataTurtle)));
+        RDFShapesGraph shapesGraph = RDFValidationHelper.FromRDFGraph(shapesData);
+        RDFValidationReport validationReport = await shapesGraph.ValidateAsync(dataGraph);
+
+        RDFResource checkNode = new RDFResource("http://example.org/NegativeAgeCheck");
+        Assert.AreEqual(1, validationReport.ResultsCount);
+        Assert.IsTrue(validationReport.Results[0].SourceConstraint.Equals(checkNode));
+        Assert.AreEqual(1, shapesGraph.ToRDFGraph().SelectTriples(p: RDFVocabulary.SHACL.SPARQL, o: checkNode).Count);
+    }
+
+    [TestMethod]
     public async Task ShouldDetectSPARQLTargetWithDeclaredPrefixes()
     {
         //A SPARQL target reads its prefixes the same way: here two sh:prefixes values each declare one of the two prefixes used

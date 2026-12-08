@@ -673,7 +673,13 @@ namespace RDFSharp.Model
                 RDFGraph sparqlConstraintDefinition = graph[s: (RDFResource)shapeSparqlConstraint.Object];
                 RDFSelectQuery sparqlConstraintQuery = DetectSPARQLSelectQuery(graph, sparqlConstraintDefinition);
                 if (sparqlConstraintQuery != null)
-                    shape.AddConstraint(new RDFSPARQLConstraint(sparqlConstraintQuery));
+                {
+                    //The constraint keeps the identity of its sh:sparql node: results name it as sh:sourceConstraint
+                    //and the shape written back to RDF keeps the same node
+                    RDFSPARQLConstraint sparqlConstraint = new RDFSPARQLConstraint(sparqlConstraintQuery);
+                    sparqlConstraint.URI = ((RDFResource)shapeSparqlConstraint.Object).URI;
+                    shape.AddConstraint(sparqlConstraint);
+                }
             }
         }
 

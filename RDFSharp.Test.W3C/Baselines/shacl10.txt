@@ -43,14 +43,5 @@ https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-bindin
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/unsupported-sparql-001 S3 SPARQL queries that break the pre-binding rules are not refused
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/unsupported-sparql-002 S3 SPARQL queries that break the pre-binding rules are not refused
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/unsupported-sparql-004 S3 SPARQL queries that break the pre-binding rules are not refused
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/node/sparql-001 S4 SPARQL constraint results lack sh:sourceConstraint and the property shape sh:resultPath
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/node/sparql-002 S4 SPARQL constraint results lack sh:sourceConstraint and the property shape sh:resultPath
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/node/sparql-003 S4 SPARQL constraint results lack sh:sourceConstraint and the property shape sh:resultPath
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/pre-binding-002 S4 SPARQL constraint results lack sh:sourceConstraint and the property shape sh:resultPath
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/pre-binding-003 S4 SPARQL constraint results lack sh:sourceConstraint and the property shape sh:resultPath
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/pre-binding-004 S4 SPARQL constraint results lack sh:sourceConstraint and the property shape sh:resultPath
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/pre-binding-005 S4 SPARQL constraint results lack sh:sourceConstraint and the property shape sh:resultPath
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/pre-binding-007 S4 SPARQL constraint results lack sh:sourceConstraint and the property shape sh:resultPath
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/property/sparql-001 S4 SPARQL constraint results lack sh:sourceConstraint and the property shape sh:resultPath
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/pre-binding-001 S5 SPARQL constraint results lack sh:sourceConstraint and ignore the sh:message of the constraint
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/shapesGraph-001 S6 $shapesGraph and $currentShape are not pre-bound in SPARQL constraints

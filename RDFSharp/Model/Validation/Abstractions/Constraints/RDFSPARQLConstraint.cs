@@ -76,11 +76,12 @@ namespace RDFSharp.Model
                     if (constraintResults.Columns.Contains("?VALUE") && !constraintResult.IsNull("?VALUE"))
                         resultValue = RDFQueryUtilities.ParseRDFPatternMember(constraintResult["?VALUE"].ToString());
 
-                    //sh:resultPath (optional): the path which caused the violation (only resources are legal)
-                    RDFResource resultPath = null;
+                    //sh:resultPath: the ?path binding names the path which caused the violation (only an IRI is legal there);
+                    //without it SHACL 5.3.2 falls back to the path of the property shape, a node shape having none
+                    RDFPropertyPath resultPath = (shape as RDFPropertyShape)?.Path;
                     if (constraintResults.Columns.Contains("?PATH") && !constraintResult.IsNull("?PATH")
                          && RDFQueryUtilities.ParseRDFPatternMember(constraintResult["?PATH"].ToString()) is RDFResource resultPathResource)
-                        resultPath = resultPathResource;
+                        resultPath = RDFValidationHelper.SinglePredicatePath(resultPathResource);
 
                     //sh:resultMessage (optional): the per-solution message overrides the shape messages
                     List<RDFLiteral> resultMessages = shapeMessages;
@@ -88,13 +89,15 @@ namespace RDFSharp.Model
                          && RDFQueryUtilities.ParseRDFPatternMember(constraintResult["?MESSAGE"].ToString()) is RDFLiteral resultMessageLiteral)
                         resultMessages = new List<RDFLiteral> { resultMessageLiteral };
 
+                    //sh:sourceConstraint is this constraint (SHACL 5.3.2): a shape may carry several sh:sparql checks,
+                    //so the report names which one fired
                     report.AddResult(new RDFValidationResult(shape,
                                                              RDFVocabulary.SHACL.SPARQL_CONSTRAINT_COMPONENT,
                                                              focusNode,
-                                                             RDFValidationHelper.SinglePredicatePath(resultPath),
+                                                             resultPath,
                                                              resultValue,
                                                              resultMessages,
-                                                             shape.Severity));
+                                                             shape.Severity) { SourceConstraint = this });
                 }
                 #endregion
             }

@@ -345,6 +345,72 @@ public class RDFSPARQLConstraintTest
         Assert.AreEqual(1, validationReport.ResultsCount);
         Assert.IsNull(validationReport.Results[0].ResultValue);
     }
+
+    [TestMethod]
+    public async Task ShouldReportSourceConstraintOfEachSPARQLConstraint()
+    {
+        //Two sh:sparql checks on one shape: each result names the check that produced it (SHACL 5.3.2 sh:sourceConstraint)
+        RDFGraph dataGraph = new RDFGraph();
+        dataGraph.AddTriple(new RDFTriple(new RDFResource("http://example.com/n"), RDFVocabulary.FOAF.AGE, new RDFTypedLiteral("14", RDFModelEnums.RDFDatatypes.XSD_INTEGER)));
+
+        RDFSPARQLConstraint underageCheck = new RDFSPARQLConstraint(RDFSelectQuery.FromString(
+            "PREFIX foaf: <http://xmlns.com/foaf/0.1/> SELECT $this WHERE { $this foaf:age ?age . FILTER(?age < 18) }"));
+        RDFSPARQLConstraint namelessCheck = new RDFSPARQLConstraint(RDFSelectQuery.FromString(
+            "PREFIX foaf: <http://xmlns.com/foaf/0.1/> SELECT $this WHERE { FILTER NOT EXISTS { $this foaf:name ?name } }"));
+        RDFShapesGraph shapesGraph = new RDFShapesGraph(new RDFResource("ex:ShapesGraph"));
+        RDFNodeShape nodeShape = new RDFNodeShape(new RDFResource("ex:NodeShape"));
+        nodeShape.AddTarget(new RDFTargetNode(new RDFResource("http://example.com/n")));
+        nodeShape.AddConstraint(underageCheck);
+        nodeShape.AddConstraint(namelessCheck);
+        shapesGraph.AddShape(nodeShape);
+        RDFValidationReport validationReport = await shapesGraph.ValidateAsync(dataGraph);
+
+        Assert.AreEqual(2, validationReport.ResultsCount);
+        Assert.AreEqual(1, validationReport.Results.Count(r => r.SourceConstraint.Equals(underageCheck)));
+        Assert.AreEqual(1, validationReport.Results.Count(r => r.SourceConstraint.Equals(namelessCheck)));
+        //The report graph carries one sh:sourceConstraint per result
+        RDFGraph reportGraph = validationReport.ToRDFGraph();
+        Assert.AreEqual(1, reportGraph.SelectTriples(p: RDFVocabulary.SHACL.SOURCE_CONSTRAINT, o: underageCheck).Count);
+        Assert.AreEqual(1, reportGraph.SelectTriples(p: RDFVocabulary.SHACL.SOURCE_CONSTRAINT, o: namelessCheck).Count);
+    }
+
+    [TestMethod]
+    public async Task ShouldReportPropertyShapePathWhenQueryDoesNotBindPath()
+    {
+        //The query walks $PATH without binding ?path: the result path falls back to the path of the property shape
+        RDFGraph dataGraph = new RDFGraph();
+        dataGraph.AddTriple(new RDFTriple(new RDFResource("http://example.com/Spain"), new RDFResource("http://example.com/germanLabel"), new RDFPlainLiteral("Spain", "en")));
+
+        RDFShapesGraph shapesGraph = new RDFShapesGraph(new RDFResource("ex:ShapesGraph"));
+        RDFPropertyShape propertyShape = new RDFPropertyShape(new RDFResource("ex:PropertyShape"), RDFValidationHelper.SinglePredicatePath(new RDFResource("http://example.com/germanLabel")));
+        propertyShape.AddTarget(new RDFTargetNode(new RDFResource("http://example.com/Spain")));
+        propertyShape.AddConstraint(new RDFSPARQLConstraint(RDFSelectQuery.FromString(
+            "SELECT $this ?value WHERE { $this $PATH ?value . FILTER (!langMatches(lang(?value), \"de\")) }")));
+        shapesGraph.AddShape(propertyShape);
+        RDFValidationReport validationReport = await shapesGraph.ValidateAsync(dataGraph);
+
+        Assert.AreEqual(1, validationReport.ResultsCount);
+        Assert.IsTrue(validationReport.Results[0].ResultPath.AsSinglePredicate().Equals(new RDFResource("http://example.com/germanLabel")));
+    }
+
+    [TestMethod]
+    public async Task ShouldPreferBoundPathOverPropertyShapePath()
+    {
+        //A ?path binding names the offending path even on a property shape, whose own path is only the fallback
+        RDFGraph dataGraph = new RDFGraph();
+        dataGraph.AddTriple(new RDFTriple(new RDFResource("http://example.com/Spain"), new RDFResource("http://example.com/germanLabel"), new RDFPlainLiteral("Spain", "en")));
+
+        RDFShapesGraph shapesGraph = new RDFShapesGraph(new RDFResource("ex:ShapesGraph"));
+        RDFPropertyShape propertyShape = new RDFPropertyShape(new RDFResource("ex:PropertyShape"), RDFValidationHelper.SinglePredicatePath(new RDFResource("http://example.com/germanLabel")));
+        propertyShape.AddTarget(new RDFTargetNode(new RDFResource("http://example.com/Spain")));
+        propertyShape.AddConstraint(new RDFSPARQLConstraint(RDFSelectQuery.FromString(
+            "SELECT $this ?value ?path WHERE { $this <http://example.com/germanLabel> ?value . BIND(<http://example.com/label> AS ?path) }")));
+        shapesGraph.AddShape(propertyShape);
+        RDFValidationReport validationReport = await shapesGraph.ValidateAsync(dataGraph);
+
+        Assert.AreEqual(1, validationReport.ResultsCount);
+        Assert.IsTrue(validationReport.Results[0].ResultPath.AsSinglePredicate().Equals(new RDFResource("http://example.com/label")));
+    }
     #endregion
 
     #region Utilities

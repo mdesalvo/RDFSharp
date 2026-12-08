@@ -41,6 +41,11 @@ namespace RDFSharp.Model
         public RDFResource SourceConstraintComponent { get; internal set; }
 
         /// <summary>
+        /// Indicates the SHACL-SPARQL constraint which caused the validation result (sh:sourceConstraint)
+        /// </summary>
+        public RDFResource SourceConstraint { get; internal set; }
+
+        /// <summary>
         /// Indicates the node which caused the validation result (sh:focusNode)
         /// </summary>
         public RDFPatternMember FocusNode { get; internal set; }
@@ -115,6 +120,10 @@ namespace RDFSharp.Model
             //SourceConstraintComponent
             if (SourceConstraintComponent != null)
                 result.AddTriple(new RDFTriple(this, RDFVocabulary.SHACL.SOURCE_CONSTRAINT_COMPONENT, SourceConstraintComponent));
+
+            //SourceConstraint
+            if (SourceConstraint != null)
+                result.AddTriple(new RDFTriple(this, RDFVocabulary.SHACL.SOURCE_CONSTRAINT, SourceConstraint));
 
             //FocusNode
             if (FocusNode is RDFResource focusNodeResource)
