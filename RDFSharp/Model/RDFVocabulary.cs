@@ -2222,6 +2222,11 @@ namespace RDFSharp.Model
             public static readonly RDFResource DEPRECATED = new RDFResource($"{BASE_URI}deprecated");
 
             /// <summary>
+            /// owl:rational [OWL2]
+            /// </summary>
+            public static readonly RDFResource RATIONAL = new RDFResource($"{BASE_URI}rational");
+
+            /// <summary>
             /// owl:real [OWL2]
             /// </summary>
             public static readonly RDFResource REAL = new RDFResource($"{BASE_URI}real");
