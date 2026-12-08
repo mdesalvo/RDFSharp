@@ -1273,6 +1273,19 @@ public class RDFXmlTest
     }
 
     [TestMethod]
+    public void ShouldDeserializeGraphWithBPLTripleUsingParseTypeLiteralAttributeOnSeveralTopLevelNodes()
+    {
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"{XmlHeader}{Environment.NewLine}<rdf:RDF xmlns:autoNS1=\"http://pred/\" {XmlBaseDefault} {XmlNsRDF}>{Environment.NewLine}{" ",2}<rdf:Description rdf:about=\"http://subj/\">{Environment.NewLine}{" ",4}<autoNS1:pred rdf:parseType=\"Literal\"><b>one</b><i>two</i></autoNS1:pred>{Environment.NewLine}{" ",4}<autoNS1:pred rdf:parseType=\"Literal\">one <b>two</b> three</autoNS1:pred>{Environment.NewLine}{" ",2}</rdf:Description>{Environment.NewLine}</rdf:RDF>");
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null);
+
+        Assert.AreEqual(2, graph.TriplesCount);
+        Assert.IsTrue(graph.Any(t => t.Subject.Equals(new RDFResource("http://subj/")) && t.Predicate.Equals(new RDFResource("http://pred/pred")) && t.Object.Equals(new RDFTypedLiteral("<b>one</b><i>two</i>", RDFModelEnums.RDFDatatypes.RDF_XMLLITERAL))));
+        Assert.IsTrue(graph.Any(t => t.Subject.Equals(new RDFResource("http://subj/")) && t.Predicate.Equals(new RDFResource("http://pred/pred")) && t.Object.Equals(new RDFTypedLiteral("one <b>two</b> three", RDFModelEnums.RDFDatatypes.RDF_XMLLITERAL))));
+    }
+
+    [TestMethod]
     public void ShouldDeserializeGraphWithBPLTripleUsingDatatypeAttribute()
     {
         MemoryStream stream = new MemoryStream();
