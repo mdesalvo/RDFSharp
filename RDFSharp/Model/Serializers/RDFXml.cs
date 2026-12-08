@@ -493,23 +493,24 @@ namespace RDFSharp.Model
                 {
                     foreach (XmlAttribute subjAttr in subjNode.Attributes.OfType<XmlAttribute>())
                     {
-                        string attrName = subjAttr.Name;
-
-                        //Skip reserved attributes (case-insensitive comparison, with no
-                        //per-attribute ToLower() string allocation).
-                        if (attrName.Equals("rdf:about", StringComparison.OrdinalIgnoreCase)
-                             || attrName.Equals("rdf:resource", StringComparison.OrdinalIgnoreCase)
-                             || attrName.Equals("rdf:parseType", StringComparison.OrdinalIgnoreCase)
-                             || attrName.Equals("rdf:ID", StringComparison.OrdinalIgnoreCase)
-                             || attrName.Equals("rdf:nodeID", StringComparison.OrdinalIgnoreCase)
-                             || attrName.Equals("xml:lang", StringComparison.OrdinalIgnoreCase)
-                             || attrName.Equals("xml:base", StringComparison.OrdinalIgnoreCase))
-                        {
+                        //The IRI of the attribute decides its role: namespace declarations and "xml*" attributes have none
+                        string attrUri = GetAttributeUri(subjAttr);
+                        if (attrUri == null)
                             continue;
-                        }
+
+                        //The local name of an attribute in the RDF namespace, legacy unqualified forms included, tells its syntactic role
+                        string rdfTerm = attrUri.StartsWith(RDFVocabulary.RDF.BASE_URI, StringComparison.Ordinal) ? attrUri.Substring(RDFVocabulary.RDF.BASE_URI.Length) : null;
+
+                        //The syntax attributes name the subject or shape the element: they are read where the subject is built
+                        if (string.Equals(rdfTerm, "about", StringComparison.OrdinalIgnoreCase)
+                             || string.Equals(rdfTerm, "resource", StringComparison.OrdinalIgnoreCase)
+                             || string.Equals(rdfTerm, "parseType", StringComparison.OrdinalIgnoreCase)
+                             || string.Equals(rdfTerm, "ID", StringComparison.OrdinalIgnoreCase)
+                             || string.Equals(rdfTerm, "nodeID", StringComparison.OrdinalIgnoreCase))
+                            continue;
 
                         //Treat rdf:type attribute as SPO
-                        if (attrName.Equals("rdf:type", StringComparison.OrdinalIgnoreCase))
+                        if (string.Equals(rdfTerm, "type", StringComparison.OrdinalIgnoreCase))
                         {
                             Uri rdfTypeValue = RDFModelUtilities.GetUriFromString(subjAttr.Value);
                             if (rdfTypeValue != null)
@@ -520,9 +521,8 @@ namespace RDFSharp.Model
                             continue;
                         }
 
-                        //Treat other attributes as SPL
-                        RDFResource subjAttrPred = string.IsNullOrEmpty(subjAttr.NamespaceURI) ? new RDFResource(string.Concat(subjBase.OriginalString, subjAttr.LocalName), hashContext)
-                                                                                               : new RDFResource(string.Concat(subjAttr.NamespaceURI, subjAttr.LocalName), hashContext);
+                        //Treat other attributes as SPL, whose predicate is the IRI of the attribute
+                        RDFResource subjAttrPred = new RDFResource(attrUri, hashContext);
                         RDFPlainLiteral plit = new RDFPlainLiteral(RDFModelUtilities.ASCII_To_Unicode(HttpUtility.HtmlDecode(subjAttr.Value)), xmlLangSubj?.Value);
                         result.AddTriple(new RDFTriple(subj, subjAttrPred, plit));
                     }
@@ -541,19 +541,19 @@ namespace RDFSharp.Model
                         //The property element resolves its object, its reification and the descriptions nested in it against its own base
                         Uri predBase = GetElementBase(predNode, subjBase);
 
-                        //Get the predicate
-                        RDFResource pred;
-                        XmlAttribute xmlLangPred = GetXmlLangAttribute(predNode) ?? xmlLangSubj;
+                        //A property element is named by its namespace followed by its local name (section 6.1.2):
+                        //without a namespace it names no predicate, so the document is not RDF/XML
                         if (predNode.NamespaceURI.Length == 0)
-                        {
-                            pred = new RDFResource(string.Concat(predBase.OriginalString, predNode.LocalName), hashContext);
-                        }
-                        else
-                        {
-                            pred = predNode.LocalName.StartsWith("autoNS", StringComparison.OrdinalIgnoreCase)
-                                                        ? new RDFResource(predNode.NamespaceURI, hashContext)
-                                                        : new RDFResource(string.Concat(predNode.NamespaceURI, predNode.LocalName), hashContext);
-                        }
+                            throw new RDFModelException($"Found property element '{predNode.Name}' without namespace, which names no predicate in RDF/XML");
+
+                        //The attributes of the property element are read by name below: a forbidden unqualified one stops the parse here,
+                        //instead of being silently ignored
+                        foreach (XmlAttribute predAttr in predNode.Attributes)
+                            GetAttributeUri(predAttr);
+
+                        //The predicate is the namespace of the property element followed by its local name, whatever that name looks like
+                        XmlAttribute xmlLangPred = GetXmlLangAttribute(predNode) ?? xmlLangSubj;
+                        RDFResource pred = new RDFResource(string.Concat(predNode.NamespaceURI, predNode.LocalName), hashContext);
                         #endregion
 
                         #region objList
@@ -577,22 +577,13 @@ namespace RDFSharp.Model
                         {
                             XmlAttribute xmlLangCont = GetXmlLangAttribute(containerNode) ?? xmlLangPred;
 
-                            //Distinguish the right type of RDF container to build
-                            if (string.Equals(containerNode.LocalName, "rdf:Bag", StringComparison.OrdinalIgnoreCase)
-                                || string.Equals(containerNode.LocalName, "Bag", StringComparison.OrdinalIgnoreCase))
-                            {
-                                ParseContainerElements(RDFModelEnums.RDFContainerTypes.Bag, containerNode, subj, pred, result, xmlLangCont, hashContext);
-                            }
-                            else if (string.Equals(containerNode.LocalName, "rdf:Seq", StringComparison.OrdinalIgnoreCase)
-                                                                 || string.Equals(containerNode.LocalName, "Seq", StringComparison.OrdinalIgnoreCase))
-                            {
-                                ParseContainerElements(RDFModelEnums.RDFContainerTypes.Seq, containerNode, subj, pred, result, xmlLangCont, hashContext);
-                            }
-                            else if (string.Equals(containerNode.LocalName, "rdf:Alt", StringComparison.OrdinalIgnoreCase)
-                                                                 || string.Equals(containerNode.LocalName, "Alt", StringComparison.OrdinalIgnoreCase))
-                            {
-                                ParseContainerElements(RDFModelEnums.RDFContainerTypes.Alt, containerNode, subj, pred, result, xmlLangCont, hashContext);
-                            }
+                            //The container element is rdf:Bag, rdf:Seq or rdf:Alt, already checked in the RDF namespace: its local name gives the kind
+                            RDFModelEnums.RDFContainerTypes containerType = string.Equals(containerNode.LocalName, "Bag", StringComparison.OrdinalIgnoreCase) ? RDFModelEnums.RDFContainerTypes.Bag
+                                                                          : string.Equals(containerNode.LocalName, "Seq", StringComparison.OrdinalIgnoreCase) ? RDFModelEnums.RDFContainerTypes.Seq
+                                                                          : RDFModelEnums.RDFContainerTypes.Alt;
+
+                            //Its items resolve their references against the base in scope inside the property element
+                            ParseContainerElements(containerType, containerNode, subj, pred, predBase, result, xmlLangCont, hashContext);
                             continue;
                         }
                         #endregion
@@ -607,7 +598,7 @@ namespace RDFSharp.Model
                         if (rdfObject != null)
                         {
                             #region rdf:parseType=Resource
-                            if (string.Equals(rdfObject.Name, "rdf:parsetype", StringComparison.OrdinalIgnoreCase))
+                            if (string.Equals(rdfObject.LocalName, "parseType", StringComparison.OrdinalIgnoreCase))
                             {
                                 //"rdf:parseType=Resource" appends a triple with blank object,
                                 //which represents the subject of nested resource descriptions
@@ -668,7 +659,9 @@ namespace RDFSharp.Model
                         XmlAttribute rdfDatatype = GetRdfDatatypeAttribute(predNode);
                         if (rdfDatatype != null)
                         {
-                            RDFTypedLiteral tLit = new RDFTypedLiteral(RDFModelUtilities.ASCII_To_Unicode(HttpUtility.HtmlDecode(predNode.InnerText)), RDFDatatypeRegister.GetDatatype(rdfDatatype.Value));
+                            //The datatype is an IRI reference like rdf:about and rdf:resource, so it resolves against the base of the element (section 2.14)
+                            string datatypeUri = RDFModelUtilities.ResolveRelativeIri(predBase.OriginalString, rdfDatatype.Value);
+                            RDFTypedLiteral tLit = new RDFTypedLiteral(RDFModelUtilities.ASCII_To_Unicode(HttpUtility.HtmlDecode(predNode.InnerText)), RDFDatatypeRegister.GetDatatype(datatypeUri));
                             result.AddTriple(new RDFTriple(subj, pred, tLit));
                             continue;
                         }
@@ -720,9 +713,9 @@ namespace RDFSharp.Model
         /// </summary>
         private static XmlNode GetRdfRootNode(XmlDocument xmlDoc, XmlNamespaceManager nsMgr)
         {
+            //The document element must be rdf:RDF in the RDF namespace: an "RDF" element without namespace is no RDF/XML
             return xmlDoc.SelectSingleNode("rdf:RDF", nsMgr)
-                           ?? xmlDoc.SelectSingleNode("RDF", nsMgr)
-                           ?? throw new Exception("Given file has not a valid \"rdf:RDF\" or \"RDF\" root node");
+                    ?? throw new Exception("Given file has not a valid \"rdf:RDF\" root node");
         }
 
         /// <summary>
@@ -815,6 +808,32 @@ namespace RDFSharp.Model
         }
 
         /// <summary>
+        /// Gives the IRI that RDF/XML builds for the given attribute (section 6.1.4): null when the attribute is no RDF/XML attribute
+        /// </summary>
+        /// <exception cref="RDFModelException"></exception>
+        private static string GetAttributeUri(XmlAttribute attr)
+        {
+            //Namespace declarations and the attributes whose prefix or unprefixed name starts with "xml" are dropped before
+            //RDF/XML reads the element (section 6.1.2): "xmlns:ex", "xml:lang" and "xml:base" never become properties
+            if (attr.Prefix.StartsWith("xml", StringComparison.OrdinalIgnoreCase)
+                 || (attr.Prefix.Length == 0 && attr.LocalName.StartsWith("xml", StringComparison.OrdinalIgnoreCase)))
+                return null;
+
+            //A namespaced attribute is named by its namespace followed by its local name
+            if (attr.NamespaceURI.Length > 0)
+                return string.Concat(attr.NamespaceURI, attr.LocalName);
+
+            //Five unqualified names survive from the first RDF/XML and stand for their "rdf:" forms, whatever their case
+            if (string.Equals(attr.LocalName, "ID", StringComparison.OrdinalIgnoreCase) || string.Equals(attr.LocalName, "about", StringComparison.OrdinalIgnoreCase)
+                 || string.Equals(attr.LocalName, "resource", StringComparison.OrdinalIgnoreCase) || string.Equals(attr.LocalName, "parseType", StringComparison.OrdinalIgnoreCase)
+                 || string.Equals(attr.LocalName, "type", StringComparison.OrdinalIgnoreCase))
+                return string.Concat(RDFVocabulary.RDF.BASE_URI, attr.LocalName);
+
+            //Any other attribute without a namespace is forbidden
+            throw new RDFModelException($"Found attribute '{attr.Name}' without namespace, which RDF/XML forbids");
+        }
+
+        /// <summary>
         /// Gives the base in scope on the given element: its own "xml:base" resolved against the base of its parent, otherwise that base
         /// </summary>
         private static Uri GetElementBase(XmlNode element, Uri parentBase)
@@ -838,6 +857,11 @@ namespace RDFSharp.Model
         /// </summary>
         private static RDFResource GetSubjectNode(XmlNode subjNode, Uri xmlBase, RDFGraph result, Dictionary<string, long> hashContext)
         {
+            //A node element is named by its namespace followed by its local name (section 6.1.2): without a namespace
+            //it is neither rdf:Description nor a type, so the document is not RDF/XML
+            if (subjNode.NamespaceURI.Length == 0)
+                throw new RDFModelException($"Found node element '{subjNode.Name}' without namespace, which names no type in RDF/XML");
+
             RDFResource subj = null;
 
             //If there are attributes, search for the one describing the subject
@@ -860,8 +884,7 @@ namespace RDFSharp.Model
             //the case we can directly build a triple with "rdf:type" pred
             if (!CheckIfRdfDescriptionNode(subjNode))
             {
-                RDFResource obj = subjNode.NamespaceURI.Length == 0 ? new RDFResource(string.Concat(xmlBase.OriginalString, subjNode.LocalName), hashContext)
-                                                                    : new RDFResource(string.Concat(subjNode.NamespaceURI, subjNode.LocalName), hashContext);
+                RDFResource obj = new RDFResource(string.Concat(subjNode.NamespaceURI, subjNode.LocalName), hashContext);
                 result.AddTriple(new RDFTriple(subj, RDFVocabulary.RDF.TYPE, obj));
             }
 
@@ -893,8 +916,8 @@ namespace RDFSharp.Model
         /// Verify if we are on a standard rdf:Description element
         /// </summary>
         private static bool CheckIfRdfDescriptionNode(XmlNode subjNode)
-            => string.Equals(subjNode.LocalName, "rdf:Description", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(subjNode.LocalName, "Description", StringComparison.OrdinalIgnoreCase);
+            => string.Equals(subjNode.NamespaceURI, RDFVocabulary.RDF.BASE_URI, StringComparison.Ordinal)
+                && string.Equals(subjNode.LocalName, "Description", StringComparison.OrdinalIgnoreCase);
 
         /// <summary>
         /// Given an element, return the attribute which can correspond to the RDF subject
@@ -903,7 +926,6 @@ namespace RDFSharp.Model
             => subjNode.Attributes?["rdf:about"]
                 ?? subjNode.Attributes?["about"]
                 ?? subjNode.Attributes?["rdf:nodeID"]
-                ?? subjNode.Attributes?["nodeID"]
                 ?? subjNode.Attributes?["rdf:ID"]
                 ?? subjNode.Attributes?["ID"];
 
@@ -913,8 +935,7 @@ namespace RDFSharp.Model
         private static XmlAttribute GetRdfResourceAttribute(XmlNode predNode)
             => predNode.Attributes?["rdf:resource"]
                 ?? predNode.Attributes?["resource"]
-                ?? predNode.Attributes?["rdf:nodeID"]
-                ?? predNode.Attributes?["nodeID"];
+                ?? predNode.Attributes?["rdf:nodeID"];
 
         /// <summary>
         /// Given an element, return the attribute which can correspond to the RDF ID
@@ -927,8 +948,7 @@ namespace RDFSharp.Model
         /// Given an element, return the attribute which can correspond to the RDF typed literal datatype
         /// </summary>
         private static XmlAttribute GetRdfDatatypeAttribute(XmlNode predNode)
-            => predNode.Attributes?["rdf:datatype"]
-                ?? predNode.Attributes?["datatype"];
+            => predNode.Attributes["rdf:datatype"];
 
         /// <summary>
         /// Given an element, return the attribute which can correspond to the RDF plain literal language
@@ -979,7 +999,9 @@ namespace RDFSharp.Model
             XmlAttribute rdfDatatypeAttr = GetRdfDatatypeAttribute(predNode);
             if (rdfDatatypeAttr != null)
             {
-                RDFTypedLiteral tLit = new RDFTypedLiteral(RDFModelUtilities.ASCII_To_Unicode(HttpUtility.HtmlDecode(predNode.InnerText)), RDFDatatypeRegister.GetDatatype(rdfDatatypeAttr.Value));
+                //The datatype is an IRI reference like rdf:about and rdf:resource, so it resolves against the base of the element (section 2.14)
+                string datatypeUri = RDFModelUtilities.ResolveRelativeIri(xmlBase.OriginalString, rdfDatatypeAttr.Value);
+                RDFTypedLiteral tLit = new RDFTypedLiteral(RDFModelUtilities.ASCII_To_Unicode(HttpUtility.HtmlDecode(predNode.InnerText)), RDFDatatypeRegister.GetDatatype(datatypeUri));
                 return new RDFTriple(subject, predicate, tLit);
             }
             XmlAttribute parseLiteral = GetParseTypeLiteralAttribute(predNode);
@@ -1059,12 +1081,10 @@ namespace RDFSharp.Model
         /// Verify if we are on a standard rdf:[Bag|Seq|Alt] element
         /// </summary>
         private static bool CheckIfRdfContainerNode(XmlNode containerNode)
-            => string.Equals(containerNode.LocalName, "rdf:Bag", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(containerNode.LocalName, "Bag", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(containerNode.LocalName, "rdf:Seq", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(containerNode.LocalName, "Seq", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(containerNode.LocalName, "rdf:Alt", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(containerNode.LocalName, "Alt", StringComparison.OrdinalIgnoreCase);
+            => string.Equals(containerNode.NamespaceURI, RDFVocabulary.RDF.BASE_URI, StringComparison.Ordinal)
+                && (string.Equals(containerNode.LocalName, "Bag", StringComparison.OrdinalIgnoreCase)
+                     || string.Equals(containerNode.LocalName, "Seq", StringComparison.OrdinalIgnoreCase)
+                     || string.Equals(containerNode.LocalName, "Alt", StringComparison.OrdinalIgnoreCase));
 
         /// <summary>
         /// Given an element, return the child element which can correspond to the RDF container
@@ -1088,8 +1108,11 @@ namespace RDFSharp.Model
         /// to build its standard reification triples.
         /// </summary>
         private static void ParseContainerElements(RDFModelEnums.RDFContainerTypes contType, XmlNode container, RDFResource subj, RDFResource pred,
-            RDFGraph result, XmlAttribute xmlLangPred, Dictionary<string, long> hashContext)
+            Uri xmlBase, RDFGraph result, XmlAttribute xmlLangPred, Dictionary<string, long> hashContext)
         {
+            //The container element may carry its own "xml:base", which its items inherit
+            Uri containerBase = GetElementBase(container, xmlBase);
+
             //Attach the container as the blank object of the current pred
             RDFResource obj = new RDFResource();
             result.AddTriple(new RDFTriple(subj, pred, obj));
@@ -1118,28 +1141,38 @@ namespace RDFSharp.Model
                     if (elem.NodeType != XmlNodeType.Element)
                         continue;
 
+                    //An item is a property element of the container (rdf:li, rdf:_1...), so it is named by its namespace and local name:
+                    //without a namespace it names no property
+                    if (elem.NamespaceURI.Length == 0)
+                        throw new RDFModelException($"Found container item '{elem.Name}' without namespace, which names no property in RDF/XML");
+                    RDFResource itemPred = new RDFResource(string.Concat(elem.NamespaceURI, elem.LocalName), hashContext);
+
+                    //The attributes of the item are read by name below, as for any property element: a forbidden unqualified one stops the parse
+                    foreach (XmlAttribute itemAttr in elem.Attributes)
+                        GetAttributeUri(itemAttr);
+
+                    //The item resolves its references against its own "xml:base", otherwise against the base of the container
+                    Uri itemBase = GetElementBase(elem, containerBase);
                     XmlAttribute elemUri = GetRdfResourceAttribute(elem);
 
                     #region Container Resource Item
-                    //This is a container of resources
+                    //This is a container of resources, whose rdf:resource resolves against the base and whose rdf:nodeID names a blank node
                     if (elemUri != null)
                     {
-                        //Sanitize eventual blank node value detected by presence of "nodeID" attribute
-                        if (string.Equals(elemUri.LocalName, "nodeID", StringComparison.OrdinalIgnoreCase) && !elemUri.Value.StartsWith("bnode:", StringComparison.OrdinalIgnoreCase))
-                            elemUri.Value = $"bnode:{elemUri.Value}";
+                        string itemValue = ResolveRelativeNode(elemUri, itemBase);
 
-                        //obj -> rdf:_N -> VALUE
+                        //obj -> rdf:_N -> VALUE, where an rdf:Alt keeps only the first of equal alternatives
                         if (contType == RDFModelEnums.RDFContainerTypes.Alt)
                         {
-                            if (!elemVals.Contains(elemUri.Value))
+                            if (!elemVals.Contains(itemValue))
                             {
-                                elemVals.Add(elemUri.Value);
-                                result.AddTriple(new RDFTriple(obj, new RDFResource(string.Concat(RDFVocabulary.RDF.BASE_URI, elem.LocalName), hashContext), new RDFResource(elemUri.Value, hashContext)));
+                                elemVals.Add(itemValue);
+                                result.AddTriple(new RDFTriple(obj, itemPred, new RDFResource(itemValue, hashContext)));
                             }
                         }
                         else
                         {
-                            result.AddTriple(new RDFTriple(obj, new RDFResource(string.Concat(RDFVocabulary.RDF.BASE_URI, elem.LocalName), hashContext), new RDFResource(elemUri.Value, hashContext)));
+                            result.AddTriple(new RDFTriple(obj, itemPred, new RDFResource(itemValue, hashContext)));
                         }
                     }
                     #endregion
@@ -1153,7 +1186,9 @@ namespace RDFSharp.Model
                         XmlAttribute attr = GetRdfDatatypeAttribute(elem);
                         if (attr != null)
                         {
-                            literal = new RDFTypedLiteral(elem.InnerText, RDFDatatypeRegister.GetDatatype(attr.InnerText));
+                            //The datatype is an IRI reference, so it resolves against the base of the item (section 2.14)
+                            string datatypeUri = RDFModelUtilities.ResolveRelativeIri(itemBase.OriginalString, attr.Value);
+                            literal = new RDFTypedLiteral(elem.InnerText, RDFDatatypeRegister.GetDatatype(datatypeUri));
                         }
                         else
                         {
@@ -1167,12 +1202,12 @@ namespace RDFSharp.Model
                             if (!elemVals.Contains(literal.ToString()))
                             {
                                 elemVals.Add(literal.ToString());
-                                result.AddTriple(new RDFTriple(obj, new RDFResource(string.Concat(RDFVocabulary.RDF.BASE_URI, elem.LocalName), hashContext), literal));
+                                result.AddTriple(new RDFTriple(obj, itemPred, literal));
                             }
                         }
                         else
                         {
-                            result.AddTriple(new RDFTriple(obj, new RDFResource(string.Concat(RDFVocabulary.RDF.BASE_URI, elem.LocalName), hashContext), literal));
+                            result.AddTriple(new RDFTriple(obj, itemPred, literal));
                         }
                     }
                     #endregion

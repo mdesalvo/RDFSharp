@@ -901,17 +901,13 @@ public class RDFXmlTest
     }
 
     [TestMethod]
-    public void ShouldDeserializeGraphWithSPOTripleHavingUnprefixedDirectTypeDescription()
+    public void ShouldThrowExceptionOnDeserializingGraphBecauseNodeElementWithoutNamespace()
     {
         MemoryStream stream = new MemoryStream();
         using (StreamWriter writer = new StreamWriter(stream))
             writer.WriteLine($"{XmlHeader}{Environment.NewLine}<rdf:RDF xmlns:autoNS1=\"http://pred/\" {XmlBaseDefault} {XmlNsRDF}>{Environment.NewLine}{" ",2}<Example rdf:about=\"http://subj/\">{Environment.NewLine}{" ",4}<autoNS1:pred rdf:resource=\"http://obj/\" />{Environment.NewLine}{" ",2}</Example>{Environment.NewLine}</rdf:RDF>");
-        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null);
 
-        Assert.IsNotNull(graph);
-        Assert.IsTrue(graph.Context.Equals(RDFNamespaceRegister.DefaultNamespace.NamespaceUri));
-        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://subj/"), RDFVocabulary.RDF.TYPE, new RDFResource(RDFNamespaceRegister.DefaultNamespace + "Example"))));
-        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://subj/"), new RDFResource("http://pred/pred"), new RDFResource("http://obj/"))));
+        Assert.ThrowsExactly<RDFModelException>(() => RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null));
     }
 
     [TestMethod]
@@ -929,30 +925,23 @@ public class RDFXmlTest
     }
 
     [TestMethod]
-    public void ShouldDeserializeGraphWithSPOTripleHavingLiteralAttributeWithoutNamespace()
+    public void ShouldThrowExceptionOnDeserializingGraphBecauseAttributeWithoutNamespace()
     {
         MemoryStream stream = new MemoryStream();
         using (StreamWriter writer = new StreamWriter(stream))
             writer.WriteLine($"{XmlHeader}{Environment.NewLine}<rdf:RDF xmlns:autoNS1=\"http://pred/\" {XmlBaseDefault} {XmlNsRDF}>{Environment.NewLine}{" ",2}<rdf:Description typex=\"lit\" rdf:about=\"http://subj/\">{Environment.NewLine}{" ",4}<autoNS1:pred rdf:resource=\"http://obj/\" />{Environment.NewLine}{" ",2}</rdf:Description>{Environment.NewLine}</rdf:RDF>");
-        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null);
 
-        Assert.IsNotNull(graph);
-        Assert.IsTrue(graph.Context.Equals(RDFNamespaceRegister.DefaultNamespace.NamespaceUri));
-        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://subj/"), new RDFResource("http://pred/pred"), new RDFResource("http://obj/"))));
-        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://subj/"), new RDFResource(RDFNamespaceRegister.DefaultNamespace + "typex"), new RDFPlainLiteral("lit"))));
+        Assert.ThrowsExactly<RDFModelException>(() => RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null));
     }
 
     [TestMethod]
-    public void ShouldDeserializeGraphWithSPOTripleHavingPredicateWithoutNamespace()
+    public void ShouldThrowExceptionOnDeserializingGraphBecausePropertyElementWithoutNamespace()
     {
         MemoryStream stream = new MemoryStream();
         using (StreamWriter writer = new StreamWriter(stream))
             writer.WriteLine($"{XmlHeader}{Environment.NewLine}<rdf:RDF xmlns:autoNS1=\"http://pred/\" {XmlBaseDefault} {XmlNsRDF}>{Environment.NewLine}{" ",2}<rdf:Description rdf:about=\"http://subj/\">{Environment.NewLine}{" ",4}<pred rdf:resource=\"http://obj/\" />{Environment.NewLine}{" ",2}</rdf:Description>{Environment.NewLine}</rdf:RDF>");
-        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null);
 
-        Assert.IsNotNull(graph);
-        Assert.IsTrue(graph.Context.Equals(RDFNamespaceRegister.DefaultNamespace.NamespaceUri));
-        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://subj/"), new RDFResource(RDFNamespaceRegister.DefaultNamespace + "pred"), new RDFResource("http://obj/"))));
+        Assert.ThrowsExactly<RDFModelException>(() => RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null));
     }
 
     [TestMethod]
@@ -1038,21 +1027,13 @@ public class RDFXmlTest
     }
 
     [TestMethod]
-    public void ShouldDeserializeGraphWithBPBAnonymousNestedTriplesHavingUnprefixedAltContainer()
+    public void ShouldThrowExceptionOnDeserializingGraphBecauseUnprefixedAltContainer()
     {
         MemoryStream stream = new MemoryStream();
         using (StreamWriter writer = new StreamWriter(stream))
             writer.WriteLine($"{XmlHeader}{Environment.NewLine}<rdf:RDF xmlns:autoNS1=\"http://pred/\" {XmlBaseDefault} {XmlNsRDF}>{Environment.NewLine}{" ",2}<rdf:Description>{Environment.NewLine}{" ",4}<autoNS1:pred>{Environment.NewLine}{" ",6}<Alt>{Environment.NewLine}{" ",8}<rdf:_1 rdf:resource=\"http://item1/\" />{Environment.NewLine}{" ",6}</Alt>{Environment.NewLine}{" ",4}</autoNS1:pred>{Environment.NewLine}{" ",2}</rdf:Description>{Environment.NewLine}</rdf:RDF>");
-        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null);
 
-        Assert.IsNotNull(graph);
-        Assert.IsTrue(graph.Context.Equals(RDFNamespaceRegister.DefaultNamespace.NamespaceUri));
-        Assert.IsTrue(graph.Any(t => t.Subject is RDFResource { IsBlank: true } && t.Predicate.Equals(new RDFResource("http://pred/pred")) && t.Object is RDFResource
-        {
-            IsBlank: true
-        }));
-        Assert.IsTrue(graph.Any(t => t.Subject is RDFResource { IsBlank: true } && t.Predicate.Equals(RDFVocabulary.RDF.TYPE) && t.Object.Equals(RDFVocabulary.RDF.ALT)));
-        Assert.IsTrue(graph.Any(t => t.Subject is RDFResource { IsBlank: true } && t.Predicate.Equals(new RDFResource(RDFVocabulary.RDF.BASE_URI + "_1")) && t.Object.Equals(new RDFResource("http://item1/"))));
+        Assert.ThrowsExactly<RDFModelException>(() => RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null));
     }
 
     [TestMethod]
@@ -1074,21 +1055,13 @@ public class RDFXmlTest
     }
 
     [TestMethod]
-    public void ShouldDeserializeGraphWithBPBAnonymousNestedTriplesHavingUnprefixedBagContainer()
+    public void ShouldThrowExceptionOnDeserializingGraphBecauseUnprefixedBagContainer()
     {
         MemoryStream stream = new MemoryStream();
         using (StreamWriter writer = new StreamWriter(stream))
             writer.WriteLine($"{XmlHeader}{Environment.NewLine}<rdf:RDF xmlns:autoNS1=\"http://pred/\" {XmlBaseDefault} {XmlNsRDF}>{Environment.NewLine}{" ",2}<rdf:Description>{Environment.NewLine}{" ",4}<autoNS1:pred>{Environment.NewLine}{" ",6}<Bag>{Environment.NewLine}{" ",8}<rdf:_1 rdf:resource=\"http://item1/\" />{Environment.NewLine}{" ",6}</Bag>{Environment.NewLine}{" ",4}</autoNS1:pred>{Environment.NewLine}{" ",2}</rdf:Description>{Environment.NewLine}</rdf:RDF>");
-        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null);
 
-        Assert.IsNotNull(graph);
-        Assert.IsTrue(graph.Context.Equals(RDFNamespaceRegister.DefaultNamespace.NamespaceUri));
-        Assert.IsTrue(graph.Any(t => t.Subject is RDFResource { IsBlank: true } && t.Predicate.Equals(new RDFResource("http://pred/pred")) && t.Object is RDFResource
-        {
-            IsBlank: true
-        }));
-        Assert.IsTrue(graph.Any(t => t.Subject is RDFResource { IsBlank: true } && t.Predicate.Equals(RDFVocabulary.RDF.TYPE) && t.Object.Equals(RDFVocabulary.RDF.BAG)));
-        Assert.IsTrue(graph.Any(t => t.Subject is RDFResource { IsBlank: true } && t.Predicate.Equals(new RDFResource(RDFVocabulary.RDF.BASE_URI + "_1")) && t.Object.Equals(new RDFResource("http://item1/"))));
+        Assert.ThrowsExactly<RDFModelException>(() => RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null));
     }
 
     [TestMethod]
@@ -1110,21 +1083,13 @@ public class RDFXmlTest
     }
 
     [TestMethod]
-    public void ShouldDeserializeGraphWithBPBAnonymousNestedTriplesHavingUnprefixedSeqContainer()
+    public void ShouldThrowExceptionOnDeserializingGraphBecauseUnprefixedSeqContainer()
     {
         MemoryStream stream = new MemoryStream();
         using (StreamWriter writer = new StreamWriter(stream))
             writer.WriteLine($"{XmlHeader}{Environment.NewLine}<rdf:RDF xmlns:autoNS1=\"http://pred/\" {XmlBaseDefault} {XmlNsRDF}>{Environment.NewLine}{" ",2}<rdf:Description>{Environment.NewLine}{" ",4}<autoNS1:pred>{Environment.NewLine}{" ",6}<Seq>{Environment.NewLine}{" ",8}<rdf:_1 rdf:resource=\"http://item1/\" />{Environment.NewLine}{" ",6}</Seq>{Environment.NewLine}{" ",4}</autoNS1:pred>{Environment.NewLine}{" ",2}</rdf:Description>{Environment.NewLine}</rdf:RDF>");
-        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null);
 
-        Assert.IsNotNull(graph);
-        Assert.IsTrue(graph.Context.Equals(RDFNamespaceRegister.DefaultNamespace.NamespaceUri));
-        Assert.IsTrue(graph.Any(t => t.Subject is RDFResource { IsBlank: true } && t.Predicate.Equals(new RDFResource("http://pred/pred")) && t.Object is RDFResource
-        {
-            IsBlank: true
-        }));
-        Assert.IsTrue(graph.Any(t => t.Subject is RDFResource { IsBlank: true } && t.Predicate.Equals(RDFVocabulary.RDF.TYPE) && t.Object.Equals(RDFVocabulary.RDF.SEQ)));
-        Assert.IsTrue(graph.Any(t => t.Subject is RDFResource { IsBlank: true } && t.Predicate.Equals(new RDFResource(RDFVocabulary.RDF.BASE_URI + "_1")) && t.Object.Equals(new RDFResource("http://item1/"))));
+        Assert.ThrowsExactly<RDFModelException>(() => RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null));
     }
 
     [TestMethod]
@@ -1663,6 +1628,195 @@ public class RDFXmlTest
             writer.WriteLine($"{XmlHeader}{Environment.NewLine}<rdf:RDF xmlns:eg=\"http://example.org/\" xml:base=\"http://example.org/dir/file\" {XmlNsRDF}>{Environment.NewLine}{" ",2}<rdf:Description rdf:about=\"a\" xml:base=\"{xmlBase}\" eg:value=\"v\"/>{Environment.NewLine}</rdf:RDF>");
 
         Assert.ThrowsExactly<RDFModelException>(() => RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null));
+    }
+
+    [TestMethod]
+    public void ShouldDeserializeGraphWithLegacyUnqualifiedAttributes()
+    {
+        //The unqualified about, resource, parseType and type of the first RDF/XML act as their "rdf:" forms and are not turned into properties
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"{XmlHeader}{Environment.NewLine}<rdf:RDF xmlns:eg=\"http://example.org/\" xml:base=\"http://example.org/dir/doc\" {XmlNsRDF}>{Environment.NewLine}{" ",2}<rdf:Description about=\"s\" type=\"http://example.org/C\">{Environment.NewLine}{" ",4}<eg:link resource=\"o\"/>{Environment.NewLine}{" ",4}<eg:part parseType=\"Resource\">{Environment.NewLine}{" ",6}<eg:value>v</eg:value>{Environment.NewLine}{" ",4}</eg:part>{Environment.NewLine}{" ",2}</rdf:Description>{Environment.NewLine}</rdf:RDF>");
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null);
+
+        Assert.IsNotNull(graph);
+        Assert.AreEqual(4, graph.TriplesCount);
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://example.org/dir/s"), RDFVocabulary.RDF.TYPE, new RDFResource("http://example.org/C"))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://example.org/dir/s"), new RDFResource("http://example.org/link"), new RDFResource("http://example.org/dir/o"))));
+        Assert.IsTrue(graph.Any(t => t.Subject.Equals(new RDFResource("http://example.org/dir/s")) && t.Predicate.Equals(new RDFResource("http://example.org/part")) && t.Object is RDFResource { IsBlank: true }));
+        Assert.IsTrue(graph.Any(t => t.Subject is RDFResource { IsBlank: true } && t.Predicate.Equals(new RDFResource("http://example.org/value")) && t.Object.Equals(new RDFPlainLiteral("v"))));
+    }
+
+    [TestMethod]
+    public void ShouldDeserializeGraphWithLegacyUnqualifiedIdAttribute()
+    {
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"{XmlHeader}{Environment.NewLine}<rdf:RDF xmlns:eg=\"http://example.org/\" xml:base=\"http://example.org/dir/doc\" {XmlNsRDF}>{Environment.NewLine}{" ",2}<rdf:Description ID=\"s\" eg:value=\"v\"/>{Environment.NewLine}</rdf:RDF>");
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null);
+
+        Assert.IsNotNull(graph);
+        Assert.AreEqual(1, graph.TriplesCount);
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://example.org/dir/doc#s"), new RDFResource("http://example.org/value"), new RDFPlainLiteral("v"))));
+    }
+
+    [TestMethod]
+    public void ShouldDeserializeGraphIgnoringNamespaceDeclarationsAndXmlAttributesOfNodeElement()
+    {
+        //Namespace declarations, xml:lang and unprefixed names starting with "xml" are no RDF/XML attributes, so they give no triples
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"{XmlHeader}{Environment.NewLine}<rdf:RDF xmlns:eg=\"http://example.org/\" xml:base=\"http://example.org/dir/doc\" {XmlNsRDF}>{Environment.NewLine}{" ",2}<rdf:Description rdf:about=\"s\" xmlns:ex=\"http://ex.org/\" xmlns=\"http://default.org/\" xml:lang=\"en\" xmlfuture=\"x\" ex:p=\"v\"/>{Environment.NewLine}</rdf:RDF>");
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null);
+
+        Assert.IsNotNull(graph);
+        Assert.AreEqual(1, graph.TriplesCount);
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://example.org/dir/s"), new RDFResource("http://ex.org/p"), new RDFPlainLiteral("v", "en"))));
+    }
+
+    [TestMethod]
+    [DataRow("nodeID=\"b1\"")]
+    [DataRow("rdf:about=\"s\" foo=\"v\"")]
+    public void ShouldThrowExceptionOnDeserializingGraphBecauseForbiddenUnqualifiedAttributeOfNodeElement(string attributes)
+    {
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"{XmlHeader}{Environment.NewLine}<rdf:RDF xmlns:eg=\"http://example.org/\" xml:base=\"http://example.org/dir/doc\" {XmlNsRDF}>{Environment.NewLine}{" ",2}<rdf:Description {attributes}/>{Environment.NewLine}</rdf:RDF>");
+
+        Assert.ThrowsExactly<RDFModelException>(() => RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null));
+    }
+
+    [TestMethod]
+    [DataRow("nodeID=\"b1\"")]
+    [DataRow("datatype=\"http://www.w3.org/2001/XMLSchema#string\"")]
+    [DataRow("foo=\"v\"")]
+    public void ShouldThrowExceptionOnDeserializingGraphBecauseForbiddenUnqualifiedAttributeOfPropertyElement(string attribute)
+    {
+        //A forbidden attribute of a property element stops the parse instead of being silently ignored
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"{XmlHeader}{Environment.NewLine}<rdf:RDF xmlns:eg=\"http://example.org/\" xml:base=\"http://example.org/dir/doc\" {XmlNsRDF}>{Environment.NewLine}{" ",2}<rdf:Description rdf:about=\"s\">{Environment.NewLine}{" ",4}<eg:p {attribute}>v</eg:p>{Environment.NewLine}{" ",2}</rdf:Description>{Environment.NewLine}</rdf:RDF>");
+
+        Assert.ThrowsExactly<RDFModelException>(() => RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null));
+    }
+
+    [TestMethod]
+    public void ShouldDeserializeGraphResolvingRelativeDatatype()
+    {
+        //A relative rdf:datatype resolves against the base of its element, on plain property elements and on those carrying rdf:ID
+        RDFDatatypeRegister.AddDatatype(new RDFDatatype(new Uri("http://example.org/dir/myType"), RDFModelEnums.RDFDatatypes.XSD_STRING, null));
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"{XmlHeader}{Environment.NewLine}<rdf:RDF xmlns:eg=\"http://example.org/\" xml:base=\"http://example.org/dir/doc\" {XmlNsRDF}>{Environment.NewLine}{" ",2}<rdf:Description rdf:about=\"s\">{Environment.NewLine}{" ",4}<eg:p rdf:datatype=\"myType\">v</eg:p>{Environment.NewLine}{" ",4}<eg:q rdf:ID=\"st\" rdf:datatype=\"../dir/myType\">w</eg:q>{Environment.NewLine}{" ",2}</rdf:Description>{Environment.NewLine}</rdf:RDF>");
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null);
+        RDFDatatype myType = RDFDatatypeRegister.GetDatatype("http://example.org/dir/myType");
+
+        Assert.IsNotNull(graph);
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://example.org/dir/s"), new RDFResource("http://example.org/p"), new RDFTypedLiteral("v", myType))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://example.org/dir/s"), new RDFResource("http://example.org/q"), new RDFTypedLiteral("w", myType))));
+    }
+
+    [TestMethod]
+    public void ShouldDeserializeGraphWithPropertyElementWhoseLocalNameStartsWithAutoNS()
+    {
+        //A local name starting with "autoNS" is a name like any other: the predicate is still namespace plus local name
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"{XmlHeader}{Environment.NewLine}<rdf:RDF xmlns:eg=\"http://example.org/\" {XmlNsRDF}>{Environment.NewLine}{" ",2}<rdf:Description rdf:about=\"http://subj/\">{Environment.NewLine}{" ",4}<eg:autoNSx rdf:resource=\"http://obj/\"/>{Environment.NewLine}{" ",2}</rdf:Description>{Environment.NewLine}</rdf:RDF>");
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null);
+
+        Assert.AreEqual(1, graph.TriplesCount);
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://subj/"), new RDFResource("http://example.org/autoNSx"), new RDFResource("http://obj/"))));
+    }
+
+    [TestMethod]
+    public void ShouldDeserializeGraphTakingDescriptionAndContainerNamesOutsideRdfNamespaceAsTypedNodes()
+    {
+        //Only rdf:Description and rdf:Bag in the RDF namespace have their special meaning: in another namespace they are types like any other
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"{XmlHeader}{Environment.NewLine}<rdf:RDF xmlns:eg=\"http://example.org/\" xml:base=\"http://example.org/dir/doc\" {XmlNsRDF}>{Environment.NewLine}{" ",2}<eg:Description rdf:about=\"s\">{Environment.NewLine}{" ",4}<eg:p><eg:Bag rdf:about=\"b\"><eg:x rdf:resource=\"o\"/></eg:Bag></eg:p>{Environment.NewLine}{" ",2}</eg:Description>{Environment.NewLine}</rdf:RDF>");
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null);
+
+        Assert.IsNotNull(graph);
+        Assert.AreEqual(4, graph.TriplesCount);
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://example.org/dir/s"), RDFVocabulary.RDF.TYPE, new RDFResource("http://example.org/Description"))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://example.org/dir/s"), new RDFResource("http://example.org/p"), new RDFResource("http://example.org/dir/b"))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://example.org/dir/b"), RDFVocabulary.RDF.TYPE, new RDFResource("http://example.org/Bag"))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://example.org/dir/b"), new RDFResource("http://example.org/x"), new RDFResource("http://example.org/dir/o"))));
+    }
+
+    [TestMethod]
+    public void ShouldThrowExceptionOnDeserializingGraphBecauseRootElementWithoutNamespace()
+    {
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"{XmlHeader}{Environment.NewLine}<RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\" xmlns:eg=\"http://example.org/\">{Environment.NewLine}{" ",2}<rdf:Description rdf:about=\"http://example.org/s\" eg:value=\"v\"/>{Environment.NewLine}</RDF>");
+
+        Assert.ThrowsExactly<RDFModelException>(() => RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null));
+    }
+
+    [TestMethod]
+    public void ShouldDeserializeGraphResolvingContainerItemsAgainstTheirBase()
+    {
+        //Container items resolve rdf:resource and rdf:datatype against the base in scope on them: their own xml:base,
+        //otherwise the one of the container, otherwise the one of the property element
+        RDFDatatypeRegister.AddDatatype(new RDFDatatype(new Uri("http://example.org/dir/sub/bag/myItemType"), RDFModelEnums.RDFDatatypes.XSD_STRING, null));
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"{XmlHeader}{Environment.NewLine}<rdf:RDF xmlns:eg=\"http://example.org/\" xml:base=\"http://example.org/dir/doc\" {XmlNsRDF}>{Environment.NewLine}{" ",2}<rdf:Description rdf:about=\"s\">{Environment.NewLine}{" ",4}<eg:items xml:base=\"sub/\"><rdf:Bag xml:base=\"bag/\"><rdf:li rdf:resource=\"i1\"/><rdf:li xml:base=\"http://other.org/x/\" rdf:resource=\"i2\"/><rdf:li rdf:nodeID=\"n1\"/><rdf:li rdf:datatype=\"myItemType\">v</rdf:li><eg:member rdf:resource=\"i3\"/></rdf:Bag></eg:items>{Environment.NewLine}{" ",2}</rdf:Description>{Environment.NewLine}</rdf:RDF>");
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null);
+        RDFDatatype myItemType = RDFDatatypeRegister.GetDatatype("http://example.org/dir/sub/bag/myItemType");
+
+        Assert.IsNotNull(graph);
+        Assert.IsTrue(graph.Any(t => t.Subject.Equals(new RDFResource("http://example.org/dir/s")) && t.Predicate.Equals(new RDFResource("http://example.org/items")) && t.Object is RDFResource { IsBlank: true }));
+        Assert.IsTrue(graph.Any(t => t.Predicate.Equals(new RDFResource(RDFVocabulary.RDF.BASE_URI + "li")) && t.Object.Equals(new RDFResource("http://example.org/dir/sub/bag/i1"))));
+        Assert.IsTrue(graph.Any(t => t.Predicate.Equals(new RDFResource(RDFVocabulary.RDF.BASE_URI + "li")) && t.Object.Equals(new RDFResource("http://other.org/x/i2"))));
+        Assert.IsTrue(graph.Any(t => t.Predicate.Equals(new RDFResource(RDFVocabulary.RDF.BASE_URI + "li")) && t.Object.Equals(new RDFResource("bnode:n1"))));
+        Assert.IsTrue(graph.Any(t => t.Predicate.Equals(new RDFResource(RDFVocabulary.RDF.BASE_URI + "li")) && t.Object.Equals(new RDFTypedLiteral("v", myItemType))));
+        Assert.IsTrue(graph.Any(t => t.Predicate.Equals(new RDFResource("http://example.org/member")) && t.Object.Equals(new RDFResource("http://example.org/dir/sub/bag/i3"))));
+    }
+
+    [TestMethod]
+    public void ShouldDeserializeGraphKeepingFirstOfAlternativesEqualOnceResolved()
+    {
+        //Two alternatives written differently but resolving to the same IRI are the same alternative
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"{XmlHeader}{Environment.NewLine}<rdf:RDF xmlns:eg=\"http://example.org/\" xml:base=\"http://example.org/dir/doc\" {XmlNsRDF}>{Environment.NewLine}{" ",2}<rdf:Description rdf:about=\"s\">{Environment.NewLine}{" ",4}<eg:choice><rdf:Alt><rdf:li rdf:resource=\"a\"/><rdf:li rdf:resource=\"http://example.org/dir/a\"/></rdf:Alt></eg:choice>{Environment.NewLine}{" ",2}</rdf:Description>{Environment.NewLine}</rdf:RDF>");
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null);
+
+        Assert.IsNotNull(graph);
+        Assert.AreEqual(1, graph.Count(t => t.Object.Equals(new RDFResource("http://example.org/dir/a"))));
+    }
+
+    [TestMethod]
+    [DataRow("<li rdf:resource=\"x\"/>")]
+    [DataRow("<rdf:li nodeID=\"x\"/>")]
+    public void ShouldThrowExceptionOnDeserializingGraphBecauseContainerItemIsNotValid(string item)
+    {
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"{XmlHeader}{Environment.NewLine}<rdf:RDF xmlns:eg=\"http://example.org/\" xml:base=\"http://example.org/dir/doc\" {XmlNsRDF}>{Environment.NewLine}{" ",2}<rdf:Description rdf:about=\"s\">{Environment.NewLine}{" ",4}<eg:items><rdf:Bag>{item}</rdf:Bag></eg:items>{Environment.NewLine}{" ",2}</rdf:Description>{Environment.NewLine}</rdf:RDF>");
+
+        Assert.ThrowsExactly<RDFModelException>(() => RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null));
+    }
+
+    [TestMethod]
+    public void ShouldDeserializeGraphToleratingCaseOfRdfSyntaxNames()
+    {
+        //A wrong case in the local name of rdf:Description, of a container or of rdf:type keeps their meaning, as it always did
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"{XmlHeader}{Environment.NewLine}<rdf:RDF xmlns:eg=\"http://example.org/\" xml:base=\"http://example.org/dir/doc\" {XmlNsRDF}>{Environment.NewLine}{" ",2}<rdf:description rdf:about=\"s\" rdf:TYPE=\"http://example.org/C\" TYPE=\"http://example.org/D\">{Environment.NewLine}{" ",4}<eg:items><rdf:bag><rdf:li rdf:resource=\"i1\"/></rdf:bag></eg:items>{Environment.NewLine}{" ",2}</rdf:description>{Environment.NewLine}</rdf:RDF>");
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null);
+
+        Assert.IsNotNull(graph);
+        Assert.AreEqual(5, graph.TriplesCount);
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://example.org/dir/s"), RDFVocabulary.RDF.TYPE, new RDFResource("http://example.org/C"))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://example.org/dir/s"), RDFVocabulary.RDF.TYPE, new RDFResource("http://example.org/D"))));
+        Assert.IsTrue(graph.Any(t => t.Predicate.Equals(RDFVocabulary.RDF.TYPE) && t.Object.Equals(RDFVocabulary.RDF.BAG)));
+        Assert.IsTrue(graph.Any(t => t.Predicate.Equals(new RDFResource(RDFVocabulary.RDF.BASE_URI + "li")) && t.Object.Equals(new RDFResource("http://example.org/dir/i1"))));
     }
 
     [TestMethod]
