@@ -1285,5 +1285,25 @@ public class RDFNTriplesTest
             Assert.AreEqual(value, ((RDFLiteral)reloadedGraph.Single().Object).Value);
         }
     }
+
+    [TestMethod]
+    [DataRow("AT&amp;T")]
+    [DataRow("if a &lt; b &amp;&amp; c &gt; d")]
+    [DataRow("&copy; &nbsp; &#169; &#x20AC;")]
+    [DataRow("&amp;amp;")]
+    public void ShouldRoundTripLiteralsHavingEntityLikeSequences(string value)
+    {
+        RDFLiteral[] literals = [new RDFPlainLiteral(value), new RDFPlainLiteral(value, "en"), new RDFTypedLiteral(value, RDFModelEnums.RDFDatatypes.XSD_STRING)];
+        foreach (RDFLiteral literal in literals)
+        {
+            RDFGraph graph = new RDFGraph([new RDFTriple(new RDFResource("http://ex/s"), new RDFResource("http://ex/p"), literal)]);
+            MemoryStream stream = new MemoryStream();
+            graph.ToStream(RDFModelEnums.RDFFormats.NTriples, stream);
+            RDFGraph reloadedGraph = RDFGraph.FromStream(RDFModelEnums.RDFFormats.NTriples, new MemoryStream(stream.ToArray()));
+
+            Assert.AreEqual(1, reloadedGraph.TriplesCount);
+            Assert.AreEqual(value, ((RDFLiteral)reloadedGraph.Single().Object).Value);
+        }
+    }
     #endregion
 }

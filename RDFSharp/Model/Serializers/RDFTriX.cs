@@ -17,7 +17,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Web;
 using System.Xml;
 
 namespace RDFSharp.Model
@@ -179,7 +178,7 @@ namespace RDFSharp.Model
                         xmlLang.AppendChild(xmlLangText);
                         plainLiteralElement.Attributes.Append(xmlLang);
                     }
-                    XmlText plainLiteralText = trixDoc.CreateTextNode(RDFModelUtilities.EscapeControlCharsForXML(HttpUtility.HtmlDecode(objLit.Value)));
+                    XmlText plainLiteralText = trixDoc.CreateTextNode(RDFModelUtilities.EscapeControlCharsForXML(objLit.Value));
                     plainLiteralElement.AppendChild(plainLiteralText);
                     tripleElement.AppendChild(plainLiteralElement);
                 }
@@ -195,7 +194,7 @@ namespace RDFSharp.Model
                     XmlText datatypeText = trixDoc.CreateTextNode(((RDFTypedLiteral)t.Object).Datatype.URI.OriginalString);
                     datatype.AppendChild(datatypeText);
                     typedLiteralElement.Attributes.Append(datatype);
-                    XmlText typedLiteralText = trixDoc.CreateTextNode(RDFModelUtilities.EscapeControlCharsForXML(HttpUtility.HtmlDecode(((RDFLiteral)t.Object).Value)));
+                    XmlText typedLiteralText = trixDoc.CreateTextNode(RDFModelUtilities.EscapeControlCharsForXML(((RDFLiteral)t.Object).Value));
                     typedLiteralElement.AppendChild(typedLiteralText);
                     tripleElement.AppendChild(typedLiteralElement);
                 }
@@ -390,7 +389,7 @@ namespace RDFSharp.Model
                 {
                     result.AddTriple(new RDFTriple(new RDFResource(graphChild.ChildNodes[0].InnerText, hashContext),
                                                    new RDFResource(graphChild.ChildNodes[1].InnerText, hashContext),
-                                                   new RDFPlainLiteral(RDFModelUtilities.ASCII_To_Unicode(HttpUtility.HtmlDecode(graphChild.ChildNodes[2].InnerText)), xmlLang.Value)));
+                                                   new RDFPlainLiteral(RDFModelUtilities.ASCII_To_Unicode(graphChild.ChildNodes[2].InnerText), xmlLang.Value)));
                 }
 
                 //Plain literal has not language
@@ -398,7 +397,7 @@ namespace RDFSharp.Model
                 {
                     result.AddTriple(new RDFTriple(new RDFResource(graphChild.ChildNodes[0].InnerText, hashContext),
                                                    new RDFResource(graphChild.ChildNodes[1].InnerText, hashContext),
-                                                   new RDFPlainLiteral(RDFModelUtilities.ASCII_To_Unicode(HttpUtility.HtmlDecode(graphChild.ChildNodes[2].InnerText)))));
+                                                   new RDFPlainLiteral(RDFModelUtilities.ASCII_To_Unicode(graphChild.ChildNodes[2].InnerText))));
                 }
             }
 
@@ -412,7 +411,7 @@ namespace RDFSharp.Model
                 {
                     result.AddTriple(new RDFTriple(new RDFResource(graphChild.ChildNodes[0].InnerText, hashContext),
                                                    new RDFResource(graphChild.ChildNodes[1].InnerText, hashContext),
-                                                   new RDFTypedLiteral(RDFModelUtilities.ASCII_To_Unicode(HttpUtility.HtmlDecode(graphChild.ChildNodes[2].InnerText)), RDFDatatypeRegister.GetDatatype(datatype.Value))));
+                                                   new RDFTypedLiteral(RDFModelUtilities.ASCII_To_Unicode(graphChild.ChildNodes[2].InnerText), RDFDatatypeRegister.GetDatatype(datatype.Value))));
                 }
 
                 //Typed literal has not datatype: exception must be raised

@@ -2171,5 +2171,26 @@ public class RDFNQuadsTest
 
         Assert.ThrowsExactly<RDFStoreException>(() => RDFNQuads.Deserialize(new MemoryStream(stream.ToArray())));
     }
+
+    [TestMethod]
+    [DataRow("AT&amp;T")]
+    [DataRow("if a &lt; b &amp;&amp; c &gt; d")]
+    [DataRow("&copy; &nbsp; &#169; &#x20AC;")]
+    [DataRow("&amp;amp;")]
+    public void ShouldRoundTripLiteralsHavingEntityLikeSequences(string value)
+    {
+        RDFLiteral[] literals = [new RDFPlainLiteral(value), new RDFPlainLiteral(value, "en"), new RDFTypedLiteral(value, RDFModelEnums.RDFDatatypes.XSD_STRING)];
+        foreach (RDFLiteral literal in literals)
+        {
+            RDFMemoryStore store = new RDFMemoryStore();
+            store.AddQuadruple(new RDFQuadruple(new RDFContext("http://ex/c"), new RDFResource("http://ex/s"), new RDFResource("http://ex/p"), literal));
+            MemoryStream stream = new MemoryStream();
+            store.ToStream(RDFStoreEnums.RDFFormats.NQuads, stream);
+            RDFMemoryStore reloadedStore = RDFMemoryStore.FromStream(RDFStoreEnums.RDFFormats.NQuads, new MemoryStream(stream.ToArray()));
+
+            Assert.AreEqual(1, reloadedStore.QuadruplesCount);
+            Assert.AreEqual(value, ((RDFLiteral)reloadedStore.Single().Object).Value);
+        }
+    }
     #endregion
 }
