@@ -610,5 +610,34 @@ public partial class RDFQueryParserTest
         Assert.AreEqual(1, booleanResult.SelectResults.Rows.Count);
         Assert.AreEqual("http://ex.org/bool", booleanResult.SelectResults.Rows[0]["?S"].ToString());
     }
+
+    [TestMethod]
+    public async Task ShouldEvaluateStringFunctionsKeepingLanguageTags()
+    {
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(new RDFResource("http://ex.org/s"), new RDFResource("http://ex.org/str"), new RDFPlainLiteral("English", "en")));
+        RDFSelectQuery query = RDFSelectQuery.FromString(
+            "SELECT (CONCAT(?str, ?str) AS ?same) (CONCAT(?str, \"!\") AS ?mixed) (REPLACE(?str, \"[^a-z0-9]\", \"-\") AS ?new) WHERE { ?s <http://ex.org/str> ?str }");
+
+        RDFSelectQueryResult result = await query.ApplyToGraphAsync(graph);
+
+        //CONCAT keeps the tag shared by its inputs and drops it against a simple literal; REPLACE keeps the tag of its source
+        Assert.AreEqual(1, result.SelectResults.Rows.Count);
+        Assert.AreEqual("EnglishEnglish@EN", result.SelectResults.Rows[0]["?SAME"].ToString());
+        Assert.AreEqual("English!", result.SelectResults.Rows[0]["?MIXED"].ToString());
+        Assert.AreEqual("-nglish@EN", result.SelectResults.Rows[0]["?NEW"].ToString());
+    }
+
+    [TestMethod]
+    public async Task ShouldEvaluateGroupConcatOverLexicalFormsOfTaggedValues()
+    {
+        RDFAskQuery query = RDFAskQuery.FromString(
+            "ASK { { SELECT (GROUP_CONCAT(?o) AS ?g) WHERE { VALUES ?o { \"1\"@en \"2\"@fr } } } FILTER(?g = \"1 2\" || ?g = \"2 1\") }");
+
+        RDFAskQueryResult result = await query.ApplyToGraphAsync(new RDFGraph());
+
+        //The joined text holds the lexical forms only: no "@EN" or "@FR" is written into it
+        Assert.IsTrue(result.AskResult);
+    }
     #endregion
 }

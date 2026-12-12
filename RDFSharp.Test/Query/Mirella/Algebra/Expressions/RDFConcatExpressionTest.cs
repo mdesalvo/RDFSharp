@@ -525,5 +525,108 @@ public class RDFConcatExpressionTest
 
         Assert.IsNull(expressionResult);
     }
+
+    [TestMethod]
+    public void ShouldApplyExpressionAndKeepSharedLanguage()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddColumn("?B");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFPlainLiteral("english", "en").ToString() },
+            { "?B", new RDFPlainLiteral("english", "en").ToString() }
+        });
+
+        RDFConcatExpression expression = new RDFConcatExpression(
+            new RDFVariable("?A"),
+            new RDFVariable("?B"));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("englishenglish", "en")));
+    }
+
+    [TestMethod]
+    public void ShouldApplyExpressionAndDropDifferentLanguages()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddColumn("?B");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFPlainLiteral("english", "en").ToString() },
+            { "?B", new RDFPlainLiteral("français", "fr").ToString() }
+        });
+
+        RDFConcatExpression expression = new RDFConcatExpression(
+            new RDFVariable("?A"),
+            new RDFVariable("?B"));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("englishfrançais")));
+    }
+
+    [TestMethod]
+    public void ShouldApplyExpressionAndDropLanguageMetWithSimpleLiteral()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddColumn("?B");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFPlainLiteral("abc").ToString() },
+            { "?B", new RDFPlainLiteral("english", "en").ToString() }
+        });
+
+        RDFConcatExpression expression = new RDFConcatExpression(
+            new RDFVariable("?A"),
+            new RDFVariable("?B"));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("abcenglish")));
+    }
+
+    [TestMethod]
+    public void ShouldApplyUnaryExpressionAndKeepLanguage()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFPlainLiteral("日本語", "ja").ToString() }
+        });
+
+        RDFConcatExpression expression = new RDFConcatExpression(new RDFVariable("?A"));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("日本語", "ja")));
+    }
+
+    [TestMethod]
+    public void ShouldApplyNestedExpressionAndKeepSharedLanguage()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddColumn("?B");
+        table.AddColumn("?C");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFPlainLiteral("good", "en-US").ToString() },
+            { "?B", new RDFPlainLiteral(" ", "en-US").ToString() },
+            { "?C", new RDFPlainLiteral("morning", "en-US").ToString() }
+        });
+
+        RDFConcatExpression expression = new RDFConcatExpression(
+            new RDFConcatExpression(new RDFVariable("?A"), new RDFVariable("?B")),
+            new RDFVariable("?C"));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("good morning", "en-US")));
+    }
     #endregion
 }

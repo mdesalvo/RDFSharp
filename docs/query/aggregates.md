@@ -290,13 +290,13 @@ RDFSelectQueryResult summary = await producerSummary.ApplyToGraphAsync(catalog);
 
 | ?PRODUCER | ?CHEAPEST | ?DEAREST | ?ANYLABEL | ?ALLLABELS |
 |---|---|---|---|---|
-| `https://vallerosa.example/id/poggio-alto` | `14.50^^http://www.w3.org/2001/XMLSchema#decimal` | `32.00^^http://www.w3.org/2001/XMLSchema#decimal` | `Vallerosa Red@EN` | `Vallerosa Red@EN / Vallerosa Reserve@EN` |
-| `https://vallerosa.example/id/le-crete` | `11.00^^http://www.w3.org/2001/XMLSchema#decimal` | `38.00^^http://www.w3.org/2001/XMLSchema#decimal` | `Le Crete White@EN` | `Le Crete White@EN / Valley Vin Santo@EN` |
-| `https://vallerosa.example/id/tre-ulivi` | `10.00^^http://www.w3.org/2001/XMLSchema#decimal` | `13.00^^http://www.w3.org/2001/XMLSchema#decimal` | `Vermentino of the Plain@EN` | `Vermentino of the Plain@EN / Valley Rosé@EN` |
+| `https://vallerosa.example/id/poggio-alto` | `14.50^^http://www.w3.org/2001/XMLSchema#decimal` | `32.00^^http://www.w3.org/2001/XMLSchema#decimal` | `Vallerosa Red@EN` | `Vallerosa Red / Vallerosa Reserve` |
+| `https://vallerosa.example/id/le-crete` | `11.00^^http://www.w3.org/2001/XMLSchema#decimal` | `38.00^^http://www.w3.org/2001/XMLSchema#decimal` | `Le Crete White@EN` | `Le Crete White / Valley Vin Santo` |
+| `https://vallerosa.example/id/tre-ulivi` | `10.00^^http://www.w3.org/2001/XMLSchema#decimal` | `13.00^^http://www.w3.org/2001/XMLSchema#decimal` | `Vermentino of the Plain@EN` | `Vermentino of the Plain / Valley Rosé` |
 
 </div>
 
-`SAMPLE` returns one value of each group and the language leaves open which one, so do not rely on it. A last count, without a grouping variable, runs over the whole ledger. It asks how many shops and how many different wines the 14 sales involve, each counted once with `Distinct()`:
+`GROUP_CONCAT` joins the text of the values: the language tags of the labels stay out of the string, which comes back as a literal without language. `SAMPLE` returns one value of each group and the language leaves open which one, so do not rely on it. A last count, without a grouping variable, runs over the whole ledger. It asks how many shops and how many different wines the 14 sales involve, each counted once with `Distinct()`:
 
 ```csharp
 RDFResource hasSoldWine = new RDFResource(vr + "soldWine");

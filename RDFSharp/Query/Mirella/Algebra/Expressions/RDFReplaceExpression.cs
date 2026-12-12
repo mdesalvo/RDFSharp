@@ -219,6 +219,9 @@ namespace RDFSharp.Query
                 #endregion
 
                 #region Calculate Result
+                //The rewritten text stays in the language of the text it comes from (SPARQL 1.1 17.4.3.15)
+                string sourceLanguage = (leftArgumentPMember as RDFPlainLiteral)?.Language;
+
                 switch (leftArgumentPMember)
                 {
                     //Transform left argument result into a plain literal
@@ -259,8 +262,11 @@ namespace RDFSharp.Query
                     //The regex is applied with its own options, so that flags like "i" take effect also on a fixed pattern
                     string result = regex.Replace(leftArgumentPMember.ToString(), rightArgumentPMember.ToString());
 
-                    //We want to expose a strongly typed result, depending on its nature
-                    if (RDFModelUtilities.GetUriFromString(result) != null)
+                    //A tagged source gives back tagged text, so that cleaned labels can still be filtered or shown by language
+                    if (!string.IsNullOrEmpty(sourceLanguage))
+                        expressionResult = new RDFPlainLiteral(result, sourceLanguage);
+                    //Otherwise we want to expose a strongly typed result, depending on its nature
+                    else if (RDFModelUtilities.GetUriFromString(result) != null)
                         expressionResult = new RDFResource(result);
                     else
                         expressionResult = new RDFPlainLiteral(result);

@@ -14,6 +14,7 @@
    limitations under the License.
 */
 
+using System;
 using System.Collections.Generic;
 using System.Text;
 using RDFSharp.Model;
@@ -144,6 +145,14 @@ namespace RDFSharp.Query
 
                 #region Calculate Result
 
+                //The joined text keeps a language tag only when every input carries that same tag (SPARQL 1.1 17.4.3.12),
+                //so that labels built from text of one language can still be filtered or shown by that language
+                string resultLanguage = (leftArgumentPMember as RDFPlainLiteral)?.Language ?? string.Empty;
+
+                //A second input of another language, or without one, turns the result into a simple literal
+                if (rightArgumentPMember != null && !string.Equals(resultLanguage, (rightArgumentPMember as RDFPlainLiteral)?.Language, StringComparison.Ordinal))
+                    resultLanguage = string.Empty;
+
                 switch (leftArgumentPMember)
                 {
                     //Transform left argument result into a plain literal
@@ -166,7 +175,8 @@ namespace RDFSharp.Query
                         break;
                 }
 
-                expressionResult = new RDFPlainLiteral(string.Concat(leftArgumentPMember.ToString(), rightArgumentPMember?.ToString()));
+                //Join the lexical forms of the inputs under the language tag they share, if any
+                expressionResult = new RDFPlainLiteral(string.Concat(leftArgumentPMember.ToString(), rightArgumentPMember?.ToString()), resultLanguage);
                 #endregion
             }
             catch { /* Just a no-op, since type errors are normal when trying to face variable's bindings */ }

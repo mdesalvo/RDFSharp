@@ -118,9 +118,9 @@ public class RDFGroupConcatAggregatorTest
         Assert.AreEqual("?CONCATPROJ", result.Columns[1].Name);
         Assert.AreEqual(2, result.Rows.Count);
         Assert.IsTrue(result.Rows[0]["?C"].ToString().Equals("ex:value1", System.StringComparison.Ordinal));
-        Assert.IsTrue(result.Rows[0]["?CONCATPROJ"].ToString().Equals($"27^^{RDFVocabulary.XSD.FLOAT};26^^{RDFVocabulary.XSD.FLOAT}", System.StringComparison.Ordinal));
+        Assert.IsTrue(result.Rows[0]["?CONCATPROJ"].ToString().Equals("27;26", System.StringComparison.Ordinal));
         Assert.IsTrue(result.Rows[1]["?C"].ToString().Equals("ex:value0", System.StringComparison.Ordinal));
-        Assert.IsTrue(result.Rows[1]["?CONCATPROJ"].ToString().Equals($"25^^{RDFVocabulary.XSD.FLOAT}", System.StringComparison.Ordinal));
+        Assert.IsTrue(result.Rows[1]["?CONCATPROJ"].ToString().Equals("25", System.StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -159,9 +159,9 @@ public class RDFGroupConcatAggregatorTest
         Assert.AreEqual("?CONCATPROJ", result.Columns[1].Name);
         Assert.AreEqual(2, result.Rows.Count);
         Assert.IsTrue(result.Rows[0]["?C"].ToString().Equals("ex:value1", System.StringComparison.Ordinal));
-        Assert.IsTrue(result.Rows[0]["?CONCATPROJ"].ToString().Equals("hello@EN-US", System.StringComparison.Ordinal));
+        Assert.IsTrue(result.Rows[0]["?CONCATPROJ"].ToString().Equals("hello", System.StringComparison.Ordinal));
         Assert.IsTrue(result.Rows[1]["?C"].ToString().Equals("ex:value0", System.StringComparison.Ordinal));
-        Assert.IsTrue(result.Rows[1]["?CONCATPROJ"].ToString().Equals("hello@EN-US", System.StringComparison.Ordinal));
+        Assert.IsTrue(result.Rows[1]["?CONCATPROJ"].ToString().Equals("hello", System.StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -196,7 +196,7 @@ public class RDFGroupConcatAggregatorTest
         modifier.SetHavingExpression(new RDFComparisonExpression(
             RDFQueryEnums.RDFComparisonFlavors.NotEqualTo,
             new RDFVariableExpression(new RDFVariable("?CONCATPROJ")),
-            new RDFConstantExpression(new RDFPlainLiteral("hello", "en-US"))));
+            new RDFConstantExpression(new RDFPlainLiteral("hello"))));
         RDFTable result = modifier.ApplyModifier(table);
 
         Assert.IsNotNull(result);
@@ -205,7 +205,7 @@ public class RDFGroupConcatAggregatorTest
         Assert.AreEqual("?CONCATPROJ", result.Columns[1].Name);
         Assert.AreEqual(1, result.Rows.Count);
         Assert.IsTrue(result.Rows[0]["?C"].ToString().Equals("ex:value1", System.StringComparison.Ordinal));
-        Assert.IsTrue(result.Rows[0]["?CONCATPROJ"].ToString().Equals("hello@EN-US;hello@EN", System.StringComparison.Ordinal));
+        Assert.IsTrue(result.Rows[0]["?CONCATPROJ"].ToString().Equals("hello;hello", System.StringComparison.Ordinal));
     }
 
     //IP3.2 — aggregate over expression
@@ -224,5 +224,62 @@ public class RDFGroupConcatAggregatorTest
     [TestMethod]
     public void ShouldThrowExceptionOnCreatingGroupConcatAggregatorOverExpressionBecauseNullExpression()
         => Assert.ThrowsExactly<RDFQueryException>(() => _ = new RDFGroupConcatAggregator(null as RDFExpression, new RDFVariable("?PROJVAR"), "|"));
+
+    [TestMethod]
+    public void ShouldApplyModifierWithDistinctGroupConcatAggregatorOverDifferentLanguages()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?B");
+        table.AddColumn("?C");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?B", new RDFPlainLiteral("1", "en").ToString() },
+            { "?C", new RDFResource("ex:value1").ToString() }
+        });
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?B", new RDFPlainLiteral("1", "fr").ToString() },
+            { "?C", new RDFResource("ex:value1").ToString() }
+        });
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?B", new RDFPlainLiteral("1", "en").ToString() },
+            { "?C", new RDFResource("ex:value1").ToString() }
+        });
+
+        RDFGroupByModifier modifier = new RDFGroupByModifier([new RDFVariable("?C")]);
+        modifier.AddAggregator(new RDFGroupConcatAggregator(new RDFVariable("?B"), new RDFVariable("?CONCATPROJ"), " ").Distinct());
+        RDFTable result = modifier.ApplyModifier(table);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(1, result.Rows.Count);
+        Assert.IsTrue(result.Rows[0]["?CONCATPROJ"].ToString().Equals("1 1", System.StringComparison.Ordinal));
+    }
+
+    [TestMethod]
+    public void ShouldApplyModifierWithGroupConcatAggregatorOverResources()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?B");
+        table.AddColumn("?C");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?B", new RDFResource("http://example.org/a").ToString() },
+            { "?C", new RDFResource("ex:value1").ToString() }
+        });
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?B", new RDFResource("http://example.org/b").ToString() },
+            { "?C", new RDFResource("ex:value1").ToString() }
+        });
+
+        RDFGroupByModifier modifier = new RDFGroupByModifier([new RDFVariable("?C")]);
+        modifier.AddAggregator(new RDFGroupConcatAggregator(new RDFVariable("?B"), new RDFVariable("?CONCATPROJ"), " "));
+        RDFTable result = modifier.ApplyModifier(table);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(1, result.Rows.Count);
+        Assert.IsTrue(result.Rows[0]["?CONCATPROJ"].ToString().Equals("http://example.org/a http://example.org/b", System.StringComparison.Ordinal));
+    }
     #endregion
 }

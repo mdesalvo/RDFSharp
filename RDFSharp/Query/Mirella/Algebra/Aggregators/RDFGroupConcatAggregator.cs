@@ -76,8 +76,11 @@ namespace RDFSharp.Query
             }
             //Get aggregator value
             string aggregatorValue = Context.GetPartitionKeyExecutionResult(partitionKey, string.Empty) ?? string.Empty;
+            //The joined text takes only the lexical form of each value (SPARQL 1.1 18.5.1.7), so that listed labels do not
+            //show their language tag or datatype; DISTINCT above still compares the values whole, "1"@en apart from "1"@fr
+            string rowText = RDFQueryUtilities.ParseRDFPatternMember(rowValue) is RDFLiteral rowLiteral ? rowLiteral.Value : rowValue;
             //Update aggregator context (group_concat)
-            Context.UpdatePartitionKeyExecutionResult(partitionKey, string.Concat(aggregatorValue, rowValue, Separator));
+            Context.UpdatePartitionKeyExecutionResult(partitionKey, string.Concat(aggregatorValue, rowText, Separator));
         }
 
         /// <summary>

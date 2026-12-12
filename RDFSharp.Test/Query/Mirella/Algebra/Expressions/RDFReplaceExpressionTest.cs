@@ -949,5 +949,47 @@ public class RDFReplaceExpressionTest
 
         Assert.IsNull(expressionResult);
     }
+
+    [TestMethod]
+    public void ShouldApplyReplaceExpressionAndKeepLanguageOfSource()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?STR");
+        table.AddColumn("?R");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?STR", new RDFPlainLiteral("English", "en").ToString() },
+            { "?R", new RDFPlainLiteral("-").ToString() }
+        });
+
+        RDFReplaceExpression expression = new RDFReplaceExpression(
+            new RDFVariable("?STR"),
+            new RDFVariable("?R"),
+            new Regex("[^a-z0-9]"));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("-nglish", "en")));
+    }
+
+    [TestMethod]
+    public void ShouldApplyReplaceExpressionAndKeepLanguageOfSourceLookingLikeIRI()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?R");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?R", new RDFPlainLiteral("org").ToString() }
+        });
+
+        RDFReplaceExpression expression = new RDFReplaceExpression(
+            new RDFConstantExpression(new RDFPlainLiteral("http://example.com/page", "en")),
+            new RDFVariableExpression(new RDFVariable("?R")),
+            new Regex("com"));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("http://example.org/page", "en")));
+    }
     #endregion
 }

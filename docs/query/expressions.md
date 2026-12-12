@@ -405,12 +405,12 @@ Each class below is built from variables, constants and other expressions as in 
 | Test | `RDFIsBlankExpression`, `RDFIsLiteralExpression`, `RDFIsNumericExpression`, `RDFIsUriExpression` | `ISBLANK` `ISLITERAL` `ISNUMERIC` `ISURI` | the kind of a term |
 | Conditional | `RDFIfExpression` | `IF` | one of two values according to a condition |
 | Conditional | `RDFCoalesceExpression` | `COALESCE` | the first of its arguments (none, one or two) that gives a value; with none it is always an error |
-| String | `RDFConcatExpression` | `CONCAT` | its strings joined: none gives the empty string, one gives that string |
+| String | `RDFConcatExpression` | `CONCAT` | its strings joined, keeping the language tag they all share: none gives the empty string, one gives that string |
 | String | `RDFStrLenExpression`, `RDFSubstringExpression` | `STRLEN`, `SUBSTR` | the length of a string, a part of it |
 | String | `RDFUpperCaseExpression`, `RDFLowerCaseExpression` | `UCASE`, `LCASE` | the string in upper or lower case |
 | String | `RDFContainsExpression`, `RDFStrStartsExpression`, `RDFStrEndsExpression` | `CONTAINS` `STRSTARTS` `STRENDS` | whether a string has a given part, start or end |
 | String | `RDFStrBeforeExpression`, `RDFStrAfterExpression` | `STRBEFORE`, `STRAFTER` | what comes before or after the first occurrence of a text |
-| String | `RDFRegexExpression`, `RDFReplaceExpression` | `REGEX`, `REPLACE` | a match on a pattern, the text with the matches replaced |
+| String | `RDFRegexExpression`, `RDFReplaceExpression` | `REGEX`, `REPLACE` | a match on a pattern, the text with the matches replaced (in the language of the text) |
 | String | `RDFEncodeForURIExpression` | `ENCODE_FOR_URI` | the string made safe for an IRI |
 | Date and time | `RDFYearExpression`, `RDFMonthExpression`, `RDFDayExpression` | `YEAR` `MONTH` `DAY` | a part of a date or date-time |
 | Date and time | `RDFHoursExpression`, `RDFMinutesExpression`, `RDFSecondsExpression` | `HOURS` `MINUTES` `SECONDS` | a part of the time |

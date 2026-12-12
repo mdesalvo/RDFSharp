@@ -92,11 +92,7 @@ http://www.w3.org/2009/sparql/docs/tests/data-sparql11/negation/manifest#tempora
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#length01-non-bmp U1 string functions count UTF-16 code units instead of characters
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#substring01-non-bmp U1 string functions count UTF-16 code units instead of characters
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#substring02-non-bmp U1 string functions count UTF-16 code units instead of characters
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-groupconcat-04 L1 string functions drop the language tag
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-groupconcat-05 L1 string functions drop the language tag
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-groupconcat-06 L1 string functions drop the language tag
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#concat02 L1 string functions drop the language tag
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#replace01 L1 string functions drop the language tag
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#concat02 L2 CONCAT joins non-string arguments instead of raising a type error
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/grouping/manifest#group04 A2 GROUP BY (expression AS ?var) leaves the variable unbound
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/negation/manifest#full-minuend M1 MINUS gives wrong results on partially bound solutions
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/negation/manifest#partial-minuend M1 MINUS gives wrong results on partially bound solutions
