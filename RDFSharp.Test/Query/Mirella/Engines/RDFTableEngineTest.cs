@@ -1187,8 +1187,8 @@ public class RDFTableEngineTest
     }
 
     /// <summary>
-    /// Naive set-difference (MINUS) oracle: keep a left row only when NO right row is compatible with it.
-    /// When the two tables share no variable, MINUS removes nothing (every left row is kept).
+    /// Naive set-difference (MINUS) oracle: keep a left row only when NO right row is compatible with it while
+    /// binding a shared variable the left row binds too. When the two tables share no variable, MINUS removes nothing.
     /// </summary>
     private static RDFTable NaiveDiffJoin(RDFTable leftTable, RDFTable rightTable)
     {
@@ -1217,10 +1217,14 @@ public class RDFTableEngineTest
         int[] rightCommon = common.Select(rightTable.OrdinalOf).ToArray();
         foreach (RDFTableRow leftRow in leftTable.Rows)
         {
-            //Stop at the first compatible right row (its mere existence is enough to drop the left row)
+            //Stop at the first compatible right row binding a variable the left row binds too (SPARQL 1.1 section 8.3)
             bool hasMatch = false;
             for (int ri = 0; ri < rightTable.Rows.Count && !hasMatch; ri++)
-                hasMatch = AreRowsJoinCompatible(leftRow, leftCommon, rightTable.Rows[ri], rightCommon);
+            {
+                RDFTableRow rightRow = rightTable.Rows[ri];
+                bool sharesBoundVariable = Enumerable.Range(0, leftCommon.Length).Any(i => leftRow[leftCommon[i]] != null && rightRow[rightCommon[i]] != null);
+                hasMatch = sharesBoundVariable && AreRowsJoinCompatible(leftRow, leftCommon, rightRow, rightCommon);
+            }
 
             if (!hasMatch)
             {
@@ -1380,12 +1384,32 @@ public class RDFTableEngineTest
     }
 
     [TestMethod]
-    public void ShouldDiffJoinRemovingAllCompatibleLeftRows()
+    public void ShouldDiffJoinRemovingOnlyLeftRowsSharingABoundVariable()
     {
-        //Every left row is compatible with some right row (null is compatible with anything) => empty
+        //s1 and s3 meet a right row binding ?X to their value, while s2 leaves ?X unbound so no right row shares a binding with it
         Assert.AreEqual(
-            "?S|?X",
+            "?S|?X\n" +
+            "s2|<U>",
             RenderTable(RDFTableEngine.DiffJoinTables(LeftWithNulls(), RightWithNulls())));
+    }
+
+    [TestMethod]
+    public void ShouldDiffJoinKeepLeftRowsWhenRightLeavesCommonVariablesUnbound()
+    {
+        //The right row leaves both ?B and ?C unbound (OPTIONAL parts that did not match): disjoint domains subtract nothing
+        Assert.AreEqual(
+            "?A|?B|?C\n" +
+            "a0|b0|c0",
+            RenderTable(RDFTableEngine.DiffJoinTables(BuildTable(["?A", "?B", "?C"], ["a0", "b0", "c0"]), BuildTable(["?D", "?B", "?C"], ["d0", null, null]))));
+    }
+
+    [TestMethod]
+    public void ShouldDiffJoinRemoveLeftRowWhenRightBindsOneCommonVariable()
+    {
+        //The right row binds ?B to the left value and leaves ?C unbound: compatible with a shared binding, so it subtracts
+        Assert.AreEqual(
+            "?A|?B|?C",
+            RenderTable(RDFTableEngine.DiffJoinTables(BuildTable(["?A", "?B", "?C"], ["a0", "b0", "c0"]), BuildTable(["?D", "?B", "?C"], ["d0", "b0", null]))));
     }
 
     [TestMethod]

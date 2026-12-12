@@ -6532,6 +6532,29 @@ public class RDFQueryEngineTest
     }
 
     [TestMethod]
+    [DataRow(null, 1)]
+    [DataRow("ex:b0", 0)]
+    [DataRow("ex:bX", 1)]
+    public void ShouldRemoveOnlyRowsSharingABoundVariableWithOptionalPartsInsideMinus(string detailValue, int expectedRows)
+    {
+        //The record ex:d0 always exists, while its ex:q1 detail varies: absent, equal to the left ?b or different from it
+        RDFGraph graph = new RDFGraph(
+        [
+            new RDFTriple(new RDFResource("ex:a0"), new RDFResource("ex:p1"), new RDFResource("ex:b0")),
+            new RDFTriple(new RDFResource("ex:a0"), new RDFResource("ex:p2"), new RDFResource("ex:c0")),
+            new RDFTriple(new RDFResource("ex:d0"), RDFVocabulary.RDF.TYPE, new RDFResource("ex:Sub"))
+        ]);
+        if (detailValue != null)
+            graph.AddTriple(new RDFTriple(new RDFResource("ex:d0"), new RDFResource("ex:q1"), new RDFResource(detailValue)));
+        RDFSelectQuery query = RDFSelectQuery.FromString(
+            "SELECT ?a ?b ?c WHERE { ?a <ex:p1> ?b ; <ex:p2> ?c MINUS { ?d a <ex:Sub> OPTIONAL { ?d <ex:q1> ?b } OPTIONAL { ?d <ex:q2> ?c } } }");
+        RDFSelectQueryResult result = new RDFQueryEngine().EvaluateSelectQuery(query, graph);
+
+        //SPARQL 1.1 section 8.3: ex:a0 goes only when the right side binds ?b to its own value
+        Assert.AreEqual(expectedRows, result.SelectResultsCount);
+    }
+
+    [TestMethod]
     [DataRow("<ex:a> <ex:q> <ex:c>", 0)]
     [DataRow("<ex:a> <ex:q> <ex:zz>", 3)]
     public void ShouldRemoveEveryRowOnExistingGroundPatternInsideNotExists(string groundPattern, int expectedRows)

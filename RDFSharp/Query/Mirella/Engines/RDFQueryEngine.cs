@@ -1502,7 +1502,7 @@ namespace RDFSharp.Query
                     return unionResultTable;
 
                 case RDFQueryEnums.RDFBinaryOperatorType.Minus:
-                    //Minus keeps only left rows that have no compatible right row
+                    //Minus keeps only the left rows that no right row subtracts
                     return RDFTableEngine.DiffJoinTables(leftResultTable, rightResultTable);
 
                 default:
@@ -1645,7 +1645,7 @@ namespace RDFSharp.Query
                     return unionResultTable;
 
                 case RDFQueryEnums.RDFBinaryOperatorType.Minus:
-                    //Minus keeps only left rows that have no compatible right row
+                    //Minus keeps only the left rows that no right row subtracts
                     return RDFTableEngine.DiffJoinTables(leftResultTable, rightResultTable);
 
                 default:

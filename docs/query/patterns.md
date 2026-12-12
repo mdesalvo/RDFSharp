@@ -236,6 +236,8 @@ RDFSelectQueryResult notOrganic = await conventional.ApplyToGraphAsync(catalog);
 
 </div>
 
+A row on the right is a counterpart only if it agrees with the left row on every variable that both bind and it binds at least one of them. When the two sides share no variable, or the right side leaves the shared ones unbound because an `Optional()` part found nothing, minus removes nothing.
+
 ## Union and minus between pattern groups
 
 When each side needs more than one pattern, or its own filters, combine whole pattern groups instead. The methods are the same, but they live on `RDFPatternGroup` and give an `RDFBinaryQueryMember`, which the query takes with `AddBinaryQueryMember`. Pattern groups can also be joined as optional, with `Optional()` on the group and the same operators work on subqueries, which are the subject of [their own page]({{ '/query/subqueries/' | relative_url }}).

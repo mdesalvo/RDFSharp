@@ -348,8 +348,7 @@ namespace RDFSharp.Query
         }
 
         /// <summary>
-        /// Tells whether the given left row has at least one join-compatible right row, using the partitioned
-        /// index. Used by MINUS, which keeps only the left rows that have NO compatible right row.
+        /// Tells whether the given left row has a right row that MINUS subtracts from it, using the partitioned index.
         /// </summary>
         private static bool HasCompatibleRightRow(
             RDFTableRow leftRow,
@@ -361,26 +360,32 @@ namespace RDFSharp.Query
         {
             string leftKey = BuildJoinKey(leftRow, leftCommonOrdinals);
 
-            //Left wildcard row => scan all right rows, stopping at the first compatible one
-            if (leftKey == null)
-            {
-                foreach (RDFTableRow rightRow in rightRows)
-                {
-                    if (AreJoinCompatible(leftRow, leftCommonOrdinals, rightRow, rightCommonOrdinals))
-                        return true;
-                }
-
-                return false;
-            }
-
-            //Fully-bound left: any exact-key right row is an immediate match...
-            if (boundRightRowsByKey.TryGetValue(leftKey, out List<int> exactMatches) && exactMatches.Count > 0)
+            //Fully-bound left: an exact-key right row binds every common variable to the same value, so it subtracts
+            if (leftKey != null && boundRightRowsByKey.ContainsKey(leftKey))
                 return true;
 
-            //...otherwise a wildcard right row may still be compatible
-            foreach (int wildcardRowIndex in wildcardRightRows)
+            //A wildcard left row may meet any right row, a fully-bound one only the wildcard right rows
+            IEnumerable<int> candidateRightRows = leftKey == null ? Enumerable.Range(0, rightRows.Count) : wildcardRightRows;
+            foreach (int rightRowIndex in candidateRightRows)
             {
-                if (AreJoinCompatible(leftRow, leftCommonOrdinals, rightRows[wildcardRowIndex], rightCommonOrdinals))
+                RDFTableRow rightRow = rightRows[rightRowIndex];
+                bool isCompatible = true;
+                bool sharesBoundVariable = false;
+                for (int i = 0; i < leftCommonOrdinals.Length && isCompatible; i++)
+                {
+                    string leftCell = leftRow[leftCommonOrdinals[i]];
+                    string rightCell = rightRow[rightCommonOrdinals[i]];
+                    //A variable bound on both sides must agree, else the solutions are incompatible
+                    if (leftCell != null && rightCell != null)
+                    {
+                        isCompatible = string.Equals(leftCell, rightCell, StringComparison.Ordinal);
+                        sharesBoundVariable = true;
+                    }
+                }
+
+                //SPARQL 1.1 §8.3: a compatible right solution subtracts only when it binds a variable the left binds too,
+                //so a right side whose OPTIONAL parts left the shared variables unbound removes nothing
+                if (isCompatible && sharesBoundVariable)
                     return true;
             }
             return false;
@@ -457,8 +462,8 @@ namespace RDFSharp.Query
         }
 
         /// <summary>
-        /// Computes the difference between left table and right table (MINUS): keeps each left row that has
-        /// no join-compatible right row; when there are no common columns, every left row is kept.
+        /// Computes the difference between left table and right table (MINUS): keeps each left row that no right row
+        /// is compatible with while binding a common variable the left row binds too.
         /// </summary>
         internal static RDFTable DiffJoinTables(RDFTable leftTable, RDFTable rightTable)
         {
@@ -494,7 +499,7 @@ namespace RDFSharp.Query
                 out List<int> wildcardRightRows);
 
             foreach (RDFTableRow leftRow in leftTable.Rows)
-                //Keep the left row only when no compatible right row exists (set-difference semantics)
+                //Keep the left row only when no right row subtracts it
                 if (!HasCompatibleRightRow(leftRow, leftCommonOrdinals, rightRows, rightCommonOrdinals, boundRightRowsByKey, wildcardRightRows))
                 {
                     string[] cells = new string[width];
