@@ -211,7 +211,7 @@ public class RDFConcatExpressionTest
     }
 
     [TestMethod]
-    public void ShouldApplyExpressionWithVV2AndCalculateResult()
+    public void ShouldApplyExpressionWithVV2AndNotCalculateResultBecauseDateArgument()
     {
         RDFTable table = new RDFTable();
         table.AddColumn("?A");
@@ -227,12 +227,11 @@ public class RDFConcatExpressionTest
             new RDFVariable("?B"));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("---13ZB")));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]
-    public void ShouldApplyExpressionWithVV3AndCalculateResult()
+    public void ShouldApplyExpressionWithVV3AndNotCalculateResultBecauseIRIArgumentLeft()
     {
         RDFTable table = new RDFTable();
         table.AddColumn("?A");
@@ -248,12 +247,11 @@ public class RDFConcatExpressionTest
             new RDFVariable("?B"));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("http://example.org/B")));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]
-    public void ShouldApplyExpressionWithVV4AndCalculateResult()
+    public void ShouldApplyExpressionWithVV4AndNotCalculateResultBecauseIRIArgumentRight()
     {
         RDFTable table = new RDFTable();
         table.AddColumn("?A");
@@ -269,8 +267,7 @@ public class RDFConcatExpressionTest
             new RDFVariable("?B"));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("Bhttp://example.org/")));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]
@@ -288,9 +285,9 @@ public class RDFConcatExpressionTest
         });
 
         RDFConcatExpression expression = new RDFConcatExpression(
-            new RDFAddExpression(new RDFVariable("?V1"), new RDFVariable("?V2")),
+            new RDFStrExpression(new RDFAddExpression(new RDFVariable("?V1"), new RDFVariable("?V2"))),
             new RDFConcatExpression(
-                new RDFVariableExpression(new RDFVariable("?V3")),
+                new RDFStrExpression(new RDFVariable("?V3")),
                 new RDFConstantExpression(new RDFPlainLiteral("hello","en-US"))));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
@@ -460,7 +457,7 @@ public class RDFConcatExpressionTest
     }
 
     [TestMethod]
-    public void ShouldApplyUnaryExpressionAndCalculatePlainLiteralOfBoundLiteral()
+    public void ShouldApplyUnaryExpressionAndNotCalculateResultBecauseNumericArgument()
     {
         RDFTable table = new RDFTable();
         table.AddColumn("?A");
@@ -472,12 +469,11 @@ public class RDFConcatExpressionTest
         RDFConcatExpression expression = new RDFConcatExpression(new RDFVariable("?A"));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("12")));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]
-    public void ShouldApplyUnaryExpressionAndCalculatePlainLiteralOfBoundResource()
+    public void ShouldApplyUnaryExpressionAndNotCalculateResultBecauseIRIArgument()
     {
         RDFTable table = new RDFTable();
         table.AddColumn("?A");
@@ -489,8 +485,7 @@ public class RDFConcatExpressionTest
         RDFConcatExpression expression = new RDFConcatExpression(new RDFVariable("?A"));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("http://example.org/")));
+        Assert.IsNull(expressionResult);
     }
 
     [TestMethod]
@@ -629,4 +624,82 @@ public class RDFConcatExpressionTest
         Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("good morning", "en-US")));
     }
     #endregion
+
+    [TestMethod]
+    [DataRow("7", RDFModelEnums.RDFDatatypes.XSD_INTEGER)]
+    [DataRow("true", RDFModelEnums.RDFDatatypes.XSD_BOOLEAN)]
+    [DataRow("2021-05-06Z", RDFModelEnums.RDFDatatypes.XSD_DATE)]
+    [DataRow("http://example.org/", RDFModelEnums.RDFDatatypes.XSD_ANYURI)]
+    [DataRow("abc", RDFModelEnums.RDFDatatypes.XSD_TOKEN)]
+    public void ShouldApplyExpressionAndNotCalculateResultBecauseNonStringTypedArgument(string value, RDFModelEnums.RDFDatatypes datatype)
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddColumn("?B");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFPlainLiteral("english", "en").ToString() },
+            { "?B", new RDFTypedLiteral(value, datatype).ToString() }
+        });
+
+        //Only simple, language-tagged and xsd:string literals are string literals (SPARQL 1.1 17.1)
+        Assert.IsNull(new RDFConcatExpression(new RDFVariable("?A"), new RDFVariable("?B")).ApplyExpression(table.Rows[0]));
+        Assert.IsNull(new RDFConcatExpression(new RDFVariable("?B"), new RDFVariable("?A")).ApplyExpression(table.Rows[0]));
+        Assert.IsNull(new RDFConcatExpression(new RDFVariable("?B")).ApplyExpression(table.Rows[0]));
+    }
+
+    [TestMethod]
+    public void ShouldApplyExpressionAndNotCalculateResultBecauseBlankNodeArgument()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddColumn("?B");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFPlainLiteral("A").ToString() },
+            { "?B", new RDFResource().ToString() }
+        });
+
+        Assert.IsNull(new RDFConcatExpression(new RDFVariable("?A"), new RDFVariable("?B")).ApplyExpression(table.Rows[0]));
+        Assert.IsNull(new RDFConcatExpression(new RDFVariable("?B")).ApplyExpression(table.Rows[0]));
+    }
+
+    [TestMethod]
+    public void ShouldApplyExpressionAndKeepStringDatatype()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddColumn("?B");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFTypedLiteral("A", RDFModelEnums.RDFDatatypes.XSD_STRING).ToString() },
+            { "?B", new RDFTypedLiteral("B", RDFModelEnums.RDFDatatypes.XSD_STRING).ToString() }
+        });
+
+        RDFPatternMember binaryResult = new RDFConcatExpression(new RDFVariable("?A"), new RDFVariable("?B")).ApplyExpression(table.Rows[0]);
+        RDFPatternMember unaryResult = new RDFConcatExpression(new RDFVariable("?A")).ApplyExpression(table.Rows[0]);
+
+        Assert.IsTrue(binaryResult.Equals(new RDFTypedLiteral("AB", RDFModelEnums.RDFDatatypes.XSD_STRING)));
+        Assert.IsTrue(unaryResult.Equals(new RDFTypedLiteral("A", RDFModelEnums.RDFDatatypes.XSD_STRING)));
+    }
+
+    [TestMethod]
+    public void ShouldApplyExpressionAndGiveSimpleLiteralOnMixedStrings()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddColumn("?B");
+        table.AddColumn("?C");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFTypedLiteral("A", RDFModelEnums.RDFDatatypes.XSD_STRING).ToString() },
+            { "?B", new RDFPlainLiteral("B").ToString() },
+            { "?C", new RDFPlainLiteral("C", "en").ToString() }
+        });
+
+        Assert.IsTrue(new RDFConcatExpression(new RDFVariable("?A"), new RDFVariable("?B")).ApplyExpression(table.Rows[0]).Equals(new RDFPlainLiteral("AB")));
+        Assert.IsTrue(new RDFConcatExpression(new RDFVariable("?B"), new RDFVariable("?A")).ApplyExpression(table.Rows[0]).Equals(new RDFPlainLiteral("BA")));
+        Assert.IsTrue(new RDFConcatExpression(new RDFVariable("?C"), new RDFVariable("?A")).ApplyExpression(table.Rows[0]).Equals(new RDFPlainLiteral("CA")));
+        Assert.IsTrue(new RDFConcatExpression(new RDFVariable("?A"), new RDFVariable("?C")).ApplyExpression(table.Rows[0]).Equals(new RDFPlainLiteral("AC")));
+    }
 }

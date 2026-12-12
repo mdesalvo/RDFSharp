@@ -763,7 +763,7 @@ public class RDFInsertWhereOperationTest
         operation.AddSubQuery(new RDFSelectQuery()
             .AddPatternGroup(new RDFPatternGroup()
                 .AddPattern(new RDFPattern(new RDFVariable("?X"), new RDFResource("ex:hasAge"), new RDFVariable("?A")))
-                .AddBind(new RDFBind(new RDFConcatExpression(new RDFVariableExpression(new RDFVariable("?X")), new RDFConstantExpression(new RDFPlainLiteral("AA"))), new RDFVariable("?XAA"))))
+                .AddBind(new RDFBind(new RDFConcatExpression(new RDFStrExpression(new RDFVariable("?X")), new RDFConstantExpression(new RDFPlainLiteral("AA"))), new RDFVariable("?XAA"))))
             .Optional()
             .AddProjectionVariable(new RDFVariable("?X"))
             .AddProjectionVariable(new RDFVariable("?XAA"))

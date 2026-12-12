@@ -629,6 +629,27 @@ public partial class RDFQueryParserTest
     }
 
     [TestMethod]
+    public async Task ShouldEvaluateConcatOverStringLiteralsOnly()
+    {
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(new RDFResource("http://example.org/s3"), new RDFResource("http://example.org/str"), new RDFPlainLiteral("english", "en")));
+        graph.AddTriple(new RDFTriple(new RDFResource("http://example.org/s7"), new RDFResource("http://example.org/str"), new RDFTypedLiteral("7", RDFModelEnums.RDFDatatypes.XSD_INTEGER)));
+        RDFSelectQuery query = RDFSelectQuery.FromString(
+            "PREFIX : <http://example.org/> SELECT ?s1 ?s2 (CONCAT(?str1, ?str2) AS ?str) (CONCAT(STR(?str1), STR(?str2)) AS ?text) WHERE { ?s1 :str ?str1 . ?s2 :str ?str2 . }");
+
+        RDFSelectQueryResult result = await query.ApplyToGraphAsync(graph);
+
+        //Every pair involving the number leaves ?str unbound, while STR still makes the number joinable
+        Assert.AreEqual(4, result.SelectResults.Rows.Count);
+        foreach (DataRow row in result.SelectResults.Rows)
+        {
+            bool bothEnglish = row["?S1"].ToString() == "http://example.org/s3" && row["?S2"].ToString() == "http://example.org/s3";
+            Assert.AreEqual(bothEnglish, !row.IsNull("?STR"));
+            Assert.IsFalse(row.IsNull("?TEXT"));
+        }
+    }
+
+    [TestMethod]
     public async Task ShouldEvaluateGroupConcatOverLexicalFormsOfTaggedValues()
     {
         RDFAskQuery query = RDFAskQuery.FromString(

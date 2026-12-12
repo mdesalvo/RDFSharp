@@ -405,7 +405,7 @@ Each class below is built from variables, constants and other expressions as in 
 | Test | `RDFIsBlankExpression`, `RDFIsLiteralExpression`, `RDFIsNumericExpression`, `RDFIsUriExpression` | `ISBLANK` `ISLITERAL` `ISNUMERIC` `ISURI` | the kind of a term |
 | Conditional | `RDFIfExpression` | `IF` | one of two values according to a condition |
 | Conditional | `RDFCoalesceExpression` | `COALESCE` | the first of its arguments (none, one or two) that gives a value; with none it is always an error |
-| String | `RDFConcatExpression` | `CONCAT` | its strings joined, keeping the language tag they all share: none gives the empty string, one gives that string |
+| String | `RDFConcatExpression` | `CONCAT` | its strings joined, keeping the language tag or the `xsd:string` type they all share: none gives the empty string, one gives that string, a number, a date, an IRI or a blank node is an error (join them through `STR`) |
 | String | `RDFStrLenExpression`, `RDFSubstringExpression` | `STRLEN`, `SUBSTR` | the length of a string, a part of it |
 | String | `RDFUpperCaseExpression`, `RDFLowerCaseExpression` | `UCASE`, `LCASE` | the string in upper or lower case |
 | String | `RDFContainsExpression`, `RDFStrStartsExpression`, `RDFStrEndsExpression` | `CONTAINS` `STRSTARTS` `STRENDS` | whether a string has a given part, start or end |
