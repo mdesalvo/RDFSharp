@@ -5180,6 +5180,120 @@ public class RDFQueryEngineTest
     }
 
     [TestMethod]
+    public void ShouldApplyPropertyPathSequenceOncePerRoute()
+    {
+        RDFGraph graph = new RDFGraph(
+        [
+            new RDFTriple(new RDFResource("ex:a"),new RDFResource("ex:p1"),new RDFResource("ex:b")),
+            new RDFTriple(new RDFResource("ex:b"),new RDFResource("ex:p2"),new RDFResource("ex:c")),
+            new RDFTriple(new RDFResource("ex:a"),new RDFResource("ex:p1"),new RDFResource("ex:d")),
+            new RDFTriple(new RDFResource("ex:d"),new RDFResource("ex:p2"),new RDFResource("ex:c"))
+        ]);
+        //SPARQL 1.1 18.4 (W3C pp11): ex:c is reached through ex:b and through ex:d, so it is an answer twice
+        RDFPropertyPath propertyPath = new RDFPropertyPath(new RDFResource("ex:a"), new RDFVariable("?X"))
+            .AddStep(RDFPropertyPathStep.Link(new RDFResource("ex:p1")))
+            .AddStep(RDFPropertyPathStep.Link(new RDFResource("ex:p2")));
+        RDFTable result = new RDFQueryEngine().ApplyPropertyPath(propertyPath, graph);
+
+        Assert.AreEqual(2, result.RowsCount);
+        Assert.AreEqual("ex:c", result.Rows[0]["?X"]);
+        Assert.AreEqual("ex:c", result.Rows[1]["?X"]);
+    }
+
+    [TestMethod]
+    public void ShouldApplyPropertyPathAlternativesInSequenceOncePerRoute()
+    {
+        RDFGraph graph = new RDFGraph(
+        [
+            new RDFTriple(new RDFResource("ex:a"),new RDFResource("ex:p1"),new RDFResource("ex:b")),
+            new RDFTriple(new RDFResource("ex:b"),new RDFResource("ex:p4"),new RDFResource("ex:c")),
+            new RDFTriple(new RDFResource("ex:a"),new RDFResource("ex:p2"),new RDFResource("ex:d")),
+            new RDFTriple(new RDFResource("ex:d"),new RDFResource("ex:p3"),new RDFResource("ex:c")),
+            new RDFTriple(new RDFResource("ex:a"),new RDFResource("ex:p1"),new RDFResource("ex:e"))
+        ]);
+        //W3C pp31: (ex:p1|ex:p2)/(ex:p3|ex:p4) reaches ex:c by two routes, while ex:e leads nowhere
+        RDFPropertyPath propertyPath = new RDFPropertyPath(new RDFResource("ex:a"), new RDFVariable("?T"))
+            .AddStep(RDFPropertyPathStep.Alternative([RDFPropertyPathStep.Link(new RDFResource("ex:p1")), RDFPropertyPathStep.Link(new RDFResource("ex:p2"))]))
+            .AddStep(RDFPropertyPathStep.Alternative([RDFPropertyPathStep.Link(new RDFResource("ex:p3")), RDFPropertyPathStep.Link(new RDFResource("ex:p4"))]));
+        RDFTable result = new RDFQueryEngine().ApplyPropertyPath(propertyPath, graph);
+
+        Assert.AreEqual(2, result.RowsCount);
+        Assert.AreEqual("ex:c", result.Rows[0]["?T"]);
+        Assert.AreEqual("ex:c", result.Rows[1]["?T"]);
+    }
+
+    [TestMethod]
+    public void ShouldApplyPropertyPathAlternativeOncePerBranch()
+    {
+        RDFGraph graph = new RDFGraph(
+        [
+            new RDFTriple(new RDFResource("ex:a"),new RDFResource("ex:p1"),new RDFResource("ex:b")),
+            new RDFTriple(new RDFResource("ex:a"),new RDFResource("ex:p2"),new RDFResource("ex:b"))
+        ]);
+        //SPARQL 1.1 18.4 evaluates ex:p1|ex:p2 as a union: ex:b comes from both branches
+        RDFPropertyPath propertyPath = new RDFPropertyPath(new RDFResource("ex:a"), new RDFVariable("?X"))
+            .AddStep(RDFPropertyPathStep.Alternative([RDFPropertyPathStep.Link(new RDFResource("ex:p1")), RDFPropertyPathStep.Link(new RDFResource("ex:p2"))]));
+        RDFTable result = new RDFQueryEngine().ApplyPropertyPath(propertyPath, graph);
+
+        Assert.AreEqual(2, result.RowsCount);
+        Assert.AreEqual("ex:b", result.Rows[0]["?X"]);
+        Assert.AreEqual("ex:b", result.Rows[1]["?X"]);
+    }
+
+    [TestMethod]
+    public void ShouldApplyPropertyPathOneOrMoreSequenceOncePerEnd()
+    {
+        RDFGraph graph = new RDFGraph(
+        [
+            new RDFTriple(new RDFResource("ex:a"),new RDFResource("ex:p1"),new RDFResource("ex:b")),
+            new RDFTriple(new RDFResource("ex:b"),new RDFResource("ex:p2"),new RDFResource("ex:c")),
+            new RDFTriple(new RDFResource("ex:a"),new RDFResource("ex:p1"),new RDFResource("ex:d")),
+            new RDFTriple(new RDFResource("ex:d"),new RDFResource("ex:p2"),new RDFResource("ex:c"))
+        ]);
+        //W3C pp12: (ex:p1/ex:p2)+ answers each reachable end once, whatever the routes
+        RDFPropertyPath propertyPath = new RDFPropertyPath(new RDFResource("ex:a"), new RDFVariable("?X"))
+            .AddStep(RDFPropertyPathStep.Sequence([RDFPropertyPathStep.Link(new RDFResource("ex:p1")), RDFPropertyPathStep.Link(new RDFResource("ex:p2"))]).OneOrMore());
+        RDFTable result = new RDFQueryEngine().ApplyPropertyPath(propertyPath, graph);
+
+        Assert.AreEqual(1, result.RowsCount);
+        Assert.AreEqual("ex:c", result.Rows[0]["?X"]);
+    }
+
+    [TestMethod]
+    public void ShouldApplyZeroLengthPropertyPathToConstantEndOnEmptyGraph()
+    {
+        //W3C zero_or_more_set_start and zero_or_one_set_start: the zero-length path binds ?S to ex:o, absent from the data
+        RDFPropertyPath zeroOrMorePath = new RDFPropertyPath(new RDFVariable("?S"), new RDFResource("ex:o"))
+            .AddStep(RDFPropertyPathStep.Link(new RDFResource("ex:p")).ZeroOrMore());
+        RDFPropertyPath zeroOrOnePath = new RDFPropertyPath(new RDFVariable("?S"), new RDFResource("ex:o"))
+            .AddStep(RDFPropertyPathStep.Link(new RDFResource("ex:p")).ZeroOrOne());
+        RDFTable zeroOrMoreResult = new RDFQueryEngine().ApplyPropertyPath(zeroOrMorePath, new RDFGraph());
+        RDFTable zeroOrOneResult = new RDFQueryEngine().ApplyPropertyPath(zeroOrOnePath, new RDFGraph());
+
+        Assert.AreEqual(1, zeroOrMoreResult.RowsCount);
+        Assert.AreEqual("ex:o", zeroOrMoreResult.Rows[0]["?S"]);
+        Assert.AreEqual(1, zeroOrOneResult.RowsCount);
+        Assert.AreEqual("ex:o", zeroOrOneResult.Rows[0]["?S"]);
+    }
+
+    [TestMethod]
+    public void ShouldApplyZeroLengthPropertyPathToConstantEndOnlyOnce()
+    {
+        RDFGraph graph = new RDFGraph(
+        [
+            new RDFTriple(new RDFResource("ex:s"),new RDFResource("ex:p"),new RDFResource("ex:o"))
+        ]);
+        //ex:o is in the data already, so the seed added for the zero-length path must not answer it a second time
+        RDFPropertyPath propertyPath = new RDFPropertyPath(new RDFVariable("?S"), new RDFResource("ex:o"))
+            .AddStep(RDFPropertyPathStep.Link(new RDFResource("ex:p")).ZeroOrMore());
+        RDFTable result = new RDFQueryEngine().ApplyPropertyPath(propertyPath, graph);
+
+        Assert.AreEqual(2, result.RowsCount);
+        Assert.AreEqual("ex:s", result.Rows[0]["?S"]);
+        Assert.AreEqual("ex:o", result.Rows[1]["?S"]);
+    }
+
+    [TestMethod]
     public void ShouldApplyPropertyPathOverFederationOfLocalDataSourcesOnly()
     {
         //The two hops of the path live in two different graphs of the same federation: this must keep working

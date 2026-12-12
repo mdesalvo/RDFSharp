@@ -32,22 +32,14 @@ namespace RDFSharp.Query
     /// relation compositionally:
     /// <list type="bullet">
     /// <item><c>Link</c> — the one-hop adjacency of a predicate (with the memoized transitive closure for + / *);</item>
-    /// <item><c>Sequence</c> — relational composition of its children (lazy frontier expansion);</item>
-    /// <item><c>Alternative</c> — union of its children;</item>
+    /// <item><c>Sequence</c> — composition of its children (lazy frontier expansion), one answer per route;</item>
+    /// <item><c>Alternative</c> — union of its children, one answer per branch;</item>
     /// <item><c>NegatedPropertySet</c> — one hop over any predicate not in the set;</item>
     /// <item>cardinality (<c>? * +</c>) and inverse (<c>^</c>) decorate any node.</item>
     /// </list>
     /// A path NODE is an <see cref="RDFPatternMember"/>: a resource everywhere a hop can continue, but possibly a
     /// literal when it is the terminal object of the last hop (or the source of an inverse hop). Only resources
     /// carry outgoing edges, so literals naturally behave as sinks.
-    /// </para>
-    /// <para>
-    /// LOOP SAFETY (the chief hazard of recursive path evaluation): the recursion is on the FINITE, ACYCLIC
-    /// step tree, so it always terminates regardless of the data. The only cycles are in the DATA, under
-    /// <c>+</c>/<c>*</c>: there the sub-relation is first materialized into an EXPLICIT, FINITE adjacency map and
-    /// the closure is always delegated to <see cref="RDFTransitiveClosureIndex"/> (Tarjan SCC → acyclic
-    /// condensation), which is provably cycle-proof. The engine NEVER walks the data graph recursively for a
-    /// closure.
     /// </para>
     /// </summary>
     internal static class RDFPathEngine
@@ -170,11 +162,9 @@ namespace RDFSharp.Query
             if (endIsVar)
                 resultTable.AddColumn(propertyPath.End.ToString());
 
-            //Track already-added (start, end) pairs to avoid duplicate rows
-            HashSet<string> addedRows = new HashSet<string>();
-
             #region Utilities
-            //Emits one result row for the (s, e) pair, applying concrete-term filters and deduplication
+            //Emits one result row for the (s, e) pair, applying concrete-term filters: a pair reached by several routes
+            //of a sequence or branches of an alternative comes once per route, as SPARQL 1.1 18.4 counts it
             void AddBindingRow(RDFPatternMember s, RDFPatternMember e)
             {
                 //Skip if concrete start does not match the seed
@@ -182,11 +172,6 @@ namespace RDFSharp.Query
                     return;
                 //Skip if concrete end does not match the reached node
                 if (!endIsVar && !e.Equals(endResource))
-                    return;
-
-                //Deduplicate by the variable portion of the key
-                string key = (startIsVar ? s.ToString() : string.Empty) + "|" + (endIsVar ? e.ToString() : string.Empty);
-                if (!addedRows.Add(key))
                     return;
 
                 //At least one variable: populate the corresponding columns
@@ -229,7 +214,7 @@ namespace RDFSharp.Query
 
             //Determine the seed set: a concrete start yields a single seed; a variable start is pruned to the
             //domain of a single non-zero-length Link, otherwise every node is a candidate seed
-            foreach (RDFPatternMember seed in GetSeeds(rootStep, startIsVar, startResource, evaluationCache))
+            foreach (RDFPatternMember seed in GetSeeds(rootStep, startIsVar, startResource, endResource, evaluationCache))
             {
                 foreach (RDFPatternMember reached in EvaluateStepFromNode(seed, rootStep, evaluationCache))
                     AddBindingRow(seed, reached);
@@ -242,9 +227,9 @@ namespace RDFSharp.Query
         /// Computes the seed set for a property path evaluation. A concrete start yields a single seed. A variable
         /// start over a single Link that requires at least one hop (no zero-length match) is pruned to the nodes
         /// actually having an outgoing edge on the step property (its domain). In every other case a zero-length
-        /// match may be possible, so all nodes in the datasource remain candidate seeds.
+        /// match may be possible, so all nodes in the datasource remain candidate seeds, plus the concrete end.
         /// </summary>
-        private static IEnumerable<RDFPatternMember> GetSeeds(RDFPropertyPathStep rootStep, bool startIsVar, RDFResource startResource, RDFPathEvaluationCache evaluationCache)
+        private static IEnumerable<RDFPatternMember> GetSeeds(RDFPropertyPathStep rootStep, bool startIsVar, RDFResource startResource, RDFResource endResource, RDFPathEvaluationCache evaluationCache)
         {
             //Concrete start: the single resource is the only seed
             if (!startIsVar)
@@ -261,7 +246,13 @@ namespace RDFSharp.Query
 
             //Anything else (a zero-length-capable '?'/'*', or a composite/negated root) may bind the start to any
             //term via a zero-length or backward match, so every node is a candidate seed
-            return GetAllNodes(evaluationCache.DataSource);
+            List<RDFPatternMember> seeds = GetAllNodes(evaluationCache.DataSource);
+
+            //A zero-length path binds the start to the concrete end even when the data never mention it (SPARQL 1.1 18.4,
+            //"?s :p* :o" on the empty dataset answers :o), so the end is a seed of its own when no triple brings it
+            if (endResource != null && seeds.TrueForAll(seed => seed.PatternMemberID != endResource.PatternMemberID))
+                seeds.Add(endResource);
+            return seeds;
         }
 
         /// <summary>
@@ -336,28 +327,31 @@ namespace RDFSharp.Query
             {
                 case RDFQueryEnums.RDFPropertyPathStepKinds.Sequence:
                 {
-                    //Compose children: each child rewrites the current frontier into the next one
-                    List<RDFPatternMember> frontier = new List<RDFPatternMember> { node };
+                    //SPARQL 1.1 18.4 joins the steps of a sequence on hidden variables, so a node reached by two routes is
+                    //an answer twice: the frontier keeps each node once with the count of routes leading to it, sparing
+                    //the next step from walking the same node again for every route
+                    Dictionary<long, (RDFPatternMember Node, int Routes)> frontier = new Dictionary<long, (RDFPatternMember Node, int Routes)> { [node.PatternMemberID] = (node, 1) };
                     foreach (RDFPropertyPathStep child in step.Children)
                     {
-                        Dictionary<long, RDFPatternMember> next = new Dictionary<long, RDFPatternMember>();
-                        foreach (RDFPatternMember frontierNode in frontier)
+                        //Each child rewrites the current frontier into the next one
+                        Dictionary<long, (RDFPatternMember Node, int Routes)> next = new Dictionary<long, (RDFPatternMember Node, int Routes)>();
+                        foreach ((RDFPatternMember frontierNode, int frontierRoutes) in frontier.Values)
                             foreach (RDFPatternMember reached in EvaluateStepFromNode(frontierNode, child, evaluationCache))
-                                next[reached.PatternMemberID] = reached;
-                        frontier = next.Values.ToList();
+                            {
+                                //Every route to the frontier node extends into a route to the reached node
+                                int knownRoutes = next.TryGetValue(reached.PatternMemberID, out (RDFPatternMember Node, int Routes) known) ? known.Routes : 0;
+                                next[reached.PatternMemberID] = (reached, knownRoutes + frontierRoutes);
+                            }
+                        frontier = next;
                     }
-                    return frontier;
+                    //The end of each route is an answer of its own
+                    return frontier.Values.SelectMany(end => Enumerable.Repeat(end.Node, end.Routes));
                 }
 
                 case RDFQueryEnums.RDFPropertyPathStepKinds.Alternative:
-                {
-                    //Union of the children evaluated in parallel from the same node
-                    Dictionary<long, RDFPatternMember> union = new Dictionary<long, RDFPatternMember>();
-                    foreach (RDFPropertyPathStep child in step.Children)
-                        foreach (RDFPatternMember reached in EvaluateStepFromNode(node, child, evaluationCache))
-                            union[reached.PatternMemberID] = reached;
-                    return union.Values;
-                }
+                    //SPARQL 1.1 18.4 evaluates an alternative as the union of its branches, so a node reached through two
+                    //branches is an answer twice
+                    return step.Children.SelectMany(child => EvaluateStepFromNode(node, child, evaluationCache));
 
                 default: // NegatedPropertySet
                     return evaluationCache.GetNegatedSuccessors(node, step.ForwardMembers, step.InverseMembers);
@@ -684,18 +678,20 @@ namespace RDFSharp.Query
                 //the closure later runs on THIS map, never on the live data graph).
                 foreach (RDFPatternMember seed in GetAllNodes(DataSource))
                 {
-                    List<RDFPatternMember> successors = null;
+                    //The relation is a set of pairs: the routes and branches the lazy base counts once each collapse into one
+                    //edge, since the closure of a decorated composite answers each reachable node once (SPARQL 1.1 18.4)
+                    Dictionary<long, RDFPatternMember> successors = null;
                     foreach (RDFPatternMember reached in EvaluateUndecoratedCompositeFromNode(seed, step, this))
                     {
-                        //Lazily create the successor list only for seeds that actually reach something
-                        (successors ?? (successors = new List<RDFPatternMember>())).Add(reached);
+                        //Lazily create the successor set only for seeds that actually reach something
+                        (successors ?? (successors = new Dictionary<long, RDFPatternMember>()))[reached.PatternMemberID] = reached;
                         nodes[reached.PatternMemberID] = reached;
                     }
                     //Register the seed and its edges only when non-empty (sinks stay absent from the map)
                     if (successors != null)
                     {
                         nodes[seed.PatternMemberID] = seed;
-                        map[seed.PatternMemberID] = successors;
+                        map[seed.PatternMemberID] = new List<RDFPatternMember>(successors.Values);
                     }
                 }
                 return new RDFPathRelation(map, nodes);

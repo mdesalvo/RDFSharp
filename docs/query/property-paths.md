@@ -27,6 +27,8 @@ A step comes from one of four factories of `RDFPropertyPathStep`, which can then
 | `.OneOrMore()` | `p+` | follow it one time or more |
 | `.ZeroOrMore()` | `p*` | follow it any number of times, none included |
 
+A path answers once for every route it finds, as the patterns it replaces would. When `a/b` reaches the same end through two different middles, or both branches of `a|b` reach it, the end comes back twice. The three counting decorators work the other way: `p?`, `p+` and `p*` give each end once, however many routes lead there. `RDFDistinctModifier` keeps one row when only the ends matter.
+
 ## Every wine of Tuscany
 
 The route from a wine to Tuscany goes by its producer, then by the area where the producer sits, then up the chain of `vr:partOf` as far as it goes. The last link can be repeated any number of times, which is what the star says.

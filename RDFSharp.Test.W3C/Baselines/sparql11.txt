@@ -100,10 +100,6 @@ http://www.w3.org/2009/sparql/docs/tests/data-sparql11/negation/manifest#graph-m
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/subquery/manifest#subquery03 G1 wrong results on datasets with named graphs
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/subquery/manifest#subquery04 G1 wrong results on datasets with named graphs
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/subquery/manifest#subquery16 G1 wrong results on datasets with named graphs
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/property-path/manifest#pp11 P1 property paths give wrong results (duplicates, alternatives in sequences, constant start)
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/property-path/manifest#pp31 P1 property paths give wrong results (duplicates, alternatives in sequences, constant start)
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/property-path/manifest#zero_or_more_set_start P1 property paths give wrong results (duplicates, alternatives in sequences, constant start)
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/property-path/manifest#zero_or_one_set_start P1 property paths give wrong results (duplicates, alternatives in sequences, constant start)
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/bindings/manifest#values-construct-group-by V1 post-query VALUES combined with GROUP BY gives wrong results
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/bindings/manifest#values-group-by-projection V1 post-query VALUES combined with GROUP BY gives wrong results
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/bindings/manifest#values-group-by-select-expression V1 post-query VALUES combined with GROUP BY gives wrong results
