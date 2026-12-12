@@ -214,8 +214,8 @@ namespace RDFSharp.Query
                 else
                     rightArgumentPMember = row.GetPatternMember(RightArgument.ToString());
 
-                //Compile the per-row regular expression (only when the pattern is given as an expression)
-                Regex perRowRegex = PatternExpression != null ? ResolveRegex(row) : null;
+                //Obtain the regular expression with its flags: the fixed one, or the one compiled from this row's pattern
+                Regex regex = ResolveRegex(row);
                 #endregion
 
                 #region Calculate Result
@@ -253,14 +253,11 @@ namespace RDFSharp.Query
                         break;
                 }
 
-                bool canReplace = leftArgumentPMember != null && rightArgumentPMember != null
-                                   && (PatternExpression == null || perRowRegex != null);
+                bool canReplace = leftArgumentPMember != null && rightArgumentPMember != null && regex != null;
                 if (canReplace)
                 {
-                    //Fixed pattern preserves the legacy static-replace semantics; per-row pattern honors its options
-                    string result = PatternExpression == null
-                        ? Regex.Replace(leftArgumentPMember.ToString(), RegEx.ToString(), rightArgumentPMember.ToString())
-                        : perRowRegex.Replace(leftArgumentPMember.ToString(), rightArgumentPMember.ToString());
+                    //The regex is applied with its own options, so that flags like "i" take effect also on a fixed pattern
+                    string result = regex.Replace(leftArgumentPMember.ToString(), rightArgumentPMember.ToString());
 
                     //We want to expose a strongly typed result, depending on its nature
                     if (RDFModelUtilities.GetUriFromString(result) != null)

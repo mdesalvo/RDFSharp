@@ -38,6 +38,11 @@ namespace RDFSharp.Query
         internal List<RDFNamespace> Prefixes { get; set; }
 
         /// <summary>
+        /// BASE declared by the parsed query, kept so that the printed query declares the base its IRI() calls resolve against
+        /// </summary>
+        internal Uri BaseUri { get; set; }
+
+        /// <summary>
         /// List of filters scoped to the whole query
         /// </summary>
         internal List<RDFFilter> QueryFilters { get; set; }

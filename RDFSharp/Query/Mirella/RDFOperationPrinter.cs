@@ -36,8 +36,7 @@ namespace RDFSharp.Query
 
             if (insertDataOperation != null)
             {
-                List<RDFNamespace> prefixes = insertDataOperation.GetPrefixes();
-                sb.Append(PrintPrefixes(prefixes));
+                List<RDFNamespace> prefixes = RDFQueryPrinter.PrintPrologue(insertDataOperation, sb, true);
 
                 sb.AppendLine("INSERT DATA {");
                 insertDataOperation.InsertTemplates.ForEach(tp => sb.Append(PrintPattern(prefixes, tp)));
@@ -56,8 +55,7 @@ namespace RDFSharp.Query
 
             if (insertWhereOperation != null)
             {
-                List<RDFNamespace> prefixes = insertWhereOperation.GetPrefixes();
-                sb.Append(PrintPrefixes(prefixes));
+                List<RDFNamespace> prefixes = RDFQueryPrinter.PrintPrologue(insertWhereOperation, sb, true);
 
                 sb.AppendLine("INSERT {");
                 insertWhereOperation.InsertTemplates.ForEach(tp => sb.Append(PrintPattern(prefixes, tp)));
@@ -78,8 +76,7 @@ namespace RDFSharp.Query
 
             if (deleteDataOperation != null)
             {
-                List<RDFNamespace> prefixes = deleteDataOperation.GetPrefixes();
-                sb.Append(PrintPrefixes(prefixes));
+                List<RDFNamespace> prefixes = RDFQueryPrinter.PrintPrologue(deleteDataOperation, sb, true);
 
                 sb.AppendLine("DELETE DATA {");
                 deleteDataOperation.DeleteTemplates.ForEach(tp => sb.Append(PrintPattern(prefixes, tp)));
@@ -98,8 +95,7 @@ namespace RDFSharp.Query
 
             if (deleteWhereOperation != null)
             {
-                List<RDFNamespace> prefixes = deleteWhereOperation.GetPrefixes();
-                sb.Append(PrintPrefixes(prefixes));
+                List<RDFNamespace> prefixes = RDFQueryPrinter.PrintPrologue(deleteWhereOperation, sb, true);
 
                 sb.AppendLine("DELETE {");
                 deleteWhereOperation.DeleteTemplates.ForEach(tp => sb.Append(PrintPattern(prefixes, tp)));
@@ -120,8 +116,7 @@ namespace RDFSharp.Query
 
             if (deleteInsertWhereOperation != null)
             {
-                List<RDFNamespace> prefixes = deleteInsertWhereOperation.GetPrefixes();
-                sb.Append(PrintPrefixes(prefixes));
+                List<RDFNamespace> prefixes = RDFQueryPrinter.PrintPrologue(deleteInsertWhereOperation, sb, true);
 
                 sb.AppendLine("DELETE {");
                 deleteInsertWhereOperation.DeleteTemplates.ForEach(tp => sb.Append(PrintPattern(prefixes, tp)));
@@ -333,21 +328,6 @@ namespace RDFSharp.Query
         #endregion
 
         #region Utilities
-        /// <summary>
-        /// Prints the string representation of a SPARQL operation's prefixes
-        /// </summary>
-        private static string PrintPrefixes(List<RDFNamespace> operationPrefixes)
-        {
-            if (operationPrefixes.Count > 0)
-            {
-                StringBuilder sb = new StringBuilder();
-                operationPrefixes.ForEach(pf => sb.AppendLine($"PREFIX {pf.NamespacePrefix}: <{pf.NamespaceUri.OriginalString}>"));
-                sb.AppendLine();
-                return sb.ToString();
-            }
-            return string.Empty;
-        }
-
         /// <summary>
         /// Prints the string representation of a SPARQL operation's patterns
         /// </summary>

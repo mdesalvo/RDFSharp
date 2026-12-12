@@ -137,6 +137,108 @@ public class RDFStrAfterExpressionTest
     }
 
     [TestMethod]
+    public void ShouldApplyExpressionAndCalculateNullResultBecauseLanguageNeedleInSimpleSource()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddColumn("?B");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFPlainLiteral("abc").ToString() },
+            { "?B", new RDFPlainLiteral("b", "cy").ToString() }
+        });
+
+        RDFStrAfterExpression expression = new RDFStrAfterExpression(
+            new RDFVariable("?A"),
+            new RDFVariable("?B"));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNull(expressionResult);
+    }
+
+    [TestMethod]
+    public void ShouldApplyExpressionAndCalculateNullResultBecauseLanguageNeedleInStringTypedSource()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddColumn("?B");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFTypedLiteral("abc", RDFModelEnums.RDFDatatypes.XSD_STRING).ToString() },
+            { "?B", new RDFPlainLiteral("b", "cy").ToString() }
+        });
+
+        RDFStrAfterExpression expression = new RDFStrAfterExpression(
+            new RDFVariable("?A"),
+            new RDFVariable("?B"));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNull(expressionResult);
+    }
+
+    [TestMethod]
+    public void ShouldApplyExpressionAndCalculateNullResultBecauseNeedleOfAnotherLanguage()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddColumn("?B");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFPlainLiteral("abc", "en").ToString() },
+            { "?B", new RDFPlainLiteral("b", "cy").ToString() }
+        });
+
+        RDFStrAfterExpression expression = new RDFStrAfterExpression(
+            new RDFVariable("?A"),
+            new RDFVariable("?B"));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNull(expressionResult);
+    }
+
+    [TestMethod]
+    public void ShouldApplyExpressionAndCalculateResultBecauseNeedleOfSameLanguage()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddColumn("?B");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFPlainLiteral("abc", "en").ToString() },
+            { "?B", new RDFPlainLiteral("b", "EN").ToString() }
+        });
+
+        RDFStrAfterExpression expression = new RDFStrAfterExpression(
+            new RDFVariable("?A"),
+            new RDFVariable("?B"));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("c", "en")));
+    }
+
+    [TestMethod]
+    public void ShouldApplyExpressionAndCalculateResultBecauseSimpleNeedleInLanguageSource()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddColumn("?B");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFPlainLiteral("abc", "en").ToString() },
+            { "?B", new RDFTypedLiteral("b", RDFModelEnums.RDFDatatypes.XSD_STRING).ToString() }
+        });
+
+        RDFStrAfterExpression expression = new RDFStrAfterExpression(
+            new RDFVariable("?A"),
+            new RDFVariable("?B"));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("c", "en")));
+    }
+
+    [TestMethod]
     public void ShouldApplyExpressionAndCalculateNullResultBecauseUnboundVariable()
     {
         RDFTable table = new RDFTable();

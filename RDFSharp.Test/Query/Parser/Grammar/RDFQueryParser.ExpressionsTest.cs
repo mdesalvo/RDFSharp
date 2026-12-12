@@ -14,6 +14,7 @@
    limitations under the License.
 */
 
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
@@ -302,6 +303,29 @@ public partial class RDFQueryParserTest
 
             RDFTestUtilities.AssertIso(apiQuery, sampleGraph);
         }
+    }
+
+    /// <summary>
+    /// IRI() and URI() resolve a relative string against the BASE of the query (SPARQL 1.1 §17.4.2.8) or, without one,
+    /// against the environment's base, the default namespace of the library; the "i" flag of a constant REPLACE pattern
+    /// matches case-insensitively (W3C functions/iri01 and functions/replace-case-insensitive).
+    /// </summary>
+    [TestMethod]
+    public async Task ShouldResolveIriAgainstBaseAndHonorReplaceFlags()
+    {
+        RDFSelectQuery query = RDFSelectQuery.FromString("BASE <http://example.org/> SELECT (URI(\"uri\") AS ?uri) (IRI(\"iri\") AS ?iri) (REPLACE(\"aAbBaC\", \"a\", \"~/\", \"i\") AS ?new) WHERE {}");
+        RDFSelectQueryResult result = await query.ApplyToGraphAsync(new RDFGraph());
+
+        Assert.AreEqual(1, result.SelectResultsCount);
+        Assert.AreEqual("http://example.org/uri", result.SelectResults.Rows[0]["?uri"]);
+        Assert.AreEqual("http://example.org/iri", result.SelectResults.Rows[0]["?iri"]);
+        Assert.AreEqual("~/~/bB~/C", result.SelectResults.Rows[0]["?new"]);
+
+        RDFSelectQuery queryWithoutBase = RDFSelectQuery.FromString("SELECT (IRI(\"iri\") AS ?iri) WHERE {}");
+        RDFSelectQueryResult resultWithoutBase = await queryWithoutBase.ApplyToGraphAsync(new RDFGraph());
+
+        Assert.AreEqual(1, resultWithoutBase.SelectResultsCount);
+        Assert.AreEqual(string.Concat(RDFNamespaceRegister.DefaultNamespace.NamespaceUri.OriginalString, "iri"), resultWithoutBase.SelectResults.Rows[0]["?iri"]);
     }
 
     /// <summary>

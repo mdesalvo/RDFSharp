@@ -51,7 +51,7 @@ namespace RDFSharp.Query
             RDFAskQuery askQuery = new RDFAskQuery();
 
             //Carry the prologue's declared prefixes onto the query so its printed prologue matches the input
-            ApplyDeclaredPrefixes(parserContext, askQuery);
+            ApplyPrologue(parserContext, askQuery);
 
             //DatasetClause* (FROM / FROM NAMED): spec-legal but the flat model has no dataset to bind them to
             RejectDatasetClause(parserContext);

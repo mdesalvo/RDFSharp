@@ -141,9 +141,9 @@ namespace RDFSharp.Query
 
         /// <summary>
         /// <para>
-        /// Re-attaches the PREFIX declarations accumulated by this query's prologue to
-        /// <paramref name="targetQuery"/> as <see cref="RDFNamespace"/> objects, so that the parsed query
-        /// can re-serialise its prologue section identically to the original input text.
+        /// Re-attaches the BASE and the PREFIX declarations accumulated by this query's prologue to
+        /// <paramref name="targetQuery"/>, so that the parsed query can re-serialise its prologue section
+        /// identically to the original input text.
         /// </para>
         /// <para>
         /// Two categories of declared prefixes are silently skipped rather than added:
@@ -158,8 +158,14 @@ namespace RDFSharp.Query
         /// </list>
         /// </para>
         /// </summary>
-        internal static void ApplyDeclaredPrefixes<TQuery>(RDFQueryParserContext parserContext, TQuery targetQuery) where TQuery : RDFQuery
+        internal static void ApplyPrologue<TQuery>(RDFQueryParserContext parserContext, TQuery targetQuery) where TQuery : RDFQuery
         {
+            //The BASE is kept only because IRI() calls resolve against it: without it the printed query would
+            //resolve them against the environment's base instead
+            string baseIri = parserContext.Resolver.BaseUri;
+            if (!string.IsNullOrEmpty(baseIri))
+                targetQuery.BaseUri = new Uri(baseIri);
+
             foreach (KeyValuePair<string, string> prologuePrefixBinding in parserContext.Resolver.DeclaredPrefixes)
             {
                 //Skip the default namespace: RDFNamespace forbids an empty prefix label

@@ -54,7 +54,7 @@ namespace RDFSharp.Query
             RDFDescribeQuery describeQuery = new RDFDescribeQuery();
 
             //Carry the prologue's declared prefixes onto the query so its printed prologue matches the input
-            ApplyDeclaredPrefixes(parserContext, describeQuery);
+            ApplyPrologue(parserContext, describeQuery);
 
             //( VarOrIri+ | '*' ): the wildcard is modeled by leaving DescribeTerms empty
             ParseDescribeTerms(parserContext, describeQuery);

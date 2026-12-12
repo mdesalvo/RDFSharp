@@ -54,7 +54,7 @@ namespace RDFSharp.Query
         private static RDFInsertWhereOperation ParseInsertWhereOperation(RDFQueryParserContext parserContext)
         {
             RDFInsertWhereOperation insertWhereOperation = new RDFInsertWhereOperation();
-            RDFQueryParser.ApplyDeclaredPrefixes(parserContext, insertWhereOperation);
+            RDFQueryParser.ApplyPrologue(parserContext, insertWhereOperation);
 
             //INSERT template (QuadPattern: triples/quads, variables allowed)
             foreach (RDFPattern insertTemplate in ParseQuadsTemplate(parserContext, "INSERT"))
@@ -90,7 +90,7 @@ namespace RDFSharp.Query
             if (TryConsumeKeyword(parserContext, "INSERT"))
             {
                 RDFDeleteInsertWhereOperation deleteInsertWhereOperation = new RDFDeleteInsertWhereOperation();
-                RDFQueryParser.ApplyDeclaredPrefixes(parserContext, deleteInsertWhereOperation);
+                RDFQueryParser.ApplyPrologue(parserContext, deleteInsertWhereOperation);
 
                 foreach (RDFPattern deleteTemplate in deleteTemplates)
                     deleteInsertWhereOperation.AddDeleteTemplate(deleteTemplate);
@@ -105,7 +105,7 @@ namespace RDFSharp.Query
 
             //Delete-only Modify: DELETE QuadPattern UsingClause* 'WHERE' GroupGraphPattern
             RDFDeleteWhereOperation deleteWhereOperation = new RDFDeleteWhereOperation();
-            RDFQueryParser.ApplyDeclaredPrefixes(parserContext, deleteWhereOperation);
+            RDFQueryParser.ApplyPrologue(parserContext, deleteWhereOperation);
 
             foreach (RDFPattern deleteTemplate in deleteTemplates)
                 deleteWhereOperation.AddDeleteTemplate(deleteTemplate);
@@ -126,7 +126,7 @@ namespace RDFSharp.Query
         private static RDFDeleteWhereOperation ParseDeleteWhereShortForm(RDFQueryParserContext parserContext)
         {
             RDFDeleteWhereOperation deleteWhereOperation = new RDFDeleteWhereOperation();
-            RDFQueryParser.ApplyDeclaredPrefixes(parserContext, deleteWhereOperation);
+            RDFQueryParser.ApplyPrologue(parserContext, deleteWhereOperation);
 
             //Read the QuadPattern once: the same triples are both the delete templates and the WHERE body
             RDFPatternGroup whereClausePatternGroup = new RDFPatternGroup();

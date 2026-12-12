@@ -879,6 +879,28 @@ public class RDFReplaceExpressionTest
     }
 
     [TestMethod]
+    public void ShouldApplyReplaceExpressionWithFixedPatternAndIgnoreCaseOption()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddColumn("?R");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFPlainLiteral("aAbBaC").ToString() },
+            { "?R", new RDFPlainLiteral("~/").ToString() }
+        });
+
+        RDFReplaceExpression expression = new RDFReplaceExpression(
+            new RDFVariable("?A"),
+            new RDFVariable("?R"),
+            new Regex("a", RegexOptions.IgnoreCase));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("~/~/bB~/C")));
+    }
+
+    [TestMethod]
     public void ShouldApplyReplaceExpressionWithDynamicPatternAndFlags()
     {
         RDFTable table = new RDFTable();

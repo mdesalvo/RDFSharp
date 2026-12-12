@@ -51,7 +51,7 @@ namespace RDFSharp.Query
             #endregion
 
             #region PREFIX
-            List<RDFNamespace> prefixes = PrintPrefixes(selectQuery, sb, !selectQuery.IsSubQuery);
+            List<RDFNamespace> prefixes = PrintPrologue(selectQuery, sb, !selectQuery.IsSubQuery);
             #endregion
 
             #region SELECT
@@ -237,7 +237,7 @@ namespace RDFSharp.Query
                 return sb.ToString();
 
             #region PREFIXES
-            List<RDFNamespace> prefixes = PrintPrefixes(describeQuery, sb, true);
+            List<RDFNamespace> prefixes = PrintPrologue(describeQuery, sb, true);
             #endregion
 
             #region DESCRIBE
@@ -274,7 +274,7 @@ namespace RDFSharp.Query
                 return sb.ToString();
 
             #region PREFIXES
-            List<RDFNamespace> prefixes = PrintPrefixes(constructQuery, sb, true);
+            List<RDFNamespace> prefixes = PrintPrologue(constructQuery, sb, true);
             #endregion
 
             #region CONSTRUCT
@@ -323,7 +323,7 @@ namespace RDFSharp.Query
                 return string.Empty;
 
             StringBuilder sb = new StringBuilder();
-            List<RDFNamespace> prefixes = PrintPrefixes(askQuery, sb, true);
+            List<RDFNamespace> prefixes = PrintPrologue(askQuery, sb, true);
             sb.AppendLine("ASK");
             PrintWhereClause(askQuery, sb, prefixes, string.Empty, 0, false);
             PrintSolutionModifiers(sb, askQuery.GetModifiers().ToList(), askQuery.Prefixes, string.Empty);
@@ -333,13 +333,16 @@ namespace RDFSharp.Query
         }
 
         /// <summary>
-        /// Prints the string representation of a SPARQL query's prefixes
+        /// Prints the string representation of a SPARQL query's prologue (BASE and prefixes)
         /// </summary>
-        internal static List<RDFNamespace> PrintPrefixes(RDFQuery query, StringBuilder sb, bool enablePrinting)
+        internal static List<RDFNamespace> PrintPrologue(RDFQuery query, StringBuilder sb, bool enablePrinting)
         {
             List<RDFNamespace> prefixes = query.GetPrefixes();
-            if (enablePrinting && prefixes.Count > 0)
+            if (enablePrinting && (query.BaseUri != null || prefixes.Count > 0))
             {
+                //The BASE is declared again because the IRI() calls of the query resolve their relative strings against it
+                if (query.BaseUri != null)
+                    sb.AppendLine($"BASE <{query.BaseUri.OriginalString}>");
                 prefixes.ForEach(pf => sb.AppendLine($"PREFIX {pf.NamespacePrefix}: <{pf.NamespaceUri.OriginalString}>"));
                 sb.AppendLine();
             }

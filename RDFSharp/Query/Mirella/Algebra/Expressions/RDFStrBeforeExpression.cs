@@ -109,12 +109,16 @@ namespace RDFSharp.Query
                 #endregion
 
                 #region Calculate Result
-                //The "source" (left) is kept as a plain literal preserving its language, since SPARQL STRBEFORE
-                //propagates the source's language tag onto the (non-empty) result; the "needle" (right) is reduced
-                //to its bare string value
-                RDFPlainLiteral sourcePLit = AsWorkingPlainLiteral(leftArgumentPMember, preserveLanguage: true);
-                RDFPlainLiteral needlePLit = AsWorkingPlainLiteral(rightArgumentPMember, preserveLanguage: false);
+                //Both arguments keep their language: SPARQL STRBEFORE propagates the source's language tag onto
+                //the (non-empty) result while the needle's tag decides whether the two arguments are compatible
+                RDFPlainLiteral sourcePLit = AsWorkingPlainLiteral(leftArgumentPMember);
+                RDFPlainLiteral needlePLit = AsWorkingPlainLiteral(rightArgumentPMember);
                 if (sourcePLit == null || needlePLit == null)
+                    return null;
+
+                //A language-tagged needle is compatible only with a source of the same language (SPARQL 17.4.3.1.2):
+                //searching "b"@cy inside "abc" or "abc"@en is a type error
+                if (needlePLit.HasLanguage() && !string.Equals(needlePLit.Language, sourcePLit.Language, StringComparison.Ordinal))
                     return null;
 
                 //Locate the first occurrence of the needle inside the source (ordinal, as in SPARQL string ops)
@@ -135,16 +139,16 @@ namespace RDFSharp.Query
 
         /// <summary>
         /// Reduces an evaluated argument to the plain literal the string function works on (resource/plain/typed-string
-        /// only), optionally preserving the language tag; any other binding shape yields null (binding error).
+        /// only), preserving its language tag; any other binding shape yields null (binding error).
         /// </summary>
-        private static RDFPlainLiteral AsWorkingPlainLiteral(RDFPatternMember argumentPMember, bool preserveLanguage)
+        private static RDFPlainLiteral AsWorkingPlainLiteral(RDFPatternMember argumentPMember)
         {
             switch (argumentPMember)
             {
                 case RDFResource _:
                     return new RDFPlainLiteral(argumentPMember.ToString());
                 case RDFPlainLiteral plainLiteral:
-                    return preserveLanguage ? new RDFPlainLiteral(plainLiteral.Value, plainLiteral.Language) : new RDFPlainLiteral(plainLiteral.Value);
+                    return plainLiteral;
                 case RDFTypedLiteral typedLiteral when typedLiteral.HasStringDatatype():
                     return new RDFPlainLiteral(typedLiteral.Value);
                 default:

@@ -14,6 +14,7 @@
    limitations under the License.
 */
 
+using System;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RDFSharp.Query;
 
@@ -131,6 +132,44 @@ public partial class RDFQueryParserTest
 
         Assert.AreEqual(1, System.Text.RegularExpressions.Regex.Matches(exception.Message, @"\[LINE:").Count);
         Assert.EndsWith("]", exception.Message);
+    }
+    [TestMethod]
+    public void ShouldPrintDeclaredBaseOfParsedQuery()
+    {
+        RDFSelectQuery query = RDFSelectQuery.FromString("BASE <http://example.org/> SELECT (IRI(\"iri\") AS ?iri) WHERE { }");
+        string printedQuery = query.ToString();
+
+        //The BASE opens the prologue again, so that the printed IRI("iri") still resolves against it
+        Assert.IsTrue(printedQuery.StartsWith("BASE <http://example.org/>", StringComparison.Ordinal));
+        Assert.AreEqual(RDFTestUtilities.NormalizeEOL(printedQuery), RDFTestUtilities.NormalizeEOL(RDFSelectQuery.FromString(printedQuery).ToString()));
+    }
+
+    [TestMethod]
+    public void ShouldPrintDeclaredBaseBeforePrefixesOfParsedQuery()
+    {
+        RDFAskQuery query = RDFAskQuery.FromString("PREFIX ex: <http://example.org/ns#> BASE <http://example.org/> ASK WHERE { ?s ex:p ?o FILTER(?o = IRI(\"x\")) }");
+        string printedQuery = query.ToString();
+
+        Assert.IsTrue(RDFTestUtilities.NormalizeEOL(printedQuery).StartsWith("BASE <http://example.org/>\nPREFIX ex: <http://example.org/ns#>\n\nASK", StringComparison.Ordinal));
+    }
+
+    [TestMethod]
+    public void ShouldNotPrintBaseOfParsedQueryWithoutDeclaredBase()
+    {
+        RDFSelectQuery query = RDFSelectQuery.FromString("SELECT (IRI(\"iri\") AS ?iri) WHERE { }");
+
+        //The environment's base is not declared by the query: it applies again wherever the query is run
+        Assert.IsFalse(query.ToString().Contains("BASE", StringComparison.Ordinal));
+    }
+
+    [TestMethod]
+    public void ShouldPrintDeclaredBaseOfParsedOperation()
+    {
+        RDFInsertWhereOperation operation = RDFInsertWhereOperation.FromString("BASE <http://example.org/> INSERT { ?s <http://example.org/p> ?v } WHERE { ?s ?p ?o BIND(IRI(\"x\") AS ?v) }");
+        string printedOperation = operation.ToString();
+
+        Assert.IsTrue(printedOperation.StartsWith("BASE <http://example.org/>", StringComparison.Ordinal));
+        Assert.AreEqual(RDFTestUtilities.NormalizeEOL(printedOperation), RDFTestUtilities.NormalizeEOL(RDFInsertWhereOperation.FromString(printedOperation).ToString()));
     }
     #endregion
 }

@@ -25,13 +25,19 @@ namespace RDFSharp.Query
     /// RDFIriExpression represents an IRI-building function to be applied on a query results table
     /// (it also backs the SPARQL <c>URI</c> alias).
     /// <para>
-    /// MODEL LIMITATION. RDFSharp has no query-level BASE in its model, so relative IRIs cannot be resolved:
-    /// this function returns a resource argument unchanged and turns a string literal into a resource only when
-    /// the string is an ABSOLUTE IRI; any relative/invalid input yields an unbound result.
+    /// A resource argument is returned unchanged; a string literal becomes a resource resolved against the BASE
+    /// declared by the parsed query or, without one, against the default namespace of the library.
     /// </para>
     /// </summary>
     public sealed class RDFIriExpression : RDFExpression
     {
+        #region Properties
+        /// <summary>
+        /// BASE declared by the parsed query, against which a relative string argument is resolved (null when none was declared)
+        /// </summary>
+        internal Uri BaseUri { get; }
+        #endregion
+
         #region Ctors
         /// <summary>
         /// Builds an IRI-building function with given argument
@@ -42,6 +48,12 @@ namespace RDFSharp.Query
         /// Builds an IRI-building function with given argument
         /// </summary>
         public RDFIriExpression(RDFVariable leftArgument) : base(leftArgument, null as RDFExpression) { }
+
+        /// <summary>
+        /// Builds an IRI-building function with given argument, resolving relative strings against the BASE declared by the parsed query
+        /// </summary>
+        internal RDFIriExpression(RDFExpression leftArgument, Uri baseUri) : this(leftArgument)
+            => BaseUri = baseUri;
         #endregion
 
         #region Interfaces
@@ -97,9 +109,16 @@ namespace RDFSharp.Query
                     case RDFResource resourceArgument:
                         expressionResult = resourceArgument;
                         break;
-                    //A literal builds a resource only if its value is an ABSOLUTE IRI (no BASE to resolve against)
-                    case RDFLiteral literalArgument when Uri.TryCreate(literalArgument.Value, UriKind.Absolute, out _):
-                        expressionResult = new RDFResource(literalArgument.Value);
+
+                    //A literal builds a resource from its value resolved against the query's base (SPARQL 17.4.2.8):
+                    //the declared BASE or, without one, the base of the environment (SPARQL 4.1.1.1, RFC 3986 5.1.4),
+                    //which for RDFSharp is the default namespace of the library, read now since it can be changed
+                    case RDFLiteral literalArgument:
+                        Uri baseUri = BaseUri ?? RDFNamespaceRegister.DefaultNamespace.NamespaceUri;
+                        string iri = RDFModelUtilities.ResolveRelativeIri(baseUri.OriginalString, literalArgument.Value);
+                        //A reference bringing an authority that is no valid host or port, like "//[x", resolves to no IRI
+                        if (Uri.TryCreate(iri, UriKind.Absolute, out _))
+                            expressionResult = new RDFResource(iri);
                         break;
                 }
                 #endregion

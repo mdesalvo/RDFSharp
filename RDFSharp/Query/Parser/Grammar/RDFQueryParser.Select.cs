@@ -39,7 +39,7 @@ namespace RDFSharp.Query
             RDFSelectQuery selectQuery = new RDFSelectQuery();
 
             //Carry the prologue's declared prefixes onto the query so its printed prologue matches the input
-            ApplyDeclaredPrefixes(parserContext, selectQuery);
+            ApplyPrologue(parserContext, selectQuery);
 
             //DISTINCT and REDUCED are mutually exclusive: DISTINCT becomes a modifier, REDUCED is a ratified no-op
             if (TryConsumeKeyword(parserContext, "DISTINCT"))

@@ -108,20 +108,27 @@ namespace RDFSharp.Query
                 #endregion
 
                 #region Calculate Result
+                //SPARQL types only a simple literal (in RDF 1.1 also an xsd:string one): a language-tagged literal
+                //or a literal already carrying another datatype is a type error, as is an UNBOUND argument
+                string lexicalForm;
                 switch (leftArgumentPMember)
                 {
-                    //Transform left argument result into a plain literal
-                    case RDFLiteral leftArgumentPMemberLiteral:
-                        leftArgumentPMember = new RDFPlainLiteral(leftArgumentPMemberLiteral.Value);
+                    //A simple literal gives its value as the lexical form to type
+                    case RDFPlainLiteral leftArgumentPMemberPLiteral when !leftArgumentPMemberPLiteral.HasLanguage():
+                        lexicalForm = leftArgumentPMemberPLiteral.Value;
                         break;
+                    //An xsd:string literal is the RDF 1.1 spelling of a simple literal
+                    case RDFTypedLiteral leftArgumentPMemberTLiteral when leftArgumentPMemberTLiteral.Datatype.TargetDatatype == RDFModelEnums.RDFDatatypes.XSD_STRING:
+                        lexicalForm = leftArgumentPMemberTLiteral.Value;
+                        break;
+                    //An IRI is taken as its string, a leniency RDFSharp keeps beyond SPARQL (e.g. to type it as xsd:anyURI)
                     case RDFResource leftArgumentPMemberResource:
-                        leftArgumentPMember = new RDFPlainLiteral(leftArgumentPMemberResource.ToString());
+                        lexicalForm = leftArgumentPMemberResource.ToString();
                         break;
+                    //Any other argument has no lexical form SPARQL lets STRDT retype
+                    default:
+                        return null;
                 }
-
-                //An UNBOUND or errored lexical form leaves no literal to type: the function errs
-                if (leftArgumentPMember == null)
-                    return null;
 
                 //We can proceed only if the given datatype is an IRI and doesn't belong
                 //to the ones explicitly involved in the creation of plain literals
@@ -132,7 +139,7 @@ namespace RDFSharp.Query
                 {
                     RDFDatatype rightArgumentPMemberDatatype = RDFDatatypeRegister.GetDatatype(rightArgumentPMemberResource.ToString())
                                                                 ?? new RDFDatatype(rightArgumentPMemberResource.URI, RDFModelEnums.RDFDatatypes.RDFS_LITERAL, null);
-                    expressionResult = new RDFTypedLiteral(leftArgumentPMember.ToString(), rightArgumentPMemberDatatype);
+                    expressionResult = new RDFTypedLiteral(lexicalForm, rightArgumentPMemberDatatype);
                 }
                 #endregion
             }

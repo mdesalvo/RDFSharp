@@ -126,7 +126,7 @@ public class RDFLangExpressionTest
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
         Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("EN-US")));
+        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("en-us")));
     }
 
     [TestMethod]
@@ -143,7 +143,8 @@ public class RDFLangExpressionTest
             new RDFVariableExpression(new RDFVariable("?A")));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNull(expressionResult);
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(RDFPlainLiteral.Empty));
     }
 
     [TestMethod]
@@ -213,7 +214,7 @@ public class RDFLangExpressionTest
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
         Assert.IsNotNull(expressionResult);
-        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("EN-US")));
+        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("en-us")));
     }
 
     [TestMethod]
@@ -230,7 +231,8 @@ public class RDFLangExpressionTest
             new RDFVariable("?A"));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNull(expressionResult);
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(RDFPlainLiteral.Empty));
     }
 
     [TestMethod]

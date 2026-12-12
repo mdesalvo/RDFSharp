@@ -71,7 +71,14 @@ namespace RDFSharp.Query
                 case "LCASE":          return new RDFLowerCaseExpression(RequireSingleArgument(parserContext, arguments, builtInName));
                 case "ENCODE_FOR_URI": return new RDFEncodeForURIExpression(RequireSingleArgument(parserContext, arguments, builtInName));
                 case "IRI":
-                case "URI":            return new RDFIriExpression(RequireSingleArgument(parserContext, arguments, builtInName));
+                case "URI":
+                {
+                    //IRI() resolves a relative string against the BASE declared by the query (SPARQL 17.4.2.8);
+                    //without one the function falls back on the environment's base, the default namespace
+                    string baseIri = parserContext.Resolver.BaseUri;
+                    Uri baseUri = string.IsNullOrEmpty(baseIri) ? null : new Uri(baseIri);
+                    return new RDFIriExpression(RequireSingleArgument(parserContext, arguments, builtInName), baseUri);
+                }
                 case "TZ":             return new RDFTzExpression(RequireSingleArgument(parserContext, arguments, builtInName));
                 case "TIMEZONE":       return new RDFTimezoneExpression(RequireSingleArgument(parserContext, arguments, builtInName));
                 case "ISIRI":

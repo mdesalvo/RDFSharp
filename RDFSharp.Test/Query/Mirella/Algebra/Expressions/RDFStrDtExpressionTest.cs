@@ -405,6 +405,67 @@ public class RDFStrDtExpressionTest
     }
 
     [TestMethod]
+    public void ShouldApplyExpressionAndNotCalculateResultBecauseLanguageLiteralGiven()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddColumn("?B");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFPlainLiteral("bar", "en").ToString() },
+            { "?B", RDFVocabulary.XSD.STRING.ToString() }
+        });
+
+        RDFStrDtExpression expression = new RDFStrDtExpression(
+            new RDFVariable("?A"),
+            new RDFVariable("?B"));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNull(expressionResult);
+    }
+
+    [TestMethod]
+    public void ShouldApplyExpressionAndNotCalculateResultBecauseNumericLiteralGiven()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddColumn("?B");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFTypedLiteral("-1", RDFModelEnums.RDFDatatypes.XSD_INTEGER).ToString() },
+            { "?B", RDFVocabulary.XSD.STRING.ToString() }
+        });
+
+        RDFStrDtExpression expression = new RDFStrDtExpression(
+            new RDFVariable("?A"),
+            new RDFVariable("?B"));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNull(expressionResult);
+    }
+
+    [TestMethod]
+    public void ShouldApplyExpressionAndCalculateResultOnStringTypedLiteral()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddColumn("?B");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFTypedLiteral("bar", RDFModelEnums.RDFDatatypes.XSD_STRING).ToString() },
+            { "?B", RDFVocabulary.XSD.TOKEN.ToString() }
+        });
+
+        RDFStrDtExpression expression = new RDFStrDtExpression(
+            new RDFVariable("?A"),
+            new RDFVariable("?B"));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(new RDFTypedLiteral("bar", RDFModelEnums.RDFDatatypes.XSD_TOKEN)));
+    }
+
+    [TestMethod]
     public void ShouldApplyExpressionAndNotCalculateResultBecauseUnknownVariableLeft()
     {
         RDFTable table = new RDFTable();

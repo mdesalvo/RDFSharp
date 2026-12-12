@@ -58,7 +58,7 @@ namespace RDFSharp.Query
             RDFConstructQuery constructQuery = new RDFConstructQuery();
 
             //Carry the prologue's declared prefixes onto the query so its printed prologue matches the input
-            ApplyDeclaredPrefixes(parserContext, constructQuery);
+            ApplyPrologue(parserContext, constructQuery);
 
             //The two CONSTRUCT forms are told apart by their first significant token: a '{' opens the LONG form's
             //explicit ConstructTemplate, anything else (the 'WHERE' keyword, possibly after a dataset clause) is

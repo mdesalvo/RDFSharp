@@ -14,6 +14,7 @@
    limitations under the License.
 */
 
+using System;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Collections.Generic;
 using RDFSharp.Model;
@@ -94,7 +95,7 @@ public class RDFIriExpressionTest
     }
 
     [TestMethod]
-    public void ShouldApplyExpressionAndCalculateNullResultOnRelativeIriString()
+    public void ShouldApplyExpressionAndResolveRelativeIriStringAgainstDefaultNamespace()
     {
         RDFTable table = new RDFTable();
         table.AddColumn("?A");
@@ -103,7 +104,85 @@ public class RDFIriExpressionTest
             { "?A", new RDFPlainLiteral("relative/path").ToString() }
         });
 
-        //No query BASE exists in the model, so a relative IRI cannot be resolved => unbound
+        //Without a declared BASE the environment's base applies: the default namespace of the library
+        RDFIriExpression expression = new RDFIriExpression(new RDFVariable("?A"));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(new RDFResource(string.Concat(RDFNamespaceRegister.DefaultNamespace.NamespaceUri.OriginalString, "relative/path"))));
+    }
+
+    [TestMethod]
+    public void ShouldApplyExpressionAndResolveRelativeIriStringAgainstChangedDefaultNamespace()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFPlainLiteral("relative/path").ToString() }
+        });
+
+        RDFIriExpression expression = new RDFIriExpression(new RDFVariable("?A"));
+        try
+        {
+            RDFNamespaceRegister.SetDefaultNamespace(new RDFNamespace("env", "http://environment.org/base/"));
+            RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+            Assert.IsNotNull(expressionResult);
+            Assert.IsTrue(expressionResult.Equals(new RDFResource("http://environment.org/base/relative/path")));
+        }
+        finally
+        {
+            RDFNamespaceRegister.ResetDefaultNamespace();
+        }
+    }
+
+    [TestMethod]
+    public void ShouldApplyExpressionAndResolveRelativeIriStringAgainstDeclaredBase()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFPlainLiteral("../other/iri").ToString() }
+        });
+
+        RDFIriExpression expression = new RDFIriExpression(new RDFVariableExpression(new RDFVariable("?A")), new Uri("http://example.org/path/doc"));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(new RDFResource("http://example.org/other/iri")));
+        Assert.IsTrue(expression.ToString().Equals("(IRI(?A))", StringComparison.Ordinal));
+    }
+
+    [TestMethod]
+    public void ShouldApplyExpressionAndKeepAbsoluteIriStringDespiteDeclaredBase()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFTypedLiteral("http://other.org/iri", RDFModelEnums.RDFDatatypes.XSD_STRING).ToString() }
+        });
+
+        RDFIriExpression expression = new RDFIriExpression(new RDFVariableExpression(new RDFVariable("?A")), new Uri("http://example.org/"));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(new RDFResource("http://other.org/iri")));
+    }
+
+    [TestMethod]
+    public void ShouldApplyExpressionAndCalculateNullResultOnUnresolvableIriString()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFPlainLiteral("//[x").ToString() }
+        });
+
+        //A network-path reference whose authority is no valid host resolves to no IRI
         RDFIriExpression expression = new RDFIriExpression(new RDFVariable("?A"));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 

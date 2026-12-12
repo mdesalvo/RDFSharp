@@ -84,8 +84,18 @@ namespace RDFSharp.Query
                 #endregion
 
                 #region Calculate Result
-                if (leftArgumentPMember is RDFPlainLiteral leftArgumentPMemberPLiteral)
-                    expressionResult = new RDFPlainLiteral(leftArgumentPMemberPLiteral.Language);
+                switch (leftArgumentPMember)
+                {
+                    //The tag is stored upper-cased: it is given back lower-cased, the form in which queries
+                    //usually write it, so that a test like LANG(?o) = "en" holds
+                    case RDFPlainLiteral leftArgumentPMemberPLiteral:
+                        expressionResult = new RDFPlainLiteral(leftArgumentPMemberPLiteral.Language.ToLowerInvariant());
+                        break;
+                    //A typed literal has no language tag: SPARQL gives the empty string, not an error
+                    case RDFTypedLiteral _:
+                        expressionResult = new RDFPlainLiteral(string.Empty);
+                        break;
+                }
                 #endregion
             }
             catch { /* Just a no-op, since type errors are normal when trying to face variable's bindings */ }

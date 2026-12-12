@@ -57,7 +57,7 @@ namespace RDFSharp.Query
             RDFInsertDataOperation insertDataOperation = new RDFInsertDataOperation();
 
             //Carry the prologue's declared prefixes so the operation re-serializes its prologue identically
-            RDFQueryParser.ApplyDeclaredPrefixes(parserContext, insertDataOperation);
+            RDFQueryParser.ApplyPrologue(parserContext, insertDataOperation);
 
             //Blank node labels are scoped to this operation: the same label in two of its GRAPH blocks is one node of the store
             parserContext.InsertDataBlankNodes = new Dictionary<string, RDFResource>(System.StringComparer.Ordinal);
@@ -87,7 +87,7 @@ namespace RDFSharp.Query
             RDFDeleteDataOperation deleteDataOperation = new RDFDeleteDataOperation();
 
             //Carry the prologue's declared prefixes so the operation re-serializes its prologue identically
-            RDFQueryParser.ApplyDeclaredPrefixes(parserContext, deleteDataOperation);
+            RDFQueryParser.ApplyPrologue(parserContext, deleteDataOperation);
 
             //QuadData: ground triples and/or GRAPH quad blocks. AddDeleteTemplate enforces groundness (throws on a variable).
             foreach (RDFPattern templatePattern in ParseQuadsTemplate(parserContext, "DELETE DATA"))
