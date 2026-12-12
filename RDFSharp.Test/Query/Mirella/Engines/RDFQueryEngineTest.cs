@@ -6228,6 +6228,97 @@ public class RDFQueryEngineTest
         Assert.AreEqual("ex:WhiteWine", whiteWineRow["?T"].ToString());
     }
 
+    private static RDFGraph BuildGroupedValuesGraph()
+    {
+        //ex:a has two statements, ex:b and ex:c one each: grouping by subject gives three groups, the first of size two
+        return new RDFGraph(
+        [
+            new RDFTriple(new RDFResource("ex:a"), new RDFResource("ex:p"), new RDFTypedLiteral("1", RDFModelEnums.RDFDatatypes.XSD_INTEGER)),
+            new RDFTriple(new RDFResource("ex:a"), new RDFResource("ex:q"), new RDFTypedLiteral("4", RDFModelEnums.RDFDatatypes.XSD_INTEGER)),
+            new RDFTriple(new RDFResource("ex:b"), new RDFResource("ex:p"), new RDFTypedLiteral("2", RDFModelEnums.RDFDatatypes.XSD_INTEGER)),
+            new RDFTriple(new RDFResource("ex:c"), new RDFResource("ex:p"), new RDFTypedLiteral("3", RDFModelEnums.RDFDatatypes.XSD_INTEGER))
+        ]);
+    }
+
+    [TestMethod]
+    public async Task ShouldOrderGroupsByTrailingValuesVariable()
+    {
+        //?name exists only in the trailing VALUES clause, which is joined after grouping and so can feed ORDER BY
+        RDFSelectQuery query = RDFSelectQuery.FromString("""
+            SELECT ?s (COUNT(*) AS ?count)
+            WHERE { ?s ?p ?o }
+            GROUP BY ?s
+            ORDER BY LCASE(?name)
+            VALUES (?s ?name) { (<ex:a> "beta") (<ex:b> "Gamma") (<ex:c> "Alpha") }
+            """);
+        RDFSelectQueryResult result = await query.ApplyToGraphAsync(BuildGroupedValuesGraph());
+
+        //The groups follow the case-insensitive order of their names: Alpha, beta, Gamma
+        Assert.AreEqual(3, result.SelectResultsCount);
+        Assert.AreEqual("ex:c", result.SelectResults.Rows[0]["?S"].ToString());
+        Assert.AreEqual("ex:a", result.SelectResults.Rows[1]["?S"].ToString());
+        Assert.AreEqual("2^^http://www.w3.org/2001/XMLSchema#integer", result.SelectResults.Rows[1]["?COUNT"].ToString());
+        Assert.AreEqual("ex:b", result.SelectResults.Rows[2]["?S"].ToString());
+        //The ordering key is not projected
+        Assert.IsFalse(result.SelectResults.Columns.Contains("?NAME"));
+    }
+
+    [TestMethod]
+    public async Task ShouldProjectTrailingValuesVariableNextToGroupingVariable()
+    {
+        //?v is not a grouping variable, yet it is bound in every group because the trailing VALUES clause is joined after grouping
+        RDFSelectQuery query = RDFSelectQuery.FromString("""
+            SELECT ?s ?v
+            WHERE { ?s <ex:p> ?o }
+            GROUP BY ?s
+            ORDER BY ?s
+            VALUES ?v { 1 }
+            """);
+        RDFSelectQueryResult result = await query.ApplyToGraphAsync(BuildGroupedValuesGraph());
+
+        //Each of the three groups carries the value of ?v, in the projected column order
+        Assert.AreEqual(3, result.SelectResultsCount);
+        Assert.AreEqual("?S", result.SelectResults.Columns[0].ColumnName);
+        Assert.AreEqual("?V", result.SelectResults.Columns[1].ColumnName);
+        Assert.IsTrue(result.SelectResults.Rows.Cast<DataRow>().All(row => row["?V"].ToString() == "1^^http://www.w3.org/2001/XMLSchema#integer"));
+    }
+
+    [TestMethod]
+    public async Task ShouldEvaluateSelectExpressionOverTrailingValuesVariableWithGroupBy()
+    {
+        //STR(?v) reads ?v after grouping, when the trailing VALUES clause has already bound it
+        RDFSelectQuery query = RDFSelectQuery.FromString("""
+            SELECT ?s (STR(?v) AS ?w)
+            WHERE { ?s <ex:p> ?o }
+            GROUP BY ?s
+            VALUES ?v { 1 }
+            """);
+        RDFSelectQueryResult result = await query.ApplyToGraphAsync(BuildGroupedValuesGraph());
+
+        //Every group gets the string form of ?v
+        Assert.AreEqual(3, result.SelectResultsCount);
+        Assert.IsTrue(result.SelectResults.Rows.Cast<DataRow>().All(row => row["?W"].ToString() == "1"));
+    }
+
+    [TestMethod]
+    public async Task ShouldConstructFromTrailingValuesVariableWithGroupBy()
+    {
+        //?rank exists only in the trailing VALUES clause: joined after grouping, it reaches the template of the groups it matches
+        RDFConstructQuery query = RDFConstructQuery.FromString("""
+            CONSTRUCT { ?s <ex:rank> ?rank }
+            WHERE { ?s ?p ?o }
+            GROUP BY ?s
+            VALUES (?s ?rank) { (<ex:a> 1) (<ex:b> 2) (<ex:d> 4) }
+            """);
+        RDFConstructQueryResult result = await query.ApplyToGraphAsync(BuildGroupedValuesGraph());
+
+        //ex:c has no VALUES row and ex:d has no group: only ex:a and ex:b get a rank
+        RDFGraph rankGraph = result.ToRDFGraph();
+        Assert.AreEqual(2, rankGraph.TriplesCount);
+        Assert.IsTrue(rankGraph.ContainsTriple(new RDFTriple(new RDFResource("ex:a"), new RDFResource("ex:rank"), new RDFTypedLiteral("1", RDFModelEnums.RDFDatatypes.XSD_INTEGER))));
+        Assert.IsTrue(rankGraph.ContainsTriple(new RDFTriple(new RDFResource("ex:b"), new RDFResource("ex:rank"), new RDFTypedLiteral("2", RDFModelEnums.RDFDatatypes.XSD_INTEGER))));
+    }
+
     [TestMethod]
     public void ShouldEvaluateValuesMadeOnlyOfUndefKeepingEveryRow()
     {

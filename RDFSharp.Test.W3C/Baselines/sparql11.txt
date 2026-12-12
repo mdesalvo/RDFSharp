@@ -98,10 +98,6 @@ http://www.w3.org/2009/sparql/docs/tests/data-sparql11/negation/manifest#graph-m
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/subquery/manifest#subquery03 G1 wrong results on datasets with named graphs
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/subquery/manifest#subquery04 G1 wrong results on datasets with named graphs
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/subquery/manifest#subquery16 G1 wrong results on datasets with named graphs
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/bindings/manifest#values-construct-group-by V1 post-query VALUES combined with GROUP BY gives wrong results
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/bindings/manifest#values-group-by-projection V1 post-query VALUES combined with GROUP BY gives wrong results
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/bindings/manifest#values-group-by-select-expression V1 post-query VALUES combined with GROUP BY gives wrong results
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/bindings/manifest#values-group-order-by V1 post-query VALUES combined with GROUP BY gives wrong results
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/construct/manifest#constructlist C1 CONSTRUCT templates with collections produce no triples
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/basic-update/manifest#insert-where-same-bnode B1 blank nodes of two INSERT WHERE operations in one request are merged
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/basic-update/manifest#insert-where-same-bnode2 B1 blank nodes of two INSERT WHERE operations in one request are merged

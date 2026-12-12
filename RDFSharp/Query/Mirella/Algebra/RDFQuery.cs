@@ -147,7 +147,7 @@ namespace RDFSharp.Query
 
         /// <summary>
         /// Sets the trailing query-level inline-data block (<c>… WHERE { … } VALUES …</c>): the given values are
-        /// joined with the whole WHERE solution sequence before the solution modifiers run.
+        /// joined with the solution sequence after GROUP BY and HAVING, before projection and ORDER BY.
         /// </summary>
         internal T SetValues<T>(RDFValues values) where T : RDFQuery
         {

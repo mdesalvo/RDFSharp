@@ -80,7 +80,7 @@ Four wines: the Red, the Reserve and the rosé from Sangiovese and the Vermentin
 
 ## Values at the end of the query
 
-SPARQL also allows `VALUES` after the `WHERE` clause. There it joins with the result of the whole clause, before the modifiers run, rather than with one group. `SetValues` on the query does it and the same `chosenGrapes` serves again. Here the shop wants the English names, so the query is a little longer:
+SPARQL also allows `VALUES` after the `WHERE` clause. There it joins with the result of the whole clause rather than with one group. The join comes after `GROUP BY` and `HAVING` but before the projection and `ORDER BY`: a variable that only the trailing table binds can be projected, sorted on or used in a CONSTRUCT template even when the query groups by other variables. `SetValues` on the query does it and the same `chosenGrapes` serves again. Here the shop wants the English names, so the query is a little longer:
 
 <div class="pair" markdown="1">
 

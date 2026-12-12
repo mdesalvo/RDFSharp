@@ -241,15 +241,7 @@ namespace RDFSharp.Query
 
             //Apply the WHERE-clause-scoped filters (those ranging over the whole top-level group graph pattern) AFTER
             //joining all query members, so they see variables bound by sibling members regardless of textual position
-            queryResultTable = FilterTable(queryResultTable, query.QueryFilters);
-
-            //Trailing query-level VALUES (… WHERE { … } VALUES …): joined with the whole solution sequence before the
-            //modifiers run. Living here (the shared core) gives it to every query form — SELECT/CONSTRUCT/DESCRIBE/ASK
-            //and any subquery — uniformly (SPARQL [4] ValuesClause).
-            if (query.QueryValues?.IsEvaluable == true)
-                queryResultTable = RDFTableEngine.OuterJoinTables(queryResultTable, query.QueryValues.GetRDFTable());
-
-            return queryResultTable;
+            return FilterTable(queryResultTable, query.QueryFilters);
         }
 
         /// <summary>
@@ -502,22 +494,39 @@ namespace RDFSharp.Query
             //per-row expression evaluation (which has no access to the data source).
             PreEvaluateNestedExistsExpressions(CollectQueryLevelExpressions(query), datasource);
 
-            #region GROUPBY/PROJECTION
+            #region GROUPBY/VALUES/PROJECTION
             List<RDFModifier> modifiers = query.GetModifiers().ToList();
+
+            //Group/aggregate the WHERE results (HAVING lives inside the GroupBy modifier)
+            RDFGroupByModifier groupByModifier = modifiers.OfType<RDFGroupByModifier>().FirstOrDefault();
+            if (groupByModifier != null)
+                table = groupByModifier.ApplyModifier(table);
+
+            //The trailing VALUES clause (… WHERE { … } VALUES …) is joined after grouping and HAVING, before projection and
+            //ORDER BY (SPARQL §18.2.4.3): its variables reach the projection, the ordering keys and the CONSTRUCT templates
+            //even when the query groups by other variables. Every query form, subqueries included, comes through here
+            if (query.QueryValues?.IsEvaluable == true)
+                table = RDFTableEngine.OuterJoinTables(table, query.QueryValues.GetRDFTable());
+
             if (query is RDFSelectQuery selectQuery)
             {
                 #region GROUPBY
-                RDFGroupByModifier groupByModifier = modifiers.OfType<RDFGroupByModifier>().FirstOrDefault();
                 if (groupByModifier != null)
                 {
-                    table = groupByModifier.ApplyModifier(table);
-
                     //Preserve the user's computed projections (e.g. '?x + COUNT(?y) AS ?v'): they reference the
                     //columns the GroupBy modifier just materialized and must be re-evaluated AFTER it, so they
                     //cannot be wiped by the projection rebuild below.
                     List<KeyValuePair<RDFVariable, (int, RDFExpression)>> computedProjections = selectQuery.ProjectionVars
                         .Where(projectionVar => projectionVar.Value.Item2 != null)
                         .OrderBy(projectionVar => projectionVar.Value.Item1)
+                        .ToList();
+
+                    //A plain projected variable of the trailing VALUES clause got its value after grouping, so it stays
+                    //in the projection next to the partition variables (e.g. 'SELECT ?s ?v … GROUP BY ?s VALUES ?v { 1 }')
+                    List<RDFVariable> valuesProjections = selectQuery.ProjectionVars
+                        .Where(projectionVar => projectionVar.Value.Item2 == null && query.QueryValues?.Bindings.ContainsKey(projectionVar.Key.ToString()) == true)
+                        .OrderBy(projectionVar => projectionVar.Value.Item1)
+                        .Select(projectionVar => projectionVar.Key)
                         .ToList();
 
                     //Adjust projection to work only with partition variables and aggregator variables
@@ -527,6 +536,8 @@ namespace RDFSharp.Query
                     //output projection (their materialized column stays in the table to be read by those expressions)
                     foreach (RDFAggregator visibleAggregator in groupByModifier.ProjectableAggregators)
                         selectQuery.AddProjectionVariable(visibleAggregator.Metadata.ProjectionVariable);
+                    //Re-attach the variables of the trailing VALUES clause the user projected
+                    valuesProjections.ForEach(valuesVariable => selectQuery.AddProjectionVariable(valuesVariable));
                     //Re-attach the computed projections so the engine evaluates them over the grouped/aggregated table
                     computedProjections.ForEach(cp => selectQuery.AddProjectionVariable(cp.Key, cp.Value.Item2));
                 }
@@ -542,12 +553,7 @@ namespace RDFSharp.Query
             }
             else
             {
-                //CONSTRUCT/DESCRIBE: solution-sequence modifiers on the WHERE results (no projection). Group/aggregate
-                //(HAVING lives inside the GroupBy modifier), then sort, before templates are instantiated / resources described.
-                RDFGroupByModifier groupByModifier = modifiers.OfType<RDFGroupByModifier>().FirstOrDefault();
-                if (groupByModifier != null)
-                    table = groupByModifier.ApplyModifier(table);
-
+                //CONSTRUCT/DESCRIBE/ASK have no projection: the grouped solutions are sorted before templates are instantiated / resources described
                 table = ApplyOrderBy(query, table);
             }
             #endregion
