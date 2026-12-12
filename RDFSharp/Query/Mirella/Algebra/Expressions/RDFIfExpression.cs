@@ -87,10 +87,10 @@ namespace RDFSharp.Query
                 #endregion
 
                 #region Calculate Result
-                if (conditionArgumentPMember is RDFTypedLiteral conditionArgumentTypedLiteral
-                     && conditionArgumentTypedLiteral.HasBooleanDatatype()
-                     && bool.TryParse(conditionArgumentTypedLiteral.Value, out bool conditionalArgumentBooleanValue))
-                    expressionResult = conditionalArgumentBooleanValue ? ((RDFExpression)LeftArgument).ApplyExpression(row) : ((RDFExpression)RightArgument).ApplyExpression(row);
+                //SPARQL picks the branch by the effective boolean value of the condition: a condition without one is an error
+                bool? conditionBooleanValue = RDFModelUtilities.GetEffectiveBooleanValue(conditionArgumentPMember);
+                if (conditionBooleanValue.HasValue)
+                    expressionResult = conditionBooleanValue.Value ? ((RDFExpression)LeftArgument).ApplyExpression(row) : ((RDFExpression)RightArgument).ApplyExpression(row);
                 #endregion
             }
             catch { /* Just a no-op, since type errors are normal when trying to face variable's bindings */ }

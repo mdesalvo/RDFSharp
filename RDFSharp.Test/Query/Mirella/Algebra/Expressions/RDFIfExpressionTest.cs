@@ -116,7 +116,7 @@ public class RDFIfExpressionTest
     }
 
     [TestMethod]
-    public void ShouldApplyExpressionAndNotCalculateResultBecauseNotBooleanCondition()
+    public void ShouldApplyExpressionAndCalculateResultBecauseEffectiveBooleanValueOfNumericCondition()
     {
         RDFTable table = new RDFTable();
         table.AddColumn("?A");
@@ -135,6 +135,28 @@ public class RDFIfExpressionTest
             new RDFConstantExpression(new RDFPlainLiteral("no")));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
+        //SPARQL 17.2.2: the condition 50.1 is a non-zero number, so its effective boolean value picks the first branch
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral("yes")));
+    }
+
+    [TestMethod]
+    public void ShouldApplyExpressionAndNotCalculateResultBecauseConditionWithoutEffectiveBooleanValue()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFResource("http://example.org/test").ToString() }
+        });
+
+        RDFIfExpression expression = new RDFIfExpression(
+            new RDFVariableExpression(new RDFVariable("?A")),
+            new RDFConstantExpression(new RDFPlainLiteral("yes")),
+            new RDFConstantExpression(new RDFPlainLiteral("no")));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        //SPARQL 17.2.2: an IRI has no effective boolean value, so the IF is an error
         Assert.IsNull(expressionResult);
     }
 

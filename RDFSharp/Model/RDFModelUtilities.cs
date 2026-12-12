@@ -915,6 +915,41 @@ namespace RDFSharp.Model
         }
 
         /// <summary>
+        /// Gives the SPARQL effective boolean value of the given term (null when the term has none, which is a type error)
+        /// </summary>
+        internal static bool? GetEffectiveBooleanValue(RDFPatternMember patternMember)
+        {
+            //SPARQL 17.2.2 gives a truth value only to strings, booleans and numbers: every other term is a type error
+            switch (patternMember)
+            {
+                //Plain literals (with or without language) and xsd:string literals are true unless they are empty
+                case RDFPlainLiteral plainLiteral:
+                    return plainLiteral.Value.Length > 0;
+                case RDFTypedLiteral stringLiteral when stringLiteral.Datatype.TargetDatatype == RDFModelEnums.RDFDatatypes.XSD_STRING:
+                    return stringLiteral.Value.Length > 0;
+
+                //Booleans are their own truth value: the literal was normalized to "true" or "false" at creation
+                case RDFTypedLiteral booleanLiteral when booleanLiteral.HasBooleanDatatype():
+                    return bool.Parse(booleanLiteral.Value);
+
+                //Floating point numbers are false when they are zero or NaN (the literal was validated at creation, so it always reads back)
+                case RDFTypedLiteral floatingPointLiteral when floatingPointLiteral.Datatype.TargetDatatype == RDFModelEnums.RDFDatatypes.XSD_DOUBLE
+                                                               || floatingPointLiteral.Datatype.TargetDatatype == RDFModelEnums.RDFDatatypes.XSD_FLOAT:
+                    TryParseFloatingPoint(floatingPointLiteral.Value, out double floatingPointValue);
+                    return floatingPointValue != 0 && !double.IsNaN(floatingPointValue);
+
+                //Every other number has an exact lexical form without exponent: it is zero when no digit from 1 to 9 appears
+                //before the fraction bar of an owl:rational (or in the whole value), so no number ever needs parsing
+                case RDFTypedLiteral numericLiteral when numericLiteral.HasDecimalDatatype():
+                    return numericLiteral.Value.TakeWhile(lexicalChar => lexicalChar != '/').Any(lexicalChar => lexicalChar >= '1' && lexicalChar <= '9');
+
+                //IRIs, blank nodes, literals of other datatypes and unbound values have no truth value
+                default:
+                    return null;
+            }
+        }
+
+        /// <summary>
         /// Validates the value of the given typed literal against its datatype
         /// </summary>
         internal static (bool,string) ValidateTypedLiteral(string literalValue, RDFModelEnums.RDFDatatypes datatype)

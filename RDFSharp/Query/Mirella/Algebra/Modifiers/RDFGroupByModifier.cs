@@ -371,9 +371,9 @@ namespace RDFSharp.Query
             int width = resultTable.ColumnsCount;
             foreach (RDFTableRow resultRow in resultTable.Rows)
             {
-                //A grouped row survives only when the HAVING expression evaluates to true
+                //A grouped row survives only when the effective boolean value of the HAVING expression is true, as in a FILTER
                 RDFPatternMember havingResult = HavingExpression.ApplyExpression(resultRow);
-                if (havingResult?.Equals(RDFTypedLiteral.True) ?? false)
+                if (RDFModelUtilities.GetEffectiveBooleanValue(havingResult) == true)
                 {
                     string[] cells = new string[width];
                     for (int c = 0; c < width; c++)

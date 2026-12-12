@@ -172,6 +172,47 @@ public partial class RDFQueryParserTest
         RDFTestUtilities.AssertIso(RDFSelectQuery.FromString(complexFilter), graph);
     }
 
+    [TestMethod]
+    public void ShouldEvaluateGuardedFilterWithErrorRulesOfLogicalOperators()
+    {
+        RDFResource label = new RDFResource("http://ex/label");
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(new RDFResource("http://ex/s1"), label, new RDFPlainLiteral("Spanien", "de"))); //german literal => FAIL
+        graph.AddTriple(new RDFTriple(new RDFResource("http://ex/s2"), label, new RDFResource("http://ex/Spain")));    //IRI: lang() is an error => PASS
+        graph.AddTriple(new RDFTriple(new RDFResource("http://ex/s3"), label, new RDFPlainLiteral("Spain", "en")));   //english literal => PASS
+
+        //SPARQL 17.2: the guard decides over the error of lang() on the IRI, on either side of the operator
+        List<string> expectedSurvivors = new List<string> { "http://ex/s2", "http://ex/s3" };
+        CollectionAssert.AreEqual(expectedSurvivors, SurvivingSubjects(RDFSelectQuery.FromString(
+            "SELECT ?s WHERE { ?s <http://ex/label> ?l FILTER(!isLiteral(?l) || !langMatches(lang(?l), \"de\")) }"), graph));    //true || error
+        CollectionAssert.AreEqual(expectedSurvivors, SurvivingSubjects(RDFSelectQuery.FromString(
+            "SELECT ?s WHERE { ?s <http://ex/label> ?l FILTER(!langMatches(lang(?l), \"de\") || !isLiteral(?l)) }"), graph));    //error || true
+        CollectionAssert.AreEqual(expectedSurvivors, SurvivingSubjects(RDFSelectQuery.FromString(
+            "SELECT ?s WHERE { ?s <http://ex/label> ?l FILTER(!(isLiteral(?l) && langMatches(lang(?l), \"de\"))) }"), graph));  //false && error
+        CollectionAssert.AreEqual(expectedSurvivors, SurvivingSubjects(RDFSelectQuery.FromString(
+            "SELECT ?s WHERE { ?s <http://ex/label> ?l FILTER(!(langMatches(lang(?l), \"de\") && isLiteral(?l))) }"), graph));  //error && false
+    }
+
+    [TestMethod]
+    public void ShouldEvaluateFilterByEffectiveBooleanValue()
+    {
+        RDFResource value = new RDFResource("http://ex/value");
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(new RDFResource("http://ex/s1"), value, new RDFTypedLiteral("3", RDFModelEnums.RDFDatatypes.XSD_INTEGER)));  //non-zero number => PASS
+        graph.AddTriple(new RDFTriple(new RDFResource("http://ex/s2"), value, new RDFTypedLiteral("0", RDFModelEnums.RDFDatatypes.XSD_INTEGER)));  //zero => FAIL
+        graph.AddTriple(new RDFTriple(new RDFResource("http://ex/s3"), value, new RDFPlainLiteral("abc")));                                       //non-empty string => PASS
+        graph.AddTriple(new RDFTriple(new RDFResource("http://ex/s4"), value, new RDFPlainLiteral(string.Empty)));                                //empty string => FAIL
+        graph.AddTriple(new RDFTriple(new RDFResource("http://ex/s5"), value, new RDFResource("http://ex/thing")));                               //IRI: no effective boolean value => FAIL
+        graph.AddTriple(new RDFTriple(new RDFResource("http://ex/s6"), value, RDFTypedLiteral.True));                                            //true => PASS
+
+        //SPARQL 17.2.2: || and && read a term by its effective boolean value
+        List<string> expectedSurvivors = new List<string> { "http://ex/s1", "http://ex/s3", "http://ex/s6" };
+        CollectionAssert.AreEqual(expectedSurvivors, SurvivingSubjects(RDFSelectQuery.FromString(
+            "SELECT ?s WHERE { ?s <http://ex/value> ?v FILTER(?v || false) }"), graph));
+        CollectionAssert.AreEqual(expectedSurvivors, SurvivingSubjects(RDFSelectQuery.FromString(
+            "SELECT ?s WHERE { ?s <http://ex/value> ?v FILTER(true && ?v) }"), graph));
+    }
+
     //Helper: the sorted '?S' bindings surviving a SELECT executed against the given graph.
     private static List<string> SurvivingSubjects(RDFSelectQuery query, RDFGraph graph)
     {

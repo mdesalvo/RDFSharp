@@ -45,3 +45,4 @@ https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-bindin
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/unsupported-sparql-004 S3 SPARQL queries that break the pre-binding rules are not refused
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/pre-binding-001 S5 SPARQL constraint results lack sh:sourceConstraint and ignore the sh:message of the constraint
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/shapesGraph-001 S6 $shapesGraph and $currentShape are not pre-bound in SPARQL constraints
+https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/property/sparql-001 S7 $PATH is not replaced by the sh:path of the property shape in SPARQL constraints

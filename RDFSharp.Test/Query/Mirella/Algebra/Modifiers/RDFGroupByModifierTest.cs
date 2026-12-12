@@ -325,6 +325,27 @@ public class RDFGroupByModifierTest
         Assert.IsTrue(result.Rows[0]["?C"].Equals("ex:c1", StringComparison.Ordinal));
     }
 
+    [TestMethod]
+    public void ShouldApplyModifierWithHavingExpressionByEffectiveBooleanValue()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?C");
+        table.AddColumn("?X");
+        table.AddRow(new Dictionary<string, string> { ["?C"] = new RDFResource("ex:c1").ToString(), ["?X"] = new RDFTypedLiteral("2", RDFModelEnums.RDFDatatypes.XSD_INTEGER).ToString() });
+        table.AddRow(new Dictionary<string, string> { ["?C"] = new RDFResource("ex:c1").ToString(), ["?X"] = new RDFTypedLiteral("-2", RDFModelEnums.RDFDatatypes.XSD_INTEGER).ToString() });
+        table.AddRow(new Dictionary<string, string> { ["?C"] = new RDFResource("ex:c2").ToString(), ["?X"] = new RDFTypedLiteral("5", RDFModelEnums.RDFDatatypes.XSD_INTEGER).ToString() });
+
+        //HAVING(?SUM) keeps a group by the effective boolean value of its sum: ex:c1 sums to zero (false), ex:c2 to 5 (true)
+        RDFGroupByModifier modifier = new RDFGroupByModifier([new RDFVariable("?C")])
+            .AddAggregator(new RDFSumAggregator(new RDFVariable("?X"), new RDFVariable("?SUM")))
+            .SetHavingExpression(new RDFVariableExpression(new RDFVariable("?SUM")));
+        RDFTable result = modifier.ApplyModifier(table);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(1, result.RowsCount);
+        Assert.IsTrue(result.Rows[0]["?C"].Equals("ex:c2", StringComparison.Ordinal));
+    }
+
     //The following two tests guard against a regression where the aggregators' execution
     //context was created once and never reset: re-applying the same modifier (i.e. re-executing
     //the same query object, as happens with cached/reused queries) carried over sums and counters

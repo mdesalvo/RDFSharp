@@ -195,7 +195,7 @@ public class RDFBooleanOrExpressionTest
     }
 
     [TestMethod]
-    public void ShouldApplyExpressionAndNotCalculateResultBecauseNotBooleanLeftResponse()
+    public void ShouldApplyExpressionAndCalculateResultTrueBecauseRightTrueDecidesOverLeftError()
     {
         RDFTable table = new RDFTable();
         table.AddColumn("?A");
@@ -206,11 +206,52 @@ public class RDFBooleanOrExpressionTest
             { "?B", new RDFTypedLiteral("25", RDFModelEnums.RDFDatatypes.XSD_INT).ToString() }
         });
 
+        //SPARQL 17.2: error || true = true
         RDFBooleanOrExpression expression = new RDFBooleanOrExpression(
             new RDFComparisonExpression(RDFQueryEnums.RDFComparisonFlavors.EqualTo,
                 new RDFAddExpression(new RDFVariable("?A"), new RDFVariable("?B")),
                 new RDFConstantExpression(new RDFTypedLiteral("35", RDFModelEnums.RDFDatatypes.XSD_DOUBLE))),
             new RDFConstantExpression(RDFTypedLiteral.True));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(RDFTypedLiteral.True));
+    }
+
+    [TestMethod]
+    public void ShouldApplyExpressionAndCalculateResultTrueBecauseLeftTrueDecidesOverRightError()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFTypedLiteral("5.1", RDFModelEnums.RDFDatatypes.XSD_DOUBLE).ToString() }
+        });
+
+        //SPARQL 17.2: true || error = true (?Q is not a column of the row)
+        RDFBooleanOrExpression expression = new RDFBooleanOrExpression(
+            new RDFConstantExpression(RDFTypedLiteral.True),
+            new RDFVariableExpression(new RDFVariable("?Q")));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(RDFTypedLiteral.True));
+    }
+
+    [TestMethod]
+    public void ShouldApplyExpressionAndNotCalculateResultBecauseBothErrors()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFResource("http://example.org/test").ToString() }
+        });
+
+        //SPARQL 17.2: error || error = error (an IRI has no effective boolean value)
+        RDFBooleanOrExpression expression = new RDFBooleanOrExpression(
+            new RDFVariableExpression(new RDFVariable("?A")),
+            new RDFVariableExpression(new RDFVariable("?Q")));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
         Assert.IsNull(expressionResult);
@@ -239,7 +280,7 @@ public class RDFBooleanOrExpressionTest
     }
 
     [TestMethod]
-    public void ShouldApplyExpressionAndNotCalculateResultBecauseNotBooleanRightResponse2()
+    public void ShouldApplyExpressionAndCalculateResultTrueBecauseEffectiveBooleanValueOfRightNumber()
     {
         RDFTable table = new RDFTable();
         table.AddColumn("?A");
@@ -257,7 +298,9 @@ public class RDFBooleanOrExpressionTest
             new RDFVariableExpression(new RDFVariable("?B")));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
-        Assert.IsNull(expressionResult);
+        //SPARQL 17.2.2: false || 25 = true, since a non-zero number has effective boolean value true
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(RDFTypedLiteral.True));
     }
     #endregion
 }

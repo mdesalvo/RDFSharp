@@ -114,7 +114,7 @@ public class RDFNotExpressionTest
     }
 
     [TestMethod]
-    public void ShouldApplyExpressionAndNotCalculateResultBecauseNotBoolean()
+    public void ShouldApplyExpressionAndCalculateResultFalseBecauseEffectiveBooleanValueOfString()
     {
         RDFTable table = new RDFTable();
         table.AddColumn("?A");
@@ -126,6 +126,25 @@ public class RDFNotExpressionTest
         RDFNotExpression expression = new RDFNotExpression(new RDFVariable("?A"));
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
 
+        //SPARQL 17.2.2: !"hello" = false, since a non-empty string has effective boolean value true
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(RDFTypedLiteral.False));
+    }
+
+    [TestMethod]
+    public void ShouldApplyExpressionAndNotCalculateResultBecauseNoEffectiveBooleanValue()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFResource("http://example.org/test").ToString() }
+        });
+
+        RDFNotExpression expression = new RDFNotExpression(new RDFVariable("?A"));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        //SPARQL 17.2.2: an IRI has no effective boolean value, so its negation is an error
         Assert.IsNull(expressionResult);
     }
 

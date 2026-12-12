@@ -168,9 +168,9 @@ namespace RDFSharp.Query
         /// </summary>
         internal bool ApplyFilter(RDFTableRow row, bool applyNegation)
         {
-            //Execute the expression on the given datarow
-            RDFTypedLiteral expressionResult = Expression.ApplyExpression(row) as RDFTypedLiteral;
-            bool keepRow = expressionResult?.Equals(RDFTypedLiteral.True) ?? false;
+            //SPARQL keeps the row when the effective boolean value of the expression is true: false and errors drop it
+            RDFPatternMember expressionResult = Expression.ApplyExpression(row);
+            bool keepRow = RDFModelUtilities.GetEffectiveBooleanValue(expressionResult) ?? false;
 
             //Apply the eventual negation
             if (applyNegation)

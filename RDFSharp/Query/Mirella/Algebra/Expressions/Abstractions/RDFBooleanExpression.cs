@@ -39,46 +39,31 @@ namespace RDFSharp.Query
 
         #region Methods
         /// <summary>
-        /// Applies the boolean "AND" expression on the given datarow
+        /// Applies the boolean "AND"/"OR" expression on the given datarow, following the SPARQL error rules
         /// </summary>
         internal override RDFPatternMember ApplyExpression(RDFTableRow row)
         {
-            RDFTypedLiteral expressionResult = null;
+            //The deciding value is the one that fixes the result alone: "true" for "OR", "false" for "AND".
+            //SPARQL 17.2 lets it win over an error of the other operand (T||E=T, E||T=T, F&&E=F, E&&F=F)
+            bool decidingValue = this is RDFBooleanOrExpression;
 
-            try
-            {
-                #region Evaluate Arguments
-                //Evaluate left argument
-                RDFPatternMember leftArgumentPMember = ((RDFExpression)LeftArgument).ApplyExpression(row);
+            //A deciding left operand fixes the result, whatever the right operand would give.
+            //Operands count by their effective boolean value: a term without one is an error, like the null an expression gives on its own errors
+            RDFPatternMember leftOperand = ((RDFExpression)LeftArgument).ApplyExpression(row);
+            bool? leftValue = RDFModelUtilities.GetEffectiveBooleanValue(leftOperand);
+            if (leftValue == decidingValue)
+                return decidingValue ? RDFTypedLiteral.True : RDFTypedLiteral.False;
 
-                //Evaluate right argument
-                RDFPatternMember rightArgumentPMember = ((RDFExpression)RightArgument).ApplyExpression(row);
-                #endregion
+            //A deciding right operand fixes the result even when the left operand is an error
+            RDFPatternMember rightOperand = ((RDFExpression)RightArgument).ApplyExpression(row);
+            bool? rightValue = RDFModelUtilities.GetEffectiveBooleanValue(rightOperand);
+            if (rightValue == decidingValue)
+                return decidingValue ? RDFTypedLiteral.True : RDFTypedLiteral.False;
 
-                #region Calculate Result
-                if (leftArgumentPMember is RDFTypedLiteral leftArgumentTypedLiteral
-                     && leftArgumentTypedLiteral.HasBooleanDatatype()
-                     && rightArgumentPMember is RDFTypedLiteral rightArgumentTypedLiteral
-                     && rightArgumentTypedLiteral.HasBooleanDatatype()
-                     && bool.TryParse(leftArgumentTypedLiteral.Value, out bool leftArgumentBooleanValue)
-                     && bool.TryParse(rightArgumentTypedLiteral.Value, out bool rightArgumentBooleanValue))
-                {
-                    //Execute the boolean expression's comparison logics
-                    switch (this)
-                    {
-                        case RDFBooleanAndExpression _:
-                            expressionResult = leftArgumentBooleanValue && rightArgumentBooleanValue ? RDFTypedLiteral.True : RDFTypedLiteral.False;
-                            break;
-                        case RDFBooleanOrExpression _:
-                            expressionResult = leftArgumentBooleanValue || rightArgumentBooleanValue ? RDFTypedLiteral.True : RDFTypedLiteral.False;
-                            break;
-                    }
-                }
-                #endregion
-            }
-            catch { /* Just a no-op, since type errors are normal when trying to face variable's bindings */ }
-
-            return expressionResult;
+            //No operand decides: two valid operands give the other value ("false" for "OR", "true" for "AND"), any error makes the whole expression an error
+            if (leftValue.HasValue && rightValue.HasValue)
+                return decidingValue ? RDFTypedLiteral.False : RDFTypedLiteral.True;
+            return null;
         }
         #endregion
     }

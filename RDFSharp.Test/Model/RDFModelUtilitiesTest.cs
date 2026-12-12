@@ -1260,5 +1260,61 @@ public class RDFModelUtilitiesTest
         Assert.AreEqual(default, dateTimeValue);
     }
 
+    [TestMethod]
+    [DataRow("true", RDFModelEnums.RDFDatatypes.XSD_BOOLEAN, true)]
+    [DataRow("false", RDFModelEnums.RDFDatatypes.XSD_BOOLEAN, false)]
+    [DataRow("0", RDFModelEnums.RDFDatatypes.XSD_BOOLEAN, false)]
+    [DataRow("hello", RDFModelEnums.RDFDatatypes.XSD_STRING, true)]
+    [DataRow("", RDFModelEnums.RDFDatatypes.XSD_STRING, false)]
+    [DataRow("2.5E3", RDFModelEnums.RDFDatatypes.XSD_DOUBLE, true)]
+    [DataRow("-0", RDFModelEnums.RDFDatatypes.XSD_DOUBLE, false)]
+    [DataRow("0.0E0", RDFModelEnums.RDFDatatypes.XSD_DOUBLE, false)]
+    [DataRow("NaN", RDFModelEnums.RDFDatatypes.XSD_DOUBLE, false)]
+    [DataRow("-INF", RDFModelEnums.RDFDatatypes.XSD_DOUBLE, true)]
+    [DataRow("0", RDFModelEnums.RDFDatatypes.XSD_FLOAT, false)]
+    [DataRow("INF", RDFModelEnums.RDFDatatypes.XSD_FLOAT, true)]
+    [DataRow("0.000", RDFModelEnums.RDFDatatypes.XSD_DECIMAL, false)]
+    [DataRow("-0.001", RDFModelEnums.RDFDatatypes.XSD_DECIMAL, true)]
+    [DataRow("0", RDFModelEnums.RDFDatatypes.XSD_INTEGER, false)]
+    [DataRow("100", RDFModelEnums.RDFDatatypes.XSD_INTEGER, true)]
+    [DataRow("-7", RDFModelEnums.RDFDatatypes.XSD_NEGATIVEINTEGER, true)]
+    [DataRow("0", RDFModelEnums.RDFDatatypes.XSD_UNSIGNEDBYTE, false)]
+    [DataRow("0.0", RDFModelEnums.RDFDatatypes.OWL_REAL, false)]
+    [DataRow("0", RDFModelEnums.RDFDatatypes.OWL_RATIONAL, false)]
+    [DataRow("0/5", RDFModelEnums.RDFDatatypes.OWL_RATIONAL, false)]
+    [DataRow("-3/4", RDFModelEnums.RDFDatatypes.OWL_RATIONAL, true)]
+    [DataRow("10/3", RDFModelEnums.RDFDatatypes.OWL_RATIONAL, true)]
+    public void ShouldGetEffectiveBooleanValueOfTypedLiteral(string value, RDFModelEnums.RDFDatatypes datatype, bool expectedValue)
+    {
+        //SPARQL 17.2.2: booleans are their own value, strings are true unless empty, numbers are true unless zero or NaN
+        RDFTypedLiteral typedLiteral = new RDFTypedLiteral(value, datatype);
+
+        Assert.AreEqual(expectedValue, RDFModelUtilities.GetEffectiveBooleanValue(typedLiteral));
+    }
+
+    [TestMethod]
+    [DataRow("hello", null, true)]
+    [DataRow("", null, false)]
+    [DataRow("hallo", "de", true)]
+    [DataRow("", "de", false)]
+    public void ShouldGetEffectiveBooleanValueOfPlainLiteral(string value, string language, bool expectedValue)
+    {
+        //SPARQL 17.2.2: plain literals, with or without language, are true unless empty
+        RDFPlainLiteral plainLiteral = new RDFPlainLiteral(value, language);
+
+        Assert.AreEqual(expectedValue, RDFModelUtilities.GetEffectiveBooleanValue(plainLiteral));
+    }
+
+    [TestMethod]
+    public void ShouldNotGetEffectiveBooleanValueOfTermsOutsideStringsBooleansAndNumbers()
+    {
+        //SPARQL 17.2.2: every other term, unbound values included, is a type error
+        Assert.IsNull(RDFModelUtilities.GetEffectiveBooleanValue(new RDFResource("http://example.org/test")));
+        Assert.IsNull(RDFModelUtilities.GetEffectiveBooleanValue(new RDFResource()));
+        Assert.IsNull(RDFModelUtilities.GetEffectiveBooleanValue(new RDFTypedLiteral("2021-05-06Z", RDFModelEnums.RDFDatatypes.XSD_DATE)));
+        Assert.IsNull(RDFModelUtilities.GetEffectiveBooleanValue(new RDFTypedLiteral("http://example.org/test", RDFModelEnums.RDFDatatypes.XSD_ANYURI)));
+        Assert.IsNull(RDFModelUtilities.GetEffectiveBooleanValue(null));
+    }
+
     #endregion
 }

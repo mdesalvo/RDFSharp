@@ -92,13 +92,10 @@ namespace RDFSharp.Query
                 #endregion
 
                 #region Calculate Result
-                //We can only negate a well-formed boolean typed literal
-                if (argumentPMember is RDFTypedLiteral argumentTypedLiteral
-                     && argumentTypedLiteral.HasBooleanDatatype()
-                     && bool.TryParse(argumentTypedLiteral.Value, out bool argumentBooleanValue))
-                {
-                    expressionResult = argumentBooleanValue ? RDFTypedLiteral.False : RDFTypedLiteral.True;
-                }
+                //SPARQL negates the effective boolean value of the argument: a term without one stays an error
+                bool? argumentBooleanValue = RDFModelUtilities.GetEffectiveBooleanValue(argumentPMember);
+                if (argumentBooleanValue.HasValue)
+                    expressionResult = argumentBooleanValue.Value ? RDFTypedLiteral.False : RDFTypedLiteral.True;
                 #endregion
             }
             catch { /* Just a no-op, since type errors are normal when trying to face variable's bindings */ }

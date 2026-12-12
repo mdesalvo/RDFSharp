@@ -191,5 +191,49 @@ public class RDFBooleanAndExpressionTest
 
         Assert.IsNull(expressionResult);
     }
+
+    [TestMethod]
+    public void ShouldApplyExpressionAndCalculateResultFalseBecauseLeftFalseDecidesOverRightError()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFTypedLiteral("5.1", RDFModelEnums.RDFDatatypes.XSD_DOUBLE).ToString() }
+        });
+
+        //SPARQL 17.2: false && error = false (?Q is not a column of the row)
+        RDFBooleanAndExpression expression = new RDFBooleanAndExpression(
+            new RDFConstantExpression(RDFTypedLiteral.False),
+            new RDFVariableExpression(new RDFVariable("?Q")));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(RDFTypedLiteral.False));
+    }
+
+    [TestMethod]
+    public void ShouldApplyExpressionAndCalculateResultFalseBecauseRightFalseDecidesOverLeftError()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddColumn("?B");
+        table.AddRow(new Dictionary<string, string>
+        {
+            { "?A", new RDFPlainLiteral("hello").ToString() },
+            { "?B", new RDFTypedLiteral("25", RDFModelEnums.RDFDatatypes.XSD_INT).ToString() }
+        });
+
+        //SPARQL 17.2: error && false = false
+        RDFBooleanAndExpression expression = new RDFBooleanAndExpression(
+            new RDFComparisonExpression(RDFQueryEnums.RDFComparisonFlavors.EqualTo,
+                new RDFAddExpression(new RDFVariable("?A"), new RDFVariable("?B")),
+                new RDFConstantExpression(new RDFTypedLiteral("35", RDFModelEnums.RDFDatatypes.XSD_DOUBLE))),
+            new RDFConstantExpression(RDFTypedLiteral.False));
+        RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
+
+        Assert.IsNotNull(expressionResult);
+        Assert.IsTrue(expressionResult.Equals(RDFTypedLiteral.False));
+    }
     #endregion
 }
