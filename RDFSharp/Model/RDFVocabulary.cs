@@ -1210,7 +1210,7 @@ namespace RDFSharp.Model
 
         #region GEOSPARQL
         /// <summary>
-        /// GEOSPARQL represents the OGC GeoSPARQL 1.0 vocabulary (with SF, GEOF, UOM and UNIT extensions)
+        /// GEOSPARQL represents the OGC GeoSPARQL vocabulary, including the 1.1 terms (with SF, GEOF, UOM and UNIT extensions)
         /// </summary>
         public static class GEOSPARQL
         {
@@ -1424,6 +1424,136 @@ namespace RDFSharp.Model
             /// geosparql:hasSerialization
             /// </summary>
             public static readonly RDFResource HAS_SERIALIZATION = new RDFResource($"{BASE_URI}hasSerialization");
+
+            /// <summary>
+            /// geosparql:hasDefaultGeometry
+            /// </summary>
+            public static readonly RDFResource HAS_DEFAULT_GEOMETRY = new RDFResource($"{BASE_URI}hasDefaultGeometry");
+
+            /// <summary>
+            /// geosparql:hasBoundingBox
+            /// </summary>
+            public static readonly RDFResource HAS_BOUNDING_BOX = new RDFResource($"{BASE_URI}hasBoundingBox");
+
+            /// <summary>
+            /// geosparql:hasCentroid
+            /// </summary>
+            public static readonly RDFResource HAS_CENTROID = new RDFResource($"{BASE_URI}hasCentroid");
+
+            /// <summary>
+            /// geosparql:hasSize
+            /// </summary>
+            public static readonly RDFResource HAS_SIZE = new RDFResource($"{BASE_URI}hasSize");
+
+            /// <summary>
+            /// geosparql:hasMetricSize
+            /// </summary>
+            public static readonly RDFResource HAS_METRIC_SIZE = new RDFResource($"{BASE_URI}hasMetricSize");
+
+            /// <summary>
+            /// geosparql:hasLength
+            /// </summary>
+            public static readonly RDFResource HAS_LENGTH = new RDFResource($"{BASE_URI}hasLength");
+
+            /// <summary>
+            /// geosparql:hasMetricLength
+            /// </summary>
+            public static readonly RDFResource HAS_METRIC_LENGTH = new RDFResource($"{BASE_URI}hasMetricLength");
+
+            /// <summary>
+            /// geosparql:hasPerimeterLength
+            /// </summary>
+            public static readonly RDFResource HAS_PERIMETER_LENGTH = new RDFResource($"{BASE_URI}hasPerimeterLength");
+
+            /// <summary>
+            /// geosparql:hasMetricPerimeterLength
+            /// </summary>
+            public static readonly RDFResource HAS_METRIC_PERIMETER_LENGTH = new RDFResource($"{BASE_URI}hasMetricPerimeterLength");
+
+            /// <summary>
+            /// geosparql:hasArea
+            /// </summary>
+            public static readonly RDFResource HAS_AREA = new RDFResource($"{BASE_URI}hasArea");
+
+            /// <summary>
+            /// geosparql:hasMetricArea
+            /// </summary>
+            public static readonly RDFResource HAS_METRIC_AREA = new RDFResource($"{BASE_URI}hasMetricArea");
+
+            /// <summary>
+            /// geosparql:hasVolume
+            /// </summary>
+            public static readonly RDFResource HAS_VOLUME = new RDFResource($"{BASE_URI}hasVolume");
+
+            /// <summary>
+            /// geosparql:hasMetricVolume
+            /// </summary>
+            public static readonly RDFResource HAS_METRIC_VOLUME = new RDFResource($"{BASE_URI}hasMetricVolume");
+
+            /// <summary>
+            /// geosparql:hasSpatialResolution
+            /// </summary>
+            public static readonly RDFResource HAS_SPATIAL_RESOLUTION = new RDFResource($"{BASE_URI}hasSpatialResolution");
+
+            /// <summary>
+            /// geosparql:hasMetricSpatialResolution
+            /// </summary>
+            public static readonly RDFResource HAS_METRIC_SPATIAL_RESOLUTION = new RDFResource($"{BASE_URI}hasMetricSpatialResolution");
+
+            /// <summary>
+            /// geosparql:hasSpatialAccuracy
+            /// </summary>
+            public static readonly RDFResource HAS_SPATIAL_ACCURACY = new RDFResource($"{BASE_URI}hasSpatialAccuracy");
+
+            /// <summary>
+            /// geosparql:hasMetricSpatialAccuracy
+            /// </summary>
+            public static readonly RDFResource HAS_METRIC_SPATIAL_ACCURACY = new RDFResource($"{BASE_URI}hasMetricSpatialAccuracy");
+
+            /// <summary>
+            /// geosparql:asGeoJSON
+            /// </summary>
+            public static readonly RDFResource AS_GEO_JSON = new RDFResource($"{BASE_URI}asGeoJSON");
+
+            /// <summary>
+            /// geosparql:asKML
+            /// </summary>
+            public static readonly RDFResource AS_KML = new RDFResource($"{BASE_URI}asKML");
+
+            /// <summary>
+            /// geosparql:asDGGS
+            /// </summary>
+            public static readonly RDFResource AS_DGGS = new RDFResource($"{BASE_URI}asDGGS");
+
+            /// <summary>
+            /// geosparql:geoJSONLiteral
+            /// </summary>
+            public static readonly RDFResource GEO_JSON_LITERAL = new RDFResource($"{BASE_URI}geoJSONLiteral");
+
+            /// <summary>
+            /// geosparql:kmlLiteral
+            /// </summary>
+            public static readonly RDFResource KML_LITERAL = new RDFResource($"{BASE_URI}kmlLiteral");
+
+            /// <summary>
+            /// geosparql:dggsLiteral
+            /// </summary>
+            public static readonly RDFResource DGGS_LITERAL = new RDFResource($"{BASE_URI}dggsLiteral");
+
+            /// <summary>
+            /// geosparql:SpatialObjectCollection
+            /// </summary>
+            public static readonly RDFResource SPATIAL_OBJECT_COLLECTION = new RDFResource($"{BASE_URI}SpatialObjectCollection");
+
+            /// <summary>
+            /// geosparql:FeatureCollection
+            /// </summary>
+            public static readonly RDFResource FEATURE_COLLECTION = new RDFResource($"{BASE_URI}FeatureCollection");
+
+            /// <summary>
+            /// geosparql:GeometryCollection
+            /// </summary>
+            public static readonly RDFResource GEOMETRY_COLLECTION = new RDFResource($"{BASE_URI}GeometryCollection");
             #endregion
 
             #region Extended Properties
