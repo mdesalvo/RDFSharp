@@ -5260,6 +5260,64 @@ public class RDFQueryEngineTest
     }
 
     [TestMethod]
+    public void ShouldApplyInverseSequencePropertyPathOncePerRoute()
+    {
+        RDFGraph graph = new RDFGraph(
+        [
+            new RDFTriple(new RDFResource("ex:a"),new RDFResource("ex:p1"),new RDFResource("ex:b")),
+            new RDFTriple(new RDFResource("ex:b"),new RDFResource("ex:p2"),new RDFResource("ex:c")),
+            new RDFTriple(new RDFResource("ex:a"),new RDFResource("ex:p1"),new RDFResource("ex:d")),
+            new RDFTriple(new RDFResource("ex:d"),new RDFResource("ex:p2"),new RDFResource("ex:c"))
+        ]);
+        //SPARQL 1.1 18.4: ex:c ^(ex:p1/ex:p2) ?X swaps the ends of ex:p1/ex:p2, so its two routes still give two answers
+        RDFPropertyPath propertyPath = new RDFPropertyPath(new RDFResource("ex:c"), new RDFVariable("?X"))
+            .AddStep(RDFPropertyPathStep.Sequence([RDFPropertyPathStep.Link(new RDFResource("ex:p1")), RDFPropertyPathStep.Link(new RDFResource("ex:p2"))]).Inverse());
+        RDFTable result = new RDFQueryEngine().ApplyPropertyPath(propertyPath, graph);
+
+        Assert.AreEqual(2, result.RowsCount);
+        Assert.AreEqual("ex:a", result.Rows[0]["?X"]);
+        Assert.AreEqual("ex:a", result.Rows[1]["?X"]);
+    }
+
+    [TestMethod]
+    public void ShouldApplyInverseAlternativePropertyPathOncePerBranch()
+    {
+        RDFGraph graph = new RDFGraph(
+        [
+            new RDFTriple(new RDFResource("ex:a"),new RDFResource("ex:p1"),new RDFResource("ex:b")),
+            new RDFTriple(new RDFResource("ex:a"),new RDFResource("ex:p2"),new RDFResource("ex:b"))
+        ]);
+        //ex:b ^(ex:p1|ex:p2) ?X reaches ex:a through both branches, as the alternative read forward does
+        RDFPropertyPath propertyPath = new RDFPropertyPath(new RDFResource("ex:b"), new RDFVariable("?X"))
+            .AddStep(RDFPropertyPathStep.Alternative([RDFPropertyPathStep.Link(new RDFResource("ex:p1")), RDFPropertyPathStep.Link(new RDFResource("ex:p2"))]).Inverse());
+        RDFTable result = new RDFQueryEngine().ApplyPropertyPath(propertyPath, graph);
+
+        Assert.AreEqual(2, result.RowsCount);
+        Assert.AreEqual("ex:a", result.Rows[0]["?X"]);
+        Assert.AreEqual("ex:a", result.Rows[1]["?X"]);
+    }
+
+    [TestMethod]
+    public void ShouldApplyZeroOrOneSequencePropertyPathOncePerEnd()
+    {
+        RDFGraph graph = new RDFGraph(
+        [
+            new RDFTriple(new RDFResource("ex:a"),new RDFResource("ex:p1"),new RDFResource("ex:b")),
+            new RDFTriple(new RDFResource("ex:b"),new RDFResource("ex:p2"),new RDFResource("ex:c")),
+            new RDFTriple(new RDFResource("ex:a"),new RDFResource("ex:p1"),new RDFResource("ex:d")),
+            new RDFTriple(new RDFResource("ex:d"),new RDFResource("ex:p2"),new RDFResource("ex:c"))
+        ]);
+        //(ex:p1/ex:p2)? answers ex:a for the zero-length path and ex:c once, although two routes lead there
+        RDFPropertyPath propertyPath = new RDFPropertyPath(new RDFResource("ex:a"), new RDFVariable("?X"))
+            .AddStep(RDFPropertyPathStep.Sequence([RDFPropertyPathStep.Link(new RDFResource("ex:p1")), RDFPropertyPathStep.Link(new RDFResource("ex:p2"))]).ZeroOrOne());
+        RDFTable result = new RDFQueryEngine().ApplyPropertyPath(propertyPath, graph);
+
+        Assert.AreEqual(2, result.RowsCount);
+        Assert.AreEqual("ex:a", result.Rows[0]["?X"]);
+        Assert.AreEqual("ex:c", result.Rows[1]["?X"]);
+    }
+
+    [TestMethod]
     public void ShouldApplyZeroLengthPropertyPathToConstantEndOnEmptyGraph()
     {
         //W3C zero_or_more_set_start and zero_or_one_set_start: the zero-length path binds ?S to ex:o, absent from the data

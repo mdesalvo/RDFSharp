@@ -394,7 +394,8 @@ namespace RDFSharp.Query
                     return result.Values;
                 }
 
-                //ExactlyOne: the composite is decorated only by inverse, so just one step over the (reversed) relation
+                //ExactlyOne: the composite is decorated only by inverse, so just one step over the reversed relation, one
+                //answer per route of the composite
                 default:
                     return relation.GetSuccessors(node);
             }
@@ -488,22 +489,21 @@ namespace RDFSharp.Query
             /// </summary>
             internal RDFPathRelation Reverse()
             {
-                //Accumulate, for each former successor, the set of its former sources (deduplicated by hash)
-                Dictionary<long, Dictionary<long, RDFPatternMember>> reversed = new Dictionary<long, Dictionary<long, RDFPatternMember>>();
+                //Every edge flips into one edge, the repeated ones too: a pair joined by two routes of the composite
+                //stays two answers of its inverse (SPARQL 1.1 18.4 swaps the ends of the path and nothing else)
+                Dictionary<long, List<RDFPatternMember>> reversedMap = new Dictionary<long, List<RDFPatternMember>>();
                 foreach (KeyValuePair<long, List<RDFPatternMember>> edges in Map)
                 {
+                    //The former source becomes a successor of every node it reached
                     RDFPatternMember from = Nodes[edges.Key];
                     foreach (RDFPatternMember to in edges.Value)
                     {
-                        if (!reversed.TryGetValue(to.PatternMemberID, out Dictionary<long, RDFPatternMember> preds))
-                            reversed[to.PatternMemberID] = preds = new Dictionary<long, RDFPatternMember>();
-                        preds[from.PatternMemberID] = from;
+                        //The former successor collects its former sources, resolved by the same node registry
+                        if (!reversedMap.TryGetValue(to.PatternMemberID, out List<RDFPatternMember> predecessors))
+                            reversedMap[to.PatternMemberID] = predecessors = new List<RDFPatternMember>();
+                        predecessors.Add(from);
                     }
                 }
-                //Flatten the dedup dictionaries into plain successor lists, reusing the same node registry
-                Dictionary<long, List<RDFPatternMember>> reversedMap = new Dictionary<long, List<RDFPatternMember>>(reversed.Count);
-                foreach (KeyValuePair<long, Dictionary<long, RDFPatternMember>> kv in reversed)
-                    reversedMap[kv.Key] = new List<RDFPatternMember>(kv.Value.Values);
                 return new RDFPathRelation(reversedMap, Nodes);
             }
         }
@@ -678,20 +678,21 @@ namespace RDFSharp.Query
                 //the closure later runs on THIS map, never on the live data graph).
                 foreach (RDFPatternMember seed in GetAllNodes(DataSource))
                 {
-                    //The relation is a set of pairs: the routes and branches the lazy base counts once each collapse into one
-                    //edge, since the closure of a decorated composite answers each reachable node once (SPARQL 1.1 18.4)
-                    Dictionary<long, RDFPatternMember> successors = null;
+                    //The relation keeps one edge per route or branch the lazy base counts, so that an inverse alone answers
+                    //once per route as SPARQL 1.1 18.4 wants: '?' and the closure of '+'/'*' collapse the repeated edges
+                    //themselves, since they answer each reachable node once
+                    List<RDFPatternMember> successors = null;
                     foreach (RDFPatternMember reached in EvaluateUndecoratedCompositeFromNode(seed, step, this))
                     {
-                        //Lazily create the successor set only for seeds that actually reach something
-                        (successors ?? (successors = new Dictionary<long, RDFPatternMember>()))[reached.PatternMemberID] = reached;
+                        //Lazily create the successor list only for seeds that actually reach something
+                        (successors ?? (successors = new List<RDFPatternMember>())).Add(reached);
                         nodes[reached.PatternMemberID] = reached;
                     }
                     //Register the seed and its edges only when non-empty (sinks stay absent from the map)
                     if (successors != null)
                     {
                         nodes[seed.PatternMemberID] = seed;
-                        map[seed.PatternMemberID] = new List<RDFPatternMember>(successors.Values);
+                        map[seed.PatternMemberID] = successors;
                     }
                 }
                 return new RDFPathRelation(map, nodes);
