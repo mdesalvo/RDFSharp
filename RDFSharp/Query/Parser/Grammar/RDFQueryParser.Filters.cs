@@ -55,48 +55,25 @@ namespace RDFSharp.Query
     {
         #region Filter
         /// <summary>
-        /// Parses a single FILTER <c>Constraint</c> into the <see cref="RDFFilter"/> it denotes.
-        /// <list type="bullet">
-        /// <item>A <c>(</c> opens a <c>BrackettedExpression</c>: the parenthesised content is parsed by the full
-        ///   expression ladder (so <c>||</c>/<c>&amp;&amp;</c>/<c>!</c> nest there as boolean expressions).</item>
-        /// <item>Otherwise the constraint is a bare <c>BuiltInCall</c> or <c>FunctionCall</c> — including the
-        ///   <c>EXISTS</c> / <c>NOT EXISTS</c> built-ins — which is parsed and (when it is a value-expression)
-        ///   wrapped in an <see cref="RDFFilter"/>.</item>
-        /// </list>
+        /// Parses a single FILTER <c>Constraint</c> into the <see cref="RDFFilter"/> keeping the rows on which its expression is effectively true.
         /// </summary>
         private static RDFFilter ParseConstraint(RDFQueryParserContext parserContext)
         {
-            //A '(' opens a BrackettedExpression: the whole parenthesised content is parsed by the expression grammar
-            //(so the boolean connectives ||/&&/! nest there as RDFBooleanOr/And/Not expressions), then the resulting
-            //boolean expression is wrapped ONCE in an RDFFilter
+            //A '(' opens a BrackettedExpression: its content is a full Expression, so the connectives ||/&& are legal
+            //only inside the brackets, exactly as the SPARQL grammar puts them
             if (SkipWhitespace(parserContext) == '(')
             {
                 ExpectChar(parserContext, '(', "FILTER constraint");
                 RDFExpression bracketedExpression = ParseExpression(parserContext);
                 ExpectChar(parserContext, ')', "FILTER constraint");
-                return WrapExpressionInFilter(parserContext, bracketedExpression);
+
+                //Any expression is a constraint: the effective boolean value of FILTER(?active) or FILTER(STRLEN(?name)) decides the row
+                return new RDFFilter(bracketedExpression);
             }
 
-            //A bare constraint is a BuiltInCall or FunctionCall: EXISTS / NOT EXISTS are handled as expressions, every
-            //other built-in/function is a value-expression that must evaluate to boolean to act as a constraint
-            return ParseFilterAtom(parserContext);
-        }
-
-        /// <summary>
-        /// Parses a bare (non-bracketed) constraint: a single value-expression at the relational (<c>ValueLogical</c>)
-        /// level, wrapped in an <see cref="RDFFilter"/>. Entering at the relational level (rather than at <c>||</c>)
-        /// means top-level <c>||</c>/<c>&amp;&amp;</c> are NOT accepted without parentheses (as the SPARQL grammar
-        /// requires); a leading <c>(</c> still flows into the relational level, where <see cref="ParsePrimaryExpression"/>
-        /// treats it as a bracketed expression — so <c>(?x + 1) &gt; 10</c> parses as a comparison (numeric bracket on
-        /// the left) while a standalone <c>(?a &amp;&amp; ?b)</c> parses as a boolean expression.
-        /// </summary>
-        private static RDFFilter ParseFilterAtom(RDFQueryParserContext parserContext)
-        {
-            //Every constraint is a value-expression: parse one ValueLogical and wrap it in a filter, validating that
-            //the resulting expression is one the engine accepts as a boolean constraint. EXISTS / NOT EXISTS flow
-            //through the expression grammar (as RDFExistsExpression / !RDFExistsExpression) and are wrapped here just
-            //like any other boolean expression.
-            return WrapExpressionInFilter(parserContext, ParseRelationalExpression(parserContext));
+            //A bare constraint is a BuiltInCall or FunctionCall (EXISTS and NOT EXISTS included): read at the relational
+            //level, a top-level ||/&& without brackets is left unread and then refused by the enclosing group
+            return new RDFFilter(ParseRelationalExpression(parserContext));
         }
 
         /// <summary>
@@ -127,55 +104,6 @@ namespace RDFSharp.Query
                     return new RDFExistsExpression(subSelect);
                 default:
                     return new RDFExistsExpression(WrapIntoSubQuery(new List<RDFQueryMember> { existsGroupMember }));
-            }
-        }
-
-        /// <summary>
-        /// Wraps a boolean value-expression in an <see cref="RDFFilter"/>, dispatching on the concrete
-        /// expression type so the right public constructor is invoked. An expression that the engine does not accept
-        /// as a boolean filter (e.g. a bare arithmetic/string expression, or a built-in with no filter constructor)
-        /// is rejected with a precise message.
-        /// </summary>
-        private static RDFFilter WrapExpressionInFilter(RDFQueryParserContext parserContext, RDFExpression valueExpression)
-        {
-            switch (valueExpression)
-            {
-                case RDFBooleanExpression booleanExpression:       return new RDFFilter(booleanExpression);
-                case RDFComparisonExpression comparisonExpression: return new RDFFilter(comparisonExpression);
-                case RDFBoundExpression boundExpression:           return new RDFFilter(boundExpression);
-                case RDFInExpression inExpression:                 return new RDFFilter(inExpression);
-                case RDFNotExpression notExpression:               return new RDFFilter(notExpression);
-                case RDFExistsExpression existsExpression:         return new RDFFilter(existsExpression);
-                case RDFIsBlankExpression isBlankExpression:       return new RDFFilter(isBlankExpression);
-                case RDFIsLiteralExpression isLiteralExpression:   return new RDFFilter(isLiteralExpression);
-                case RDFIsNumericExpression isNumericExpression:   return new RDFFilter(isNumericExpression);
-                case RDFIsUriExpression isUriExpression:           return new RDFFilter(isUriExpression);
-                case RDFLangMatchesExpression langMatchesExpr:     return new RDFFilter(langMatchesExpr);
-                case RDFRegexExpression regexExpression:           return new RDFFilter(regexExpression);
-                case RDFSameTermExpression sameTermExpression:     return new RDFFilter(sameTermExpression);
-                case RDFContainsExpression containsExpression:     return new RDFFilter(containsExpression);
-                case RDFStrStartsExpression strStartsExpression:   return new RDFFilter(strStartsExpression);
-                case RDFStrEndsExpression strEndsExpression:       return new RDFFilter(strEndsExpression);
-                case RDFHasLangExpression hasLangExpression:       return new RDFFilter(hasLangExpression);
-                case RDFHasLangDirExpression hasLangDirExpression: return new RDFFilter(hasLangDirExpression);
-
-                //A bare GeoSPARQL relation (geof:sfWithin(?a,?b), geof:rcc8eq(?a,?b), …) yields a boolean-typed
-                //literal but has no RDFFilter constructor of its own. The engine's idiom is to test it for
-                //truth, so a standalone geo constraint is wrapped as the comparison 'geoExpression = true'.
-                case RDFGeoExpression geoExpression:
-                    return new RDFFilter(new RDFComparisonExpression(
-                        RDFQueryEnums.RDFComparisonFlavors.EqualTo, geoExpression, new RDFConstantExpression(RDFTypedLiteral.True)));
-
-                //A boolean literal (FILTER(true), FILTER(false)) has no RDFFilter constructor of its own: it is tested for
-                //truth like the GeoSPARQL relations, so 'true' keeps every solution and 'false' drops them all.
-                case RDFConstantExpression constantExpression
-                  when constantExpression.LeftArgument is RDFTypedLiteral booleanLiteral
-                        && booleanLiteral.Datatype.TargetDatatype == RDFModelEnums.RDFDatatypes.XSD_BOOLEAN:
-                    return new RDFFilter(new RDFComparisonExpression(
-                        RDFQueryEnums.RDFComparisonFlavors.EqualTo, constantExpression, new RDFConstantExpression(RDFTypedLiteral.True)));
-
-                default:
-                    throw new RDFQueryException("Cannot parse SPARQL FILTER: the constraint expression does not evaluate to a boolean usable as a filter " + GetCoordinates(parserContext));
             }
         }
         #endregion

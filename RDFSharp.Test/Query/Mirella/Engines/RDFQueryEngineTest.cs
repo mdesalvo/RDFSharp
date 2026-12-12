@@ -6737,5 +6737,161 @@ public class RDFQueryEngineTest
 
     #endregion
 
+    #region Graph-scoped subquery (GRAPH group without triple patterns)
+    //Named graphs ex:g1 { ex:s1 ex:p ex:o . ex:s2 ex:p ex:o } and ex:g2 { ex:s3 ex:p ex:o }
+    private static RDFMemoryStore BuildGraphScopeStore()
+    {
+        RDFMemoryStore store = new RDFMemoryStore();
+        store.AddQuadruple(new RDFQuadruple(new RDFContext("ex:g1"), new RDFResource("ex:s1"), new RDFResource("ex:p"), new RDFResource("ex:o")));
+        store.AddQuadruple(new RDFQuadruple(new RDFContext("ex:g1"), new RDFResource("ex:s2"), new RDFResource("ex:p"), new RDFResource("ex:o")));
+        store.AddQuadruple(new RDFQuadruple(new RDFContext("ex:g2"), new RDFResource("ex:s3"), new RDFResource("ex:p"), new RDFResource("ex:o")));
+        return store;
+    }
+
+    //A subquery holding only VALUES ?X { "a" "b" }, scoped by the given graph
+    private static RDFSelectQuery BuildValuesGraphScope(RDFPatternMember graphContext)
+        => new RDFSelectQuery { GraphContext = graphContext }
+            .AddPatternGroup(new RDFPatternGroup()
+                .AddValues(new RDFValues().AddColumn(new RDFVariable("?X"), [new RDFPlainLiteral("a"), new RDFPlainLiteral("b")])));
+
+    //Sorted "column=value" renderings of the rows, for order-independent comparison
+    private static string[] RowsOf(RDFTable table)
+        => table.ToDataTable().AsEnumerable()
+                .Select(row => string.Join(" ", row.Table.Columns.Cast<DataColumn>().OrderBy(column => column.ColumnName, StringComparer.Ordinal)
+                                                       .Select(column => column.ColumnName + "=" + row[column])))
+                .OrderBy(row => row, StringComparer.Ordinal).ToArray();
+
+    [TestMethod]
+    public void ShouldEvaluateGraphScopedSubQueryOncePerNamedGraph()
+    {
+        RDFTable table = new RDFQueryEngine().EvaluateSelectQueryToTable(BuildValuesGraphScope(new RDFVariable("?G")), BuildGraphScopeStore());
+
+        CollectionAssert.AreEqual(new[] { "?G=ex:g1 ?X=a", "?G=ex:g1 ?X=b", "?G=ex:g2 ?X=a", "?G=ex:g2 ?X=b" }, RowsOf(table));
+    }
+
+    [TestMethod]
+    [DataRow("ex:g1", 2)]
+    [DataRow("ex:missing", 0)]
+    public void ShouldNarrowGraphScopedSubQueryToFixedGraph(string graphName, int expectedRows)
+    {
+        //A fixed graph scopes the subquery to itself without binding any variable, or to nothing when the store lacks it
+        RDFTable table = new RDFQueryEngine().EvaluateSelectQueryToTable(BuildValuesGraphScope(new RDFContext(graphName)), BuildGraphScopeStore());
+
+        Assert.AreEqual(expectedRows, table.RowsCount);
+        CollectionAssert.AreEqual(new[] { "?X" }, table.Columns.Select(column => column.Name).ToArray());
+    }
+
+    [TestMethod]
+    public void ShouldGiveNoSolutionToGraphScopedSubQueryOnEmptyStore()
+    {
+        //No named graph means no solution, even for a subquery that does not read the data, yet its variables and the graph one stay in scope
+        RDFTable table = new RDFQueryEngine().EvaluateSelectQueryToTable(BuildValuesGraphScope(new RDFVariable("?G")), new RDFMemoryStore());
+
+        Assert.AreEqual(0, table.RowsCount);
+        CollectionAssert.AreEquivalent(new[] { "?X", "?G" }, table.Columns.Select(column => column.Name).ToArray());
+    }
+
+    [TestMethod]
+    public void ShouldEnumerateNamedGraphsWithEmptyGraphScopedSubQuery()
+    {
+        //The empty group has the empty solution in each graph: one row per named graph
+        RDFSelectQuery graphScope = new RDFSelectQuery { GraphContext = new RDFVariable("?G") }.AddPatternGroup(new RDFPatternGroup());
+
+        RDFTable table = new RDFQueryEngine().EvaluateSelectQueryToTable(graphScope, BuildGraphScopeStore());
+
+        CollectionAssert.AreEqual(new[] { "?G=ex:g1", "?G=ex:g2" }, RowsOf(table));
+    }
+
+    [TestMethod]
+    public void ShouldDropGraphScopedSolutionsBindingGraphVariableToAnotherGraph()
+    {
+        //UNDEF joins every graph, a row naming one graph joins that graph only, a row naming no graph joins none
+        RDFValues values = new RDFValues()
+            .AddColumn(new RDFVariable("?G"), [null, new RDFResource("ex:g1"), new RDFResource("ex:unknown")])
+            .AddColumn(new RDFVariable("?T"), [new RDFPlainLiteral("foo"), new RDFPlainLiteral("bar"), new RDFPlainLiteral("baz")]);
+        RDFSelectQuery graphScope = new RDFSelectQuery { GraphContext = new RDFVariable("?G") }.AddPatternGroup(new RDFPatternGroup().AddValues(values));
+
+        RDFTable table = new RDFQueryEngine().EvaluateSelectQueryToTable(graphScope, BuildGraphScopeStore());
+
+        CollectionAssert.AreEqual(new[] { "?G=ex:g1 ?T=bar", "?G=ex:g1 ?T=foo", "?G=ex:g2 ?T=foo" }, RowsOf(table));
+    }
+
+    [TestMethod]
+    public void ShouldApplyGraphScopedSubQueryModifiersWithinEachNamedGraph()
+    {
+        //ORDER BY ?S LIMIT 1 keeps the first subject of each graph, not the first of the whole store
+        RDFSelectQuery graphScope = new RDFSelectQuery { GraphContext = new RDFVariable("?G") }
+            .AddPatternGroup(new RDFPatternGroup().AddPattern(new RDFPattern(new RDFVariable("?S"), new RDFResource("ex:p"), new RDFVariable("?O"))))
+            .AddProjectionVariable(new RDFVariable("?S"))
+            .AddModifier(new RDFOrderByModifier(new RDFVariable("?S"), RDFQueryEnums.RDFOrderByFlavors.ASC))
+            .AddModifier(new RDFLimitModifier(1));
+
+        RDFTable table = new RDFQueryEngine().EvaluateSelectQueryToTable(graphScope, BuildGraphScopeStore());
+
+        CollectionAssert.AreEqual(new[] { "?G=ex:g1 ?S=ex:s1", "?G=ex:g2 ?S=ex:s3" }, RowsOf(table));
+    }
+
+    [TestMethod]
+    public void ShouldEvaluateGraphScopedPropertyPathWithinEachNamedGraph()
+    {
+        //p/^p pairs subjects sharing an object within one graph: s3 (alone in g2) never pairs with s1 or s2
+        RDFPropertyPathStep pathStep = RDFPropertyPathStep.Sequence([
+            RDFPropertyPathStep.Link(new RDFResource("ex:p")),
+            RDFPropertyPathStep.Link(new RDFResource("ex:p")).Inverse()]);
+        RDFSelectQuery graphScope = new RDFSelectQuery { GraphContext = new RDFVariable("?G") }
+            .AddPatternGroup(new RDFPatternGroup().AddPropertyPath(new RDFPropertyPath(new RDFVariable("?S"), new RDFVariable("?T")).AddStep(pathStep)));
+
+        RDFTable table = new RDFQueryEngine().EvaluateSelectQueryToTable(graphScope, BuildGraphScopeStore());
+
+        CollectionAssert.AreEqual(new[] {
+            "?G=ex:g1 ?S=ex:s1 ?T=ex:s1", "?G=ex:g1 ?S=ex:s1 ?T=ex:s2", "?G=ex:g1 ?S=ex:s2 ?T=ex:s1", "?G=ex:g1 ?S=ex:s2 ?T=ex:s2",
+            "?G=ex:g2 ?S=ex:s3 ?T=ex:s3" }, RowsOf(table));
+    }
+
+    [TestMethod]
+    public void ShouldIgnoreGraphScopeOnGraphAndFederation()
+    {
+        //A graph has no named graphs and a federation is not scoped: the subquery runs as if no GRAPH clause were written
+        RDFGraph graph = new RDFGraph([new RDFTriple(new RDFResource("ex:s1"), new RDFResource("ex:p"), new RDFResource("ex:o"))]);
+        RDFFederation federation = new RDFFederation().AddStore(BuildGraphScopeStore());
+
+        RDFTable graphTable = new RDFQueryEngine().EvaluateSelectQueryToTable(BuildValuesGraphScope(new RDFVariable("?G")), graph);
+        RDFTable federationTable = new RDFQueryEngine().EvaluateSelectQueryToTable(BuildValuesGraphScope(new RDFVariable("?G")), federation);
+
+        CollectionAssert.AreEqual(new[] { "?X=a", "?X=b" }, RowsOf(graphTable));
+        CollectionAssert.AreEqual(new[] { "?X=a", "?X=b" }, RowsOf(federationTable));
+    }
+
+    [TestMethod]
+    public void ShouldLeftJoinOptionalGraphScopedSubQuery()
+    {
+        //An optional scope over a graph the store lacks leaves the outer solutions with ?X unbound
+        RDFSelectQuery query = new RDFSelectQuery()
+            .AddPatternGroup(new RDFPatternGroup().AddPattern(new RDFPattern(new RDFVariable("?S"), new RDFResource("ex:p"), new RDFVariable("?O"))))
+            .AddSubQuery(BuildValuesGraphScope(new RDFContext("ex:missing")).Optional());
+
+        DataTable results = query.ApplyToStore(BuildGraphScopeStore()).SelectResults;
+
+        Assert.AreEqual(3, results.Rows.Count);
+        Assert.IsTrue(results.AsEnumerable().All(row => row.IsNull("?X") || row["?X"].ToString().Length == 0));
+    }
+
+    [TestMethod]
+    public void ShouldEvaluateGraphScopedSubQueryInsideUnion()
+    {
+        //A scope as UNION operand is evaluated per named graph like any subquery leaf
+        RDFBinaryQueryMember union = new RDFPatternGroup()
+            .AddPattern(new RDFPattern(new RDFVariable("?S"), new RDFResource("ex:p"), new RDFVariable("?O")))
+            .Union(BuildValuesGraphScope(new RDFVariable("?G")));
+        RDFSelectQuery query = new RDFSelectQuery().AddBinaryQueryMember(union);
+
+        DataTable results = query.ApplyToStore(BuildGraphScopeStore()).SelectResults;
+
+        //3 statements plus 2 values in each of the 2 graphs
+        Assert.AreEqual(7, results.Rows.Count);
+    }
+
+    #endregion
+
     #endregion
 }

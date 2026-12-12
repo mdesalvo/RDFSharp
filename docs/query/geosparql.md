@@ -165,9 +165,7 @@ RDFSelectQuery nearby = new RDFSelectQuery()
         .AddPattern(new RDFPattern(shop, RDFVocabulary.RDFS.LABEL, name))
         .AddPattern(new RDFPattern(shop, RDFVocabulary.GEOSPARQL.HAS_GEOMETRY, geometry))
         .AddPattern(new RDFPattern(geometry, RDFVocabulary.GEOSPARQL.AS_WKT, geometryWkt))
-        .AddFilter(new RDFFilter(new RDFComparisonExpression(RDFQueryEnums.RDFComparisonFlavors.EqualTo,
-            new RDFGeoWithinExpression(geometryWkt, deliveryArea),
-            new RDFConstantExpression(RDFTypedLiteral.True)))))
+        .AddFilter(new RDFFilter(new RDFGeoWithinExpression(geometryWkt, deliveryArea))))
     .AddProjectionVariable(name);
 ```
 
@@ -183,7 +181,7 @@ RDFSelectQuery nearby = new RDFSelectQuery()
 
 </div>
 
-The topological functions such as `geof:sfWithin` answer true or false. In C#, a filter on one of them compares it with `true`, which is exactly what the parser builds when it reads `FILTER (geof:sfWithin(...))`.
+The topological functions such as `geof:sfWithin` answer true or false. In C#, one of them goes into the filter as it is, which is exactly what the parser builds when it reads `FILTER (geof:sfWithin(...))`.
 
 ## How many bottles travel each way
 
@@ -297,9 +295,7 @@ RDFSelectQuery neighbours = new RDFSelectQuery()
         .AddPattern(new RDFPattern(firstGeometry, RDFVocabulary.GEOSPARQL.AS_WKT, firstWkt))
         .AddPattern(new RDFPattern(secondSubzone, RDFVocabulary.GEOSPARQL.HAS_GEOMETRY, secondGeometry))
         .AddPattern(new RDFPattern(secondGeometry, RDFVocabulary.GEOSPARQL.AS_WKT, secondWkt))
-        .AddFilter(new RDFFilter(new RDFComparisonExpression(RDFQueryEnums.RDFComparisonFlavors.EqualTo,
-            new RDFGeoTouchesExpression(firstWkt, secondWkt),
-            new RDFConstantExpression(RDFTypedLiteral.True))))
+        .AddFilter(new RDFFilter(new RDFGeoTouchesExpression(firstWkt, secondWkt)))
         .AddFilter(new RDFFilter(new RDFComparisonExpression(RDFQueryEnums.RDFComparisonFlavors.LessThan,
             new RDFStrExpression(firstSubzone), new RDFStrExpression(secondSubzone)))))
     .AddProjectionVariable(firstSubzone)
@@ -353,9 +349,7 @@ RDFSelectQuery whereIsIt = new RDFSelectQuery()
         .AddPattern(new RDFPattern(subzone, RDFVocabulary.GEOSPARQL.HAS_GEOMETRY, geometry))
         .AddPattern(new RDFPattern(geometry, RDFVocabulary.GEOSPARQL.AS_WKT, geometryWkt))
         .AddPattern(new RDFPattern(subzone, RDFVocabulary.RDFS.LABEL, label))
-        .AddFilter(new RDFFilter(new RDFComparisonExpression(RDFQueryEnums.RDFComparisonFlavors.EqualTo,
-            new RDFGeoContainsExpression(geometryWkt, plot),
-            new RDFConstantExpression(RDFTypedLiteral.True))))
+        .AddFilter(new RDFFilter(new RDFGeoContainsExpression(geometryWkt, plot)))
         .AddFilter(new RDFFilter(new RDFLangMatchesExpression(label,
             new RDFConstantExpression(englishTag)))))
     .AddProjectionVariable(subzone)

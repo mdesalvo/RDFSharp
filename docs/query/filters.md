@@ -12,7 +12,7 @@ This page runs on [vallerosa-catalog.ttl]({{ '/assets/data/vallerosa-catalog.ttl
 
 ## A filter is an expression
 
-In SPARQL a `FILTER` holds a condition that is true or false for each row. In RDFSharp the condition is an **expression**, an object that computes a value from variables and constants and `RDFFilter` wraps one that gives a boolean. There is no class per kind of filter: a comparison is an `RDFComparisonExpression`, a language test an `RDFLangMatchesExpression`, a negation an `RDFNotExpression` and so on. The same expressions serve in [Bind and expressions]({{ '/query/expressions/' | relative_url }}) to compute new values.
+In SPARQL a `FILTER` holds a condition that is true or false for each row. In RDFSharp the condition is an **expression**, an object that computes a value from variables and constants. `RDFFilter` wraps it and keeps the row when the value counts as true, the effective boolean value of SPARQL: a false boolean, a zero, an empty string or an error drop it. There is no class per kind of filter: a comparison is an `RDFComparisonExpression`, a language test an `RDFLangMatchesExpression`, a negation an `RDFNotExpression` and so on. The same expressions serve in [Bind and expressions]({{ '/query/expressions/' | relative_url }}) to compute new values.
 
 Two details save time. A constant is written with `RDFConstantExpression`, which wraps a resource or a literal. A number must be a typed literal with a numeric datatype. Numbers compare by value across `xsd:integer`, `xsd:decimal` and `xsd:double`. The page writes the threshold as a decimal like the alcohol of the catalog.
 

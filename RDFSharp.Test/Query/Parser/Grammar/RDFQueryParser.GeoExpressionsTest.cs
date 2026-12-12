@@ -34,12 +34,9 @@ public partial class RDFQueryParserTest
             RDFSelectQuery.FromString("SELECT * WHERE { ?s ?p ?o FILTER(<http://ex/fn>(?o)) }"));
     }
 
-    //Helper: the geo expression a bare geo-relation constraint desugars to (geoExpr = true → comparison's left side).
+    //Helper: the geo expression of a bare geo-relation constraint (its effective boolean value filters the rows).
     private static RDFExpression GeoExpressionOf(RDFSelectQuery query)
-    {
-        RDFFilter expressionFilter = (RDFFilter)SingleFilterOf(query);
-        return (RDFExpression)((RDFComparisonExpression)expressionFilter.Expression).LeftArgument;
-    }
+        => ((RDFFilter)SingleFilterOf(query)).Expression;
 
     [TestMethod]
     public void ShouldParseGeoTopologicalRelationFunction()

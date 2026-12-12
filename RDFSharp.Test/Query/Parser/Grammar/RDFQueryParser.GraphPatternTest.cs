@@ -17,6 +17,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RDFSharp.Model;
 using RDFSharp.Query;
@@ -490,21 +491,75 @@ public partial class RDFQueryParserTest
     }
 
     [TestMethod]
-    public void ShouldThrowOnEmptyGraphWithVariable()
-        => Assert.ThrowsExactly<RDFQueryException>(() =>
-            RDFSelectQuery.FromString("SELECT * WHERE { GRAPH ?g { } }"));
+    [DataRow("SELECT * WHERE { GRAPH ?g { } }", "?G")]
+    [DataRow("SELECT * WHERE { GRAPH <http://example.org/g1> { } }", "http://example.org/g1")]
+    [DataRow("SELECT * WHERE { GRAPH ?g { VALUES ?x { 1 2 } } }", "?G")]
+    [DataRow("SELECT * WHERE { GRAPH ?g { ?s <http://example.org/p>+ ?o } }", "?G")]
+    public void ShouldScopeGraphWithoutPatternsAsSubQuery(string sparqlQuery, string expectedGraph)
+    {
+        //No triple pattern can carry the graph: the whole group becomes a subquery scoped by it
+        RDFSelectQuery query = RDFSelectQuery.FromString(sparqlQuery);
+
+        RDFSelectQuery graphScope = (RDFSelectQuery)query.GetEvaluableQueryMembers().Single();
+        Assert.AreEqual(expectedGraph, graphScope.GraphContext.ToString());
+    }
 
     [TestMethod]
-    public void ShouldThrowOnEmptyGraphWithFixedIri()
-        => Assert.ThrowsExactly<RDFQueryException>(() =>
-            RDFSelectQuery.FromString("SELECT * WHERE { GRAPH <http://example.org/g1> { } }"));
+    public void ShouldScopeUserSubQueryInPlaceInsideGraph()
+    {
+        //The SubSelect itself is scoped, so that its OFFSET/LIMIT apply within each graph
+        RDFSelectQuery query = RDFSelectQuery.FromString(
+            "SELECT ?x WHERE { GRAPH ?g { SELECT ?x { VALUES ?x { 1 2 3 } } ORDER BY ?x OFFSET 1 LIMIT 1 } }");
+
+        RDFSelectQuery graphScope = (RDFSelectQuery)query.GetEvaluableQueryMembers().Single();
+        Assert.AreEqual("?G", graphScope.GraphContext.ToString());
+        Assert.AreEqual(1, graphScope.ProjectionVars.Count);
+    }
 
     [TestMethod]
-    public void ShouldThrowOnNestedGraphWithoutOwnPatterns()
-        //GRAPH ?g { GRAPH ?h { ... } } — ?g contextualises NO pattern of its own (all are shadowed by ?h):
-        //the per-pattern model cannot anchor ?g (it would enumerate named graphs), so the clause is rejected.
-        => Assert.ThrowsExactly<RDFQueryException>(() =>
-            RDFSelectQuery.FromString("SELECT * WHERE { GRAPH ?g { GRAPH ?h { ?a <http://example.org/q> ?c } } }"));
+    public void ShouldWrapNestedGraphScopeKeepingItsOwnGraph()
+    {
+        //GRAPH ?g { GRAPH ?h { ... } }: ?g carries no pattern of its own, so it scopes the inner GRAPH, whose patterns keep ?h
+        RDFSelectQuery query = RDFSelectQuery.FromString("SELECT * WHERE { GRAPH ?g { GRAPH ?h { ?a <http://example.org/q> ?c } } }");
+
+        RDFSelectQuery graphScope = (RDFSelectQuery)query.GetEvaluableQueryMembers().Single();
+        Assert.AreEqual("?G", graphScope.GraphContext.ToString());
+        RDFPatternGroup innerGroup = (RDFPatternGroup)graphScope.GetEvaluableQueryMembers().Single();
+        Assert.AreEqual("?H", innerGroup.GetPatterns().Single().Context.ToString());
+    }
+
+    [TestMethod]
+    public void ShouldWrapInnerGraphScopeInsteadOfOverwritingItsGraph()
+    {
+        //GRAPH ?g { GRAPH ?h { } }: the inner scope keeps ?h, the outer one wraps it under ?g
+        RDFSelectQuery query = RDFSelectQuery.FromString("SELECT * WHERE { GRAPH ?g { GRAPH ?h { } } }");
+
+        RDFSelectQuery outerScope = (RDFSelectQuery)query.GetEvaluableQueryMembers().Single();
+        RDFSelectQuery innerScope = (RDFSelectQuery)outerScope.GetEvaluableQueryMembers().Single();
+        Assert.AreEqual("?G", outerScope.GraphContext.ToString());
+        Assert.AreEqual("?H", innerScope.GraphContext.ToString());
+    }
+
+    [TestMethod]
+    [DataRow("SELECT * WHERE { GRAPH ?g { VALUES ?x { 1 2 } } }")]
+    [DataRow("SELECT * WHERE { ?s ?p ?o OPTIONAL { GRAPH ?g { } } }")]
+    [DataRow("SELECT * WHERE { GRAPH ?g { GRAPH ?h { } } }")]
+    [DataRow("SELECT * WHERE { { ?s ?p ?o } UNION { GRAPH <http://example.org/g1> { ?s <http://example.org/p>* ?o } } }")]
+    [DataRow("SELECT ?x WHERE { GRAPH ?g { SELECT ?x { VALUES ?x { 1 2 3 } } ORDER BY ?x LIMIT 1 } }")]
+    [DataRow("ASK WHERE { FILTER EXISTS { GRAPH ?g { } } }")]
+    public void ShouldRoundTripGraphScopedSubQuery(string sparqlQuery)
+    {
+        //The printed GRAPH scope is legal SPARQL that parses back to the same query
+        string printedQuery = sparqlQuery.StartsWith("ASK")
+            ? RDFAskQuery.FromString(sparqlQuery).ToString()
+            : RDFSelectQuery.FromString(sparqlQuery).ToString();
+        string reprintedQuery = sparqlQuery.StartsWith("ASK")
+            ? RDFAskQuery.FromString(printedQuery).ToString()
+            : RDFSelectQuery.FromString(printedQuery).ToString();
+
+        Assert.Contains("GRAPH ", printedQuery);
+        Assert.AreEqual(RDFTestUtilities.NormalizeEOL(printedQuery), RDFTestUtilities.NormalizeEOL(reprintedQuery));
+    }
 
     [TestMethod]
     public void ShouldThrowOnLiteralGraphSpecifier()
@@ -577,6 +632,103 @@ public partial class RDFQueryParserTest
         Assert.AreEqual(5, results.Rows.Count);
         Assert.IsTrue(results.AsEnumerable().All(row =>
             (row.Field<string>("?G") == "http://ex/g1") || (row.Field<string>("?G") == "http://ex/g2")));
+    }
+
+    //Sorted "graph|value" pairs of the given columns, for order-independent comparison of the solutions
+    private static string[] PairsOf(DataTable results, string graphColumn, string valueColumn)
+        => results.AsEnumerable()
+                  .Select(row => row[graphColumn] + "|" + row[valueColumn])
+                  .OrderBy(pair => pair, System.StringComparer.Ordinal).ToArray();
+
+    [TestMethod]
+    public async Task ShouldEnumerateNamedGraphsWithEmptyGraphGroup()
+    {
+        DataTable results = (await RDFSelectQuery.FromString("SELECT DISTINCT ?g WHERE { GRAPH ?g { } }")
+                                                 .ApplyToStoreAsync(BuildNamedGraphsStore())).SelectResults;
+
+        string[] graphs = results.AsEnumerable().Select(row => row.Field<string>("?G")).OrderBy(g => g, System.StringComparer.Ordinal).ToArray();
+        CollectionAssert.AreEqual(new[] { "http://ex/g1", "http://ex/g2" }, graphs);
+    }
+
+    [TestMethod]
+    [DataRow("http://ex/g1", 1)]
+    [DataRow("http://ex/missing", 0)]
+    public async Task ShouldExecuteEmptyGraphGroupWithFixedIri(string graphName, int expectedRows)
+    {
+        //The empty group has one solution in a graph of the store and none in a graph the store does not hold
+        RDFAskQueryResult askResult = await RDFAskQuery.FromString($"ASK WHERE {{ GRAPH <{graphName}> {{ }} }}")
+                                                       .ApplyToStoreAsync(BuildNamedGraphsStore());
+        DataTable results = (await RDFSelectQuery.FromString($"SELECT * WHERE {{ GRAPH <{graphName}> {{ VALUES ?x {{ 1 }} }} }}")
+                                                 .ApplyToStoreAsync(BuildNamedGraphsStore())).SelectResults;
+
+        Assert.AreEqual(expectedRows == 1, askResult.AskResult);
+        Assert.AreEqual(expectedRows, results.Rows.Count);
+    }
+
+    [TestMethod]
+    public async Task ShouldJoinValuesInsideGraphWithEveryNamedGraph()
+    {
+        DataTable results = (await RDFSelectQuery.FromString("SELECT ?x ?g WHERE { GRAPH ?g { VALUES ?x { \"a\" \"b\" } } }")
+                                                 .ApplyToStoreAsync(BuildNamedGraphsStore())).SelectResults;
+
+        CollectionAssert.AreEqual(new[] { "http://ex/g1|a", "http://ex/g1|b", "http://ex/g2|a", "http://ex/g2|b" }, PairsOf(results, "?G", "?X"));
+    }
+
+    [TestMethod]
+    public async Task ShouldKeepValuesRowsCompatibleWithTheGraphName()
+    {
+        //A VALUES row leaving the graph variable UNDEF joins every graph, one naming another graph (or no graph) joins none
+        DataTable results = (await RDFSelectQuery.FromString(
+            "SELECT ?g ?t WHERE { GRAPH ?g { VALUES (?g ?t) { (UNDEF \"foo\") (<http://ex/g1> \"bar\") (<http://ex/unknown> \"baz\") } } }")
+            .ApplyToStoreAsync(BuildNamedGraphsStore())).SelectResults;
+
+        CollectionAssert.AreEqual(new[] { "http://ex/g1|bar", "http://ex/g1|foo", "http://ex/g2|foo" }, PairsOf(results, "?G", "?T"));
+    }
+
+    [TestMethod]
+    public async Task ShouldEvaluatePropertyPathWithinEachNamedGraph()
+    {
+        //p/^p pairs the subjects sharing an object: s1 and s2 meet in g1, while s3 (in g2) never meets them across graphs
+        DataTable results = (await RDFSelectQuery.FromString("SELECT ?g ?s ?t WHERE { GRAPH ?g { ?s <http://ex/p>/^<http://ex/p> ?t } }")
+                                                 .ApplyToStoreAsync(BuildNamedGraphsStore())).SelectResults;
+
+        Assert.AreEqual(5, results.Rows.Count);
+        Assert.IsTrue(results.AsEnumerable().All(row => (row.Field<string>("?S") == "http://ex/s3") == (row.Field<string>("?T") == "http://ex/s3")));
+        Assert.IsTrue(results.AsEnumerable().All(row => (row.Field<string>("?S") == "http://ex/s3") == (row.Field<string>("?G") == "http://ex/g2")));
+    }
+
+    [TestMethod]
+    public async Task ShouldApplySubQueryModifiersWithinEachNamedGraph()
+    {
+        //OFFSET 1 LIMIT 1 over 1, 2, 3 gives 2 once per named graph
+        DataTable results = (await RDFSelectQuery.FromString(
+            "SELECT ?g ?x WHERE { GRAPH ?g { SELECT ?x { VALUES ?x { \"1\" \"2\" \"3\" } } ORDER BY ?x OFFSET 1 LIMIT 1 } }")
+            .ApplyToStoreAsync(BuildNamedGraphsStore())).SelectResults;
+
+        CollectionAssert.AreEqual(new[] { "http://ex/g1|2", "http://ex/g2|2" }, PairsOf(results, "?G", "?X"));
+    }
+
+    [TestMethod]
+    public async Task ShouldExposeGraphVariableOfGraphScopeToFollowingBind()
+    {
+        //The graph variable bound by the scope is in scope of the BIND that follows it
+        DataTable results = (await RDFSelectQuery.FromString("SELECT ?g ?name WHERE { GRAPH ?g { } BIND(STR(?g) AS ?name) }")
+                                                 .ApplyToStoreAsync(BuildNamedGraphsStore())).SelectResults;
+
+        CollectionAssert.AreEqual(new[] { "http://ex/g1|http://ex/g1", "http://ex/g2|http://ex/g2" }, PairsOf(results, "?G", "?NAME"));
+    }
+
+    [TestMethod]
+    public async Task ShouldIgnoreGraphScopeOnPlainGraph()
+    {
+        //A lone graph has no named graphs: the GRAPH clause is ignored, as it is for the patterns that carry it
+        RDFGraph graph = new RDFGraph();
+        await graph.AddTripleAsync(new RDFTriple(new RDFResource("http://ex/s1"), new RDFResource("http://ex/p"), new RDFResource("http://ex/o")));
+
+        DataTable results = (await RDFSelectQuery.FromString("SELECT ?x WHERE { GRAPH ?g { VALUES ?x { \"a\" } } }")
+                                                 .ApplyToGraphAsync(graph)).SelectResults;
+
+        Assert.AreEqual(1, results.Rows.Count);
     }
     #endregion
 }

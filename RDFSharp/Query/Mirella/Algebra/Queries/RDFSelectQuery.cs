@@ -39,6 +39,12 @@ namespace RDFSharp.Query
         internal bool IsSubQuery { get; set; }
 
         /// <summary>
+        /// Graph (an RDFContext or an RDFVariable) of the GRAPH clause in whose scope the subquery is evaluated once per named graph
+        /// </summary>
+        /// <remarks>Set by the parser for a GRAPH group holding no triple pattern (VALUES, paths, a subquery or nothing), where no pattern can carry the context.</remarks>
+        internal RDFPatternMember GraphContext { get; set; }
+
+        /// <summary>
         /// Dictionary of projection variables and associated ordinals
         /// </summary>
         internal Dictionary<RDFVariable, (int, RDFExpression)> ProjectionVars { get; set; }

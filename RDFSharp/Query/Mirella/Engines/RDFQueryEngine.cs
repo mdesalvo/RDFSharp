@@ -94,6 +94,60 @@ namespace RDFSharp.Query
         /// </summary>
         internal RDFTable EvaluateSelectQueryToTable(RDFSelectQuery selectQuery, RDFDataSource datasource)
         {
+            //A subquery in the scope of a GRAPH clause is Graph(g, P) of SPARQL §18.6: the union, over the named graphs of the
+            //store, of P evaluated with that graph as its whole dataset. Only a store has named graphs: elsewhere the GRAPH
+            //clause is ignored, as it is for the patterns that carry it
+            if (selectQuery.GraphContext != null && datasource is RDFStore store)
+            {
+                //The named graphs are the contexts holding statements: a fixed graph name narrows them to itself, or to none when the store lacks it
+                List<RDFQuadruple> graphScopeQuadruples = store.SelectQuadruples(c: selectQuery.GraphContext as RDFContext);
+
+                //Without named graphs there is no solution, yet the variables of P stay in scope: SELECT * still names them
+                if (graphScopeQuadruples.Count == 0)
+                {
+                    //P runs on no data only to tell its variables, which its own evaluation knows exactly (projection and modifiers included)
+                    RDFMemoryStore noDataStore = new RDFMemoryStore();
+                    RDFQueryEngine noDataEngine = new RDFQueryEngine { PreBoundValues = PreBoundValues };
+                    RDFTable noSolutionTable = noDataEngine.ApplyModifiers(selectQuery, noDataEngine.EvaluateQuery(selectQuery, noDataStore), noDataStore).Clone();
+
+                    //The graph variable is in scope of the GRAPH clause too, though no graph binds it
+                    if (selectQuery.GraphContext is RDFVariable scopeGraphVariable)
+                        noSolutionTable.AddColumn(scopeGraphVariable.ToString());
+                    return noSolutionTable;
+                }
+
+                //The union starts with no solution and gathers those of every named graph
+                RDFTable graphScopeTable = new RDFTable();
+                foreach (IGrouping<long, RDFQuadruple> namedGraphQuadruples in graphScopeQuadruples.GroupBy(quadruple => quadruple.Context.PatternMemberID))
+                {
+                    //The named graph becomes a store of its own: paths, VALUES and modifiers see that graph only, while
+                    //patterns of an inner GRAPH clause still find their contexts
+                    RDFMemoryStore namedGraphStore = new RDFMemoryStore(namedGraphQuadruples.ToList());
+
+                    //P is evaluated on a dedicated engine per graph, because the intermediate tables of an engine are keyed
+                    //by the members of P; body and modifiers run directly, so that OFFSET/LIMIT apply within each graph
+                    RDFQueryEngine namedGraphEngine = new RDFQueryEngine { PreBoundValues = PreBoundValues };
+                    RDFTable namedGraphTable = namedGraphEngine.ApplyModifiers(selectQuery, namedGraphEngine.EvaluateQuery(selectQuery, namedGraphStore), namedGraphStore);
+
+                    //A graph variable is bound to the name of the graph by a join: a solution of P binding it to another graph is incompatible and dropped
+                    if (selectQuery.GraphContext is RDFVariable graphVariable)
+                    {
+                        //The graph name is written as the patterns carrying a graph variable write it in their tables
+                        string graphName = namedGraphQuadruples.First().Context.ToString();
+
+                        //One solution binding the graph variable alone: its join with P is the binding of the variable
+                        RDFTable graphNameTable = new RDFTable();
+                        graphNameTable.AddColumn(graphVariable.ToString());
+                        graphNameTable.AddRow(new[] { graphName });
+                        namedGraphTable = RDFTableEngine.CombineTables(new List<RDFTable> { namedGraphTable, graphNameTable });
+                    }
+
+                    //The solutions of each graph add to those of the previous ones
+                    RDFTableEngine.MergeTable(graphScopeTable, namedGraphTable);
+                }
+                return graphScopeTable;
+            }
+
             //Evaluate the body of the query
             RDFTable queryResultTable = EvaluateQuery(selectQuery, datasource);
 

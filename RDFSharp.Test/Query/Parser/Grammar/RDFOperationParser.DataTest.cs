@@ -14,6 +14,9 @@
    limitations under the License.
 */
 
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RDFSharp.Model;
 using RDFSharp.Query;
@@ -118,6 +121,63 @@ public partial class RDFOperationParserTest
     public void ShouldThrowOnInsertDataWithUnexpectedKeyword()
         => Assert.ThrowsExactly<RDFQueryException>(() =>
             RDFInsertDataOperation.FromString("INSERT DATA { <http://example.org/s> <http://example.org/p> <http://example.org/o> FILTER(true) }"));
+
+    [TestMethod]
+    public async Task ShouldInsertOneBlankNodeForEveryOccurrenceOfItsLabel()
+    {
+        //The same label in two GRAPH blocks of one INSERT DATA is one fresh blank node, written in both graphs
+        RDFInsertDataOperation operation = RDFInsertDataOperation.FromString(
+            "PREFIX : <http://example.org/> INSERT DATA { GRAPH :g1 { _:b :p :o } GRAPH :g2 { _:b :p :o } }");
+        RDFMemoryStore store = new RDFMemoryStore();
+        await operation.ApplyToStoreAsync(store);
+
+        List<RDFQuadruple> quadruples = await store.SelectQuadruplesAsync();
+        Assert.AreEqual(2, quadruples.Count);
+        Assert.IsTrue(((RDFResource)quadruples[0].Subject).IsBlank);
+        Assert.AreEqual(quadruples[0].Subject, quadruples[1].Subject);
+        Assert.AreNotEqual(quadruples[0].Context, quadruples[1].Context);
+    }
+
+    [TestMethod]
+    public void ShouldInsertDistinctBlankNodesForAnonymousNodes()
+    {
+        //'[]', a blank node property list and the nodes of a collection are each a fresh blank node of the data
+        RDFInsertDataOperation operation = RDFInsertDataOperation.FromString(
+            "PREFIX : <http://example.org/> INSERT DATA { [] :p :o . [] :p :o . [ :p :o ] :q :r . :s :list ( \"a\" \"b\" ) }");
+
+        //2 anonymous subjects, 2 triples of the property list and 5 of the collection, all ground
+        Assert.AreEqual(9, operation.InsertTemplates.Count);
+        Assert.IsTrue(operation.InsertTemplates.TrueForAll(template => template.Variables.Count == 0));
+        List<RDFPatternMember> blankSubjects = operation.InsertTemplates.Select(template => template.Subject)
+                                                        .Where(subject => ((RDFResource)subject).IsBlank).Distinct().ToList();
+        Assert.AreEqual(5, blankSubjects.Count);
+    }
+
+    [TestMethod]
+    public void ShouldThrowOnDeleteDataWithBlankNodeAfterInsertData()
+        //Blank nodes are data only in INSERT DATA: the DELETE DATA following it in the request still refuses them
+        => Assert.ThrowsExactly<RDFQueryException>(() =>
+            RDFOperationSet.FromString("INSERT DATA { _:b <http://example.org/p> <http://example.org/o> } ; DELETE DATA { _:c <http://example.org/p> <http://example.org/o> }"));
+
+    [TestMethod]
+    public void ShouldThrowOnBlankNodeLabelReusedByAnotherInsertDataOfTheRequest()
+        //Each INSERT DATA would mint its own node for the label: SPARQL 1.1 Update forbids sharing it across operations
+        => Assert.ThrowsExactly<RDFQueryException>(() =>
+            RDFOperationSet.FromString("INSERT DATA { _:b1 <http://example.org/p> <http://example.org/o> } ; INSERT DATA { _:b1 <http://example.org/p> <http://example.org/o> }"));
+
+    [TestMethod]
+    public async Task ShouldInsertDistinctBlankNodesForDistinctLabelsOfTheRequest()
+    {
+        //Distinct labels in two INSERT DATA of one request are legal and denote two nodes
+        RDFOperationSet operationSet = RDFOperationSet.FromString(
+            "INSERT DATA { _:b1 <http://example.org/p> <http://example.org/o> } ; INSERT DATA { _:b2 <http://example.org/p> <http://example.org/o> }");
+        RDFMemoryStore store = new RDFMemoryStore();
+        await operationSet.ApplyToStoreAsync(store);
+
+        List<RDFQuadruple> quadruples = await store.SelectQuadruplesAsync();
+        Assert.AreEqual(2, quadruples.Count);
+        Assert.AreNotEqual(quadruples[0].Subject, quadruples[1].Subject);
+    }
 
     [TestMethod]
     public void ShouldThrowWhenInsertDataFromStringFedADeleteData()

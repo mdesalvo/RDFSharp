@@ -16,6 +16,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using RDFSharp.Model;
 using static RDFSharp.Query.RDFQueryLexer;
 using RDFQueryParserContext = RDFSharp.Query.RDFQueryParser.RDFQueryParserContext;
 
@@ -58,9 +59,20 @@ namespace RDFSharp.Query
             //Carry the prologue's declared prefixes so the operation re-serializes its prologue identically
             RDFQueryParser.ApplyDeclaredPrefixes(parserContext, insertDataOperation);
 
+            //Blank node labels are scoped to this operation: the same label in two of its GRAPH blocks is one node of the store
+            parserContext.InsertDataBlankNodes = new Dictionary<string, RDFResource>(System.StringComparer.Ordinal);
+
             //QuadData: ground triples and/or GRAPH quad blocks. AddInsertTemplate enforces groundness (throws on a variable).
             foreach (RDFPattern templatePattern in ParseQuadsTemplate(parserContext, "INSERT DATA"))
                 insertDataOperation.AddInsertTemplate(templatePattern);
+
+            //SPARQL 1.1 Update forbids a blank node label in two operations of one request: each operation would mint its own node
+            foreach (string blankNodeLabel in parserContext.InsertDataBlankNodes.Keys)
+                if (!parserContext.RequestInsertDataBlankNodeLabels.Add(blankNodeLabel))
+                    throw new RDFQueryException("Cannot parse SPARQL INSERT DATA: blank node label '_:" + blankNodeLabel + "' is already used by another operation of the request " + GetCoordinates(parserContext));
+
+            //The operations following in the request read blank nodes as their own grammar wants (DELETE DATA refuses them)
+            parserContext.InsertDataBlankNodes = null;
 
             return insertDataOperation;
         }
@@ -163,7 +175,7 @@ namespace RDFSharp.Query
         /// Parses a <c>GRAPH iri { TriplesTemplate? }</c> quad block (the 'GRAPH' keyword has already been
         /// consumed): the graph context is fixed for the duration of the inner triples so they are emitted as
         /// four-argument quads, then the enclosing context is restored. An empty block is legal (it simply yields
-        /// no quads, unlike a query GRAPH whose empty group is rejected).
+        /// no quads, unlike a query GRAPH whose empty group enumerates the named graphs).
         /// </summary>
         /// <exception cref="RDFQueryException">When the graph specifier or the braces are malformed.</exception>
         private static void ParseQuadsGraphBlock(RDFQueryParserContext parserContext, RDFPatternGroup scratchGroupForPaths, string operationName)
@@ -171,7 +183,7 @@ namespace RDFSharp.Query
             //Parse the VarOrIri graph specifier (a variable one survives into the quad and is later rejected as non-ground)
             RDFPatternMember graphContext = RDFQueryParser.ParseGraphContext(parserContext);
 
-            //Fix this block's context for the inner triples (save → set → … → restore); no emptiness check is needed
+            //Fix this block's context for the inner triples (save → set → … → restore); no pattern check is needed
             (RDFPatternMember ActiveContext, bool WasUsed) enclosingGraphScope = parserContext.CurrentGraphScope;
             parserContext.CurrentGraphScope = (graphContext, false);
 

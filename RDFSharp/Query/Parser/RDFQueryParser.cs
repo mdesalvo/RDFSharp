@@ -97,9 +97,9 @@ namespace RDFSharp.Query
             ///   <see cref="RDFVariable"/> (a dynamic graph variable the engine binds per-quadruple).</item>
             /// <item><b>WasUsed</b> — whether at least one triple pattern was actually built under the
             ///   ActiveContext currently in force. ParseObjectList raises it every time it emits a context-decorated
-            ///   pattern. It is the detection mechanism for the forbidden empty GRAPH (<c>GRAPH ?g {}</c> /
-            ///   <c>GRAPH &lt;iri&gt; {}</c>): if a GRAPH scope produces no contextualised pattern, WasUsed is still
-            ///   <c>false</c> on exit and the dispatcher rejects the clause.</item>
+            ///   pattern. It tells a GRAPH group without patterns (<c>GRAPH ?g {}</c>, <c>GRAPH ?g { VALUES … }</c>):
+            ///   if a GRAPH scope produces no contextualised pattern, WasUsed is still <c>false</c> on exit and the
+            ///   dispatcher scopes the whole group as a subquery evaluated per named graph.</item>
             /// </list>
             /// </para>
             /// <para>
@@ -109,7 +109,7 @@ namespace RDFSharp.Query
             /// restores a single tuple rather than juggling two variables in lock-step. The discipline gives
             /// SPARQL's innermost-shadowing semantics for free — a nested GRAPH overrides the slot for its own
             /// sub-scope and restores the outer value on exit, so each triple pattern is contextualised by the
-            /// GRAPH that most tightly encloses it, and a nested GRAPH never falsely satisfies the emptiness check
+            /// GRAPH that most tightly encloses it; a nested GRAPH never falsely satisfies the pattern check
             /// of its enclosing GRAPH.
             /// </para>
             /// </summary>
@@ -120,7 +120,7 @@ namespace RDFSharp.Query
             /// Monotonic counter feeding the names of the FRESH variables that the parser synthesises for every
             /// ANONYMOUS blank node it desugars — the empty <c>[]</c>, each blank-node property list <c>[ … ]</c>,
             /// and every internal list node of a collection <c>( … )</c>. Each call to
-            /// <see cref="NewAnonymousBlankNodeVariable"/> increments it, so two anonymous blank nodes in the same
+            /// <see cref="NewAnonymousBlankNode"/> increments it, so two anonymous blank nodes in the same
             /// query never collide.
             /// </para>
             /// <para>
@@ -151,6 +151,18 @@ namespace RDFSharp.Query
             /// </summary>
             internal Dictionary<string, RDFVariable> LabeledBlankNodeVariables { get; }
                 = new Dictionary<string, RDFVariable>(StringComparer.Ordinal);
+
+            /// <summary>
+            /// Maps each blank node label of the INSERT DATA being parsed to the blank node it writes into the store, null elsewhere.
+            /// </summary>
+            /// <remarks>INSERT DATA is data, not a pattern: its blank nodes are fresh nodes of the store instead of existential variables (SPARQL 1.1 Update §3.1.1).</remarks>
+            internal Dictionary<string, RDFResource> InsertDataBlankNodes { get; set; }
+
+            /// <summary>
+            /// Blank node labels written by the INSERT DATA operations already parsed in the request, which no later operation may reuse.
+            /// </summary>
+            internal HashSet<string> RequestInsertDataBlankNodeLabels { get; }
+                = new HashSet<string>(StringComparer.Ordinal);
 
             /// <summary>
             /// <para>

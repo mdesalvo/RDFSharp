@@ -27,6 +27,75 @@ public class RDFFilterTest
 {
     #region Tests
     [TestMethod]
+    public void ShouldThrowExceptionOnCreatingExpressionFilterBecauseNullExpression()
+        => Assert.ThrowsExactly<RDFQueryException>(() => _ = new RDFFilter(null));
+
+    [TestMethod]
+    public void ShouldCreateExpressionFilterWithVariableExpression()
+    {
+        //A variable alone is a constraint: FILTER(?active) keeps the rows whose value is effectively true
+        RDFFilter filter = new RDFFilter(new RDFVariableExpression(new RDFVariable("?ACTIVE")));
+
+        Assert.IsInstanceOfType<RDFVariableExpression>(filter.Expression);
+        Assert.AreEqual("FILTER ( ?ACTIVE )", filter.ToString());
+        Assert.IsTrue(filter.PatternGroupMemberID.Equals(RDFModelUtilities.CreateHash(filter.PatternGroupMemberStringID)));
+    }
+
+    [TestMethod]
+    [DataRow("true", "http://www.w3.org/2001/XMLSchema#boolean", true)]
+    [DataRow("false", "http://www.w3.org/2001/XMLSchema#boolean", false)]
+    [DataRow("3", "http://www.w3.org/2001/XMLSchema#integer", true)]
+    [DataRow("0", "http://www.w3.org/2001/XMLSchema#integer", false)]
+    [DataRow("0.0", "http://www.w3.org/2001/XMLSchema#double", false)]
+    [DataRow("abc", "http://www.w3.org/2001/XMLSchema#string", true)]
+    [DataRow("", "http://www.w3.org/2001/XMLSchema#string", false)]
+    [DataRow("abc", null, true)]
+    [DataRow("", null, false)]
+    public void ShouldKeepRowOnEffectiveBooleanValueOfVariable(string lexicalValue, string datatype, bool expectedKeep)
+    {
+        //A typed literal of the given datatype, or a plain literal when no datatype is given
+        RDFLiteral cellLiteral = datatype == null
+            ? new RDFPlainLiteral(lexicalValue)
+            : new RDFTypedLiteral(lexicalValue, RDFDatatypeRegister.GetDatatype(datatype));
+        RDFTable table = new RDFTable();
+        table.AddColumn("?ACTIVE");
+        table.AddRow(new Dictionary<string, string> { { "?ACTIVE", cellLiteral.ToString() } });
+        RDFFilter filter = new RDFFilter(new RDFVariableExpression(new RDFVariable("?ACTIVE")));
+
+        Assert.AreEqual(expectedKeep, filter.ApplyFilter(table.Rows[0], false));
+        Assert.AreEqual(!expectedKeep, filter.ApplyFilter(table.Rows[0], true));
+    }
+
+    [TestMethod]
+    [DataRow("http://example.org/")]
+    [DataRow(null)]
+    public void ShouldNotKeepRowOnVariableWithoutEffectiveBooleanValue(string cellValue)
+    {
+        //An IRI has no effective boolean value and an unbound variable is an error: both drop the row
+        RDFTable table = new RDFTable();
+        table.AddColumn("?ACTIVE");
+        table.AddRow(new Dictionary<string, string> { { "?ACTIVE", cellValue } });
+        RDFFilter filter = new RDFFilter(new RDFVariableExpression(new RDFVariable("?ACTIVE")));
+
+        Assert.IsFalse(filter.ApplyFilter(table.Rows[0], false));
+    }
+
+    [TestMethod]
+    public void ShouldKeepRowOnEffectiveBooleanValueOfStringFunction()
+    {
+        //STRLEN gives an integer: its effective boolean value is true for a non-empty string only
+        RDFTable table = new RDFTable();
+        table.AddColumn("?NAME");
+        table.AddRow(new Dictionary<string, string> { { "?NAME", new RDFPlainLiteral("abc").ToString() } });
+        table.AddRow(new Dictionary<string, string> { { "?NAME", new RDFPlainLiteral("").ToString() } });
+        RDFFilter filter = new RDFFilter(new RDFStrLenExpression(new RDFVariable("?NAME")));
+
+        Assert.IsTrue(filter.ApplyFilter(table.Rows[0], false));
+        Assert.IsFalse(filter.ApplyFilter(table.Rows[1], false));
+        Assert.AreEqual("FILTER ( (STRLEN(?NAME)) )", filter.ToString());
+    }
+
+    [TestMethod]
     public void ShouldCreateExpressionFilterWithBooleanExpression()
     {
         RDFFilter filter = new RDFFilter(
@@ -46,10 +115,6 @@ public class RDFFilterTest
     }
 
     [TestMethod]
-    public void ShouldThrowExceptionOnCreatingExpressionFilterBecauseNullBooleanExpression()
-        => Assert.ThrowsExactly<RDFQueryException>(() => _ = new RDFFilter(null as RDFBooleanExpression));
-
-    [TestMethod]
     public void ShouldCreateExpressionFilterWithBoundExpression()
     {
         RDFFilter filter = new RDFFilter(
@@ -61,10 +126,6 @@ public class RDFFilterTest
         Assert.IsTrue(filter.ToString([RDFNamespaceRegister.GetByPrefix("xsd")]).Equals("FILTER ( (BOUND(?V1)) )", System.StringComparison.Ordinal));
         Assert.IsTrue(filter.PatternGroupMemberID.Equals(RDFModelUtilities.CreateHash(filter.PatternGroupMemberStringID)));
     }
-
-    [TestMethod]
-    public void ShouldThrowExceptionOnCreatingExpressionFilterBecauseNullBoundExpression()
-        => Assert.ThrowsExactly<RDFQueryException>(() => _ = new RDFFilter(null as RDFBoundExpression));
 
     [TestMethod]
     public void ShouldCreateExpressionFilterWithComparisonExpression()
@@ -80,10 +141,6 @@ public class RDFFilterTest
     }
 
     [TestMethod]
-    public void ShouldThrowExceptionOnCreatingExpressionFilterBecauseNullComparisonExpression()
-        => Assert.ThrowsExactly<RDFQueryException>(() => _ = new RDFFilter(null as RDFComparisonExpression));
-
-    [TestMethod]
     public void ShouldCreateExpressionFilterWithInExpression()
     {
         RDFFilter filter = new RDFFilter(
@@ -95,10 +152,6 @@ public class RDFFilterTest
         Assert.IsTrue(filter.ToString([RDFNamespaceRegister.GetByPrefix("xsd")]).Equals("FILTER ( (?V1 IN (\"hello\"@EN-US)) )", System.StringComparison.Ordinal));
         Assert.IsTrue(filter.PatternGroupMemberID.Equals(RDFModelUtilities.CreateHash(filter.PatternGroupMemberStringID)));
     }
-
-    [TestMethod]
-    public void ShouldThrowExceptionOnCreatingExpressionFilterBecauseNullInExpression()
-        => Assert.ThrowsExactly<RDFQueryException>(() => _ = new RDFFilter(null as RDFInExpression));
 
     [TestMethod]
     public void ShouldCreateExpressionFilterWithIsBlankExpression()
@@ -114,10 +167,6 @@ public class RDFFilterTest
     }
 
     [TestMethod]
-    public void ShouldThrowExceptionOnCreatingExpressionFilterBecauseNullIsBlankExpression()
-        => Assert.ThrowsExactly<RDFQueryException>(() => _ = new RDFFilter(null as RDFIsBlankExpression));
-
-    [TestMethod]
     public void ShouldCreateExpressionFilterWithIsLiteralExpression()
     {
         RDFFilter filter = new RDFFilter(
@@ -129,10 +178,6 @@ public class RDFFilterTest
         Assert.IsTrue(filter.ToString([RDFNamespaceRegister.GetByPrefix("xsd")]).Equals("FILTER ( (ISLITERAL(?V1)) )", System.StringComparison.Ordinal));
         Assert.IsTrue(filter.PatternGroupMemberID.Equals(RDFModelUtilities.CreateHash(filter.PatternGroupMemberStringID)));
     }
-
-    [TestMethod]
-    public void ShouldThrowExceptionOnCreatingExpressionFilterBecauseNullIsLiteralExpression()
-        => Assert.ThrowsExactly<RDFQueryException>(() => _ = new RDFFilter(null as RDFIsLiteralExpression));
 
     [TestMethod]
     public void ShouldCreateExpressionFilterWithIsNumericExpression()
@@ -148,10 +193,6 @@ public class RDFFilterTest
     }
 
     [TestMethod]
-    public void ShouldThrowExceptionOnCreatingExpressionFilterBecauseNullIsNumericExpression()
-        => Assert.ThrowsExactly<RDFQueryException>(() => _ = new RDFFilter(null as RDFIsNumericExpression));
-
-    [TestMethod]
     public void ShouldCreateExpressionFilterWithIsUriExpression()
     {
         RDFFilter filter = new RDFFilter(
@@ -163,10 +204,6 @@ public class RDFFilterTest
         Assert.IsTrue(filter.ToString([RDFNamespaceRegister.GetByPrefix("xsd")]).Equals("FILTER ( (ISURI(?V1)) )", System.StringComparison.Ordinal));
         Assert.IsTrue(filter.PatternGroupMemberID.Equals(RDFModelUtilities.CreateHash(filter.PatternGroupMemberStringID)));
     }
-
-    [TestMethod]
-    public void ShouldThrowExceptionOnCreatingExpressionFilterBecauseNullIsUriExpression()
-        => Assert.ThrowsExactly<RDFQueryException>(() => _ = new RDFFilter(null as RDFIsUriExpression));
 
     [TestMethod]
     public void ShouldCreateExpressionFilterWithLangMatchesExpression()
@@ -182,10 +219,6 @@ public class RDFFilterTest
     }
 
     [TestMethod]
-    public void ShouldThrowExceptionOnCreatingExpressionFilterBecauseNullIsLangMatchesExpression()
-        => Assert.ThrowsExactly<RDFQueryException>(() => _ = new RDFFilter(null as RDFLangMatchesExpression));
-
-    [TestMethod]
     public void ShouldCreateExpressionFilterWithRegexExpression()
     {
         RDFFilter filter = new RDFFilter(
@@ -197,10 +230,6 @@ public class RDFFilterTest
         Assert.IsTrue(filter.ToString([RDFNamespaceRegister.GetByPrefix("xsd")]).Equals("FILTER ( (REGEX(?V1, \"^hello$\")) )", System.StringComparison.Ordinal));
         Assert.IsTrue(filter.PatternGroupMemberID.Equals(RDFModelUtilities.CreateHash(filter.PatternGroupMemberStringID)));
     }
-
-    [TestMethod]
-    public void ShouldThrowExceptionOnCreatingExpressionFilterBecauseNullRegexExpression()
-        => Assert.ThrowsExactly<RDFQueryException>(() => _ = new RDFFilter(null as RDFRegexExpression));
 
     [TestMethod]
     public void ShouldCreateExpressionFilterWithSameTermExpression()
@@ -216,10 +245,6 @@ public class RDFFilterTest
     }
 
     [TestMethod]
-    public void ShouldThrowExceptionOnCreatingExpressionFilterBecauseNullSameTermExpression()
-        => Assert.ThrowsExactly<RDFQueryException>(() => _ = new RDFFilter(null as RDFSameTermExpression));
-
-    [TestMethod]
     public void ShouldCreateExpressionFilterWithContainsExpression()
     {
         RDFFilter filter = new RDFFilter(
@@ -231,10 +256,6 @@ public class RDFFilterTest
         Assert.IsTrue(filter.ToString([RDFNamespaceRegister.GetByPrefix("xsd")]).Equals("FILTER ( (CONTAINS(?V1, \"hello\")) )", System.StringComparison.Ordinal));
         Assert.IsTrue(filter.PatternGroupMemberID.Equals(RDFModelUtilities.CreateHash(filter.PatternGroupMemberStringID)));
     }
-
-    [TestMethod]
-    public void ShouldThrowExceptionOnCreatingExpressionFilterBecauseNullContainsExpression()
-        => Assert.ThrowsExactly<RDFQueryException>(() => _ = new RDFFilter(null as RDFContainsExpression));
 
     [TestMethod]
     public void ShouldCreateExpressionFilterWithStrStartsExpression()
@@ -250,10 +271,6 @@ public class RDFFilterTest
     }
 
     [TestMethod]
-    public void ShouldThrowExceptionOnCreatingExpressionFilterBecauseNullStrStartsExpression()
-        => Assert.ThrowsExactly<RDFQueryException>(() => _ = new RDFFilter(null as RDFStrStartsExpression));
-
-    [TestMethod]
     public void ShouldCreateExpressionFilterWithStrEndsExpression()
     {
         RDFFilter filter = new RDFFilter(
@@ -265,10 +282,6 @@ public class RDFFilterTest
         Assert.IsTrue(filter.ToString([RDFNamespaceRegister.GetByPrefix("xsd")]).Equals("FILTER ( (STRENDS(?V1, \"lo\")) )", System.StringComparison.Ordinal));
         Assert.IsTrue(filter.PatternGroupMemberID.Equals(RDFModelUtilities.CreateHash(filter.PatternGroupMemberStringID)));
     }
-
-    [TestMethod]
-    public void ShouldThrowExceptionOnCreatingExpressionFilterBecauseNullStrEndsExpression()
-        => Assert.ThrowsExactly<RDFQueryException>(() => _ = new RDFFilter(null as RDFStrEndsExpression));
 
     [TestMethod]
     public void ShouldCreateExpressionFilterWithHasLangExpression()
@@ -284,10 +297,6 @@ public class RDFFilterTest
     }
 
     [TestMethod]
-    public void ShouldThrowExceptionOnCreatingExpressionFilterBecauseNullHasLangExpression()
-        => Assert.ThrowsExactly<RDFQueryException>(() => _ = new RDFFilter(null as RDFHasLangExpression));
-
-    [TestMethod]
     public void ShouldCreateExpressionFilterWithHasLangDirExpression()
     {
         RDFFilter filter = new RDFFilter(
@@ -299,10 +308,6 @@ public class RDFFilterTest
         Assert.IsTrue(filter.ToString([RDFNamespaceRegister.GetByPrefix("xsd")]).Equals("FILTER ( (HASLANGDIR(?V1)) )", System.StringComparison.Ordinal));
         Assert.IsTrue(filter.PatternGroupMemberID.Equals(RDFModelUtilities.CreateHash(filter.PatternGroupMemberStringID)));
     }
-
-    [TestMethod]
-    public void ShouldThrowExceptionOnCreatingExpressionFilterBecauseNullHasLangDirExpression()
-        => Assert.ThrowsExactly<RDFQueryException>(() => _ = new RDFFilter(null as RDFHasLangDirExpression));
 
     [TestMethod]
     public void ShouldCreateExpressionFilterAndKeepRow()

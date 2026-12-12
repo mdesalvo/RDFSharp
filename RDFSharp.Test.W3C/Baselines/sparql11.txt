@@ -25,13 +25,6 @@ http://www.w3.org/2009/sparql/docs/tests/data-sparql11/delete/manifest#dawg-dele
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-update-1/manifest#test_32 Q2 WITH and USING are refused by design (the caller supplies the dataset)
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-update-1/manifest#test_33 Q2 WITH and USING are refused by design (the caller supplies the dataset)
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-update-1/manifest#test_34 Q2 WITH and USING are refused by design (the caller supplies the dataset)
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/bindings/manifest#graph Q3 an empty GRAPH pattern is refused
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/bindings/manifest#graph-no-var Q3 an empty GRAPH pattern is refused
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/property-path/manifest#pp06 Q3 an empty GRAPH pattern is refused
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/property-path/manifest#pp07 Q3 an empty GRAPH pattern is refused
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/property-path/manifest#pp34 Q3 an empty GRAPH pattern is refused
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/property-path/manifest#pp35 Q3 an empty GRAPH pattern is refused
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/subquery/manifest#subquery15 Q3 an empty GRAPH pattern is refused
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-err-02 N1 numeric results in a non-canonical lexical form (the value is right)
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-bool N2 typed literals are stored in normalized form by design ("0"^^xsd:boolean is kept as "false")
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-decimal N1 numeric results in a non-canonical lexical form (the value is right)
@@ -39,8 +32,6 @@ http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-double
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-float N1 numeric results in a non-canonical lexical form (the value is right)
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-int N2 typed literals are stored in normalized form by design ("0"^^xsd:boolean is kept as "false")
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-string N1 numeric results in a non-canonical lexical form (the value is right)
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/basic-update/manifest#insert-data-same-bnode Q6 blank nodes in INSERT DATA templates are refused
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-update-1/manifest#test_53 Q6 blank nodes in INSERT DATA templates are refused
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_4 Q7 other valid syntax is refused (path in a collection, + before a variable, empty request)
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_pp_coll Q7 other valid syntax is refused (path in a collection, + before a variable, empty request)
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-update-1/manifest#test_38 Q7 other valid syntax is refused (path in a collection, + before a variable, empty request)
@@ -70,6 +61,8 @@ http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#bnode0
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-empty-group-count-1 R2 the expected results are in a format RDFSharp cannot read (SRJ, TSV, result-set graph)
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-empty-group-count-2 R2 the expected results are in a format RDFSharp cannot read (SRJ, TSV, result-set graph)
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-empty-group-count-graph R2 the expected results are in a format RDFSharp cannot read (SRJ, TSV, result-set graph)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/bindings/manifest#graph R2 the expected results are in a format RDFSharp cannot read (SRJ, TSV, result-set graph)
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/bindings/manifest#graph-no-var R2 the expected results are in a format RDFSharp cannot read (SRJ, TSV, result-set graph)
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/csv-tsv-res/manifest#tsv01 R2 the expected results are in a format RDFSharp cannot read (SRJ, TSV, result-set graph)
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/csv-tsv-res/manifest#tsv02 R2 the expected results are in a format RDFSharp cannot read (SRJ, TSV, result-set graph)
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/csv-tsv-res/manifest#tsv03 R2 the expected results are in a format RDFSharp cannot read (SRJ, TSV, result-set graph)

@@ -652,9 +652,17 @@ public partial class RDFQueryParserTest
     }
 
     [TestMethod]
-    public void ShouldThrowOnNonBooleanLiteralFilter()
-        => Assert.ThrowsExactly<RDFQueryException>(() =>
-            RDFSelectQuery.FromString("SELECT * WHERE { ?s ?p ?o FILTER(\"abc\") }"));
+    [DataRow("\"abc\"", 5)]
+    [DataRow("\"\"", 0)]
+    [DataRow("1", 5)]
+    [DataRow("0", 0)]
+    public async Task ShouldEvaluateSelectWithNonBooleanLiteralFilter(string literal, int expectedRows)
+    {
+        RDFSelectQueryResult result = await RDFSelectQuery.FromString("SELECT ?s WHERE { ?s <http://ex/p> ?o FILTER(" + literal + ") }")
+                                                          .ApplyToGraphAsync(BuildFilterScopeDataset());
+
+        Assert.AreEqual(expectedRows, result.SelectResults.Rows.Count);
+    }
     #endregion
 
     #region IP5.4 — FILTER group-graph-pattern scope

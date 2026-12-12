@@ -260,7 +260,7 @@ namespace RDFSharp.Query
         /// <list type="bullet">
         /// <item><b>Variable</b> (<c>?name</c> / <c>$name</c>) → an <see cref="RDFVariable"/>.</item>
         /// <item><b>Labelled blank node</b> (<c>_:x</c>) → a fresh-but-stable <see cref="RDFVariable"/> shared by
-        ///   every occurrence of the same label (see <see cref="ParseLabeledBlankNodeVariable"/>).</item>
+        ///   every occurrence of the same label (see <see cref="ParseLabeledBlankNode"/>).</item>
         /// <item><b>Blank-node property list</b> (<c>[ … ]</c> / <c>[]</c>) → desugared by
         ///   <see cref="ParseBlankNodePropertyList"/>, which emits the nested triples and returns the fresh
         ///   variable for the blank node.</item>
@@ -292,7 +292,7 @@ namespace RDFSharp.Query
 
             //A '_' opens a labelled blank node '_:x' (the only token that can start with '_' here)
             if (nextSignificantCodePoint == '_')
-                return ParseLabeledBlankNodeVariable(parserContext);
+                return ParseLabeledBlankNode(parserContext);
 
             //Any other character starts a concrete RDF term: delegate to the shared Turtle term-reader
             return ParseTerm(parserContext);
@@ -301,10 +301,10 @@ namespace RDFSharp.Query
         /// <summary>
         /// <para>
         /// Parses a blank-node property list — <c>[ PredicateObjectList ]</c> — or the empty anonymous blank
-        /// node <c>[]</c>. A fresh <see cref="RDFVariable"/> is synthesised for the blank node; when the brackets
-        /// contain a predicate-object list, those triples are emitted into <paramref name="targetPatternGroup"/>
-        /// with that variable as their subject. The variable is returned so the caller can use the blank node as
-        /// the subject or object of an enclosing triple.
+        /// node <c>[]</c>. A fresh node is synthesised for the blank node (see <see cref="NewAnonymousBlankNode"/>);
+        /// when the brackets contain a predicate-object list, those triples are emitted into
+        /// <paramref name="targetPatternGroup"/> with that node as their subject. The node is returned so the caller
+        /// can use the blank node as the subject or object of an enclosing triple.
         /// </para>
         /// <para>
         /// SPARQL grammar: <c>BlankNodePropertyList ::= '[' PropertyListNotEmpty ']'</c>, plus the
@@ -312,35 +312,35 @@ namespace RDFSharp.Query
         /// </para>
         /// </summary>
         /// <exception cref="RDFQueryException">When the brackets are unbalanced or the inner list is malformed.</exception>
-        private static RDFVariable ParseBlankNodePropertyList(RDFQueryParserContext parserContext, RDFPatternGroup targetPatternGroup)
+        private static RDFPatternMember ParseBlankNodePropertyList(RDFQueryParserContext parserContext, RDFPatternGroup targetPatternGroup)
         {
             //Consume the opening '['
             ExpectChar(parserContext, '[', "blank node property list");
 
-            //Synthesise the fresh variable that represents this anonymous blank node
-            RDFVariable blankNodeVariable = NewAnonymousBlankNodeVariable(parserContext);
+            //Synthesise the fresh node that represents this anonymous blank node
+            RDFPatternMember blankNode = NewAnonymousBlankNode(parserContext);
 
-            //The empty form '[]' has no nested list: consume the ']' and return the bare variable
+            //The empty form '[]' has no nested list: consume the ']' and return the bare node
             if (SkipWhitespace(parserContext) == ']')
             {
                 ReadCodePoint(parserContext);
-                return blankNodeVariable;
+                return blankNode;
             }
 
             //Non-empty form: the blank node is the subject of the bracketed predicate-object list
-            ParsePredicateObjectList(parserContext, targetPatternGroup, blankNodeVariable);
+            ParsePredicateObjectList(parserContext, targetPatternGroup, blankNode);
 
             //Consume the closing ']'
             ExpectChar(parserContext, ']', "blank node property list");
 
-            return blankNodeVariable;
+            return blankNode;
         }
 
         /// <summary>
         /// <para>
         /// Parses an RDF collection — <c>( item1 item2 … )</c> — and desugars it into the canonical
         /// rdf:first/rdf:rest/rdf:nil linked-list triples (SPARQL §17.4 / Turtle collection translation). Each
-        /// list node is a fresh <see cref="RDFVariable"/>; the head variable is returned so the collection can be
+        /// list node is a fresh node (see <see cref="NewAnonymousBlankNode"/>); the head node is returned so the collection can be
         /// used as the subject or object of an enclosing triple. The empty collection <c>()</c> desugars to no
         /// triples at all and is represented directly by <c>rdf:nil</c>.
         /// </para>
@@ -355,7 +355,7 @@ namespace RDFSharp.Query
         /// only lists explicitly typed as rdf:List in the data.
         /// </para>
         /// </summary>
-        /// <returns>The fresh head variable of the list, or <c>rdf:nil</c> for the empty collection.</returns>
+        /// <returns>The fresh head node of the list, or <c>rdf:nil</c> for the empty collection.</returns>
         /// <exception cref="RDFQueryException">When the parentheses are unbalanced or an item is malformed.</exception>
         private static RDFPatternMember ParseCollection(RDFQueryParserContext parserContext, RDFPatternGroup targetPatternGroup)
         {
@@ -369,9 +369,9 @@ namespace RDFSharp.Query
                 return new RDFResource(RDFVocabulary.RDF.NIL.ToString());
             }
 
-            //The head variable that the caller will receive (subject of the first rdf:first/rdf:rest pair)
-            RDFVariable listHeadVariable = NewAnonymousBlankNodeVariable(parserContext);
-            RDFVariable currentListNode = listHeadVariable;
+            //The head node that the caller will receive (subject of the first rdf:first/rdf:rest pair)
+            RDFPatternMember listHeadNode = NewAnonymousBlankNode(parserContext);
+            RDFPatternMember currentListNode = listHeadNode;
 
             while (true)
             {
@@ -392,31 +392,43 @@ namespace RDFSharp.Query
                 }
 
                 //More items follow: link the current node's rdf:rest to a fresh node and advance to it
-                RDFVariable nextListNode = NewAnonymousBlankNodeVariable(parserContext);
+                RDFPatternMember nextListNode = NewAnonymousBlankNode(parserContext);
                 EmitPattern(parserContext, targetPatternGroup, currentListNode,
                     new RDFResource(RDFVocabulary.RDF.REST.ToString()), nextListNode);
                 currentListNode = nextListNode;
             }
 
-            return listHeadVariable;
+            return listHeadNode;
         }
 
         /// <summary>
         /// <para>
-        /// Parses a labelled blank node <c>_:x</c> and maps it onto the single <see cref="RDFVariable"/> that
-        /// represents that label throughout the query (the first occurrence creates it, later occurrences reuse
-        /// it). The underlying label is read by the shared Turtle node-id reader, then stripped of its
-        /// <c>bnode:</c> internal prefix to recover the original label.
+        /// Parses a labelled blank node <c>_:x</c> and maps it onto the single node that represents that label
+        /// throughout the query (the first occurrence creates it, later occurrences reuse it). The underlying label
+        /// is read by the shared Turtle node-id reader, then stripped of its <c>bnode:</c> internal prefix to recover
+        /// the original label.
         /// </para>
         /// </summary>
         /// <exception cref="RDFQueryException">When the <c>_:x</c> token is malformed.</exception>
-        private static RDFVariable ParseLabeledBlankNodeVariable(RDFQueryParserContext parserContext)
+        private static RDFPatternMember ParseLabeledBlankNode(RDFQueryParserContext parserContext)
         {
             try
             {
                 //Reuse the Turtle node-id reader: it returns an RDFResource whose URI is "bnode:<label>"
                 RDFResource blankNodeResource = RDFTurtle.ParseNodeID(parserContext.TermParsingContext);
                 string blankNodeLabel = blankNodeResource.ToString().Substring("bnode:".Length);
+
+                //INSERT DATA writes blank nodes as data: every occurrence of the label within the operation is the same fresh node
+                if (parserContext.InsertDataBlankNodes != null)
+                {
+                    //The first occurrence of the label mints the node that the store will receive
+                    if (!parserContext.InsertDataBlankNodes.TryGetValue(blankNodeLabel, out RDFResource insertDataBlankNode))
+                    {
+                        insertDataBlankNode = new RDFResource();
+                        parserContext.InsertDataBlankNodes[blankNodeLabel] = insertDataBlankNode;
+                    }
+                    return insertDataBlankNode;
+                }
 
                 //Resolve (or create) the stable variable that this label denotes within the query
                 if (!parserContext.LabeledBlankNodeVariables.TryGetValue(blankNodeLabel, out RDFVariable labeledBlankNodeVariable))
@@ -436,13 +448,16 @@ namespace RDFSharp.Query
         }
 
         /// <summary>
-        /// Synthesises a fresh <see cref="RDFVariable"/> for an anonymous blank node (the <c>[]</c> /
-        /// <c>[ … ]</c> node, or an internal collection list node). The name uses a reserved-looking, valid
-        /// VARNAME prefix and a monotonic counter so each anonymous node is distinct and round-trips as a plain
-        /// variable: <c>_BNODE0</c>, <c>_BNODE1</c>, …
+        /// Synthesises a fresh node for an anonymous blank node (the <c>[]</c> / <c>[ … ]</c> node, or an internal
+        /// collection list node): a variable named <c>_BNODE0</c>, <c>_BNODE1</c>, … in a pattern, a blank node in INSERT DATA.
         /// </summary>
-        private static RDFVariable NewAnonymousBlankNodeVariable(RDFQueryParserContext parserContext)
+        private static RDFPatternMember NewAnonymousBlankNode(RDFQueryParserContext parserContext)
         {
+            //INSERT DATA writes blank nodes as data: each anonymous one is a distinct node of the store
+            if (parserContext.InsertDataBlankNodes != null)
+                return new RDFResource();
+
+            //In a pattern the blank node is existential: a variable that no other anonymous node shares, which round-trips as a plain variable
             RDFVariable anonymousBlankNodeVariable = new RDFVariable("_BNODE" + parserContext.AnonymousBlankNodeCounter);
             parserContext.AnonymousBlankNodeCounter++;
             return anonymousBlankNodeVariable;

@@ -3277,6 +3277,87 @@ public class RDFQueryPrinterTest
   }
 
   [TestMethod]
+  public void ShouldPrintSelectQueryWithGraphScopedSubQuery()
+  {
+    //The GRAPH clause opens inside the group of the subquery, so the printed query stays a legal GroupGraphPattern
+    RDFSelectQuery query = new RDFSelectQuery()
+      .AddPrefix(RDFNamespaceRegister.GetByPrefix("rdfs"))
+      .AddSubQuery(new RDFSelectQuery { GraphContext = new RDFVariable("?G") }
+        .AddPatternGroup(new RDFPatternGroup()
+          .AddPattern(new RDFPattern(new RDFVariable("?S"), RDFVocabulary.RDFS.LABEL, new RDFVariable("?L")))));
+    string queryString = RDFQueryPrinter.PrintSelectQuery(query, 0, false);
+    const string expectedQueryString =
+      """
+      PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+      SELECT *
+      WHERE {
+        { GRAPH ?G {
+          SELECT *
+          WHERE {
+            {
+              ?S rdfs:label ?L .
+            }
+          }
+        } }
+      }
+
+      """;
+    Assert.AreEqual(RDFTestUtilities.NormalizeEOL(expectedQueryString), RDFTestUtilities.NormalizeEOL(queryString));
+    Assert.AreEqual(queryString.Count(chr => chr == '}'), queryString.Count(chr => chr == '{'));
+  }
+
+  [TestMethod]
+  public void ShouldPrintSelectQueryWithOptionalGraphScopedSubQueryOnFixedGraph()
+  {
+    RDFSelectQuery query = new RDFSelectQuery()
+      .AddPatternGroup(new RDFPatternGroup()
+        .AddPattern(new RDFPattern(new RDFVariable("?S"), RDFVocabulary.RDFS.LABEL, new RDFVariable("?L"))))
+      .AddSubQuery(new RDFSelectQuery { GraphContext = new RDFContext("http://example.org/g1") }
+        .AddPatternGroup(new RDFPatternGroup())
+        .Optional());
+    string queryString = RDFQueryPrinter.PrintSelectQuery(query, 0, false);
+    const string expectedQueryString =
+      """
+      SELECT *
+      WHERE {
+        {
+          ?S <http://www.w3.org/2000/01/rdf-schema#label> ?L .
+        }
+        OPTIONAL { GRAPH <http://example.org/g1> {
+          SELECT *
+          WHERE {
+            {
+            }
+          }
+        } }
+      }
+
+      """;
+    Assert.AreEqual(RDFTestUtilities.NormalizeEOL(expectedQueryString), RDFTestUtilities.NormalizeEOL(queryString));
+    Assert.AreEqual(queryString.Count(chr => chr == '}'), queryString.Count(chr => chr == '{'));
+  }
+
+  [TestMethod]
+  public void ShouldPrintSelectQueryWithGraphScopedSubQueryAsUnionOperand()
+  {
+    //As UNION operand the scope keeps its own group around the GRAPH clause: the printed query parses back to the same text
+    RDFSelectQuery query = new RDFSelectQuery()
+      .AddBinaryQueryMember(new RDFPatternGroup()
+        .AddPattern(new RDFPattern(new RDFVariable("?S"), RDFVocabulary.RDFS.LABEL, new RDFVariable("?L")))
+        .Union(new RDFSelectQuery { GraphContext = new RDFVariable("?G") }
+          .AddPatternGroup(new RDFPatternGroup()
+            .AddValues(new RDFValues().AddColumn(new RDFVariable("?X"), [new RDFPlainLiteral("a")])))));
+    string queryString = RDFQueryPrinter.PrintSelectQuery(query, 0, false);
+    string reprintedQueryString = RDFSelectQuery.FromString(queryString).ToString();
+
+    Assert.Contains("UNION", queryString);
+    Assert.Contains("{ GRAPH ?G {", queryString);
+    Assert.AreEqual(queryString.Count(chr => chr == '}'), queryString.Count(chr => chr == '{'));
+    Assert.AreEqual(RDFTestUtilities.NormalizeEOL(queryString), RDFTestUtilities.NormalizeEOL(reprintedQueryString));
+  }
+
+  [TestMethod]
   public void ShouldPrintSelectQueryStarWithProjectionSubQuery()
   {
     RDFSelectQuery query = new RDFSelectQuery()

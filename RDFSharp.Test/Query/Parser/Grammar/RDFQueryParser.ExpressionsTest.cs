@@ -42,6 +42,14 @@ public partial class RDFQueryParserTest
     }
 
     [TestMethod]
+    [DataRow("FILTER BOUND(?o) || BOUND(?s)")]
+    [DataRow("FILTER BOUND(?o) && BOUND(?s)")]
+    public void ShouldThrowOnConnectiveOutsideBracketsOfBareConstraint(string constraint)
+        //The connectives belong to a BrackettedExpression: after a bare built-in they are not a constraint
+        => Assert.ThrowsExactly<RDFQueryException>(() =>
+            RDFSelectQuery.FromString("SELECT * WHERE { ?s ?p ?o " + constraint + " }"));
+
+    [TestMethod]
     public void ShouldParseConcatFoldedLeftAssociative()
     {
         //CONCAT(a, b, c) folds into CONCAT(CONCAT(a, b), c)
@@ -297,23 +305,40 @@ public partial class RDFQueryParserTest
     }
 
     /// <summary>
-    /// A bare FILTER constraint must evaluate to a boolean. A built-in whose value-expression is NON-boolean
-    /// (e.g. the integer-returning STRLEN, the string-returning UCASE/SUBSTR, a bare arithmetic expression) has
-    /// no place as a standalone constraint and cannot be wrapped in an <c>RDFFilter</c>: the parser
-    /// rejects it via the <c>WrapExpressionInFilter</c> default branch. This pins that boundary.
+    /// Any expression is a FILTER constraint (SPARQL 1.1 §17.2.2): a variable, a string or numeric built-in and
+    /// an arithmetic expression keep exactly the rows on which their effective boolean value is true.
     /// </summary>
     [TestMethod]
-    [DataRow("STRLEN(?o)")]
-    [DataRow("UCASE(?o)")]
-    [DataRow("SUBSTR(?o, 1, 2)")]
-    [DataRow("?o + 1")]
-    public void ShouldThrowOnNonRepresentableBareFilterBuiltIn(string builtInCall)
-        => Assert.ThrowsExactly<RDFQueryException>(() =>
-            RDFSelectQuery.FromString($"SELECT * WHERE {{ ?s ?p ?o FILTER({builtInCall}) }}"));
+    [DataRow("<http://ex/active>", "(?o)", "http://ex/on")]
+    [DataRow("<http://ex/name>", "(?o)", "http://ex/on")]
+    [DataRow("<http://ex/name>", "STRLEN(?o)", "http://ex/on")]
+    [DataRow("<http://ex/name>", "(UCASE(?o))", "http://ex/on")]
+    [DataRow("<http://ex/name>", "SUBSTR(?o, 1, 2)", "http://ex/on")]
+    [DataRow("<http://ex/name>", "COALESCE(?missing, ?o)", "http://ex/on")]
+    [DataRow("<http://ex/name>", "IF(STRLEN(?o) > 0, true, false)", "http://ex/on")]
+    [DataRow("<http://ex/count>", "(?o + 1)", "http://ex/on")]
+    [DataRow("<http://ex/count>", "(?o)", "http://ex/off")]
+    public async Task ShouldFilterOnEffectiveBooleanValueOfAnyExpression(string predicate, string constraint, string expectedSubject)
+    {
+        //Each predicate has one subject whose value is effectively true and one whose value is effectively false (or an error)
+        RDFGraph graph = new RDFGraph();
+        RDFResource onSubject = new RDFResource("http://ex/on");
+        RDFResource offSubject = new RDFResource("http://ex/off");
+        await graph.AddTripleAsync(new RDFTriple(onSubject, new RDFResource("http://ex/active"), RDFTypedLiteral.True));
+        await graph.AddTripleAsync(new RDFTriple(offSubject, new RDFResource("http://ex/active"), RDFTypedLiteral.False));
+        await graph.AddTripleAsync(new RDFTriple(onSubject, new RDFResource("http://ex/name"), new RDFPlainLiteral("abc")));
+        await graph.AddTripleAsync(new RDFTriple(offSubject, new RDFResource("http://ex/name"), new RDFPlainLiteral("")));
+        await graph.AddTripleAsync(new RDFTriple(onSubject, new RDFResource("http://ex/count"), new RDFTypedLiteral("0", RDFModelEnums.RDFDatatypes.XSD_INTEGER)));
+        await graph.AddTripleAsync(new RDFTriple(offSubject, new RDFResource("http://ex/count"), new RDFTypedLiteral("-1", RDFModelEnums.RDFDatatypes.XSD_INTEGER)));
+
+        RDFSelectQueryResult result = await RDFSelectQuery.FromString($"SELECT ?s WHERE {{ ?s {predicate} ?o FILTER {constraint} }}").ApplyToGraphAsync(graph);
+
+        Assert.AreEqual(1, result.SelectResultsCount);
+        Assert.AreEqual(expectedSubject, result.SelectResults.Rows[0]["?S"].ToString());
+    }
 
     /// <summary>
-    /// The boolean built-ins that DO have an <c>RDFFilter</c> constructor are accepted as bare FILTER
-    /// constraints (covering the WrapExpressionInFilter dispatch for each representable type).
+    /// The boolean built-ins are accepted as bare FILTER constraints.
     /// </summary>
     [TestMethod]
     [DataRow("BOUND(?o)")]

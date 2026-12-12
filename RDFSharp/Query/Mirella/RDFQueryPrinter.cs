@@ -55,12 +55,14 @@ namespace RDFSharp.Query
             #endregion
 
             #region SELECT
+            //A GRAPH clause scoping the subquery opens inside its group, which keeps it a legal operand of OPTIONAL, UNION and MINUS
+            string graphScopeOpening = selectQuery.GraphContext == null ? string.Empty : string.Concat(" GRAPH ", PrintPatternMember(selectQuery.GraphContext, prefixes), " {");
             if (selectQuery.IsSubQuery)
             {
                 if (selectQuery.IsOptional && !fromUnionOrMinus)
-                    sb.AppendLine(string.Concat(subquerySpaces, "OPTIONAL {"));
+                    sb.AppendLine(string.Concat(subquerySpaces, "OPTIONAL {", graphScopeOpening));
                 else
-                    sb.AppendLine(string.Concat(subquerySpaces, "{"));
+                    sb.AppendLine(string.Concat(subquerySpaces, "{", graphScopeOpening));
             }
             sb.Append($"{subqueryBodySpaces}SELECT");
             #endregion
@@ -152,7 +154,8 @@ namespace RDFSharp.Query
             //CLOSURE
             sb.AppendLine();
             if (selectQuery.IsSubQuery)
-                sb.AppendLine(string.Concat(subquerySpaces, "}"));
+                //The GRAPH clause scoping the subquery closes before its group
+                sb.AppendLine(string.Concat(subquerySpaces, selectQuery.GraphContext == null ? "}" : "} }"));
 
             return sb.ToString();
         }

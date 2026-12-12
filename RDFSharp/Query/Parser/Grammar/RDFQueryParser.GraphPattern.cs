@@ -506,25 +506,24 @@ namespace RDFSharp.Query
         /// <c>?g</c> while <c>?a ?b ?c</c> is contextualised by <c>?h</c>).
         /// </para>
         /// <para>
-        /// EMPTY GRAPH REJECTION. An empty group (<c>GRAPH ?g {}</c> or <c>GRAPH &lt;iri&gt; {}</c>) is rejected
-        /// with an <see cref="RDFQueryException"/>. The per-pattern model cannot represent it: a SPARQL empty
-        /// group is the join identity (a single empty solution), so <c>GRAPH ?g {}</c> would ENUMERATE the named
-        /// graphs (one solution per graph, with <c>?g</c> bound to each graph IRI) — but with no pattern to carry
-        /// the context there is nothing to bind <c>?g</c> to. Rather than silently produce a wrong result we
-        /// reject. Detection is exact via the <see cref="RDFQueryParserContext.CurrentGraphScope"/> WasUsed flag, which
-        /// is true iff at least one pattern was actually built under THIS clause's context (a nested GRAPH does
-        /// not satisfy its parent's check, because the discipline brackets the flag too).
+        /// GRAPH WITHOUT PATTERNS. A group holding no triple pattern (<c>GRAPH ?g {}</c>, <c>GRAPH ?g { VALUES … }</c>,
+        /// a lone property path or subquery) leaves nothing to carry the context: it becomes a subquery whose
+        /// <see cref="RDFSelectQuery.GraphContext"/> makes the engine evaluate it once per named graph, binding
+        /// <c>?g</c> to each graph name (so <c>GRAPH ?g {}</c> enumerates the named graphs). Detection is exact via the
+        /// <see cref="RDFQueryParserContext.CurrentGraphScope"/> WasUsed flag, which is true iff at least one pattern
+        /// was actually built under THIS clause's context (a nested GRAPH does not satisfy its parent's check,
+        /// because the discipline brackets the flag too).
         /// </para>
         /// </summary>
         /// <returns>The single algebra member the GRAPH's group graph pattern collapses to.</returns>
-        /// <exception cref="RDFQueryException">When the graph specifier is malformed or the group is empty.</exception>
+        /// <exception cref="RDFQueryException">When the graph specifier is malformed.</exception>
         private static RDFQueryMember ParseGraphGraphPattern(RDFQueryParserContext parserContext)
         {
             //Parse the VarOrIri graph specifier that names the active graph for the upcoming group
             RDFPatternMember graphContext = ParseGraphContext(parserContext);
 
             //SAVE the enclosing scope (context + usage flag) as a single value so we can restore it after this
-            //GRAPH's sub-scope. Saving the flag too is what makes the emptiness check immune to nesting: a nested
+            //GRAPH's sub-scope. Saving the flag too is what makes the pattern check immune to nesting: a nested
             //GRAPH resets and consumes its own flag, then hands our scope back untouched.
             (RDFPatternMember ActiveContext, bool WasUsed) enclosingGraphScope = parserContext.CurrentGraphScope;
 
@@ -542,12 +541,18 @@ namespace RDFSharp.Query
             //RESTORE the enclosing scope for whatever follows this GRAPH clause
             parserContext.CurrentGraphScope = enclosingGraphScope;
 
-            //Reject the non-representable empty GRAPH: no contextualised pattern means there was nothing for the
-            //graph specifier to attach to (see the EMPTY GRAPH REJECTION note above).
-            if (!thisGraphScopeProducedAPattern)
-                throw new RDFQueryException("Cannot parse SPARQL GRAPH clause: an empty group graph pattern ('GRAPH ... { }') is not supported, because the per-pattern model has no pattern to anchor the graph specifier to " + GetCoordinates(parserContext));
+            //The patterns of the group already carry the graph: the engine binds and joins it on each of them
+            if (thisGraphScopeProducedAPattern)
+                return graphScopeMember;
 
-            return graphScopeMember;
+            //No pattern carries the graph: the group is scoped as a whole. A subquery is scoped in place, so that its
+            //modifiers apply per graph and a printed 'GRAPH ?g { SELECT … }' parses back to the same shape; one already
+            //scoped by an inner GRAPH keeps its own graph and is wrapped, like any other member
+            RDFSelectQuery graphScopeSubQuery = graphScopeMember is RDFSelectQuery subQuery && subQuery.GraphContext == null
+                ? subQuery
+                : WrapIntoSubQuery(new List<RDFQueryMember> { graphScopeMember });
+            graphScopeSubQuery.GraphContext = graphContext;
+            return graphScopeSubQuery;
         }
 
         /// <summary>
@@ -810,6 +815,10 @@ namespace RDFSharp.Query
             }
             else if (queryMember is RDFSelectQuery subQuery)
             {
+                //A GRAPH variable scoping the subquery is bound by the scope itself, outside the projection
+                if (subQuery.GraphContext is RDFVariable graphVariable)
+                    memberVariables.Add(graphVariable);
+
                 if (subQuery.ProjectionVars.Count > 0)
                 {
                     //An explicit projection hides every other variable of the subquery
