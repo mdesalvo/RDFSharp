@@ -570,6 +570,36 @@ public class RDFGroupByModifierTest
     }
 
     [TestMethod]
+    public void ShouldKeepUnboundPartitionVariableInItsOwnGroup()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?C");
+        table.AddColumn("?X");
+        table.AddRow(new Dictionary<string, string> { ["?X"] = new RDFTypedLiteral("1", RDFModelEnums.RDFDatatypes.XSD_INTEGER).ToString() });
+        table.AddRow(new Dictionary<string, string> { ["?X"] = new RDFTypedLiteral("2", RDFModelEnums.RDFDatatypes.XSD_INTEGER).ToString() });
+        table.AddRow(new Dictionary<string, string> { ["?C"] = new RDFPlainLiteral(string.Empty).ToString(), ["?X"] = new RDFTypedLiteral("4", RDFModelEnums.RDFDatatypes.XSD_INTEGER).ToString() });
+        table.AddRow(new Dictionary<string, string> { ["?C"] = new RDFResource("ex:c1").ToString(), ["?X"] = new RDFTypedLiteral("8", RDFModelEnums.RDFDatatypes.XSD_INTEGER).ToString() });
+
+        //SPARQL 1.1 11.2: the rows without ?C form their own group apart from the empty literal while ?C stays unbound in it
+        RDFGroupByModifier modifier = new RDFGroupByModifier([new RDFVariable("?C")])
+            .AddAggregator(new RDFCountAggregator(new RDFVariable("?CNT")))
+            .AddAggregator(new RDFSumAggregator(new RDFVariable("?X"), new RDFVariable("?SUM")));
+        RDFTable result = modifier.ApplyModifier(table);
+
+        Assert.AreEqual(3, result.ColumnsCount);
+        Assert.AreEqual(3, result.RowsCount);
+        Assert.IsTrue(result.Rows[0].IsUnbound("?C"));
+        Assert.AreEqual($"2^^{RDFVocabulary.XSD.INTEGER}", result.Rows[0]["?CNT"]);
+        Assert.AreEqual($"3^^{RDFVocabulary.XSD.INTEGER}", result.Rows[0]["?SUM"]);
+        Assert.AreEqual(string.Empty, result.Rows[1]["?C"]);
+        Assert.AreEqual($"1^^{RDFVocabulary.XSD.INTEGER}", result.Rows[1]["?CNT"]);
+        Assert.AreEqual($"4^^{RDFVocabulary.XSD.INTEGER}", result.Rows[1]["?SUM"]);
+        Assert.AreEqual("ex:c1", result.Rows[2]["?C"]);
+        Assert.AreEqual($"1^^{RDFVocabulary.XSD.INTEGER}", result.Rows[2]["?CNT"]);
+        Assert.AreEqual($"8^^{RDFVocabulary.XSD.INTEGER}", result.Rows[2]["?SUM"]);
+    }
+
+    [TestMethod]
     public void ShouldReapplyImplicitGroupByModifierOnEmptyTableWithoutAccumulatingState()
     {
         RDFTable table = new RDFTable();

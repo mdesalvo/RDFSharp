@@ -197,6 +197,40 @@ public partial class RDFQueryParserTest
     }
 
     [TestMethod]
+    public async Task ShouldGroupUnboundVariableApartAndLetCoalesceFallBackOnIt()
+    {
+        RDFGraph graph = new RDFGraph();
+        RDFResource productClass = new RDFResource("http://ex/Product");
+        RDFResource categoryProperty = new RDFResource("http://ex/category");
+        RDFResource lamp = new RDFResource("http://ex/lamp");
+        RDFResource chair = new RDFResource("http://ex/chair");
+        RDFResource table = new RDFResource("http://ex/table");
+        RDFResource sofa = new RDFResource("http://ex/sofa");
+        graph.AddTriple(new RDFTriple(lamp, RDFVocabulary.RDF.TYPE, productClass));
+        graph.AddTriple(new RDFTriple(chair, RDFVocabulary.RDF.TYPE, productClass));
+        graph.AddTriple(new RDFTriple(table, RDFVocabulary.RDF.TYPE, productClass));
+        graph.AddTriple(new RDFTriple(sofa, RDFVocabulary.RDF.TYPE, productClass));
+        graph.AddTriple(new RDFTriple(table, categoryProperty, new RDFPlainLiteral(string.Empty)));
+        graph.AddTriple(new RDFTriple(sofa, categoryProperty, new RDFPlainLiteral("furniture")));
+
+        //The products without a category form their own group, where ?cat is unbound: COALESCE falls back and BOUND is false
+        RDFSelectQuery query = RDFSelectQuery.FromString(
+            "SELECT (COALESCE(?cat, \"uncategorized\") AS ?c) (BOUND(?cat) AS ?b) (COUNT(*) AS ?n) " +
+            "WHERE { ?x a <http://ex/Product> OPTIONAL { ?x <http://ex/category> ?cat } } GROUP BY ?cat ORDER BY ?c");
+        RDFSelectQueryResult result = await query.ApplyToGraphAsync(graph);
+
+        Assert.AreEqual(3, result.SelectResults.Rows.Count);
+        Assert.AreEqual(string.Empty, result.SelectResults.Rows[0]["?c"]);
+        Assert.AreEqual($"true^^{RDFVocabulary.XSD.BOOLEAN}", result.SelectResults.Rows[0]["?b"]);
+        Assert.AreEqual($"1^^{RDFVocabulary.XSD.INTEGER}", result.SelectResults.Rows[0]["?n"]);
+        Assert.AreEqual("furniture", result.SelectResults.Rows[1]["?c"]);
+        Assert.AreEqual($"1^^{RDFVocabulary.XSD.INTEGER}", result.SelectResults.Rows[1]["?n"]);
+        Assert.AreEqual("uncategorized", result.SelectResults.Rows[2]["?c"]);
+        Assert.AreEqual($"false^^{RDFVocabulary.XSD.BOOLEAN}", result.SelectResults.Rows[2]["?b"]);
+        Assert.AreEqual($"2^^{RDFVocabulary.XSD.INTEGER}", result.SelectResults.Rows[2]["?n"]);
+    }
+
+    [TestMethod]
     public async Task ShouldProjectUnboundAggregateAndLetCoalesceFallBackOnIt()
     {
         RDFGraph graph = new RDFGraph();

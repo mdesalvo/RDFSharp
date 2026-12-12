@@ -12,7 +12,7 @@ Three data sources are in play, each said at its example. The count of wines run
 
 ## Grouping and aggregators
 
-`RDFGroupByModifier` splits the rows in **groups** that share the same values for the variables you name and applies **aggregators** to each group. The result has one row per group: the grouping variables plus one column for each aggregator. You add the modifier with `AddModifier`, the aggregators with `AddAggregator` and every column that you want in the answer must be projected.
+`RDFGroupByModifier` splits the rows in **groups** that share the same values for the variables you name and applies **aggregators** to each group. The result has one row per group: the grouping variables plus one column for each aggregator. The rows where a grouping variable is unbound, as after an optional pattern that found nothing, form a group of their own in which that variable stays unbound: `BOUND` is false there, `COALESCE` can give it a label and an empty string is a different group. You add the modifier with `AddModifier`, the aggregators with `AddAggregator` and every column that you want in the answer must be projected.
 
 An aggregator takes the variable to aggregate and the variable that will hold the result: `new RDFCountAggregator(wine, wines)` is `COUNT(?wine) AS ?wines`.
 

@@ -52,6 +52,11 @@ namespace RDFSharp.Query
         /// </summary>
         internal const string ProjectionValuePlaceholder = "§PV§";
         internal static readonly string[] ProjectionValuePlaceholders = { ProjectionValuePlaceholder };
+
+        /// <summary>
+        /// Reserved column carrying the partition key, on which the modifier joins the projection tables of its aggregators group by group
+        /// </summary>
+        internal static readonly RDFVariable PartitionKeyVariable = new RDFVariable("?__PARTITIONKEY");
         #endregion
 
         #region Ctors
@@ -203,14 +208,19 @@ namespace RDFSharp.Query
         }
 
         /// <summary>
-        /// Parses a partition key ("name§PV§value§PK§name§PV§value…") back into its variable => value bindings.
+        /// Parses a partition key ("name§PV§value§PK§name§PK§name§PV§value…") back into its variable => value bindings,
+        /// plus the key itself under <see cref="PartitionKeyVariable"/>. A chunk without value placeholder is a variable
+        /// left unbound in its group (SPARQL 1.1 11.2), which projects as unbound rather than as the empty literal.
         /// This is the inverse of RDFGroupByModifier.GetPartitionKey, used by every aggregator's projection step.
         /// </summary>
         internal static Dictionary<string, string> GetProjectionBindings(string partitionKey)
         {
-            return partitionKey.Split(ProjectionKeyPlaceholders, StringSplitOptions.RemoveEmptyEntries)
-                               .Select(variableChunk => variableChunk.Split(ProjectionValuePlaceholders, StringSplitOptions.None))
-                               .ToDictionary(nameAndValue => nameAndValue[0], nameAndValue => nameAndValue[1]);
+            Dictionary<string, string> bindings = partitionKey.Split(ProjectionKeyPlaceholders, StringSplitOptions.RemoveEmptyEntries)
+                                                              .Select(variableChunk => variableChunk.Split(ProjectionValuePlaceholders, StringSplitOptions.None))
+                                                              .ToDictionary(nameAndValue => nameAndValue[0], nameAndValue => nameAndValue.Length > 1 ? nameAndValue[1] : null);
+            //The key lets the modifier join the projection tables of its aggregators group by group
+            bindings.Add(PartitionKeyVariable.VariableName, partitionKey);
+            return bindings;
         }
 
         /// <summary>

@@ -347,14 +347,25 @@ namespace RDFSharp.Query
         /// </summary>
         private RDFTable ExecuteProjectionAlgorythm()
         {
-            List<RDFVariable> partitionVariables = PartitionConditions.Select(condition => condition.Variable).ToList();
+            //Every projection table is keyed by the partition key alone: the values of the partition variables come from the
+            //partition aggregators, while joining on them would match a group whose variable is unbound with every other group
+            List<RDFVariable> partitionKeyVariables = new List<RDFVariable> { RDFAggregator.PartitionKeyVariable };
 
+            //Each aggregator projects one row per group: the partition aggregators give the values of the partition
+            //variables, the others give the value of their aggregate function
             List<RDFTable> projFuncTables = new List<RDFTable>(Aggregators.Count);
-            Aggregators.ForEach(ag => projFuncTables.Add(ag.ExecuteProjectionTable(partitionVariables)));
+            Aggregators.ForEach(ag => projFuncTables.Add(ag.ExecuteProjectionTable(partitionKeyVariables)));
+            //An aggregator without projection (the base one) has no column to bring into the results
             projFuncTables.RemoveAll(pft => pft == null);
 
             //A modifier without aggregators projects no group: it must not become the empty solution that joining nothing yields
-            return projFuncTables.Count == 0 ? new RDFTable() : RDFTableEngine.CombineTables(projFuncTables);
+            if (projFuncTables.Count == 0)
+                return new RDFTable();
+
+            //The partition key has joined the groups and is not a result of the query
+            RDFTable resultTable = RDFTableEngine.CombineTables(projFuncTables);
+            resultTable.RemoveColumn(RDFAggregator.PartitionKeyVariable.VariableName);
+            return resultTable;
         }
 
         /// <summary>
@@ -387,9 +398,10 @@ namespace RDFSharp.Query
 
         /// <summary>
         /// Calculates the partition key on the given table row. The key is built by appending, for every
-        /// partition variable, "name§PV§value" (an UNBOUND value contributes an empty string) and joining the
-        /// pieces with "§PK§". The exact layout MUST be preserved: the projection step splits the key back on
-        /// these very placeholders to recover the bindings (see RDFAggregator.UpdateProjectionTable).
+        /// partition variable, "name§PV§value" (just "name" when the value is UNBOUND, so that an unbound value
+        /// and the empty literal fall into different groups) and joining the pieces with "§PK§". The exact layout
+        /// MUST be preserved: the projection step splits the key back on these very placeholders to recover the
+        /// bindings (see RDFAggregator.GetProjectionBindings).
         /// </summary>
         private string GetPartitionKey(RDFTableRow tableRow)
         {
@@ -402,11 +414,12 @@ namespace RDFSharp.Query
                 if (i > 0)
                     partitionKey.Append(RDFAggregator.ProjectionKeyPlaceholder);
 
-                //"name<PV>" then the bound value (nothing when UNBOUND)
-                partitionKey.Append(partitionVariable.VariableName)
-                            .Append(RDFAggregator.ProjectionValuePlaceholder);
-                if (!tableRow.IsUnbound(partitionVariable.VariableName))
-                    partitionKey.Append(tableRow[partitionVariable.VariableName]);
+                //"name" alone stands for the group where the variable is UNBOUND (SPARQL 1.1 11.2)
+                partitionKey.Append(partitionVariable.VariableName);
+                //"<PV>value" follows only a bound value, even when it is the empty literal
+                if (tableRow.IsBound(partitionVariable.VariableName))
+                    partitionKey.Append(RDFAggregator.ProjectionValuePlaceholder)
+                                .Append(tableRow[partitionVariable.VariableName]);
             }
             return partitionKey.ToString();
         }
