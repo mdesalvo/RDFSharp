@@ -104,6 +104,10 @@ namespace RDFSharp.Query
                 propertyPath.AddStep(pathStep);
                 targetPatternGroup.AddPropertyPath(propertyPath);
 
+                //A path carries no graph name: inside a GRAPH clause it can read only the active graph, so the clause must be scoped
+                //as a whole for the engine to evaluate the path on each named graph (outside any GRAPH clause nobody reads the flag)
+                parserContext.CurrentGraphScope = (parserContext.CurrentGraphScope.ActiveContext, parserContext.CurrentGraphScope.WasUsed, true);
+
                 //A ',' introduces another object sharing this subject+path: consume and continue
                 if (SkipWhitespace(parserContext) == ',')
                 {

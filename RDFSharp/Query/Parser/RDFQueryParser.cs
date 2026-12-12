@@ -85,8 +85,8 @@ namespace RDFSharp.Query
 
             /// <summary>
             /// <para>
-            /// The GRAPH scope currently in force while triple patterns are being built — a single value pairing
-            /// the two pieces of state that must always live and die together:
+            /// The GRAPH scope currently in force while triple patterns are being built — a single value bundling
+            /// the three pieces of state that must always live and die together:
             /// <list type="bullet">
             /// <item><b>ActiveContext</b> — the graph specifier of the innermost enclosing <c>GRAPH</c> clause.
             ///   It is <c>null</c> whenever no GRAPH clause is active (the default graph), in which case
@@ -100,12 +100,16 @@ namespace RDFSharp.Query
             ///   pattern. It tells a GRAPH group without patterns (<c>GRAPH ?g {}</c>, <c>GRAPH ?g { VALUES … }</c>):
             ///   if a GRAPH scope produces no contextualised pattern, WasUsed is still <c>false</c> on exit and the
             ///   dispatcher scopes the whole group as a subquery evaluated per named graph.</item>
+            /// <item><b>ReadsActiveGraph</b> — whether a member that reads the active graph without carrying its name
+            ///   was built under the ActiveContext currently in force: a property path or a SubSelect (whose patterns
+            ///   are the subquery's own and never carry the enclosing graph). Such a group is scoped as a whole too,
+            ///   so that the engine evaluates those members on each named graph in turn.</item>
             /// </list>
             /// </para>
             /// <para>
-            /// This single shared slot is written ONLY by the GRAPH dispatcher
-            /// (<see cref="ParseGraphGraphPattern"/>) with a strict save → set → recurse → restore discipline.
-            /// Bundling both fields into ONE value is what makes that discipline atomic: the dispatcher saves and
+            /// This single shared slot is opened by the GRAPH dispatcher (<see cref="ParseGraphGraphPattern"/>) and
+            /// closed for a SubSelect (<see cref="ParseSubSelectQuery"/>), both with a strict save → set → recurse →
+            /// restore discipline. Bundling the fields into ONE value is what makes that discipline atomic: the dispatcher saves and
             /// restores a single tuple rather than juggling two variables in lock-step. The discipline gives
             /// SPARQL's innermost-shadowing semantics for free — a nested GRAPH overrides the slot for its own
             /// sub-scope and restores the outer value on exit, so each triple pattern is contextualised by the
@@ -113,7 +117,7 @@ namespace RDFSharp.Query
             /// of its enclosing GRAPH.
             /// </para>
             /// </summary>
-            internal (RDFPatternMember ActiveContext, bool WasUsed) CurrentGraphScope { get; set; }
+            internal (RDFPatternMember ActiveContext, bool WasUsed, bool ReadsActiveGraph) CurrentGraphScope { get; set; }
 
             /// <summary>
             /// <para>

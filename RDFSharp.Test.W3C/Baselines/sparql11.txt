@@ -93,11 +93,9 @@ http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#length
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#substring01-non-bmp U1 string functions count UTF-16 code units instead of characters
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#substring02-non-bmp U1 string functions count UTF-16 code units instead of characters
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/grouping/manifest#group04 A2 GROUP BY (expression AS ?var) leaves the variable unbound
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/exists/manifest#exists-graph-variable G1 wrong results on datasets with named graphs
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/negation/manifest#graph-minus G1 wrong results on datasets with named graphs
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/subquery/manifest#subquery03 G1 wrong results on datasets with named graphs
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/subquery/manifest#subquery04 G1 wrong results on datasets with named graphs
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/subquery/manifest#subquery16 G1 wrong results on datasets with named graphs
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/negation/manifest#graph-minus G1 MINUS inside GRAPH takes the graph variable as shared by both sides
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/exists/manifest#exists-graph-variable G2 the default graph is a context of the store: GRAPH ?g lists it and patterns outside GRAPH read every graph
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/subquery/manifest#subquery04 G2 the default graph is a context of the store: GRAPH ?g lists it and patterns outside GRAPH read every graph
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/construct/manifest#constructlist C1 CONSTRUCT templates with collections produce no triples
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/basic-update/manifest#insert-where-same-bnode B1 blank nodes of two INSERT WHERE operations in one request are merged
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/basic-update/manifest#insert-where-same-bnode2 B1 blank nodes of two INSERT WHERE operations in one request are merged

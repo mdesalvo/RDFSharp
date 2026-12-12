@@ -517,6 +517,41 @@ public partial class RDFQueryParserTest
     }
 
     [TestMethod]
+    [DataRow("SELECT * WHERE { GRAPH ?g { ?s <http://example.org/p> ?o . ?o <http://example.org/p>+ ?z } }")]
+    [DataRow("SELECT * WHERE { GRAPH ?g { ?s <http://example.org/p> ?o { SELECT ?t { ?t <http://example.org/p> ?u } } } }")]
+    public void ShouldScopeGraphHoldingPatternsNextToPathOrSubSelect(string sparqlQuery)
+    {
+        //The patterns carry ?g, yet the path or the SubSelect reads the active graph: the whole group is scoped by ?g
+        RDFSelectQuery query = RDFSelectQuery.FromString(sparqlQuery);
+
+        RDFSelectQuery graphScope = (RDFSelectQuery)query.GetEvaluableQueryMembers().Single();
+        Assert.AreEqual("?G", graphScope.GraphContext.ToString());
+    }
+
+    [TestMethod]
+    public void ShouldCloseGraphScopeForSubSelectPatterns()
+    {
+        //The ?g of the SubSelect is its own variable: its pattern carries no graph and matches the active graph
+        RDFSelectQuery query = RDFSelectQuery.FromString("SELECT ?x WHERE { GRAPH ?g { { SELECT ?x { ?x <http://example.org/p> ?g } } } }");
+
+        RDFSelectQuery graphScope = (RDFSelectQuery)query.GetEvaluableQueryMembers().Single();
+        RDFPatternGroup subSelectGroup = graphScope.GetPatternGroups().Single();
+        Assert.AreEqual("?G", graphScope.GraphContext.ToString());
+        Assert.IsNull(subSelectGroup.GetPatterns().Single().Context);
+    }
+
+    [TestMethod]
+    public void ShouldKeepGraphOnPatternsAfterSubSelectOutsideGraph()
+    {
+        //A SubSelect outside any GRAPH clause leaves the patterns of a following GRAPH clause carrying its graph
+        RDFSelectQuery query = RDFSelectQuery.FromString(
+            "SELECT * WHERE { { SELECT ?x { ?x <http://example.org/p> ?y } } GRAPH ?g { ?x <http://example.org/q> ?z } }");
+
+        RDFPatternGroup graphGroup = query.GetPatternGroups().Single();
+        Assert.AreEqual("?G", graphGroup.GetPatterns().Single().Context.ToString());
+    }
+
+    [TestMethod]
     public void ShouldWrapNestedGraphScopeKeepingItsOwnGraph()
     {
         //GRAPH ?g { GRAPH ?h { ... } }: ?g carries no pattern of its own, so it scopes the inner GRAPH, whose patterns keep ?h
@@ -547,6 +582,7 @@ public partial class RDFQueryParserTest
     [DataRow("SELECT * WHERE { { ?s ?p ?o } UNION { GRAPH <http://example.org/g1> { ?s <http://example.org/p>* ?o } } }")]
     [DataRow("SELECT ?x WHERE { GRAPH ?g { SELECT ?x { VALUES ?x { 1 2 3 } } ORDER BY ?x LIMIT 1 } }")]
     [DataRow("ASK WHERE { FILTER EXISTS { GRAPH ?g { } } }")]
+    [DataRow("SELECT ?x WHERE { GRAPH ?g { { SELECT ?x { ?x <http://example.org/p> ?g } } } }")]
     public void ShouldRoundTripGraphScopedSubQuery(string sparqlQuery)
     {
         //The printed GRAPH scope is legal SPARQL that parses back to the same query
@@ -729,6 +765,111 @@ public partial class RDFQueryParserTest
                                                  .ApplyToGraphAsync(graph)).SelectResults;
 
         Assert.AreEqual(1, results.Rows.Count);
+    }
+
+    [TestMethod]
+    public async Task ShouldEvaluateNestedGraphOverEveryNamedGraph()
+    {
+        //Graph(?g, Graph(?h, P)) keeps all the named graphs while ?g changes: every pair of graphs, s1/s2 under h=g1 and s3 under h=g2
+        DataTable results = (await RDFSelectQuery.FromString("SELECT ?g ?h ?s WHERE { GRAPH ?g { GRAPH ?h { ?s <http://ex/p> ?o } } }")
+                                                 .ApplyToStoreAsync(BuildNamedGraphsStore())).SelectResults;
+
+        string[] solutions = results.AsEnumerable()
+                                    .Select(row => row["?G"] + "|" + row["?H"] + "|" + row["?S"])
+                                    .OrderBy(solution => solution, System.StringComparer.Ordinal).ToArray();
+        CollectionAssert.AreEqual(new[] {
+            "http://ex/g1|http://ex/g1|http://ex/s1", "http://ex/g1|http://ex/g1|http://ex/s2", "http://ex/g1|http://ex/g2|http://ex/s3",
+            "http://ex/g2|http://ex/g1|http://ex/s1", "http://ex/g2|http://ex/g1|http://ex/s2", "http://ex/g2|http://ex/g2|http://ex/s3" }, solutions);
+    }
+
+    [TestMethod]
+    [DataRow("SELECT ?g ?h WHERE { GRAPH ?g { GRAPH ?h { } } }", 4)]
+    [DataRow("SELECT ?h WHERE { GRAPH <http://ex/g1> { GRAPH ?h { } } }", 2)]
+    public async Task ShouldEnumerateNamedGraphsInsideGraphScope(string sparqlQuery, int expectedRows)
+    {
+        //The inner GRAPH clause enumerates all the named graphs of the store, whichever graph the outer clause made active
+        DataTable results = (await RDFSelectQuery.FromString(sparqlQuery).ApplyToStoreAsync(BuildNamedGraphsStore())).SelectResults;
+
+        Assert.AreEqual(expectedRows, results.Rows.Count);
+        Assert.AreEqual(2, results.AsEnumerable().Select(row => row["?H"].ToString()).Distinct().Count());
+    }
+
+    [TestMethod]
+    public async Task ShouldEvaluatePathNextToPatternsWithinEachNamedGraph()
+    {
+        //g1 { a p b } and g2 { b p c }: within each graph p+ follows only the statements of that graph, so a never reaches c
+        RDFResource predicate = new RDFResource("http://ex/p");
+        RDFMemoryStore store = new RDFMemoryStore();
+        await store.AddQuadrupleAsync(new RDFQuadruple(new RDFContext("http://ex/g1"), new RDFResource("http://ex/a"), predicate, new RDFResource("http://ex/b")));
+        await store.AddQuadrupleAsync(new RDFQuadruple(new RDFContext("http://ex/g2"), new RDFResource("http://ex/b"), predicate, new RDFResource("http://ex/c")));
+
+        DataTable results = (await RDFSelectQuery.FromString("SELECT ?g ?z WHERE { GRAPH ?g { ?s <http://ex/p> ?o . ?s <http://ex/p>+ ?z } }")
+                                                 .ApplyToStoreAsync(store)).SelectResults;
+
+        CollectionAssert.AreEqual(new[] { "http://ex/g1|http://ex/b", "http://ex/g2|http://ex/c" }, PairsOf(results, "?G", "?Z"));
+    }
+
+    [TestMethod]
+    public async Task ShouldEvaluateSubSelectOnActiveGraphWithItsOwnVariables()
+    {
+        //The ?g of the SubSelect is not the graph name: its pattern matches every statement of the active graph (W3C subquery03)
+        DataTable results = (await RDFSelectQuery.FromString("SELECT ?g ?x WHERE { GRAPH ?g { { SELECT ?x WHERE { ?x <http://ex/p> ?g } } } }")
+                                                 .ApplyToStoreAsync(BuildNamedGraphsStore())).SelectResults;
+
+        CollectionAssert.AreEqual(new[] { "http://ex/g1|http://ex/s1", "http://ex/g1|http://ex/s2", "http://ex/g2|http://ex/s3" }, PairsOf(results, "?G", "?X"));
+    }
+
+    [TestMethod]
+    public async Task ShouldEvaluateSubSelectNextToPatternsWithinEachNamedGraph()
+    {
+        //The SubSelect sees the active graph only: s1 and s2 pair within g1, s3 alone within g2, never across graphs
+        DataTable results = (await RDFSelectQuery.FromString(
+            "SELECT ?g ?s ?t WHERE { GRAPH ?g { ?s <http://ex/p> ?o { SELECT ?t { ?t <http://ex/p> ?u } } } }")
+            .ApplyToStoreAsync(BuildNamedGraphsStore())).SelectResults;
+
+        Assert.AreEqual(5, results.Rows.Count);
+        Assert.IsTrue(results.AsEnumerable().All(row => (row["?S"].ToString() == "http://ex/s3") == (row["?T"].ToString() == "http://ex/s3")));
+    }
+
+    [TestMethod]
+    public async Task ShouldEvaluateGraphScopeOnTheStoresOfFederation()
+    {
+        //The named graphs of a federation are the contexts of its stores, nested federations included
+        RDFMemoryStore firstStore = new RDFMemoryStore();
+        RDFMemoryStore secondStore = new RDFMemoryStore();
+        foreach (RDFQuadruple quadruple in BuildNamedGraphsStore())
+            await (quadruple.Context.ToString() == "http://ex/g1" ? firstStore : secondStore).AddQuadrupleAsync(quadruple);
+        RDFFederation federation = new RDFFederation().AddStore(firstStore).AddFederation(new RDFFederation().AddStore(secondStore));
+
+        DataTable results = (await RDFSelectQuery.FromString("SELECT ?g ?x WHERE { GRAPH ?g { VALUES ?x { \"a\" } } }")
+                                                 .ApplyToFederationAsync(federation)).SelectResults;
+
+        CollectionAssert.AreEqual(new[] { "http://ex/g1|a", "http://ex/g2|a" }, PairsOf(results, "?G", "?X"));
+    }
+
+    [TestMethod]
+    public async Task ShouldEvaluateNestedGraphOnFederation()
+    {
+        //Inside the scope of ?g the patterns of the inner GRAPH clause look for ?h among the named graphs of the federation
+        RDFFederation federation = new RDFFederation().AddStore(BuildNamedGraphsStore());
+
+        DataTable results = (await RDFSelectQuery.FromString("SELECT ?g ?h ?s WHERE { GRAPH ?g { GRAPH ?h { ?s <http://ex/p> ?o } } }")
+                                                 .ApplyToFederationAsync(federation)).SelectResults;
+
+        Assert.AreEqual(6, results.Rows.Count);
+    }
+
+    [TestMethod]
+    public async Task ShouldFindNoNamedGraphInFederationOfGraphs()
+    {
+        //A federation of graphs holds no named graph: Graph(?g, P) has no solution there
+        RDFGraph graph = new RDFGraph();
+        await graph.AddTripleAsync(new RDFTriple(new RDFResource("http://ex/s1"), new RDFResource("http://ex/p"), new RDFResource("http://ex/o")));
+
+        DataTable results = (await RDFSelectQuery.FromString("SELECT ?g ?x WHERE { GRAPH ?g { VALUES ?x { \"a\" } } }")
+                                                 .ApplyToFederationAsync(new RDFFederation().AddGraph(graph))).SelectResults;
+
+        Assert.AreEqual(0, results.Rows.Count);
     }
     #endregion
 }

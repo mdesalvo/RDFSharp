@@ -5530,10 +5530,8 @@ public class RDFQueryEngineTest
         RDFSelectQuery selectQuery = RDFSelectQuery.FromString("SELECT * WHERE { ?s ?p ?o . FILTER (?s = ?this) }");
 
         //The pre-bound ?this is joined into the group before the FILTER: only the rows of ex:s1 survive
-        RDFQueryEngine queryEngine = new RDFQueryEngine
-        {
-            PreBoundValues = new RDFValues().AddColumn(new RDFVariable("?this"), new List<RDFPatternMember> { new RDFResource("ex:s1") })
-        };
+        RDFValues thisBinding = new RDFValues().AddColumn(new RDFVariable("?this"), new List<RDFPatternMember> { new RDFResource("ex:s1") });
+        RDFQueryEngine queryEngine = new RDFQueryEngine(new RDFQueryContext(thisBinding));
         RDFSelectQueryResult result = queryEngine.EvaluateSelectQuery(selectQuery, graph);
 
         Assert.AreEqual(2, result.SelectResultsCount);
@@ -7135,9 +7133,9 @@ public class RDFQueryEngineTest
     }
 
     [TestMethod]
-    public void ShouldIgnoreGraphScopeOnGraphAndFederation()
+    public void ShouldIgnoreGraphScopeOnGraphButScopeTheStoresOfFederation()
     {
-        //A graph has no named graphs and a federation is not scoped: the subquery runs as if no GRAPH clause were written
+        //A graph has no named graphs, so the subquery runs as if no GRAPH clause were written; a federation holds those of its stores
         RDFGraph graph = new RDFGraph([new RDFTriple(new RDFResource("ex:s1"), new RDFResource("ex:p"), new RDFResource("ex:o"))]);
         RDFFederation federation = new RDFFederation().AddStore(BuildGraphScopeStore());
 
@@ -7145,7 +7143,7 @@ public class RDFQueryEngineTest
         RDFTable federationTable = new RDFQueryEngine().EvaluateSelectQueryToTable(BuildValuesGraphScope(new RDFVariable("?G")), federation);
 
         CollectionAssert.AreEqual(new[] { "?X=a", "?X=b" }, RowsOf(graphTable));
-        CollectionAssert.AreEqual(new[] { "?X=a", "?X=b" }, RowsOf(federationTable));
+        CollectionAssert.AreEqual(new[] { "?G=ex:g1 ?X=a", "?G=ex:g1 ?X=b", "?G=ex:g2 ?X=a", "?G=ex:g2 ?X=b" }, RowsOf(federationTable));
     }
 
     [TestMethod]

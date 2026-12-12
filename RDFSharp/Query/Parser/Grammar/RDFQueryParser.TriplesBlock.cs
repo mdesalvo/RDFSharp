@@ -248,7 +248,7 @@ namespace RDFSharp.Query
             else
             {
                 targetPatternGroup.AddPattern(new RDFPattern(parserContext.CurrentGraphScope.ActiveContext, tripleSubject, triplePredicate, tripleObject));
-                parserContext.CurrentGraphScope = (parserContext.CurrentGraphScope.ActiveContext, true);
+                parserContext.CurrentGraphScope = (parserContext.CurrentGraphScope.ActiveContext, true, parserContext.CurrentGraphScope.ReadsActiveGraph);
             }
         }
 

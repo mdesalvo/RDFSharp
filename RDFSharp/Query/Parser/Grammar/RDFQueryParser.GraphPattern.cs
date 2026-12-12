@@ -492,8 +492,9 @@ namespace RDFSharp.Query
         /// per-quadruple for every contextualised pattern and joins on it, forcing all those patterns into the
         /// same named graph (exactly <c>∪_g eval(P against graph g)</c>); when it is a fixed IRI, the engine
         /// filters every contextualised pattern to that one graph. The runtime target of GRAPH is therefore an
-        /// <see cref="RDFStore"/> (the RDF dataset); against a single <see cref="RDFGraph"/> the engine ignores
-        /// the context, which is the correct SPARQL behaviour (a lone graph is just the default graph).
+        /// <see cref="RDFStore"/> (the RDF dataset), alone or within an <see cref="RDFFederation"/>; against a single
+        /// <see cref="RDFGraph"/> the engine ignores the context, which is the correct SPARQL behaviour (a lone graph
+        /// is just the default graph).
         /// </para>
         /// <para>
         /// CONTEXT DISCIPLINE (save → set → recurse → restore). The graph context is pushed onto the shared
@@ -506,13 +507,13 @@ namespace RDFSharp.Query
         /// <c>?g</c> while <c>?a ?b ?c</c> is contextualised by <c>?h</c>).
         /// </para>
         /// <para>
-        /// GRAPH WITHOUT PATTERNS. A group holding no triple pattern (<c>GRAPH ?g {}</c>, <c>GRAPH ?g { VALUES … }</c>,
-        /// a lone property path or subquery) leaves nothing to carry the context: it becomes a subquery whose
-        /// <see cref="RDFSelectQuery.GraphContext"/> makes the engine evaluate it once per named graph, binding
-        /// <c>?g</c> to each graph name (so <c>GRAPH ?g {}</c> enumerates the named graphs). Detection is exact via the
-        /// <see cref="RDFQueryParserContext.CurrentGraphScope"/> WasUsed flag, which is true iff at least one pattern
-        /// was actually built under THIS clause's context (a nested GRAPH does not satisfy its parent's check,
-        /// because the discipline brackets the flag too).
+        /// GRAPH SCOPED AS A WHOLE. A group holding no triple pattern (<c>GRAPH ?g {}</c>, <c>GRAPH ?g { VALUES … }</c>)
+        /// leaves nothing to carry the context, while a property path or a SubSelect reads the active graph without
+        /// carrying its name: such a group becomes a subquery whose <see cref="RDFSelectQuery.GraphContext"/> makes the
+        /// engine evaluate it once per named graph, binding <c>?g</c> to each graph name (so <c>GRAPH ?g {}</c> enumerates
+        /// the named graphs). Detection is exact via the <see cref="RDFQueryParserContext.CurrentGraphScope"/> flags
+        /// WasUsed and ReadsActiveGraph, raised only by what is built under THIS clause's context (a nested GRAPH does
+        /// not satisfy its parent's check, because the discipline brackets the flags too).
         /// </para>
         /// </summary>
         /// <returns>The single algebra member the GRAPH's group graph pattern collapses to.</returns>
@@ -522,32 +523,35 @@ namespace RDFSharp.Query
             //Parse the VarOrIri graph specifier that names the active graph for the upcoming group
             RDFPatternMember graphContext = ParseGraphContext(parserContext);
 
-            //SAVE the enclosing scope (context + usage flag) as a single value so we can restore it after this
-            //GRAPH's sub-scope. Saving the flag too is what makes the pattern check immune to nesting: a nested
-            //GRAPH resets and consumes its own flag, then hands our scope back untouched.
-            (RDFPatternMember ActiveContext, bool WasUsed) enclosingGraphScope = parserContext.CurrentGraphScope;
+            //SAVE the enclosing scope (context + flags) as a single value so we can restore it after this
+            //GRAPH's sub-scope. Saving the flags too is what makes the checks immune to nesting: a nested
+            //GRAPH resets and consumes its own flags, then hands our scope back untouched.
+            (RDFPatternMember ActiveContext, bool WasUsed, bool ReadsActiveGraph) enclosingGraphScope = parserContext.CurrentGraphScope;
 
-            //SET this clause's context as the one in force, with a fresh (unused) flag so it reflects ONLY the
-            //patterns produced directly by this clause's scope.
-            parserContext.CurrentGraphScope = (graphContext, false);
+            //SET this clause's context as the one in force, with fresh (unset) flags so they reflect ONLY the
+            //patterns, paths and SubSelects produced directly by this clause's scope.
+            parserContext.CurrentGraphScope = (graphContext, false, false);
 
             //RECURSE into the mandatory GroupGraphPattern operand. While this runs, every triple pattern emitted
             //by ParseObjectList is built with graphContext as its context (unless an inner GRAPH shadows it).
             RDFQueryMember graphScopeMember = ParseGroupGraphPattern(parserContext);
 
-            //Capture whether this clause's scope produced any contextualised pattern BEFORE restoring the scope
+            //Capture what this clause's scope produced BEFORE restoring the scope: whether a pattern carries its graph and
+            //whether a path or a SubSelect reads its graph without carrying it
             bool thisGraphScopeProducedAPattern = parserContext.CurrentGraphScope.WasUsed;
+            bool thisGraphScopeReadsActiveGraph = parserContext.CurrentGraphScope.ReadsActiveGraph;
 
             //RESTORE the enclosing scope for whatever follows this GRAPH clause
             parserContext.CurrentGraphScope = enclosingGraphScope;
 
-            //The patterns of the group already carry the graph: the engine binds and joins it on each of them
-            if (thisGraphScopeProducedAPattern)
+            //The patterns of the group carry the graph and nothing else reads it: the engine binds and joins it on each of them
+            if (thisGraphScopeProducedAPattern && !thisGraphScopeReadsActiveGraph)
                 return graphScopeMember;
 
-            //No pattern carries the graph: the group is scoped as a whole. A subquery is scoped in place, so that its
-            //modifiers apply per graph and a printed 'GRAPH ?g { SELECT … }' parses back to the same shape; one already
-            //scoped by an inner GRAPH keeps its own graph and is wrapped, like any other member
+            //Either no pattern carries the graph or a path or SubSelect needs it active: the group is scoped as a whole.
+            //A subquery is scoped in place, so that its modifiers apply per graph and a printed 'GRAPH ?g { SELECT … }'
+            //parses back to the same shape; one already scoped by an inner GRAPH keeps its own graph and is wrapped,
+            //like any other member
             RDFSelectQuery graphScopeSubQuery = graphScopeMember is RDFSelectQuery subQuery && subQuery.GraphContext == null
                 ? subQuery
                 : WrapIntoSubQuery(new List<RDFQueryMember> { graphScopeMember });

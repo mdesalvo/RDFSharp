@@ -47,9 +47,9 @@ namespace RDFSharp.Query
         internal Dictionary<long, RDFTable> QueryMemberResultTables { get; set; }
 
         /// <summary>
-        /// The solution pre-bound into every group graph pattern of the evaluated query (SHACL-SPARQL pre-binding of $this)
+        /// What this engine hands over to the engines it starts: the pre-bound solution and the graph made active by GRAPH
         /// </summary>
-        internal RDFValues PreBoundValues { get; set; }
+        internal RDFQueryContext QueryContext { get; }
 
         /// <summary>
         /// Attribute denoting an optional pattern/patternGroup/query
@@ -59,12 +59,15 @@ namespace RDFSharp.Query
 
         #region Ctors
         /// <summary>
-        /// Initializes a query engine instance
+        /// Initializes a query engine instance working in the given context (without one it works on the default graph of a plain query)
         /// </summary>
-        internal RDFQueryEngine()
+        internal RDFQueryEngine(RDFQueryContext queryContext = null)
         {
             PatternGroupMemberResultTables = new Dictionary<long, List<RDFTable>>();
             QueryMemberResultTables = new Dictionary<long, RDFTable>();
+
+            //An engine started for a subquery, an operand or a named graph shares the context of the engine starting it
+            QueryContext = queryContext ?? new RDFQueryContext();
         }
         #endregion
 
@@ -94,20 +97,25 @@ namespace RDFSharp.Query
         /// </summary>
         internal RDFTable EvaluateSelectQueryToTable(RDFSelectQuery selectQuery, RDFDataSource datasource)
         {
-            //A subquery in the scope of a GRAPH clause is Graph(g, P) of SPARQL §18.6: the union, over the named graphs of the
-            //store, of P evaluated with that graph as its whole dataset. Only a store has named graphs: elsewhere the GRAPH
-            //clause is ignored, as it is for the patterns that carry it
-            if (selectQuery.GraphContext != null && datasource is RDFStore store)
+            //The named graphs are those of the data source the query was applied to: inside a GRAPH clause the datasource is only
+            //the active graph, so an inner GRAPH clause finds them through the context
+            RDFDataSource namedGraphsSource = QueryContext.DataSource ?? datasource;
+
+            //A subquery in the scope of a GRAPH clause is Graph(g, P) of SPARQL §18.6: the union, over the named graphs, of P
+            //evaluated with that graph as its active graph. Only the stores of a store or of a federation hold named graphs:
+            //on a lone graph the GRAPH clause is ignored, as it is for the patterns that carry it
+            if (selectQuery.GraphContext != null && (namedGraphsSource is RDFStore || namedGraphsSource is RDFFederation))
             {
-                //The named graphs are the contexts holding statements: a fixed graph name narrows them to itself, or to none when the store lacks it
-                List<RDFQuadruple> graphScopeQuadruples = store.SelectQuadruples(c: selectQuery.GraphContext as RDFContext);
+                //The named graphs are the contexts holding statements: a fixed graph name narrows them to itself (to none when no store holds it)
+                List<RDFQuadruple> graphScopeQuadruples = new List<RDFQuadruple>();
+                CollectNamedGraphQuadruples(namedGraphsSource, graphScopeQuadruples);
 
                 //Without named graphs there is no solution, yet the variables of P stay in scope: SELECT * still names them
                 if (graphScopeQuadruples.Count == 0)
                 {
                     //P runs on no data only to tell its variables, which its own evaluation knows exactly (projection and modifiers included)
                     RDFMemoryStore noDataStore = new RDFMemoryStore();
-                    RDFQueryEngine noDataEngine = new RDFQueryEngine { PreBoundValues = PreBoundValues };
+                    RDFQueryEngine noDataEngine = new RDFQueryEngine(QueryContext);
                     RDFTable noSolutionTable = noDataEngine.ApplyModifiers(selectQuery, noDataEngine.EvaluateQuery(selectQuery, noDataStore), noDataStore).Clone();
 
                     //The graph variable is in scope of the GRAPH clause too, though no graph binds it
@@ -120,13 +128,14 @@ namespace RDFSharp.Query
                 RDFTable graphScopeTable = new RDFTable();
                 foreach (IGrouping<long, RDFQuadruple> namedGraphQuadruples in graphScopeQuadruples.GroupBy(quadruple => quadruple.Context.PatternMemberID))
                 {
-                    //The named graph becomes a store of its own: paths, VALUES and modifiers see that graph only, while
-                    //patterns of an inner GRAPH clause still find their contexts
+                    //The named graph becomes a store of its own, the active graph: the patterns of this GRAPH clause, those of its
+                    //subqueries, paths and modifiers see that graph only (the same statements gathered from several stores count once)
                     RDFMemoryStore namedGraphStore = new RDFMemoryStore(namedGraphQuadruples.ToList());
 
-                    //P is evaluated on a dedicated engine per graph, because the intermediate tables of an engine are keyed
-                    //by the members of P; body and modifiers run directly, so that OFFSET/LIMIT apply within each graph
-                    RDFQueryEngine namedGraphEngine = new RDFQueryEngine { PreBoundValues = PreBoundValues };
+                    //P is evaluated on a dedicated engine per graph, because the intermediate tables of an engine are keyed by the
+                    //members of P; its context makes the graph active, while the patterns of an inner GRAPH clause keep looking
+                    //for their own graph among the named graphs. Body and modifiers run directly, so that OFFSET/LIMIT apply within each graph
+                    RDFQueryEngine namedGraphEngine = new RDFQueryEngine(QueryContext.ForActiveGraph(selectQuery.GraphContext, namedGraphsSource));
                     RDFTable namedGraphTable = namedGraphEngine.ApplyModifiers(selectQuery, namedGraphEngine.EvaluateQuery(selectQuery, namedGraphStore), namedGraphStore);
 
                     //A graph variable is bound to the name of the graph by a join: a solution of P binding it to another graph is incompatible and dropped
@@ -153,6 +162,27 @@ namespace RDFSharp.Query
 
             //Evaluate the modifiers of the query
             return ApplyModifiers(selectQuery, queryResultTable, datasource);
+
+            #region Utilities
+            //Gathers into the given list the statements of the named graphs scoped by the GRAPH clause from every store of the given data source
+            void CollectNamedGraphQuadruples(RDFDataSource dataSource, List<RDFQuadruple> namedGraphQuadruples)
+            {
+                //Graphs and SPARQL endpoints hold no named graph that a store could list, so they add nothing
+                switch (dataSource)
+                {
+                    //A store gives the statements of its contexts, narrowed to the fixed graph name if the clause has one
+                    case RDFStore dataSourceStore:
+                        namedGraphQuadruples.AddRange(dataSourceStore.SelectQuadruples(c: selectQuery.GraphContext as RDFContext));
+                        break;
+
+                    //A federation holds the named graphs of all its members, nested federations included
+                    case RDFFederation dataSourceFederation:
+                        foreach (RDFDataSource federationMember in dataSourceFederation)
+                            CollectNamedGraphQuadruples(federationMember, namedGraphQuadruples);
+                        break;
+                }
+            }
+            #endregion
         }
 
         /// <summary>
@@ -230,9 +260,9 @@ namespace RDFSharp.Query
             //Combine intermediate results into final table: without members this is the empty solution of the empty group.
             //A pre-bound solution (SHACL-SPARQL $this) is joined here too: the WHERE-scoped filters below must see it
             //even when the query has no pattern groups to carry it
-            RDFTable queryResultTable = RDFTableEngine.CombineTables(PreBoundValues == null
+            RDFTable queryResultTable = RDFTableEngine.CombineTables(QueryContext.PreBoundValues == null
                 ? QueryMemberResultTables.Values.ToList()
-                : QueryMemberResultTables.Values.Append(PreBoundValues.GetRDFTable()).ToList());
+                : QueryMemberResultTables.Values.Append(QueryContext.PreBoundValues.GetRDFTable()).ToList());
 
             //EXISTS expressions living in WHERE-clause-scoped filters need their inner group graph pattern evaluated
             //(into PatternResults) before being applied, exactly as EvaluatePatternGroup does for pattern-group ones.
@@ -282,7 +312,7 @@ namespace RDFSharp.Query
                         {
                             //In-memory subquery (graph/store/federation): evaluate straight to RDFTable on a
                             //dedicated engine, skipping the RDFTable -> DataTable -> RDFTable round-trip
-                            subQueryTable = new RDFQueryEngine { PreBoundValues = PreBoundValues }.EvaluateSelectQueryToTable(subQuery, datasource);
+                            subQueryTable = new RDFQueryEngine(QueryContext).EvaluateSelectQueryToTable(subQuery, datasource);
                             subQueryTable.IsOptional = subQuery.IsOptional || subQueryTable.IsOptional;
                         }
 
@@ -338,8 +368,8 @@ namespace RDFSharp.Query
 
             //A pre-bound solution (SHACL-SPARQL $this) enters every group as its first table: joining it before the
             //BINDs and FILTERs makes the variable behave as if replaced by its value throughout the group
-            if (PreBoundValues != null)
-                PatternGroupMemberResultTables[patternGroup.QueryMemberID].Add(PreBoundValues.GetRDFTable());
+            if (QueryContext.PreBoundValues != null)
+                PatternGroupMemberResultTables[patternGroup.QueryMemberID].Add(QueryContext.PreBoundValues.GetRDFTable());
 
             //EXISTS is now a value-expression that can appear inside the group's FILTERs and BINDs: pre-evaluate the
             //inner group graph pattern of every nested EXISTS (into its PatternResults) BEFORE the members are
@@ -611,6 +641,11 @@ namespace RDFSharp.Query
         /// </summary>
         internal RDFTable ApplyPattern(RDFPattern pattern, RDFDataSource dataSource)
         {
+            //Inside a GRAPH clause the datasource is the active graph, which answers the patterns of that clause by itself; a pattern
+            //carrying another graph belongs to an inner GRAPH clause and looks for that graph among the named graphs of the data source
+            if (QueryContext.ActiveGraph != null && pattern.Context != null && !pattern.Context.Equals(QueryContext.ActiveGraph))
+                dataSource = QueryContext.DataSource;
+
             switch (dataSource)
             {
                 case RDFGraph graph:
@@ -1528,7 +1563,7 @@ namespace RDFSharp.Query
                 case RDFPatternGroup patternGroupLeaf:
                 {
                     //Evaluate the pattern group on a dedicated engine to isolate its intermediate tables
-                    RDFQueryEngine leafEngine = new RDFQueryEngine { PreBoundValues = PreBoundValues };
+                    RDFQueryEngine leafEngine = new RDFQueryEngine(QueryContext);
                     leafEngine.EvaluatePatternGroup(patternGroupLeaf, datasource);
                     leafEngine.FinalizePatternGroup(patternGroupLeaf);
                     leafEngine.ApplyFilters(patternGroupLeaf);
@@ -1547,7 +1582,7 @@ namespace RDFSharp.Query
                         RDFSelectQueryResult subQueryResult = subQueryLeaf.ApplyToDataSource(datasource);
                         return RDFTable.FromDataTable(subQueryResult.SelectResults);
                     }
-                    return new RDFQueryEngine { PreBoundValues = PreBoundValues }.EvaluateSelectQueryToTable(subQueryLeaf, datasource);
+                    return new RDFQueryEngine(QueryContext).EvaluateSelectQueryToTable(subQueryLeaf, datasource);
                 }
 
                 case RDFBinaryQueryMember operatorSubtree:

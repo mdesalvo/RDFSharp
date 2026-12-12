@@ -51,9 +51,19 @@ namespace RDFSharp.Query
             //Consume the 'SELECT' keyword that opens the SubSelect (the caller only peeked at it)
             ConsumeKeyword(parserContext);
 
+            //SAVE the enclosing GRAPH scope and CLOSE it for the SubSelect: its variables are its own, so an enclosing ?g is not the
+            //?g of its patterns, which match the active graph like those of a query on the default graph (SPARQL §18.6 and §12)
+            (RDFPatternMember ActiveContext, bool WasUsed, bool ReadsActiveGraph) enclosingGraphScope = parserContext.CurrentGraphScope;
+            parserContext.CurrentGraphScope = (null, false, false);
+
             //Reuse the full SELECT body parser: projection + WHERE + solution modifiers. The result is upcast to
             //a query member by the caller and marked IsSubQuery when attached through AddSubQuery.
-            return ParseSelectQuery(parserContext);
+            RDFSelectQuery subQuery = ParseSelectQuery(parserContext);
+
+            //RESTORE the enclosing scope, noting that it now holds a member reading the active graph: an enclosing GRAPH clause
+            //must be scoped as a whole for the engine to evaluate the SubSelect on each named graph
+            parserContext.CurrentGraphScope = (enclosingGraphScope.ActiveContext, enclosingGraphScope.WasUsed, true);
+            return subQuery;
         }
         #endregion
     }

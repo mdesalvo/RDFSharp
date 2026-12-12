@@ -184,8 +184,8 @@ namespace RDFSharp.Query
             RDFPatternMember graphContext = RDFQueryParser.ParseGraphContext(parserContext);
 
             //Fix this block's context for the inner triples (save → set → … → restore); no pattern check is needed
-            (RDFPatternMember ActiveContext, bool WasUsed) enclosingGraphScope = parserContext.CurrentGraphScope;
-            parserContext.CurrentGraphScope = (graphContext, false);
+            (RDFPatternMember ActiveContext, bool WasUsed, bool ReadsActiveGraph) enclosingGraphScope = parserContext.CurrentGraphScope;
+            parserContext.CurrentGraphScope = (graphContext, false, false);
 
             //'{' TriplesTemplate? '}' — the inner triples are emitted as quads carrying graphContext
             ExpectChar(parserContext, '{', operationName + " GRAPH block");

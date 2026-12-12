@@ -64,10 +64,8 @@ namespace RDFSharp.Model
                 #region Evaluation
                 //Each returned solution describes a violation of the focus node: pre-binding "?this" through the engine
                 //makes it visible to FILTERs and EXISTS without touching the shared query
-                DataTable constraintResults = new RDFQueryEngine
-                {
-                    PreBoundValues = new RDFValues().AddColumn(new RDFVariable("?this"), new List<RDFPatternMember> { focusNodeResource })
-                }.EvaluateSelectQuery(SelectQuery, dataGraph).SelectResults;
+                RDFValues focusNodeBinding = new RDFValues().AddColumn(new RDFVariable("?this"), new List<RDFPatternMember> { focusNodeResource });
+                DataTable constraintResults = new RDFQueryEngine(new RDFQueryContext(focusNodeBinding)).EvaluateSelectQuery(SelectQuery, dataGraph).SelectResults;
                 foreach (DataRow constraintResult in constraintResults.Rows)
                 {
                     //sh:value: the ?value binding names the value which caused the violation; without it SHACL 5.3.2 falls back to
