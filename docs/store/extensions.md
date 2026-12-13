@@ -2,20 +2,21 @@
 title: Persistent stores
 permalink: /store/extensions/
 tagline: The same store on a database that outlives the process
-lede: A memory store forgets everything when the program ends. RDFSharp.Extensions brings nine more implementations of the same abstraction, each one backed by a database, so the code you already wrote keeps working.
+lede: A memory store forgets everything when the program ends. RDFSharp.Extensions brings 10 more implementations of the same abstraction, each one backed by a database, so the code you already wrote keeps working.
 ---
 
 > The cooperative's store lives in memory, so every restart of the program means loading the catalog and the guides again. The time has come to put it on a database. The cooperative picks SQLite, a single file that needs no server.
 {: .story}
 
-## One idea: every provider is a store
+## 1 idea: every provider is a store
 
-`RDFMemoryStore` is one way to be an `RDFStore`. The others live in a separate package family, [RDFSharp.Extensions](https://github.com/mdesalvo/RDFSharp.Extensions), one NuGet package for each database. Each package holds one class that inherits from `RDFStore` and implements the same members: `AddQuadruple`, `MergeGraph`, `RemoveQuadruples`, `SelectQuadruples`, `ContainsQuadruple`, `QuadruplesCount` and their `Async` twins.
+`RDFMemoryStore` is one way to be an `RDFStore`. The others live in a separate package family, [RDFSharp.Extensions](https://github.com/mdesalvo/RDFSharp.Extensions), 1 NuGet package for each database. Each package holds 1 class that inherits from `RDFStore` and implements the same members: `AddQuadruple`, `MergeGraph`, `RemoveQuadruples`, `SelectQuadruples`, `ContainsQuadruple`, `QuadruplesCount` and their `Async` twins.
 
 This is the whole point of the design. Everything that takes an `RDFStore` takes a persistent one: the searches and the conversions of [Memory stores]({{ '/store/stores/' | relative_url }}), the file formats of [Store formats]({{ '/store/formats/' | relative_url }}) and every query of the [Query]({{ '/query/' | relative_url }}) chapters. What changes is where the quadruples live and how long they stay.
 
 | Provider | Package | Driver | Constructor |
 |---|---|---|---|
+| Amazon DynamoDB | `RDFSharp.Extensions.AmazonDynamo` | AWSSDK.DynamoDBv2 | `RDFAmazonDynamoStore(string region, string accessKey, string secretKey, string serviceURL = null)` |
 | Azure Table | `RDFSharp.Extensions.AzureTable` | Azure.Data.Tables | `RDFAzureTableStore(string connectionString)` |
 | Firebird | `RDFSharp.Extensions.Firebird` | FirebirdSql.Data.FirebirdClient | `RDFFirebirdStore(string connectionString, RDFFirebirdStoreOptions options = null)` |
 | MongoDB | `RDFSharp.Extensions.MongoDB` | MongoDB.Driver | `RDFMongoDBStore(string connectionString, string databaseName = "rdfsharp")` |
@@ -26,7 +27,7 @@ This is the whole point of the design. Everything that takes an `RDFStore` takes
 | SQLite | `RDFSharp.Extensions.SQLite` | System.Data.SQLite | `RDFSQLiteStore(string connectionString, RDFSQLiteStoreOptions options = null)` |
 | SQL Server | `RDFSharp.Extensions.SQLServer` | Microsoft.Data.SqlClient | `RDFSQLServerStore(string connectionString, RDFSQLServerStoreOptions options = null)` |
 
-Every class lives in the namespace of its package, for example `RDFSharp.Extensions.SQLite`. The Azure Table store also has a parameterless constructor that points to the local emulator.
+Every class lives in the namespace of its package, for example `RDFSharp.Extensions.SQLite`. The Amazon DynamoDB and Azure Table stores also have a parameterless constructor that points to the local emulator.
 
 ## Install the provider
 
@@ -38,7 +39,7 @@ dotnet add package RDFSharp.Extensions.SQLite
 
 ## Move the store to SQLite
 
-The cooperative starts from what the previous pages built: the catalog in its own context and the two guides, together in a memory store.
+The cooperative starts from what the previous pages built: the catalog in its own context and the 2 guides, together in a memory store.
 
 ```csharp
 using RDFSharp.Extensions.SQLite;
@@ -64,7 +65,7 @@ Console.WriteLine(memory.QuadruplesCount);
 
 </div>
 
-A SQLite store is built from a connection string. If the file does not exist the store creates it, with the table it needs, so the first run of a program and the hundredth need no different code. Moving the data is a loop over the graphs of the memory store, one `MergeGraphAsync` each.
+A SQLite store is built from a connection string. If the file does not exist the store creates it, with the table it needs, so the first run of a program and the hundredth need no different code. Moving the data is a loop over the graphs of the memory store, 1 `MergeGraphAsync` each.
 
 ```csharp
 RDFSQLiteStore sqlite = new RDFSQLiteStore("Data Source=vallerosa.db");
@@ -84,7 +85,7 @@ Console.WriteLine(sqlite.QuadruplesCount);
 
 </div>
 
-The store was empty and holds 153 quadruples after the move, the same number as the memory store. `MergeGraphAsync` is the right tool here and not a loop of `AddQuadruple`: the SQLite store inserts the whole graph inside one transaction, instead of opening one for every quadruple.
+The store was empty and holds 153 quadruples after the move, the same number as the memory store. `MergeGraphAsync` is the right tool here and not a loop of `AddQuadruple`: the SQLite store inserts the whole graph inside 1 transaction, instead of opening one for every quadruple.
 
 ## The same code, a different store
 
@@ -117,7 +118,7 @@ https://guidacalici.example/2025 5
 
 </div>
 
-The same holds for SPARQL, since a query applies to any store. This is the question of the story, narrowed to one wine: which guide gave which score to the Vallerosa Red? The context of a quadruple is what `GRAPH` binds.
+The same holds for SPARQL, since a query applies to any store. This is the question of the story, narrowed to 1 wine: which guide gave which score to the Vallerosa Red? The context of a quadruple is what `GRAPH` binds.
 
 <div class="pair" markdown="1">
 
@@ -157,7 +158,7 @@ https://guidacalici.example/2025 | 88^^http://www.w3.org/2001/XMLSchema#integer
 
 </div>
 
-The four-argument `RDFPattern` puts the context first. The query is the one you would run on `memory`: only the argument of `ApplyToStoreAsync` changes.
+The 4-argument `RDFPattern` puts the context first. The query is the one you would run on `memory`: only the argument of `ApplyToStoreAsync` changes.
 
 ## It is still there tomorrow
 
@@ -196,7 +197,7 @@ Console.WriteLine(restored.QuadruplesCount);
 
 ## What the providers share
 
-A provider never keeps a connection open between two calls. Every operation opens its own, does its work and closes it, relying on the connection pool of the driver. One store instance is therefore safe to share between threads: it can be registered as a single instance in the services of a web application. Errors of the database surface as an `RDFStoreException` whose message starts with what the store was doing.
+A provider never keeps a connection open between 2 calls. Every operation opens its own, does its work and closes it, relying on the connection pool of the driver. 1 store instance is therefore safe to share between threads: it can be registered as a single instance in the services of a web application. Errors of the database surface as an `RDFStoreException` whose message starts with what the store was doing.
 
 The SQL providers (Firebird, MySQL, Oracle, PostgreSQL, SQLite and SQL Server) keep the data in a table called `Quadruples`, created on the first connection together with the indexes for the combinations of context, subject, predicate and object that the searches use. The table sits well next to the tables of an existing database:
 
@@ -207,9 +208,9 @@ The SQL providers (Firebird, MySQL, Oracle, PostgreSQL, SQLite and SQL Server) k
 | `Context`, `Subject`, `Predicate`, `Object` | the original text of each part |
 | `ContextID`, `SubjectID`, `PredicateID`, `ObjectID` | a number for each part, which the indexes use |
 
-The three others take the shape of their engine. Neo4j stores a graph: a `Resource` node with a `uri` for each resource, a `Literal` node with a `value` for each literal and a `Property` relationship between them, which carries the `uri` of the predicate and the `ctx` of the quadruple. MongoDB keeps the quadruples in the collection `quadruples` of a database that is called `rdfsharp` unless you say otherwise. Azure Table keeps them in a table called `Quadruples`.
+The 4 others take the shape of their engine. Neo4j stores a graph: a `Resource` node with a `uri` for each resource, a `Literal` node with a `value` for each literal and a `Property` relationship between them, which carries the `uri` of the predicate and the `ctx` of the quadruple. MongoDB keeps the quadruples in the collection `quadruples` of a database that is called `rdfsharp` unless you say otherwise. Azure Table and Amazon DynamoDB keep them in a table called `Quadruples`.
 
-Every SQL store accepts an options object with three timeouts in seconds: `SelectTimeout`, `DeleteTimeout` and `InsertTimeout`, 120 by default. Raise them when a large merge runs long. Most of these stores also have a method that asks the engine to tidy its files, `OptimizeAsync` on SQLite, MySQL, PostgreSQL and SQL Server, `Optimize` on Oracle.
+Every SQL store accepts an options object with 3 timeouts in seconds: `SelectTimeout`, `DeleteTimeout` and `InsertTimeout`, 120 by default. Raise them when a large merge runs long. Most of these stores also have a method that asks the engine to tidy its files, `OptimizeAsync` on SQLite, MySQL, PostgreSQL and SQL Server, `Optimize` on Oracle.
 
 > A persistent store is as safe as any other store but it is not as fast as a memory one: every call is a round trip to the database. Ask for what you need with the selectors of the search instead of selecting everything and filtering in code, since the selectors become the `WHERE` clause of the database.
 {: .tip}

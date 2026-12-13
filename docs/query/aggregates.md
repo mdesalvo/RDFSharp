@@ -2,17 +2,17 @@
 title: Aggregates
 permalink: /query/aggregates/
 tagline: Counting, summing and averaging groups of rows
-lede: "An aggregate turns many rows into one number: how many, how much, the average, the highest. Grouping decides which rows go together. Having keeps only the groups worth reading."
+lede: "An aggregate turns many rows into 1 number: how many, how much, the average, the highest. Grouping decides which rows go together. Having keeps only the groups worth reading."
 ---
 
 > The cooperative closes its books: how many wines each producer makes, how well each subzone is scored on average, how many bottles each partner shop took in 2025.
 {: .story}
 
-Three data sources are in play, each said at its example. The count of wines runs on [vallerosa-catalog.ttl]({{ '/assets/data/vallerosa-catalog.ttl' | relative_url }}). The scores run on the store of the Store chapters, the catalog merged into the context `https://vallerosa.example/catalog` with [vallerosa-guides.trig]({{ '/assets/data/vallerosa-guides.trig' | relative_url }}). The bottles run on [vallerosa-sales.ttl]({{ '/assets/data/vallerosa-sales.ttl' | relative_url }}).
+3 data sources are in play, each said at its example. The count of wines runs on [vallerosa-catalog.ttl]({{ '/assets/data/vallerosa-catalog.ttl' | relative_url }}). The scores run on the store of the Store chapters, the catalog merged into the context `https://vallerosa.example/catalog` with [vallerosa-guides.trig]({{ '/assets/data/vallerosa-guides.trig' | relative_url }}). The bottles run on [vallerosa-sales.ttl]({{ '/assets/data/vallerosa-sales.ttl' | relative_url }}).
 
 ## Grouping and aggregators
 
-`RDFGroupByModifier` splits the rows in **groups** that share the same values for the variables you name and applies **aggregators** to each group. The result has one row per group: the grouping variables plus one column for each aggregator. The rows where a grouping variable is unbound, as after an optional pattern that found nothing, form a group of their own in which that variable stays unbound: `BOUND` is false there, `COALESCE` can give it a label and an empty string is a different group. You add the modifier with `AddModifier`, the aggregators with `AddAggregator` and every column that you want in the answer must be projected.
+`RDFGroupByModifier` splits the rows in **groups** that share the same values for the variables you name and applies **aggregators** to each group. The result has 1 row per group: the grouping variables plus 1 column for each aggregator. The rows where a grouping variable is unbound, as after an optional pattern that found nothing, form a group of their own in which that variable stays unbound: `BOUND` is false there, `COALESCE` can give it a label and an empty string is a different group. You add the modifier with `AddModifier`, the aggregators with `AddAggregator` and every column that you want in the answer must be projected.
 
 An aggregator takes the variable to aggregate and the variable that will hold the result: `new RDFCountAggregator(wine, wines)` is `COUNT(?wine) AS ?wines`.
 
@@ -22,9 +22,9 @@ An aggregator takes the variable to aggregate and the variable that will hold th
 | `RDFSumAggregator` | `SUM(?x)` | the sum of the numeric values |
 | `RDFAvgAggregator` | `AVG(?x)` | the average of the numeric values |
 | `RDFMinAggregator` | `MIN(?x)` | the lowest value, as a number or as a string according to its flavor |
-| `RDFMaxAggregator` | `MAX(?x)` | the highest value, with the same two flavors |
-| `RDFSampleAggregator` | `SAMPLE(?x)` | one value of the group, any |
-| `RDFGroupConcatAggregator` | `GROUP_CONCAT(?x; SEPARATOR="...")` | all the values joined in one string with the separator |
+| `RDFMaxAggregator` | `MAX(?x)` | the highest value, with the same 2 flavors |
+| `RDFSampleAggregator` | `SAMPLE(?x)` | 1 value of the group, any |
+| `RDFGroupConcatAggregator` | `GROUP_CONCAT(?x; SEPARATOR="...")` | all the values joined in 1 string with the separator |
 
 The `Distinct()` method on an aggregator counts or sums every value once, as in `COUNT(DISTINCT ?x)`. Without a list of grouping variables, `new RDFGroupByModifier()` puts every row in a single group, so the aggregators compute over the whole result.
 
@@ -78,11 +78,11 @@ foreach (DataRow row in counted.SelectResults.Rows)
 
 </div>
 
-Each producer makes two wines. The count comes out as an `xsd:integer`, the sum of integers is an integer too and the average is a decimal.
+Each producer makes 2 wines. The count comes out as an `xsd:integer`, the sum of integers is an integer too and the average is a decimal.
 
 ## The average score of each subzone
 
-The average crosses three kinds of facts. The producer of a wine and the subzone of a producer are in the catalog, the score of a wine is in a guide. A store holds them side by side and a pattern with no context reads them all. Each subzone is the group and the average runs on every score that a guide gave to the wines made there:
+The average crosses 3 kinds of facts. The producer of a wine and the subzone of a producer are in the catalog, the score of a wine is in a guide. A store holds them side by side and a pattern with no context reads them all. Each subzone is the group and the average runs on every score that a guide gave to the wines made there:
 
 <div class="pair" markdown="1">
 
@@ -137,11 +137,11 @@ RDFSelectQueryResult averaged = await scorePerSubzone.ApplyToStoreAsync(store);
 
 </div>
 
-The Hilltop averages four scores, 88 and 90 for the Red and 94 and 92 for the Reserve. The North Hill averages three: the 86 of the white blend and the 95 and 96 of the Vin Santo. The Plain averages three as well: 89 and 87 for the Vermentino and the single 84 of WineScope for the rosé.
+The Hilltop averages 4 scores, 88 and 90 for the Red and 94 and 92 for the Reserve. The North Hill averages 3: the 86 of the white blend and the 95 and 96 of the Vin Santo. The Plain averages 3 as well: 89 and 87 for the Vermentino and the single 84 of WineScope for the rosé.
 
 ## Bottles for each shop
 
-The ledger has one `vr:Sale` for each delivery. Two aggregators on the same group give the bottles that each shop took and how many deliveries it took them in:
+The ledger has 1 `vr:Sale` for each delivery. 2 aggregators on the same group give the bottles that each shop took and how many deliveries it took them in:
 
 <div class="pair" markdown="1">
 
@@ -251,7 +251,7 @@ RDFSelectQueryResult bigShopsResult = await bigShops.ApplyToGraphAsync(sales);
 
 ## The rest of the family
 
-Minimum, maximum, a sample and a concatenation work as the others. The two flavors of `RDFMinAggregator` and `RDFMaxAggregator`, `Numeric` and `String`, say how the values are compared: use `Numeric` for prices and scores, where 9 is less than 10. Use `String` for names. The cheapest and the dearest wine of each producer, one label picked from the group and all of them in one string:
+Minimum, maximum, a sample and a concatenation work as the others. The 2 flavors of `RDFMinAggregator` and `RDFMaxAggregator`, `Numeric` and `String`, say how the values are compared: use `Numeric` for prices and scores, where 9 is less than 10. Use `String` for names. The cheapest and the dearest wine of each producer, 1 label picked from the group and all of them in 1 string:
 
 ```csharp
 RDFResource hasPrice = new RDFResource(vr + "price");
@@ -296,7 +296,7 @@ RDFSelectQueryResult summary = await producerSummary.ApplyToGraphAsync(catalog);
 
 </div>
 
-`GROUP_CONCAT` joins the text of the values: the language tags of the labels stay out of the string, which comes back as a literal without language. `SAMPLE` returns one value of each group and the language leaves open which one, so do not rely on it. A last count, without a grouping variable, runs over the whole ledger. It asks how many shops and how many different wines the 14 sales involve, each counted once with `Distinct()`:
+`GROUP_CONCAT` joins the text of the values: the language tags of the labels stay out of the string, which comes back as a literal without language. `SAMPLE` returns 1 value of each group and the language leaves open which one, so do not rely on it. A last count, without a grouping variable, runs over the whole ledger. It asks how many shops and how many different wines the 14 sales involve, each counted once with `Distinct()`:
 
 ```csharp
 RDFResource hasSoldWine = new RDFResource(vr + "soldWine");

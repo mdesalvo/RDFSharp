@@ -5,19 +5,19 @@ tagline: Write the rules of a graph as data
 lede: SHACL describes what a valid graph looks like. You build shapes with targets and constraints and RDFSharp keeps them as a graph of their own that you can store and read back.
 ---
 
-> The cooperative has rules for its catalog: a wine has one vintage, an alcohol between 5 and 20 degrees, labels in Italian or English, at least one producer and a price above zero. Until now they lived in somebody's head. Now they become a shapes graph that the machine can check.
+> The cooperative has rules for its catalog: a wine has 1 vintage, an alcohol between 5 and 20 degrees, labels in Italian or English, at least 1 producer and a price above 0. Until now they lived in somebody's head. Now they become a shapes graph that the machine can check.
 {: .story}
 
 ## What a shape is
 
-**SHACL** (Shapes Constraint Language) is the W3C standard for saying what a graph must look like. A rule is a **shape** and a shape has three parts:
+**SHACL** (Shapes Constraint Language) is the W3C standard for saying what a graph must look like. A rule is a **shape** and a shape has 3 parts:
 - its **targets**, which choose the nodes that the shape is about (the **focus nodes**)
 - its **constraints**, which are the conditions that every focus node must satisfy
 - its **severity**, which says how serious a failure is: `Violation` by default, or `Warning` or `Info`
 
 A collection of shapes is a **shapes graph**, an `RDFShapesGraph`. RDFSharp implements SHACL Core with the SPARQL-based targets and constraints. All the types of this chapter live in `RDFSharp.Model`, except the property path that a property shape needs, which comes from `RDFSharp.Query`.
 
-There are two kinds of shape. A **node shape** (`RDFNodeShape`) talks about the focus node itself. A **property shape** (`RDFPropertyShape`) talks about the values that the focus node has along a **path**, usually one property. The usual design is one node shape for the thing and one property shape for each of its properties, joined by a property constraint.
+There are 2 kinds of shape. A **node shape** (`RDFNodeShape`) talks about the focus node itself. A **property shape** (`RDFPropertyShape`) talks about the values that the focus node has along a **path**, usually 1 property. The usual design is 1 node shape for the thing and 1 property shape for each of its properties, joined by a property constraint.
 
 ## The shape of a wine
 
@@ -60,9 +60,9 @@ https://vallerosa.example/vocab#WineShape
 
 </div>
 
-`PathOf` is a small function of the example, not of the library. A property shape wants a path and the path of a plain property is a link: a path from a start to an end with one step along the property. Longer paths (a sequence, an alternative, an inverse) are built with the other `RDFPropertyPathStep` methods and are not needed here.
+`PathOf` is a small function of the example, not of the library. A property shape wants a path and the path of a plain property is a link: a path from a start to an end with 1 step along the property. Longer paths (a sequence, an alternative, an inverse) are built with the other `RDFPropertyPathStep` methods and are not needed here.
 
-The five rules of the cooperative become five property shapes, one for each property:
+The 5 rules of the cooperative become 5 property shapes, 1 for each property:
 
 ```csharp
 RDFResource hasVintage = new RDFResource(vr + "vintage");
@@ -112,13 +112,13 @@ Console.WriteLine(vintageShape.ConstraintsCount);
 </div>
 
 Read them in order:
-- the vintage: exactly one (a minimum and a maximum of one) and of datatype `xsd:gYear`
+- the vintage: exactly 1 (a minimum and a maximum of 1) and of datatype `xsd:gYear`
 - the alcohol: a decimal that is at least 5 and at most 20
-- the label: only in `it` or `en` and at most one for each language
-- the producer: at least one and each of them an instance of `vr:Producer`
+- the label: only in `it` or `en` and at most 1 for each language
+- the producer: at least 1 and each of them an instance of `vr:Producer`
 - the price: strictly greater than 0
 
-Every `AddConstraint` is one SHACL constraint. The bounds are typed literals, because a bound of `5` as text would not be comparable to a decimal. Then the property shapes are attached to the node shape and everything goes into the shapes graph:
+Every `AddConstraint` is 1 SHACL constraint. The bounds are typed literals, because a bound of `5` as text would not be comparable to a decimal. Then the property shapes are attached to the node shape and everything goes into the shapes graph:
 
 ```csharp
 RDFResource wineShapesIri = new RDFResource(vr + "WineShapes");
@@ -147,7 +147,7 @@ Console.WriteLine(shapes.ShapesCount);
 
 </div>
 
-The `RDFPropertyConstraint` is the link between the two kinds of shape: the focus node of the node shape must conform to the property shape. The property shapes go into the shapes graph as well, as the node shape refers to them by name.
+The `RDFPropertyConstraint` is the link between the 2 kinds of shape: the focus node of the node shape must conform to the property shape. The property shapes go into the shapes graph as well, as the node shape refers to them by name.
 
 > The `Add...` methods of a shape return the base type `RDFShape`, which is why the example calls them as statements and does not chain them into the variable of the derived type.
 {: .tip}
@@ -237,7 +237,7 @@ The file also writes down what the library fills in by default: `sh:deactivated`
 
 ## The targets
 
-A target decides which nodes a shape looks at. RDFSharp has five:
+A target decides which nodes a shape looks at. RDFSharp has 5:
 
 | Target | Chooses |
 |---|---|
@@ -251,7 +251,7 @@ A shape may have several targets and the focus nodes are the union of them. A pr
 
 ## The constraints
 
-The constraints come in a few families. The page uses ten of the 29 that RDFSharp offers. The other nineteen follow the same pattern: build the object, pass it to `AddConstraint`.
+The constraints come in a few families. The page uses 10 of the 29 that RDFSharp offers. The other 19 follow the same pattern: build the object, pass it to `AddConstraint`.
 
 | Family | Constraint | Requires |
 |---|---|---|
@@ -260,19 +260,19 @@ The constraints come in a few families. The page uses ten of the 29 that RDFShar
 | | `RDFNodeKindConstraint` | values of a kind: IRI, blank node, literal or a combination |
 | Value range | `RDFMinInclusiveConstraint`, `RDFMaxInclusiveConstraint`, `RDFMinExclusiveConstraint` | bounds (used above) |
 | | `RDFMaxExclusiveConstraint` | values strictly below a bound |
-| Strings | `RDFLanguageInConstraint`, `RDFUniqueLangConstraint` | tags from a list and one value for each tag (used above) |
+| Strings | `RDFLanguageInConstraint`, `RDFUniqueLangConstraint` | tags from a list and 1 value for each tag (used above) |
 | | `RDFPatternConstraint` | values that match a .NET regular expression |
 | | `RDFMinLengthConstraint`, `RDFMaxLengthConstraint` | a minimum and a maximum length of the text |
 | Pairs of properties | `RDFEqualsConstraint` | the same values as another property |
 | | `RDFDisjointConstraint` | no value in common with another property |
 | | `RDFLessThanConstraint`, `RDFLessThanOrEqualsConstraint` | values less than (or equal to) those of another property |
-| Values | `RDFHasValueConstraint` | one given value among the values |
+| Values | `RDFHasValueConstraint` | 1 given value among the values |
 | | `RDFInConstraint` | values taken from a closed list |
 | Shapes | `RDFPropertyConstraint` | conformance to a property shape (used above) |
 | | `RDFNodeConstraint` | conformance to a node shape |
 | | `RDFQualifiedValueShapeConstraint` | a minimum and a maximum number of values that conform to a shape |
 | Logic | `RDFNotConstraint` | not to conform to a shape |
-| | `RDFAndConstraint`, `RDFOrConstraint`, `RDFXoneConstraint` | all, at least one or exactly one of a list of shapes |
+| | `RDFAndConstraint`, `RDFOrConstraint`, `RDFXoneConstraint` | all, at least 1 or exactly 1 of a list of shapes |
 | Closure | `RDFClosedConstraint` | no property beyond those of the property shapes and an ignored list |
 | SPARQL | `RDFSPARQLConstraint` | a `SELECT` with `?this` that returns no row for a conforming node |
 

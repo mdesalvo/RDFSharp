@@ -205,7 +205,7 @@ RDFSelectQuery byLabelLength = new RDFSelectQuery()
 
 ## The age of a wine
 
-The vintage of a wine is an `xsd:gYear`, a bare year. `YEAR` is made for dates and date-times, so it has no value for a bare year. The year is in the text of the literal instead: take the first four characters of its string, turn them into a number with `STRDT` and subtract from 2025.
+The vintage of a wine is an `xsd:gYear`, a bare year. `YEAR` is made for dates and date-times, so it has no value for a bare year. The year is in the text of the literal instead: take the first 4 characters of its string, turn them into a number with `STRDT` and subtract from 2025.
 
 <div class="pair" markdown="1">
 
@@ -267,7 +267,7 @@ RDFSelectQueryResult agesResult = await ages.ApplyToGraphAsync(catalog);
 
 ## A condition and a fallback
 
-`RDFIfExpression` takes a condition and two expressions. Together with `RDFBoundExpression` it gives a readable fallback for an optional value. With the undeclared wine `vrd:novello-2025` of [the previous pages]({{ '/query/patterns/' | relative_url }}), the organic flag of each wine as text, or "not declared":
+`RDFIfExpression` takes a condition and 2 expressions. Together with `RDFBoundExpression` it gives a readable fallback for an optional value. With the undeclared wine `vrd:novello-2025` of [the previous pages]({{ '/query/patterns/' | relative_url }}), the organic flag of each wine as text, or "not declared":
 
 <div class="pair" markdown="1">
 
@@ -394,18 +394,18 @@ Each class below is built from variables, constants and other expressions as in 
 
 | Family | Class | SPARQL | What it gives |
 |---|---|---|---|
-| Arithmetic | `RDFAddExpression`, `RDFSubtractExpression`, `RDFMultiplyExpression`, `RDFDivideExpression` | `+` `-` `*` `/` | the result of the operation on two numbers |
+| Arithmetic | `RDFAddExpression`, `RDFSubtractExpression`, `RDFMultiplyExpression`, `RDFDivideExpression` | `+` `-` `*` `/` | the result of the operation on 2 numbers |
 | Arithmetic | `RDFAbsExpression` | `ABS` | the absolute value |
 | Arithmetic | `RDFRoundExpression`, `RDFCeilExpression`, `RDFFloorExpression` | `ROUND` `CEIL` `FLOOR` | the number rounded to the nearest, upper or lower whole value |
 | Arithmetic | `RDFRandExpression` | `RAND` | a random number between 0 and 1 |
-| Comparison | `RDFComparisonExpression` | `=` `!=` `<` `<=` `>` `>=` | true or false for two values |
-| Comparison | `RDFSameTermExpression`, `RDFInExpression` | `SAMETERM`, `IN` | whether two terms are the same, whether a term is in a list |
+| Comparison | `RDFComparisonExpression` | `=` `!=` `<` `<=` `>` `>=` | true or false for 2 values |
+| Comparison | `RDFSameTermExpression`, `RDFInExpression` | `SAMETERM`, `IN` | whether 2 terms are the same, whether a term is in a list |
 | Boolean | `RDFBooleanAndExpression`, `RDFBooleanOrExpression`, `RDFNotExpression` | `&&` `\|\|` `!` | the logical combination of conditions |
 | Test | `RDFBoundExpression`, `RDFExistsExpression` | `BOUND`, `EXISTS` | whether a variable has a value, whether a group of patterns has a match |
 | Test | `RDFIsBlankExpression`, `RDFIsLiteralExpression`, `RDFIsNumericExpression`, `RDFIsUriExpression` | `ISBLANK` `ISLITERAL` `ISNUMERIC` `ISURI` | the kind of a term |
-| Conditional | `RDFIfExpression` | `IF` | one of two values according to a condition |
-| Conditional | `RDFCoalesceExpression` | `COALESCE` | the first of its arguments (none, one or two) that gives a value; with none it is always an error |
-| String | `RDFConcatExpression` | `CONCAT` | its strings joined, keeping the language tag or the `xsd:string` type they all share: none gives the empty string, one gives that string, a number, a date, an IRI or a blank node is an error (join them through `STR`) |
+| Conditional | `RDFIfExpression` | `IF` | 1 of 2 values according to a condition |
+| Conditional | `RDFCoalesceExpression` | `COALESCE` | the first of its arguments (none, 1 or 2) that gives a value; with none it is always an error |
+| String | `RDFConcatExpression` | `CONCAT` | its strings joined, keeping the language tag or the `xsd:string` type they all share: none gives the empty string, 1 gives that string, a number, a date, an IRI or a blank node is an error (join them through `STR`) |
 | String | `RDFStrLenExpression`, `RDFSubstringExpression` | `STRLEN`, `SUBSTR` | the length of a string, a part of it |
 | String | `RDFUpperCaseExpression`, `RDFLowerCaseExpression` | `UCASE`, `LCASE` | the string in upper or lower case |
 | String | `RDFContainsExpression`, `RDFStrStartsExpression`, `RDFStrEndsExpression` | `CONTAINS` `STRSTARTS` `STRENDS` | whether a string has a given part, start or end |

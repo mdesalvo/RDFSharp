@@ -19,7 +19,7 @@ using RDFSharp.Store;   // memory stores
 
 ## From text to a query object
 
-The parser covers the SPARQL 1.1 grammar: patterns, filters, property paths, aggregates, subqueries, `VALUES`, `EXISTS`, `SERVICE` and the four query forms. Every query class has a static `FromString` method that takes the text and returns the object that `AddPatternGroup` and its companions would have built. After that the query is an ordinary `RDFSelectQuery`: you apply it to a graph, to a store or to a federation as you always did.
+The parser covers the SPARQL 1.1 grammar: patterns, filters, property paths, aggregates, subqueries, `VALUES`, `EXISTS`, `SERVICE` and the 4 query forms. Every query class has a static `FromString` method that takes the text and returns the object that `AddPatternGroup` and its companions would have built. After that the query is an ordinary `RDFSelectQuery`: you apply it to a graph, to a store or to a federation as you always did.
 
 The first question of the cooperative is the one of the [Filters]({{ '/query/filters/' | relative_url }}) chapter, written as text: the white wines under 13 degrees, with their English name and their alcohol.
 
@@ -73,7 +73,7 @@ foreach (DataRow row in whitesResult.SelectResults.Rows)
 
 </div>
 
-Two things are worth noticing. The prefixes are declared in the text, as SPARQL wants: the parser keeps them and resolves every name against them. The engine writes every variable name in upper case: the columns are `?WINE`, `?LABEL` and `?ALCOHOL` although the text says `?wine`.
+2 things are worth noticing. The prefixes are declared in the text, as SPARQL wants: the parser keeps them and resolves every name against them. The engine writes every variable name in upper case: the columns are `?WINE`, `?LABEL` and `?ALCOHOL` although the text says `?wine`.
 
 ## Printing it back
 
@@ -348,7 +348,7 @@ RDFInsertDataOperation
 
 </div>
 
-The cooperative puts the Vermentino on promotion, from 13.00 euros to 12.00. In SPARQL Update that is two operations separated by a semicolon: first the old price goes, then the new one comes in. The text becomes an `RDFOperationSet`, which applies its operations in order and gives back one result for each:
+The cooperative puts the Vermentino on promotion, from 13.00 euros to 12.00. In SPARQL Update that is 2 operations separated by a semicolon: first the old price goes, then the new one comes in. The text becomes an `RDFOperationSet`, which applies its operations in order and gives back 1 result for each:
 
 <div class="pair" markdown="1">
 
@@ -386,7 +386,7 @@ foreach (RDFOperationResult outcome in outcomes)
 
 </div>
 
-The graph still holds 143 triples, since one went out and one came in. Printing the set shows the two operations, each with its own prologue:
+The graph still holds 143 triples, since 1 went out and 1 came in. Printing the set shows the 2 operations, each with its own prologue:
 
 ```csharp
 Console.WriteLine(promotion);
@@ -417,7 +417,7 @@ INSERT DATA {
 
 </div>
 
-The operation sets are the subject of [Operation sets]({{ '/query/operation-sets/' | relative_url }}), where the failure of one operation of the chain is discussed.
+The operation sets are the subject of [Operation sets]({{ '/query/operation-sets/' | relative_url }}), where the failure of 1 operation of the chain is discussed.
 
 ## When the text is wrong
 

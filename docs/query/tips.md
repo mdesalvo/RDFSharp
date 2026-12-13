@@ -31,7 +31,7 @@ RDFVariable producer = new RDFVariable("producer");
 
 ## The order of your patterns
 
-The engine answers a pattern group by evaluating its patterns and joining the results. The order of the joins decides how big the intermediate tables become. A bad order can multiply rows that a good one never creates. On a graph or on a memory store you do not have to care: before the evaluation the optimizer reorders the patterns by itself. It follows three rules, in this order:
+The engine answers a pattern group by evaluating its patterns and joining the results. The order of the joins decides how big the intermediate tables become. A bad order can multiply rows that a good one never creates. On a graph or on a memory store you do not have to care: before the evaluation the optimizer reorders the patterns by itself. It follows 3 rules, in this order:
 
 1. patterns that share a variable with the ones already placed come first, so that no join multiplies every row by every row
 2. among those, the pattern that brings in fewer new variables comes first, because it behaves like a filter
@@ -74,7 +74,7 @@ Console.WriteLine((await narrowFirst.ApplyToGraphAsync(catalog)).SelectResultsCo
 
 </div>
 
-Two wines of Poggio Alto with two labels each: four rows in both orders. The optimizer has limits that you should know:
+2 wines of Poggio Alto with 2 labels each: 4 rows in both orders. The optimizer has limits that you should know:
 
 - It reorders only consecutive inner-join patterns. An `Optional()` pattern, a union or a minus, a `BIND`, a `VALUES` and a property path act as barriers: they keep their place and the patterns before and after them are reordered separately.
 - It acts only when the data source is an `RDFGraph` or an `RDFMemoryStore`. On a [federation]({{ '/query/federations/' | relative_url }}) and on a [SPARQL endpoint]({{ '/query/endpoints/' | relative_url }}) the patterns run in the order you wrote them.
@@ -105,7 +105,7 @@ foreach (DataColumn column in wide.SelectResults.Columns)
 
 </div>
 
-Adding the projection of the one variable you want leaves a table with one column:
+Adding the projection of the one variable you want leaves a table with 1 column:
 
 ```csharp
 RDFSelectQuery withProjection = new RDFSelectQuery()
@@ -185,11 +185,11 @@ WHERE {
 
 </div>
 
-On a federation the damage grows, because every pattern is asked of every member on its own, as the [federations]({{ '/query/federations/' | relative_url }}) page explains. The query above would send exactly this text to each endpoint of the federation and wait for all the triples that it holds. Give every pattern a constant in at least one position and pair a poorly selective pattern with more selective ones.
+On a federation the damage grows, because every pattern is asked of every member on its own, as the [federations]({{ '/query/federations/' | relative_url }}) page explains. The query above would send exactly this text to each endpoint of the federation and wait for all the triples that it holds. Give every pattern a constant in at least 1 position and pair a poorly selective pattern with more selective ones.
 
 ## Type your literals
 
-The engine computes with the datatype of a literal. A price written as a typed `xsd:decimal` can be averaged and compared. A price written as a plain literal is text and arithmetic on text finds nothing to work with. A partner shop has returned the prices of three wines as plain text. The catalog holds them as decimals:
+The engine computes with the datatype of a literal. A price written as a typed `xsd:decimal` can be averaged and compared. A price written as a plain literal is text and arithmetic on text finds nothing to work with. A partner shop has returned the prices of 3 wines as plain text. The catalog holds them as decimals:
 
 ```csharp
 RDFResource riserva2019 = new RDFResource(vrd + "riserva-2019");
@@ -223,7 +223,7 @@ plain:
 
 </div>
 
-The average of the plain prices is empty, with no error to tell you why. The same happens with comparisons and with computed values: a filter for prices below 13 keeps two wines of the catalog and none of the import. The price with VAT of an imported wine is unbound.
+The average of the plain prices is empty, with no error to tell you why. The same happens with comparisons and with computed values: a filter for prices below 13 keeps 2 wines of the catalog and none of the import. The price with VAT of an imported wine is unbound.
 
 ```csharp
 RDFTypedLiteral priceCap = new RDFTypedLiteral("13", RDFModelEnums.RDFDatatypes.XSD_DECIMAL);
@@ -263,7 +263,7 @@ https://vallerosa.example/id/bianco-2023 |
 
 </div>
 
-The rule has two halves. Use typed literals for what you will count, compare, add or measure: prices, years, alcohol degrees, coordinates. Use plain literals for text that you will search, match with a regular expression or show: labels and descriptions. When data comes from outside, check its datatypes before you trust an aggregate over it: the [SHACL validation]({{ '/model/shacl-validation/' | relative_url }}) of the Model chapter can do it for you.
+The rule has 2 halves. Use typed literals for what you will count, compare, add or measure: prices, years, alcohol degrees, coordinates. Use plain literals for text that you will search, match with a regular expression or show: labels and descriptions. When data comes from outside, check its datatypes before you trust an aggregate over it: the [SHACL validation]({{ '/model/shacl-validation/' | relative_url }}) of the Model chapter can do it for you.
 
 ## Readable queries
 
@@ -299,4 +299,4 @@ WHERE {
 
 </div>
 
-The prefixes of the [namespace register]({{ '/model/namespaces/' | relative_url }}) such as `rdfs` are one call away. Your own come from the `RDFNamespace` objects you already have.
+The prefixes of the [namespace register]({{ '/model/namespaces/' | relative_url }}) such as `rdfs` are 1 call away. Your own come from the `RDFNamespace` objects you already have.

@@ -6,7 +6,7 @@ lede: "RDFSharp is a lightweight .NET library for RDF data: model it, store it w
 
 <div class="hero" markdown="0">
   <h1>RDF, SPARQL and SHACL, <em>in plain C#</em></h1>
-  <p>RDFSharp lets a .NET application speak RDF. You build graphs from resources and literals, keep them in stores that remember where each fact came from, ask them questions in SPARQL and check them against SHACL shapes. Every page of this manual shows it on one real case, the catalog of a wine cooperative that grows chapter after chapter.</p>
+  <p>RDFSharp lets a .NET application speak RDF. You build graphs from resources and literals, keep them in stores that remember where each fact came from, ask them questions in SPARQL and check them against SHACL shapes. Every page of this manual shows it on 1 real case, the catalog of a wine cooperative that grows chapter after chapter.</p>
 </div>
 
 ## A first taste
@@ -71,19 +71,19 @@ RDFSelectQueryResult result = await query.ApplyToGraphAsync(catalog);
 
 </div>
 
-## Three layers, one library
+## 3 layers, 1 library
 
-RDFSharp ships as a NuGet package targeting `netstandard2.0`, `net8.0` and `net10.0`. Inside it, three layers build on each other.
+RDFSharp ships as a NuGet package targeting `netstandard2.0`, `net8.0` and `net10.0`. Inside it, 3 layers build on each other.
 
 <div class="cards three">
   <a class="card" href="{{ '/model/' | relative_url }}"><span class="kind">RDFSharp.Model</span><h3>Describe the data</h3><p>Resources, literals, triples and graphs. Namespaces and datatypes. The standard RDF formats. SHACL shapes to say what good data looks like.</p></a>
-  <a class="card" href="{{ '/store/' | relative_url }}"><span class="kind">RDFSharp.Store</span><h3>Remember where it came from</h3><p>Quadruples add a context to every triple, so the same fact told by two sources stays two facts. In memory or on a database.</p></a>
+  <a class="card" href="{{ '/store/' | relative_url }}"><span class="kind">RDFSharp.Store</span><h3>Remember where it came from</h3><p>Quadruples add a context to every triple, so the same fact told by 2 sources stays 2 facts. In memory or on a database.</p></a>
   <a class="card" href="{{ '/query/' | relative_url }}"><span class="kind">RDFSharp.Query</span><h3>Ask and change it</h3><p>SPARQL 1.1 queries and updates, composed in C# or parsed from text, over graphs, stores, federations and remote endpoints.</p></a>
 </div>
 
 ## The family
 
 <div class="cards">
-  <a class="card" href="https://github.com/mdesalvo/RDFSharp.Extensions"><span class="kind">Storage</span><h3>RDFSharp.Extensions</h3><p>Store providers that keep quadruples on real databases, from SQLite, PostgreSQL and SQL Server to MongoDB, Neo4j and Azure Table, behind the same <code>RDFStore</code> API.</p></a>
+  <a class="card" href="https://github.com/mdesalvo/RDFSharp.Extensions"><span class="kind">Storage</span><h3>RDFSharp.Extensions</h3><p>Store providers that keep quadruples on real databases, from SQLite, PostgreSQL and SQL Server to MongoDB, Neo4j, Azure Table and Amazon DynamoDB, behind the same <code>RDFStore</code> API.</p></a>
   <a class="card" href="https://github.com/mdesalvo/OWLSharp"><span class="kind">Ontologies</span><h3>OWLSharp</h3><p>OWL2 ontologies, reasoning and SWRL rules, built on top of RDFSharp. Its own manual picks up the Vallerosa case where this one leaves it.</p></a>
 </div>

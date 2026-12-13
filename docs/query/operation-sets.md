@@ -1,20 +1,20 @@
 ---
 title: Operation sets
 permalink: /query/operation-sets/
-tagline: Several updates applied in order as one request
-lede: An operation set chains update operations, runs them in order on the same data source and hands back one result for each. Sent to an endpoint it travels as a single request.
+tagline: Several updates applied in order as 1 request
+lede: An operation set chains update operations, runs them in order on the same data source and hands back 1 result for each. Sent to an endpoint it travels as a single request.
 ---
 
-> It is the end of the year at Vallerosa. The guides of 2025 go to the archive, the 2022 vintage of the Rosso comes in, the rosé leaves the catalog and the prices rise by five percent: four jobs that make sense only together and in this order.
+> It is the end of the year at Vallerosa. The guides of 2025 go to the archive, the 2022 vintage of the Rosso comes in, the rosé leaves the catalog and the prices rise by 5 percent: 4 jobs that make sense only together and in this order.
 {: .story}
 
-## One unit of work
+## 1 unit of work
 
 A single operation is a good tool for a single change. The year-end rollover is made of several and each depends on what the one before left behind. An `RDFOperationSet` is an ordered list of operations: you add them one after the other with `AddOperation` and apply the set to a graph, to a store or to a SPARQL Update endpoint, exactly as you would an operation.
 
-The operations are the ones of the two previous pages: [insert and delete]({{ '/query/insert-delete/' | relative_url }}) and [load and manage graphs]({{ '/query/graph-management/' | relative_url }}). In SPARQL Update the same thing is a request with several operations separated by a semicolon and an operation set prints itself that way.
+The operations are the ones of the 2 previous pages: [insert and delete]({{ '/query/insert-delete/' | relative_url }}) and [load and manage graphs]({{ '/query/graph-management/' | relative_url }}). In SPARQL Update the same thing is a request with several operations separated by a semicolon and an operation set prints itself that way.
 
-The set below works on the store of the Store chapters: the catalog in its context, the two guides in theirs, 153 quadruples. Because a store has contexts, every pattern of the set names the one it works on, the `GRAPH <https://vallerosa.example/catalog>` of SPARQL.
+The set below works on the store of the Store chapters: the catalog in its context, the 2 guides in theirs, 153 quadruples. Because a store has contexts, every pattern of the set names the one it works on, the `GRAPH <https://vallerosa.example/catalog>` of SPARQL.
 
 ```csharp
 using System.Data;
@@ -46,12 +46,12 @@ Console.WriteLine(store.QuadruplesCount);
 
 ## The year-end rollover
 
-The rollover is four steps and five operations, in this order:
+The rollover is 4 steps and 5 operations, in this order:
 
-1. `MOVE` the 2025 edition of each guide to its archive context, which frees the original contexts for the 2026 editions: two operations
+1. `MOVE` the 2025 edition of each guide to its archive context, which frees the original contexts for the 2026 editions: 2 operations
 2. `INSERT DATA` the new vintage in the catalog
-3. `DELETE … WHERE` the rosé in the catalog, with the three triples of its blend list
-4. `DELETE … INSERT … WHERE` to raise every price of the catalog by five percent
+3. `DELETE … WHERE` the rosé in the catalog, with the 3 triples of its blend list
+4. `DELETE … INSERT … WHERE` to raise every price of the catalog by 5 percent
 
 <div class="pair" markdown="1">
 
@@ -208,7 +208,7 @@ https://vallerosa.example/archive/guidacalici-2025 5
 
 </div>
 
-Each line reads: the operation, the quadruples it inserted and the quadruples it removed. The two `MOVE` operations insert and remove five each. The new vintage adds seven and the rosé takes away thirteen: its ten own triples and the three of its blend list. The price rise replaces six prices: the five wines left from before and the new one. This is what the order of the set does. The raise ran after the vintage came in, so it saw `vrd:rosso-2022` too and the new Rosso went from 15.00 to 15.75. Had the insertion been the last operation, it would have stayed at 15.00. The store ends with 147 quadruples: 153 plus 7 minus 13. Its contexts are the catalog and the two archives.
+Each line reads: the operation, the quadruples it inserted and the quadruples it removed. The 2 `MOVE` operations insert and remove 5 each. The new vintage adds 7 and the rosé takes away 13: its 10 own triples and the 3 of its blend list. The price rise replaces 6 prices: the 5 wines left from before and the new one. This is what the order of the set does. The raise ran after the vintage came in, so it saw `vrd:rosso-2022` too and the new Rosso went from 15.00 to 15.75. Had the insertion been the last operation, it would have stayed at 15.00. The store ends with 147 quadruples: 153 plus 7 minus 13. Its contexts are the catalog and the 2 archives.
 
 The results can be read like those of single operations: `results[3].DeleteResults` is the table of the triples the rosé took with it.
 
@@ -239,7 +239,7 @@ The printed form is what an endpoint receives.
 
 ## On an endpoint
 
-`rollover.ApplyToSPARQLUpdateEndpoint(endpoint)` sends the printed set as one request and returns `true` when the endpoint accepts it. Unlike the in-memory case, the endpoint decides whether the request is atomic: the server runs the chain as a unit and the library cannot give a `SILENT` operation its own error handling inside it. A failure of the request raises an `RDFQueryException`. The [endpoints]({{ '/query/endpoints/' | relative_url }}) page covers the options.
+`rollover.ApplyToSPARQLUpdateEndpoint(endpoint)` sends the printed set as 1 request and returns `true` when the endpoint accepts it. Unlike the in-memory case, the endpoint decides whether the request is atomic: the server runs the chain as a unit and the library cannot give a `SILENT` operation its own error handling inside it. A failure of the request raises an `RDFQueryException`. The [endpoints]({{ '/query/endpoints/' | relative_url }}) page covers the options.
 
 ## When an operation fails
 

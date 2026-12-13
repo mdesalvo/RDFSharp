@@ -2,12 +2,12 @@
 title: Getting started
 permalink: /getting-started/
 tagline: From an empty project to a first answer
-lede: Three steps to a console program that loads RDF data and asks it a SPARQL question.
+lede: 3 steps to a console program that loads RDF data and asks it a SPARQL question.
 ---
 
 ## 1. Install
 
-RDFSharp is one NuGet package for `netstandard2.0`, `net8.0` and `net10.0`.
+RDFSharp is 1 NuGet package for `netstandard2.0`, `net8.0` and `net10.0`.
 
 ```
 dotnet new console -n Vallerosa

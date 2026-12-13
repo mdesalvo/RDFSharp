@@ -1,8 +1,8 @@
 ---
 title: Property paths
 permalink: /query/property-paths/
-tagline: Walking chains of links in one step
-lede: "A property path describes a route through the graph: follow this link, then that one, as many times as needed. It replaces a pile of patterns with one line and it reaches things that a fixed number of patterns cannot."
+tagline: Walking chains of links in 1 step
+lede: "A property path describes a route through the graph: follow this link, then that one, as many times as needed. It replaces a pile of patterns with 1 line and it reaches things that a fixed number of patterns cannot."
 ---
 
 > The cooperative wants every wine of Tuscany. A wine knows its producer, a producer knows its subzone and a subzone is part of a valley that is part of a region: the answer is at the end of a chain of unknown length.
@@ -12,9 +12,9 @@ This page runs on [vallerosa-catalog.ttl]({{ '/assets/data/vallerosa-catalog.ttl
 
 ## Anatomy of a path
 
-A path connects a **start** and an **end**, each one a resource or a variable, through a route made of **steps**. `RDFPropertyPath` takes the two ends. `AddStep` adds one step at a time and the steps are followed in the order you add them, so three calls make a sequence. A path is added to a pattern group with `AddPropertyPath`, as a pattern would be.
+A path connects a **start** and an **end**, each one a resource or a variable, through a route made of **steps**. `RDFPropertyPath` takes the 2 ends. `AddStep` adds one step at a time and the steps are followed in the order you add them, so 3 calls make a sequence. A path is added to a pattern group with `AddPropertyPath`, as a pattern would be.
 
-A step comes from one of four factories of `RDFPropertyPathStep`, which can then be decorated:
+A step comes from 1 of 4 factories of `RDFPropertyPathStep`, which can then be decorated:
 
 | Factory or decorator | SPARQL | Meaning |
 |---|---|---|
@@ -24,10 +24,10 @@ A step comes from one of four factories of `RDFPropertyPathStep`, which can then
 | `NegatedPropertySet(forward, inverse)` | `!(a\|^b)` | follow any predicate except the listed ones |
 | `.Inverse()` | `^p` | follow `p` backwards, from object to subject |
 | `.ZeroOrOne()` | `p?` | follow it once or not at all |
-| `.OneOrMore()` | `p+` | follow it one time or more |
+| `.OneOrMore()` | `p+` | follow it 1 time or more |
 | `.ZeroOrMore()` | `p*` | follow it any number of times, none included |
 
-A path answers once for every route it finds, as the patterns it replaces would. When `a/b` reaches the same end through two different middles, or both branches of `a|b` reach it, the end comes back twice. The three counting decorators work the other way: `p?`, `p+` and `p*` give each end once, however many routes lead there. `RDFDistinctModifier` keeps one row when only the ends matter.
+A path answers once for every route it finds, as the patterns it replaces would. When `a/b` reaches the same end through 2 different middles, or both branches of `a|b` reach it, the end comes back twice. The 3 counting decorators work the other way: `p?`, `p+` and `p*` give each end once, however many routes lead there. `RDFDistinctModifier` keeps 1 row when only the ends matter.
 
 ## Every wine of Tuscany
 
@@ -89,7 +89,7 @@ foreach (DataRow row in tuscan.SelectResults.Rows)
 
 </div>
 
-All six wines, as expected: every producer is in the valley and the valley is in Tuscany. The star is what makes the query robust. Poggio is two links away from Tuscany, a producer in a larger area could be one link away: the same path answers for both. The same route to the North Hill instead of Tuscany finds only what lives there, because the star accepts zero links:
+All 6 wines, as expected: every producer is in the valley and the valley is in Tuscany. The star is what makes the query robust. Poggio is 2 links away from Tuscany, a producer in a larger area could be 1 link away: the same path answers for both. The same route to the North Hill instead of Tuscany finds only what lives there, because the star accepts 0 links:
 
 ```csharp
 RDFResource colleNord = new RDFResource(vrd + "colle-nord");
@@ -113,9 +113,9 @@ RDFSelectQuery northHillWines = new RDFSelectQuery()
 
 </div>
 
-## One or more, zero or more
+## 1 or more, 0 or more
 
-The difference between the plus and the star is the starting point. `vr:partOf+` needs at least one link, so it gives the areas above Poggio and not Poggio itself. `vr:partOf*` also accepts zero links, so the start counts as its own answer. The plus first:
+The difference between the plus and the star is the starting point. `vr:partOf+` needs at least 1 link, so it gives the areas above Poggio and not Poggio itself. `vr:partOf*` also accepts 0 links, so the start counts as its own answer. The plus first:
 
 <div class="pair" markdown="1">
 
@@ -155,7 +155,7 @@ RDFSelectQueryResult aboveResult = await above.ApplyToGraphAsync(catalog);
 
 </div>
 
-With `ZeroOrMore()` in place of `OneOrMore()` the table gains a first row (`https://vallerosa.example/id/poggio`) and the other three stay. Note that the path starts from a resource and ends at a variable: either end can be fixed or free.
+With `ZeroOrMore()` in place of `OneOrMore()` the table gains a first row (`https://vallerosa.example/id/poggio`) and the other 3 stay. Note that the path starts from a resource and ends at a variable: either end can be fixed or free.
 
 ## Inverse and alternative
 
@@ -243,7 +243,7 @@ RDFSelectQueryResult neighboursResult = await neighbours.ApplyToGraphAsync(catal
 
 </div>
 
-> Several `AddStep` calls and one `Sequence` step are two ways to say the same thing: `AddStep(a).AddStep(b)` is `a/b`. Use `Sequence` when the whole sequence needs a decorator, for example `(a/b)+`.
+> Several `AddStep` calls and 1 `Sequence` step are 2 ways to say the same thing: `AddStep(a).AddStep(b)` is `a/b`. Use `Sequence` when the whole sequence needs a decorator, for example `(a/b)+`.
 {: .tip}
 
 ## Every wine, whatever its subclass

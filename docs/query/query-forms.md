@@ -5,10 +5,10 @@ tagline: SELECT, ASK, CONSTRUCT and DESCRIBE
 lede: A query can answer with a table, a yes or no, a brand new graph or the description of a resource. The form you choose decides what comes back and what you can do with it next.
 ---
 
-> A partner shop wants the Vallerosa wines in its own catalog, written in the vocabulary that every shop on the Web understands. Before the export goes out, the cooperative checks a few facts about its catalog and learns to ask for the full description of one producer.
+> A partner shop wants the Vallerosa wines in its own catalog, written in the vocabulary that every shop on the Web understands. Before the export goes out, the cooperative checks a few facts about its catalog and learns to ask for the full description of 1 producer.
 {: .story}
 
-SPARQL has four **query forms**. They share everything you have learned so far (patterns, filters, modifiers) and differ in what they return. Every example of this page runs on [vallerosa-catalog.ttl]({{ '/assets/data/vallerosa-catalog.ttl' | relative_url }}) and needs these namespaces of the library:
+SPARQL has 4 **query forms**. They share everything you have learned so far (patterns, filters, modifiers) and differ in what they return. Every example of this page runs on [vallerosa-catalog.ttl]({{ '/assets/data/vallerosa-catalog.ttl' | relative_url }}) and needs these namespaces of the library:
 
 ```csharp
 using System.Data;
@@ -19,7 +19,7 @@ using RDFSharp.Query;   // the four query forms and their results
 
 ## SELECT: a table of answers
 
-`RDFSelectQuery` is the form of the previous chapters: it returns a table with one column for each projected variable. [Variables and patterns]({{ '/query/patterns/' | relative_url }}) explains how to build one. As a reminder and as the starting point of this page, here are the organic white wines with their English name.
+`RDFSelectQuery` is the form of the previous chapters: it returns a table with 1 column for each projected variable. [Variables and patterns]({{ '/query/patterns/' | relative_url }}) explains how to build one. As a reminder and as the starting point of this page, here are the organic white wines with their English name.
 
 <div class="pair" markdown="1">
 
@@ -231,7 +231,7 @@ Console.WriteLine(exported.ConstructResultsCount);
 
 </div>
 
-The `RDFConstructQueryResult` keeps the filled templates in the `ConstructResults` table, one row for each triple. Six wines make six products, six offers and three producers: 45 triples in all. A table of triples is not what a partner shop wants, so `ToRDFGraphAsync()` turns it into an `RDFGraph` and from there it is a file in any of the [RDF formats]({{ '/model/formats/' | relative_url }}). Register the namespaces first so that the prefixes appear. Give the graph a context with `SetContext`: it becomes the `@base` of the Turtle file.
+The `RDFConstructQueryResult` keeps the filled templates in the `ConstructResults` table, 1 row for each triple. 6 wines make 6 products, 6 offers and 3 producers: 45 triples in all. A table of triples is not what a partner shop wants, so `ToRDFGraphAsync()` turns it into an `RDFGraph` and from there it is a file in any of the [RDF formats]({{ '/model/formats/' | relative_url }}). Register the namespaces first so that the prefixes appear. Give the graph a context with `SetContext`: it becomes the `@base` of the Turtle file.
 
 ```csharp
 RDFNamespaceRegister.AddNamespace(schema);
@@ -313,7 +313,7 @@ vrd:vinsanto-2015-offer a schema:Offer;
 
 Each wine is now a product with a manufacturer and an offer. The producers carry their names. Nothing of the `vr:` vocabulary is left: the shop can load the file without knowing that Vallerosa exists.
 
-## DESCRIBE: everything about one resource
+## DESCRIBE: everything about 1 resource
 
 `CONSTRUCT` makes you choose the triples. `DESCRIBE` leaves the choice to the engine: you name a resource and you get back what the data says about it. RDFSharp returns every triple that has the resource as subject or as object. The cooperative asks for the description of Fattoria Poggio Alto.
 
@@ -368,9 +368,9 @@ vrd:rosso-2021 vr:producedBy vrd:poggio-alto.
 
 </div>
 
-The first four triples are what the catalog says about the producer: its class, its name, where it is and the cooperative it belongs to. The last two are what the catalog says of it from the other side, the two wines that name it as their producer. `RDFDescribeQueryResult` keeps them in `DescribeResults` and gives the same `ToRDFGraphAsync()` as a CONSTRUCT.
+The first 4 triples are what the catalog says about the producer: its class, its name, where it is and the cooperative it belongs to. The last 2 are what the catalog says of it from the other side, the 2 wines that name it as their producer. `RDFDescribeQueryResult` keeps them in `DescribeResults` and gives the same `ToRDFGraphAsync()` as a CONSTRUCT.
 
-The term to describe can also be a variable that patterns bind, as in `DESCRIBE ?producer WHERE { ... }`. Describing the producers of the Hilltop subzone gives the same six rows, because only one producer sits there:
+The term to describe can also be a variable that patterns bind, as in `DESCRIBE ?producer WHERE { ... }`. Describing the producers of the Hilltop subzone gives the same 6 rows, because only 1 producer sits there:
 
 ```csharp
 RDFResource locatedIn = new RDFResource(vr + "locatedIn");
@@ -397,7 +397,7 @@ Console.WriteLine((await aboutHilltop.ApplyToGraphAsync(catalog)).DescribeResult
 
 CONSTRUCT and DESCRIBE return graphs, which travel in the RDF formats. The answers of a SELECT and of an ASK are not graphs: they are a table and a boolean that need a format of their own. The W3C standardized it as the **SPARQL Query Results XML Format**. It is how RDFSharp exchanges SPARQL results with other tools and with remote endpoints: a result written by the library opens in any SPARQL tool and a result produced by a triple store reads back into a `DataTable`. It is the only results format that the library writes and reads: there is no JSON or CSV serializer for results.
 
-Both result types have the same four methods, for a file path and for a stream, each with an `Async` twin.
+Both result types have the same 4 methods, for a file path and for a stream, each with an `Async` twin.
 
 | Method | On | Does |
 |---|---|---|
@@ -444,7 +444,7 @@ await organicWhitesResult.ToSparqlXmlResultAsync("organic-whites.srx");
 
 </div>
 
-The `head` lists the variables and each `result` carries one `binding` for each of them: a `uri` for a resource and a `literal` for a value, with its `datatype` or its `xml:lang`. Reading the file gives back a table with the same columns and the same rows:
+The `head` lists the variables and each `result` carries 1 `binding` for each of them: a `uri` for a resource and a `literal` for a value, with its `datatype` or its `xml:lang`. Reading the file gives back a table with the same columns and the same rows:
 
 ```csharp
 RDFSelectQueryResult reread = await RDFSelectQueryResult.FromSparqlXmlResultAsync("organic-whites.srx");
@@ -510,4 +510,4 @@ When the library queries a remote service, it asks for this format in the reques
 | CONSTRUCT | `RDFConstructQuery` | `RDFConstructQueryResult` | `ConstructResults`, a table of triples | `ToRDFGraphAsync()` |
 | DESCRIBE | `RDFDescribeQuery` | `RDFDescribeQueryResult` | `DescribeResults`, a table of triples | `ToRDFGraphAsync()` |
 
-Every form applies to a graph with `ApplyToGraphAsync`, to a store with `ApplyToStoreAsync`, to a federation with `ApplyToFederationAsync` and to a SPARQL endpoint with `ApplyToSPARQLEndpointAsync`. The next chapter shows how to build any of the four from SPARQL text instead of C#.
+Every form applies to a graph with `ApplyToGraphAsync`, to a store with `ApplyToStoreAsync`, to a federation with `ApplyToFederationAsync` and to a SPARQL endpoint with `ApplyToSPARQLEndpointAsync`. The next chapter shows how to build any of the 4 from SPARQL text instead of C#.

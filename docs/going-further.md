@@ -14,7 +14,7 @@ RDF Schema says what classes and properties exist. It cannot say that `vr:produc
 
 ## Databases: RDFSharp.Extensions
 
-When the catalog outgrows memory, [RDFSharp.Extensions](https://github.com/mdesalvo/RDFSharp.Extensions) keeps quadruples on Azure Table, Firebird, MongoDB, MySQL, Neo4j, Oracle, PostgreSQL, SQLite or SQL Server, behind the same `RDFStore` API. The [Persistent stores](../store/extensions/) chapter shows the switch.
+When the catalog outgrows memory, [RDFSharp.Extensions](https://github.com/mdesalvo/RDFSharp.Extensions) keeps quadruples on Amazon DynamoDB, Azure Table, Firebird, MongoDB, MySQL, Neo4j, Oracle, PostgreSQL, SQLite or SQL Server, behind the same `RDFStore` API. The [Persistent stores](../store/extensions/) chapter shows the switch.
 
 ## The standards
 
@@ -31,4 +31,4 @@ RDFSharp implements W3C recommendations; when in doubt about what something mean
 
 ## Help and contributions
 
-Questions, bugs and ideas are welcome as [GitHub issues](https://github.com/mdesalvo/RDFSharp/issues). Every page of this manual has an *Improve this page* link at its foot: a correction is one pull request away.
+Questions, bugs and ideas are welcome as [GitHub issues](https://github.com/mdesalvo/RDFSharp/issues). Every page of this manual has an *Improve this page* link at its foot: a correction is 1 pull request away.

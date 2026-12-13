@@ -20,8 +20,8 @@ Then open http://localhost:4000/RDFSharp/. The `jekyll/jekyll:pages` image carri
 | `_includes/` | the logo and the cards that list the pages of a layer on its overview |
 | `assets/css/site.css`, `assets/js/site.js` | the whole look and behaviour, no framework |
 | `assets/data/` | the Vallerosa files every example works on |
-| `index.md`, `getting-started.md`, `vallerosa.md`, `going-further.md` | the pages outside the three layers |
-| `model/`, `store/`, `query/` | one Markdown file per page of each layer |
+| `index.md`, `getting-started.md`, `vallerosa.md`, `going-further.md` | the pages outside the 3 layers |
+| `model/`, `store/`, `query/` | 1 Markdown file per page of each layer |
 
 A new page needs a file and a line in `nav.yml`. Its front matter:
 
@@ -38,13 +38,13 @@ The eyebrow above the title (the name of the layer, such as "Query") is computed
 
 ## The running example
 
-Every example works on the Vallerosa case, described in `vallerosa.md` and in the five files of `assets/data/`. That page is the reference: use its IRIs, its prefixes (`vr:` for the vocabulary, `vrd:` for the data), its wines and its numbers. Do not invent new wines, producers or prices; when a chapter needs something new (a dish, a sommelier, a bad import), give it a `vrd:` IRI and keep it inside that chapter.
+Every example works on the Vallerosa case, described in `vallerosa.md` and in the 5 files of `assets/data/`. That page is the reference: use its IRIs, its prefixes (`vr:` for the vocabulary, `vrd:` for the data), its wines and its numbers. Do not invent new wines, producers or prices; when a chapter needs something new (a dish, a sommelier, a bad import), give it a `vrd:` IRI and keep it inside that chapter.
 
 The vocabulary stays at RDF Schema level on purpose. Nothing in this manual uses OWL constructs beyond `owl:sameAs`: ontologies belong to the OWLSharp manual.
 
 ## Building blocks
 
-**The story.** Each chapter opens with one or two sentences on what happens at Vallerosa, in a story block:
+**The story.** Each chapter opens with 1 or 2 sentences on what happens at Vallerosa, in a story block:
 
 ```markdown
 > The cooperative has a new problem: two guides score the same wine differently.
@@ -92,7 +92,7 @@ flowchart LR
 ```
 ````
 
-A diagram earns its place when it shows a shape the text cannot: what a list or a reification turns into, how contexts split a store, where a federation sends a query. One per page at most, usually none.
+A diagram earns its place when it shows a shape the text cannot: what a list or a reification turns into, how contexts split a store, where a federation sends a query. 1 per page at most, usually none.
 
 **Notes.** A blockquote followed by `{: .tip}` or `{: .warn}` becomes a tip or a warning. Keep them rare.
 
@@ -100,7 +100,7 @@ A diagram earns its place when it shows a shape the text cannot: what a list or 
 
 - English, second person, present tense. Plain words first, the term of art right after: "a literal, a plain value such as a year".
 - Never a comma before "and", never a sentence that opens with "And" or "Or".
-- C# follows the library: explicit types (`RDFGraph graph = new RDFGraph()`), fluent chains, one statement per idea. No `var`.
+- C# follows the library: explicit types (`RDFGraph graph = new RDFGraph()`), fluent chains, 1 statement per idea. No `var`.
 - Every example must compile and run against the current source of the library, not against older documentation. Every output shown must come from running it.
 
 **Mermaid gotchas.** Never use `graph`, `end` or `subgraph` as a node id. Inside a label, write quotes as `#quot;` and the colon of an IRI scheme as `#58;` (`https#58;//...`): Mermaid otherwise takes an IRI for a Markdown link and refuses it.

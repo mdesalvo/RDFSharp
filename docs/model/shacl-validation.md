@@ -5,7 +5,7 @@ tagline: Check a graph against its shapes and read what is wrong
 lede: A shapes graph is applied to a data graph and answers with a report. You read the report in code or write it out as RDF and you fix the data until it conforms.
 ---
 
-> A new import arrives for the website: a wine called `vrd:nero-2024`. Nobody has looked at it yet. Before it reaches the catalog, the cooperative checks it against its rules and finds four mistakes in three lines of data.
+> A new import arrives for the website: a wine called `vrd:nero-2024`. Nobody has looked at it yet. Before it reaches the catalog, the cooperative checks it against its rules and finds 4 mistakes in 3 lines of data.
 {: .story}
 
 ## Apply the shapes
@@ -36,7 +36,7 @@ True
 
 </div>
 
-The report has two properties that you will use all the time: `Conforms` is true when there is nothing to complain about and `ResultsCount` is the number of complaints. The catalog of the cooperative follows its own rules.
+The report has 2 properties that you will use all the time: `Conforms` is true when there is nothing to complain about and `ResultsCount` is the number of complaints. The catalog of the cooperative follows its own rules.
 
 ## A sloppy import
 
@@ -54,7 +54,7 @@ vrd:nero-2024 a vr:RedWine ;
     vr:alcohol "135"^^xsd:decimal .
 ```
 
-Four things are wrong and none of them is a syntax error:
+4 things are wrong and none of them is a syntax error:
 - there is no `vr:vintage` at all
 - the alcohol is 135, a typed decimal like the others, so XML Schema has no objection: the decimal point is missing
 - the only label is in French
@@ -82,11 +82,11 @@ False
 
 </div>
 
-The first answer is `True`: with no vocabulary the import is a wine of an unknown class `vr:RedWine`, nothing is a `vr:Wine` and a shape without focus nodes has nothing to check. A **conforming** report only says that no rule was broken for the nodes the shapes could see. The honest question is what the website would hold after the import: the catalog, the vocabulary and the new wine together. That graph, `candidate`, has four results.
+The first answer is `True`: with no vocabulary the import is a wine of an unknown class `vr:RedWine`, nothing is a `vr:Wine` and a shape without focus nodes has nothing to check. A **conforming** report only says that no rule was broken for the nodes the shapes could see. The honest question is what the website would hold after the import: the catalog, the vocabulary and the new wine together. That graph, `candidate`, has 4 results.
 
 ## Read the report
 
-An `RDFValidationReport` is a sequence of `RDFValidationResult`, one for each broken rule on each focus node:
+An `RDFValidationReport` is a sequence of `RDFValidationResult`, 1 for each broken rule on each focus node:
 
 ```csharp
 foreach (RDFValidationResult result in badReport)
@@ -144,7 +144,7 @@ Every result answers the same questions:
 | `ResultValue` | which value was wrong | none: a missing value has nothing to show |
 | `ResultMessages` | an explanation in words | "Must have a minimum of 1 occurrences" |
 
-Read the four results as the four mistakes: the missing vintage, the alcohol of 135 that exceeds the maximum of 20, the French label that is not in the list of languages and the missing producer. The two that are about absence have no value and the two that are about a bad value carry it. The label is shown as `@FR`: the library writes every tag in upper case and the catalog's own `@en` labels pass a list of `it` and `en` because the comparison ignores the case.
+Read the 4 results as the 4 mistakes: the missing vintage, the alcohol of 135 that exceeds the maximum of 20, the French label that is not in the list of languages and the missing producer. The 2 that are about absence have no value and the 2 that are about a bad value carry it. The label is shown as `@FR`: the library writes every tag in upper case and the catalog's own `@en` labels pass a list of `it` and `en` because the comparison ignores the case.
 
 ## The report as RDF
 
@@ -210,11 +210,11 @@ _:b5fbedc39b71401d914c10b59efe3baf a sh:ValidationResult;
 
 </div>
 
-One `sh:ValidationReport` with `sh:conforms false` and four `sh:result`, each a `sh:ValidationResult` with the same facts that the loop printed. This time the path is a plain IRI (`sh:resultPath vr:vintage`). The names with `_:` are blank resources that change at every run. A report that conforms is a single `sh:ValidationReport` with `sh:conforms true` and no result.
+1 `sh:ValidationReport` with `sh:conforms false` and 4 `sh:result`, each a `sh:ValidationResult` with the same facts that the loop printed. This time the path is a plain IRI (`sh:resultPath vr:vintage`). The names with `_:` are blank resources that change at every run. A report that conforms is a single `sh:ValidationReport` with `sh:conforms true` and no result.
 
 ## Fix it and validate again
 
-The producer sends the import again. This time it has two labels in the languages of the catalog, a producer, a vintage and an alcohol of 13.5:
+The producer sends the import again. This time it has 2 labels in the languages of the catalog, a producer, a vintage and an alcohol of 13.5:
 
 ```turtle
 # import-fixed.ttl

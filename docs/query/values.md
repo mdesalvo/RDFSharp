@@ -2,21 +2,21 @@
 title: Values
 permalink: /query/values/
 tagline: Handing the query a table of its own
-lede: "Sometimes the list of things to look for is known before the query runs: three grapes, two producers, a few pairs. VALUES writes that list inside the query as a small table that joins with the rest."
+lede: "Sometimes the list of things to look for is known before the query runs: 3 grapes, 2 producers, a few pairs. VALUES writes that list inside the query as a small table that joins with the rest."
 ---
 
-> A partner shop wants the wines made from Sangiovese or Vermentino, the two grapes of its tasting night. The grapes come from the shop as a fixed list: nothing in the catalog says that these two belong together.
+> A partner shop wants the wines made from Sangiovese or Vermentino, the 2 grapes of its tasting night. The grapes come from the shop as a fixed list: nothing in the catalog says that these 2 belong together.
 {: .story}
 
 This page runs on [vallerosa-catalog.ttl]({{ '/assets/data/vallerosa-catalog.ttl' | relative_url }}), loaded as in [Variables and patterns]({{ '/query/patterns/' | relative_url }}).
 
 ## A table inside the query
 
-The same job can be done with a filter, as in `FILTER (?grape IN (...))` of [Filters]({{ '/query/filters/' | relative_url }}) and for one column that is a fine choice. `VALUES` is different in kind: it is not a test but a set of rows that the query joins with the patterns, the way a table joins with another table. It reads better when the list is long, when it has several columns, or when it comes from the program that builds the query.
+The same job can be done with a filter, as in `FILTER (?grape IN (...))` of [Filters]({{ '/query/filters/' | relative_url }}) and for 1 column that is a fine choice. `VALUES` is different in kind: it is not a test but a set of rows that the query joins with the patterns, the way a table joins with another table. It reads better when the list is long, when it has several columns, or when it comes from the program that builds the query.
 
 In C# the table is an `RDFValues`, built **column by column** with `AddColumn`: you give the variable and the list of its values, which are resources or literals. `RDFValues` goes into a pattern group with `AddValues`.
 
-## The wines of two grapes
+## The wines of 2 grapes
 
 <div class="pair" markdown="1">
 
@@ -76,11 +76,11 @@ foreach (DataRow row in byGrapeResult.SelectResults.Rows)
 
 </div>
 
-Four wines: the Red, the Reserve and the rosé from Sangiovese and the Vermentino of the Plain. The Red is blended with Canaiolo, but its Canaiolo row is not in the table of values, so it does not come out. The `RDFValues` object is a plain value: you can keep it, change the list and use it again in other queries, here as `chosenGrapes`.
+4 wines: the Red, the Reserve and the rosé from Sangiovese and the Vermentino of the Plain. The Red is blended with Canaiolo, but its Canaiolo row is not in the table of values, so it does not come out. The `RDFValues` object is a plain value: you can keep it, change the list and use it again in other queries, here as `chosenGrapes`.
 
 ## Values at the end of the query
 
-SPARQL also allows `VALUES` after the `WHERE` clause. There it joins with the result of the whole clause rather than with one group. The join comes after `GROUP BY` and `HAVING` but before the projection and `ORDER BY`: a variable that only the trailing table binds can be projected, sorted on or used in a CONSTRUCT template even when the query groups by other variables. `SetValues` on the query does it and the same `chosenGrapes` serves again. Here the shop wants the English names, so the query is a little longer:
+SPARQL also allows `VALUES` after the `WHERE` clause. There it joins with the result of the whole clause rather than with 1 group. The join comes after `GROUP BY` and `HAVING` but before the projection and `ORDER BY`: a variable that only the trailing table binds can be projected, sorted on or used in a CONSTRUCT template even when the query groups by other variables. `SetValues` on the query does it and the same `chosenGrapes` serves again. Here the shop wants the English names, so the query is a little longer:
 
 <div class="pair" markdown="1">
 
@@ -133,7 +133,7 @@ The other query forms take a trailing table in the same way: `RDFAskQuery`, `RDF
 
 ## Several columns
 
-A table with more than one column ties the values together row by row. The shop is more demanding: Sangiovese only in a red wine, Vermentino only in a white one. Two columns with two rows each give two allowed pairs:
+A table with more than 1 column ties the values together row by row. The shop is more demanding: Sangiovese only in a red wine, Vermentino only in a white one. 2 columns with 2 rows each give 2 allowed pairs:
 
 <div class="pair" markdown="1">
 

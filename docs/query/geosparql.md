@@ -31,7 +31,7 @@ vrd:bottega-arno-geom geo:asWKT "POINT(11.2558 43.7696)"^^geo:wktLiteral .
 
 <figure class="figure map">
 <svg viewBox="0 0 520 290" role="img" aria-labelledby="valley-map-title">
-  <title id="valley-map-title">Map of the valley: three subzones sharing their borders, Hilltop to the west, North Hill to the north-east and The Plain to the south-east. The cellar is a point in The Plain; the new plot is a point in North Hill.</title>
+  <title id="valley-map-title">Map of the valley: 3 subzones sharing their borders, Hilltop to the west, North Hill to the north-east and The Plain to the south-east. The cellar is a point in The Plain; the new plot is a point in North Hill.</title>
   <polygon class="m-zone" points="20,265 180,265 220,145 180,25 20,25"/>
   <polygon class="m-zone" points="220,145 500,145 500,25 180,25"/>
   <polygon class="m-zone" points="180,265 500,265 500,145 220,145"/>
@@ -67,7 +67,7 @@ RDFVariable geometryWkt = new RDFVariable("wkt");
 
 ## How far is each shop
 
-`geof:distance` measures the distance between two geometries. RDFSharp computes it in metres, on a projection suited to the area, so the numbers are real distances on the ground. Divided by 1000 and rounded, they become kilometres.
+`geof:distance` measures the distance between 2 geometries. RDFSharp computes it in metres, on a projection suited to the area, so the numbers are real distances on the ground. Divided by 1000 and rounded, they become kilometres.
 
 In SPARQL text the unit argument of `geof:distance` and `geof:buffer` may be `uom:metre` or the QUDT metre with its decimal multiples and submultiples (`unit:M`, `unit:DecaM`, `unit:HectoM`, `unit:KiloM`, `unit:DeciM`, `unit:CentiM`, `unit:MilliM` and `unit:MicroM`): the parser converts between them and the metres of the engine, so a distance asked in `unit:KiloM` comes back in kilometres and a radius given in `unit:KiloM` becomes 1000 times as many metres. Any other unit is rejected by the parser. `RDFGeoDistanceExpression` and `RDFGeoBufferExpression` built in C# always work in metres. The units of the vocabulary are `RDFVocabulary.GEOSPARQL.UOM.METRE` and `RDFVocabulary.GEOSPARQL.UNIT.*`.
 
@@ -131,7 +131,7 @@ RDFSelectQueryResult result = await distances.ApplyToGraphAsync(sales);
 
 </div>
 
-The shop in Siena is two kilometres down the road; the one in Milan is a day's drive.
+The shop in Siena is 2 kilometres down the road; the one in Milan is a day's drive.
 
 ## Who is inside the delivery radius
 
@@ -245,11 +245,11 @@ RDFSelectQuery byZone = new RDFSelectQuery()
 
 </div>
 
-More than three bottles out of four never leave the van's radius.
+More than 3 bottles out of 4 never leave the van's radius.
 
 ## Which subzones share a border
 
-Topology works between shapes too. `geof:sfTouches` is true when two geometries meet on their boundary without overlapping, which is what neighbouring subzones do. The subzones come from the catalog (they are `vr:partOf` the valley), their shapes from the sales file, so the query runs on the union of the two graphs; comparing the IRIs as strings keeps each pair once.
+Topology works between shapes too. `geof:sfTouches` is true when 2 geometries meet on their boundary without overlapping, which is what neighbouring subzones do. The subzones come from the catalog (they are `vr:partOf` the valley), their shapes from the sales file, so the query runs on the union of the 2 graphs; comparing the IRIs as strings keeps each pair once.
 
 <div class="pair" markdown="1">
 
@@ -314,7 +314,7 @@ RDFSelectQuery neighbours = new RDFSelectQuery()
 
 </div>
 
-Each subzone borders the other two, as the map shows.
+Each subzone borders the other 2, as the map shows.
 
 ## Where does a new plot fall
 
@@ -379,10 +379,10 @@ Each GeoSPARQL function has its expression class. The ones answering true or fal
 | `RDFGeoConvexHullExpression` | `geof:convexHull` | the smallest convex shape around the geometry |
 | `RDFGeoEnvelopeExpression` | `geof:envelope` | the bounding rectangle |
 | `RDFGeoBoundaryExpression` | `geof:boundary` | the outline of the geometry |
-| `RDFGeoIntersectionExpression` | `geof:intersection` | the part two geometries share |
-| `RDFGeoUnionExpression` | `geof:union` | the two geometries merged |
+| `RDFGeoIntersectionExpression` | `geof:intersection` | the part 2 geometries share |
+| `RDFGeoUnionExpression` | `geof:union` | the 2 geometries merged |
 | `RDFGeoDifferenceExpression` | `geof:difference` | the first geometry minus the second |
-| `RDFGeoSymDifferenceExpression` | `geof:symDifference` | what belongs to only one of the two |
+| `RDFGeoSymDifferenceExpression` | `geof:symDifference` | what belongs to only 1 of the 2 |
 | `RDFGeoDimensionExpression` | `geof:dimension` | 0 for points, 1 for lines, 2 for areas |
 | `RDFGeoGetSRIDExpression` | `geof:getSRID` | the coordinate reference system |
 | `RDFGeoIsEmptyExpression`, `RDFGeoIsSimpleExpression` | `geof:isEmpty`, `geof:isSimple` | true or false |

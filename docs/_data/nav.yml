@@ -20,7 +20,7 @@
   pages:
     - { title: Store at a glance, url: /store/, overview: true }
     - { title: Contexts and quadruples, url: /store/quadruples/, blurb: "Give every triple a context, so each fact remembers its source." }
-    - { title: Memory stores, url: /store/stores/, blurb: "Keep the catalog and the guides in one store, side by side." }
+    - { title: Memory stores, url: /store/stores/, blurb: "Keep the catalog and the guides in 1 store, side by side." }
     - { title: Store formats, url: /store/formats/, blurb: "Write and read N-Quads, TriX and TriG." }
     - { title: Persistent stores, url: /store/extensions/, blurb: "Move the store onto a database without changing the code that uses it." }
 - group: Query
@@ -29,7 +29,7 @@
     - { title: Variables and patterns, url: /query/patterns/, blurb: "Variables, patterns, optional parts, unions and differences." }
     - { title: Filters, url: /query/filters/, blurb: "Keep only the solutions that pass a test." }
     - { title: Modifiers, url: /query/modifiers/, blurb: "Sort, page and deduplicate results." }
-    - { title: Property paths, url: /query/property-paths/, blurb: "Walk chains of links of any length in one step." }
+    - { title: Property paths, url: /query/property-paths/, blurb: "Walk chains of links of any length in 1 step." }
     - { title: Subqueries, url: /query/subqueries/, blurb: "Queries inside queries." }
     - { title: Aggregates, url: /query/aggregates/, blurb: "Count, sum, average and group." }
     - { title: Values, url: /query/values/, blurb: "Give a variable a fixed list of values." }
@@ -42,7 +42,7 @@
     - { title: Tips and tricks, url: /query/tips/, blurb: "How the engine works and how to help it." }
     - { title: Insert and delete, section: Updates, url: /query/insert-delete/, blurb: "Add and remove data with SPARQL Update." }
     - { title: Load and manage graphs, url: /query/graph-management/, blurb: "Load, clear, create, drop, copy and move graphs." }
-    - { title: Operation sets, url: /query/operation-sets/, blurb: "Several updates applied as one unit." }
+    - { title: Operation sets, url: /query/operation-sets/, blurb: "Several updates applied as 1 unit." }
 - group: Beyond
   pages:
     - { title: Going further, url: /going-further/ }

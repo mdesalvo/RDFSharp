@@ -2,24 +2,24 @@
 title: RDF formats
 permalink: /model/formats/
 tagline: Write a graph to a file or a stream and read it back
-lede: RDFSharp reads and writes four RDF formats. The register of namespaces decides how readable the result is.
+lede: RDFSharp reads and writes 4 RDF formats. The register of namespaces decides how readable the result is.
 ---
 
 > Cantina dei Tre Ulivi sends its wines to the cooperative as N-Triples, the format its software produces. A partner shop that sells the Vallerosa wines asks for the same data as RDF/XML, so the cooperative reads one format and writes the other.
 {: .story}
 
-## One graph, four formats
+## 1 graph, 4 formats
 
-A **format** is a way to write a graph as text. The library reads and writes four of them, named by the enumeration `RDFModelEnums.RDFFormats`:
+A **format** is a way to write a graph as text. The library reads and writes 4 of them, named by the enumeration `RDFModelEnums.RDFFormats`:
 
 | Format | Value | What it is good for |
 |---|---|---|
-| N-Triples | `NTriples` | one triple for each line: simple for programs to produce and to split |
+| N-Triples | `NTriples` | 1 triple for each line: simple for programs to produce and to split |
 | Turtle | `Turtle` | the compact form for people, with prefixes and grouped subjects |
 | TriX | `TriX` | RDF as XML with every term spelled out: verbose and unambiguous |
 | RDF/XML | `RdfXml` | the oldest standard form, the one that XML tools understand |
 
-Every example of the chapter writes the same small graph: three triples of the Vermentino. Before writing, the two namespaces of the cooperative go into the register of the library, which the Turtle and RDF/XML writers use to shorten IRIs (more on that at the end):
+Every example of the chapter writes the same small graph: 3 triples of the Vermentino. Before writing, the 2 namespaces of the cooperative go into the register of the library, which the Turtle and RDF/XML writers use to shorten IRIs (more on that at the end):
 
 ```csharp
 using RDFSharp.Model;
@@ -47,7 +47,7 @@ RDFGraph wine = new RDFGraph()
 
 ## Write to a file
 
-`ToFileAsync` takes the format and a path and creates or replaces the file. One call for each format:
+`ToFileAsync` takes the format and a path and creates or replaces the file. 1 call for each format:
 
 ```csharp
 await wine.ToFileAsync(RDFModelEnums.RDFFormats.NTriples, "vermentino.nt");
@@ -56,7 +56,7 @@ await wine.ToFileAsync(RDFModelEnums.RDFFormats.TriX, "vermentino.trix");
 await wine.ToFileAsync(RDFModelEnums.RDFFormats.RdfXml, "vermentino.rdf");
 ```
 
-These are the four files. Pick a tab for each of them:
+These are the 4 files. Pick a tab for each of them:
 
 <div class="result" data-label="vermentino.*" markdown="1">
 
@@ -119,13 +119,13 @@ vrd:vermentino-2023 rdfs:label "Vermentino of the Plain"@EN;
 
 </div>
 
-The same three triples look different in each file:
+The same 3 triples look different in each file:
 - N-Triples repeats the full IRIs on every line and has no place for anything else
-- Turtle declares prefixes once and groups the three triples under their subject
+- Turtle declares prefixes once and groups the 3 triples under their subject
 - TriX writes each term as an element of its own, with the graph's context at the top
 - RDF/XML turns the predicates into element names, which is why it needs the prefixes of the namespaces
 
-Two details come from the library, not from the formats. The language tag is upper case and the year carries the `Z` of UTC, as explained in [Resources, literals and triples]({{ '/model/triples/' | relative_url }}). The context of the graph shows up as `@base` in Turtle, as `xml:base` in RDF/XML and as the `uri` of the graph in TriX. N-Triples cannot hold it.
+2 details come from the library, not from the formats. The language tag is upper case and the year carries the `Z` of UTC, as explained in [Resources, literals and triples]({{ '/model/triples/' | relative_url }}). The context of the graph shows up as `@base` in Turtle, as `xml:base` in RDF/XML and as the `uri` of the graph in TriX. N-Triples cannot hold it.
 
 ## Read from a file
 
@@ -148,7 +148,7 @@ True
 
 </div>
 
-All three triples are there and the graph is equal to the original, but its context is the default one: a file of N-Triples carries no name for the graph, so a graph that comes from one has to be named by whoever reads it. The three other formats bring the context back:
+All 3 triples are there and the graph is equal to the original, but its context is the default one: a file of N-Triples carries no name for the graph, so a graph that comes from one has to be named by whoever reads it. The 3 other formats bring the context back:
 
 ```csharp
 RDFGraph fromTurtle = await RDFGraph.FromFileAsync(RDFModelEnums.RDFFormats.Turtle, "vermentino.ttl");
@@ -231,7 +231,7 @@ Each method also has a synchronous form without the suffix: `ToFile`, `FromFile`
 
 ## Read from a URI
 
-`RDFGraph.FromUri(new Uri("https://..."))` dereferences an address: the library asks the server for an RDF representation, looks at the content type of the answer and picks the matching reader. It understands `application/rdf+xml`, `text/turtle` (and the two older Turtle names), `application/n-triples` and `application/trix`. When the server gives a generic content type (`text/plain`, `application/octet-stream`, `application/xml` or `text/xml`) the reader is chosen from the extension of the address (`.rdf`, `.owl`, `.ttl`, `.nt` or `.trix`), which is how GitHub raw files are read. When the server states no content type, the extension decides as well and RDF/XML is the fallback. Any other content type is an error. The call waits 20 seconds by default and `FromUriAsync` does not block. Any failure of the network or of the parsing comes out as an `RDFModelException` whose message starts with `Cannot read RDF graph from Uri`.
+`RDFGraph.FromUri(new Uri("https://..."))` dereferences an address: the library asks the server for an RDF representation, looks at the content type of the answer and picks the matching reader. It understands `application/rdf+xml`, `text/turtle` (and the 2 older Turtle names), `application/n-triples` and `application/trix`. When the server gives a generic content type (`text/plain`, `application/octet-stream`, `application/xml` or `text/xml`) the reader is chosen from the extension of the address (`.rdf`, `.owl`, `.ttl`, `.nt` or `.trix`), which is how GitHub raw files are read. When the server states no content type, the extension decides as well and RDF/XML is the fallback. Any other content type is an error. The call waits 20 seconds by default and `FromUriAsync` does not block. Any failure of the network or of the parsing comes out as an `RDFModelException` whose message starts with `Cannot read RDF graph from Uri`.
 
 One fact helps in practice. A namespace of the register can carry a **dereference URI**, an address to use instead of its own when the namespace IRI does not serve RDF: `FromUriAsync` looks the address up in the register before it asks.
 
@@ -239,7 +239,7 @@ This chapter does not call the network, so no example shows one. The cooperative
 
 ## Prefixes come from the register
 
-The Turtle and RDF/XML writers choose their prefixes from the register of namespaces: the standard vocabularies are already there and the two lines at the top of this page added the cooperative's. A namespace that the register does not know is not an error, only less readable. This is the same Turtle after taking the two prefixes out again:
+The Turtle and RDF/XML writers choose their prefixes from the register of namespaces: the standard vocabularies are already there and the 2 lines at the top of this page added the cooperative's. A namespace that the register does not know is not an error, only less readable. This is the same Turtle after taking the 2 prefixes out again:
 
 ```csharp
 RDFNamespaceRegister.RemoveByPrefix("vr");

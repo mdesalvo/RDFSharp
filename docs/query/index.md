@@ -9,7 +9,7 @@ lede: "The Query layer is Mirella, the SPARQL 1.1 engine of RDFSharp. It answers
 
 ## What you find here
 
-Everything in this layer lives in the `RDFSharp.Query` namespace, on top of the other two.
+Everything in this layer lives in the `RDFSharp.Query` namespace, on top of the other 2.
 
 ```csharp
 using RDFSharp.Model;
@@ -17,7 +17,7 @@ using RDFSharp.Store;
 using RDFSharp.Query;
 ```
 
-Every query can be composed in C#, with one class per SPARQL construct, or parsed from a SPARQL string; both produce the same object and the same answers. The chapters start from patterns and build up through filters, paths, aggregates and expressions to the four query forms. Then the data sources beyond a single graph: federations and remote endpoints. Last, the updates: SPARQL operations that insert, delete and reorganize data.
+Every query can be composed in C#, with 1 class per SPARQL construct, or parsed from a SPARQL string; both produce the same object and the same answers. The chapters start from patterns and build up through filters, paths, aggregates and expressions to the 4 query forms. Then the data sources beyond a single graph: federations and remote endpoints. Last, the updates: SPARQL operations that insert, delete and reorganize data.
 
 {% include layer-cards.html group="Query" %}
 

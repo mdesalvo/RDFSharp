@@ -2,7 +2,7 @@
 title: Load and manage graphs
 permalink: /query/graph-management/
 tagline: Moving whole contexts around instead of single triples
-lede: "Seven operations work on named graphs as a whole: one loads a remote document and the others create, empty, drop, copy, move and merge the contexts of a store."
+lede: "7 operations work on named graphs as a whole: 1 loads a remote document and the others create, empty, drop, copy, move and merge the contexts of a store."
 ---
 
 > The guides of 2025 are old news: their editions of 2026 are about to arrive. The cooperative archives what each guide said into a context of its own, so that the original contexts are free for the new scores.
@@ -10,7 +10,7 @@ lede: "Seven operations work on named graphs as a whole: one loads a remote docu
 
 ## Operations on whole graphs
 
-The operations of the [previous page]({{ '/query/insert-delete/' | relative_url }}) work on triples. These seven work on graphs, which a store keeps as contexts. Each has its own class and a `Silent()` call that turns a failure into an empty result.
+The operations of the [previous page]({{ '/query/insert-delete/' | relative_url }}) work on triples. These 7 work on graphs, which a store keeps as contexts. Each has its own class and a `Silent()` call that turns a failure into an empty result.
 
 | SPARQL Update | RDFSharp class | What it does on a store |
 |---|---|---|
@@ -22,7 +22,7 @@ The operations of the [previous page]({{ '/query/insert-delete/' | relative_url 
 | `MOVE <source> TO <target>` | `RDFMoveOperation` | does what `COPY` does then empties the source |
 | `ADD <source> TO <target>` | `RDFAddOperation` | copies the source into the target and leaves what it holds |
 
-They are meant for a store, the only data source that has contexts. The page works on the same store as the [Store chapters]({{ '/store/stores/' | relative_url }}): the catalog in its context and the two guides, 153 quadruples in all.
+They are meant for a store, the only data source that has contexts. The page works on the same store as the [Store chapters]({{ '/store/stores/' | relative_url }}): the catalog in its context and the 2 guides, 153 quadruples in all.
 
 ```csharp
 using System.Data;
@@ -85,7 +85,7 @@ Console.WriteLine($"{createResult.InsertResultsCount} {createResult.DeleteResult
 
 ## Copy
 
-`COPY` replaces the target with a copy of the source. The archive of Guida ai Calici gets its five scores and the original stays where it is.
+`COPY` replaces the target with a copy of the source. The archive of Guida ai Calici gets its 5 scores and the original stays where it is.
 
 <div class="pair" markdown="1">
 
@@ -113,7 +113,7 @@ Console.WriteLine($"{copyResult.InsertResultsCount} {copyResult.DeleteResultsCou
 
 </div>
 
-Five quadruples were inserted and none removed, because the target was empty. Had it held anything, `COPY` would have removed it first and the removed quadruples would be in `DeleteResults`.
+5 quadruples were inserted and none removed, because the target was empty. Had it held anything, `COPY` would have removed it first and the removed quadruples would be in `DeleteResults`.
 
 ## Clear
 
@@ -142,7 +142,7 @@ Console.WriteLine($"{clearResult.InsertResultsCount} {clearResult.DeleteResultsC
 
 </div>
 
-`CLEAR` also takes a flavor instead of a context: `new RDFClearOperation(RDFQueryEnums.RDFClearOperationFlavor.NAMED)` is `CLEAR NAMED` and empties every named graph, `DEFAULT` empties the default graph only and `ALL` empties the whole store. `COPY` followed by `CLEAR` is exactly what `MOVE` does in one step.
+`CLEAR` also takes a flavor instead of a context: `new RDFClearOperation(RDFQueryEnums.RDFClearOperationFlavor.NAMED)` is `CLEAR NAMED` and empties every named graph, `DEFAULT` empties the default graph only and `ALL` empties the whole store. `COPY` followed by `CLEAR` is exactly what `MOVE` does in 1 step.
 
 ## Move
 
@@ -179,11 +179,11 @@ https://vallerosa.example/archive/guidacalici-2025 5
 
 </div>
 
-Five quadruples came in and five went out, so the store still holds 153. Its three contexts are the catalog and the two archives. The two original contexts of the guides are gone for good: a context with no quadruples does not exist in a memory store, which is why `CREATE` has nothing to do there.
+5 quadruples came in and 5 went out, so the store still holds 153. Its 3 contexts are the catalog and the 2 archives. The 2 original contexts of the guides are gone for good: a context with no quadruples does not exist in a memory store, which is why `CREATE` has nothing to do there.
 
 ## Add and drop
 
-`ADD` is `COPY` without the emptying of the target: the target keeps what it had and receives the source on top. An auditor wants both archives in one place, in a context made for the occasion, then drops it when the audit is over.
+`ADD` is `COPY` without the emptying of the target: the target keeps what it had and receives the source on top. An auditor wants both archives in 1 place, in a context made for the occasion, then drops it when the audit is over.
 
 <div class="pair" markdown="1">
 
@@ -218,7 +218,7 @@ Console.WriteLine($"{addCalici.InsertResultsCount} {addWinescope.InsertResultsCo
 
 </div>
 
-The two `ADD` operations stack up: 5 and 5 quadruples now live in the audit context, which brings the store to 163. `DROP` removes the context when it is no longer needed.
+The 2 `ADD` operations stack up: 5 and 5 quadruples now live in the audit context, which brings the store to 163. `DROP` removes the context when it is no longer needed.
 
 <div class="pair" markdown="1">
 
@@ -279,7 +279,7 @@ The operation speaks HTTP and HTTPS only. It cannot load a `file:` address, so a
 
 ## On a graph
 
-A graph has no contexts, so these operations lose most of their meaning on one. `CLEAR` and `DROP` empty the graph and `CREATE` has nothing to do. `COPY`, `MOVE` and `ADD` need two graphs to tell apart and refuse to run, with an error that says why. `SILENT` is what turns that error into an empty result.
+A graph has no contexts, so these operations lose most of their meaning on one. `CLEAR` and `DROP` empty the graph and `CREATE` has nothing to do. `COPY`, `MOVE` and `ADD` need 2 graphs to tell apart and refuse to run, with an error that says why. `SILENT` is what turns that error into an empty result.
 
 ```csharp
 RDFOperationResult silentResult = await copyCalici.Silent().ApplyToGraphAsync(catalog);
@@ -304,5 +304,5 @@ SPARQL MOVE makes no sense on an RDFGraph: it moves data between two named graph
 
 </div>
 
-> Against a SPARQL Update endpoint the same seven operations become requests: the [endpoints]({{ '/query/endpoints/' | relative_url }}) page shows how to send them. To run several of them as one unit, in order, see [operation sets]({{ '/query/operation-sets/' | relative_url }}).
+> Against a SPARQL Update endpoint the same 7 operations become requests: the [endpoints]({{ '/query/endpoints/' | relative_url }}) page shows how to send them. To run several of them as 1 unit, in order, see [operation sets]({{ '/query/operation-sets/' | relative_url }}).
 {: .tip}

@@ -2,17 +2,17 @@
 title: Insert and delete
 permalink: /query/insert-delete/
 tagline: Changing the catalog with SPARQL Update, one operation at a time
-lede: A query reads data and an update operation changes it. Five operations add and remove triples, from a fixed list of facts up to a rule applied to every match.
+lede: A query reads data and an update operation changes it. 5 operations add and remove triples, from a fixed list of facts up to a rule applied to every match.
 ---
 
-> The 2022 vintage of the Rosso reaches the cellar, the rosé is sold out and the cooperative raises its prices by five percent. Each change is one update operation, run on the catalog and answered with the list of what it did.
+> The 2022 vintage of the Rosso reaches the cellar, the rosé is sold out and the cooperative raises its prices by 5 percent. Each change is 1 update operation, run on the catalog and answered with the list of what it did.
 {: .story}
 
 ## Operations and their results
 
 SPARQL Update is the half of SPARQL that writes. RDFSharp models every update as a class that derives from `RDFOperation`, built with the same fluent calls as a query and it can be applied to a graph, to a store or to a SPARQL Update endpoint. A federation is read-only, so it accepts no operation.
 
-This page covers the five operations that add and remove triples. The ones that move whole graphs around are on the [next page]({{ '/query/graph-management/' | relative_url }}).
+This page covers the 5 operations that add and remove triples. The ones that move whole graphs around are on the [next page]({{ '/query/graph-management/' | relative_url }}).
 
 | SPARQL Update | RDFSharp class | What it does |
 |---|---|---|
@@ -22,7 +22,7 @@ This page covers the five operations that add and remove triples. The ones that 
 | `DELETE … WHERE` | `RDFDeleteWhereOperation` | removes the triples that a template builds for every match of a pattern |
 | `DELETE … INSERT … WHERE` | `RDFDeleteInsertWhereOperation` | does both for the same matches: delete first and insert after |
 
-Applied to a graph or a store, an operation returns an `RDFOperationResult` with two tables: `DeleteResults` holds the triples that were removed and `InsertResults` the triples that were added, with their counts in `DeleteResultsCount` and `InsertResultsCount`. A triple that was already there is not added again and a triple that was not there is not removed, so neither shows up in the result. Every operation also reads back from its SPARQL text with its static `FromString` method, which is how the SPARQL side of each example below was checked against the C# side.
+Applied to a graph or a store, an operation returns an `RDFOperationResult` with 2 tables: `DeleteResults` holds the triples that were removed and `InsertResults` the triples that were added, with their counts in `DeleteResultsCount` and `InsertResultsCount`. A triple that was already there is not added again and a triple that was not there is not removed, so neither shows up in the result. Every operation also reads back from its SPARQL text with its static `FromString` method, which is how the SPARQL side of each example below was checked against the C# side.
 
 The examples run on the catalog as a graph, in order, each one starting from what the one before left behind.
 
@@ -127,7 +127,7 @@ https://vallerosa.example/vocab#grape | https://vallerosa.example/id/canaiolo
 
 </div>
 
-Ten triples went in and the catalog grew from 143 to 153. The last line applies the same operation a second time: nothing is added, because a graph is a set and every one of the ten triples is already there. The blend of the new wine is left out on purpose: an RDF list is made of blank nodes and `INSERT DATA` accepts only ground triples.
+10 triples went in and the catalog grew from 143 to 153. The last line applies the same operation a second time: nothing is added, because a graph is a set and every one of the 10 triples is already there. The blend of the new wine is left out on purpose: an RDF list is made of blank nodes and `INSERT DATA` accepts only ground triples.
 
 ## Insert where
 
@@ -184,7 +184,7 @@ https://vallerosa.example/id/rosso-2022 | https://vallerosa.example/vocab#pairsW
 
 </div>
 
-The pattern matches three wines: the two that were there and the 2022 that came in a moment ago. The template without variables, the one that declares the dish, is added once. Four triples in total.
+The pattern matches 3 wines: the 2 that were there and the 2022 that came in a moment ago. The template without variables, the one that declares the dish, is added once. 4 triples in total.
 
 ## Delete data
 
@@ -229,7 +229,7 @@ The triple must match exactly: `10.00` is a decimal of that lexical form and a p
 
 ## Delete where
 
-Then the rosé sells out for good and the whole wine has to leave the catalog. `DELETE … WHERE` removes whatever its template builds from the matches. Here the template names two things: every remaining property of the rosé and the one-item list that holds its blend, which sits in three triples of blank nodes.
+Then the rosé sells out for good and the whole wine has to leave the catalog. `DELETE … WHERE` removes whatever its template builds from the matches. Here the template names 2 things: every remaining property of the rosé and the 1-item list that holds its blend, which sits in 3 triples of blank nodes.
 
 <div class="pair" markdown="1">
 
@@ -305,11 +305,11 @@ http://www.w3.org/1999/02/22-rdf-syntax-ns#rest
 
 </div>
 
-Twelve triples left: nine that belonged to the wine directly and three that belonged to its list. The blank node has a different name on every load, so the list could not be removed by naming it: the pattern reaches it through `vr:blend` instead. SPARQL also has a short form, `DELETE WHERE { vrd:rosato-2024 ?p ?o }`, where the pattern doubles as the template. `RDFDeleteWhereOperation.FromString` reads it and gives the same operation as the long form.
+12 triples left: 9 that belonged to the wine directly and 3 that belonged to its list. The blank node has a different name on every load, so the list could not be removed by naming it: the pattern reaches it through `vr:blend` instead. SPARQL also has a short form, `DELETE WHERE { vrd:rosato-2024 ?p ?o }`, where the pattern doubles as the template. `RDFDeleteWhereOperation.FromString` reads it and gives the same operation as the long form.
 
 ## Delete and insert where
 
-Prices rise by five percent. A price cannot be edited, only replaced: the old triple goes and a new one with the new value comes in. `DELETE … INSERT … WHERE` does both in one operation, from the same matches, deleting first. The new value is computed in the pattern with a `BIND`.
+Prices rise by 5 percent. A price cannot be edited, only replaced: the old triple goes and a new one with the new value comes in. `DELETE … INSERT … WHERE` does both in 1 operation, from the same matches, deleting first. The new value is computed in the pattern with a `BIND`.
 
 <div class="pair" markdown="1">
 
@@ -375,7 +375,7 @@ WHERE {
 
 </div>
 
-Six prices out and six in, so the catalog holds the same 144 triples as before. The Vallerosa Red goes from 14.50 to 15.225: the product is exact and rounding it to the cent is a choice the cooperative makes when it prints the price list. The last line shows that an operation prints itself as SPARQL Update, with the variable names in upper case as the engine writes them.
+6 prices out and 6 in, so the catalog holds the same 144 triples as before. The Vallerosa Red goes from 14.50 to 15.225: the product is exact and rounding it to the cent is a choice the cooperative makes when it prints the price list. The last line shows that an operation prints itself as SPARQL Update, with the variable names in upper case as the engine writes them.
 
 ## The same on a store
 
@@ -428,7 +428,7 @@ https://winescope.example/2025 | 84^^http://www.w3.org/2001/XMLSchema#integer
 
 </div>
 
-The result tables of a store carry a `?CONTEXT` column as well. Only WineScope had tasted the rosé, so one quadruple goes: the store drops from 153 to 152. On a store a template or a pattern without a context belongs to the default context of the library, which is not the one of the catalog, so name the context whenever you work on a store.
+The result tables of a store carry a `?CONTEXT` column as well. Only WineScope had tasted the rosé, so 1 quadruple goes: the store drops from 153 to 152. On a store a template or a pattern without a context belongs to the default context of the library, which is not the one of the catalog, so name the context whenever you work on a store.
 
 > Every operation also has the synchronous forms `ApplyToGraph` and `ApplyToStore`. Against a SPARQL Update endpoint it becomes a request instead of a result: the [endpoints]({{ '/query/endpoints/' | relative_url }}) page explains how.
 {: .tip}

@@ -8,17 +8,17 @@ lede: "A pattern finds everything that has the right shape. A filter keeps the r
 > The website wants a short list for people who prefer light wines: the whites under 13 degrees of alcohol, named in English. Later the cooperative adds tests on the organic flag and on the strength of the reds.
 {: .story}
 
-This page runs on [vallerosa-catalog.ttl]({{ '/assets/data/vallerosa-catalog.ttl' | relative_url }}), loaded as in [Variables and patterns]({{ '/query/patterns/' | relative_url }}). It uses `System.Text.RegularExpressions` for one example.
+This page runs on [vallerosa-catalog.ttl]({{ '/assets/data/vallerosa-catalog.ttl' | relative_url }}), loaded as in [Variables and patterns]({{ '/query/patterns/' | relative_url }}). It uses `System.Text.RegularExpressions` for 1 example.
 
 ## A filter is an expression
 
-In SPARQL a `FILTER` holds a condition that is true or false for each row. In RDFSharp the condition is an **expression**, an object that computes a value from variables and constants. `RDFFilter` wraps it and keeps the row when the value counts as true, the effective boolean value of SPARQL: a false boolean, a zero, an empty string or an error drop it. There is no class per kind of filter: a comparison is an `RDFComparisonExpression`, a language test an `RDFLangMatchesExpression`, a negation an `RDFNotExpression` and so on. The same expressions serve in [Bind and expressions]({{ '/query/expressions/' | relative_url }}) to compute new values.
+In SPARQL a `FILTER` holds a condition that is true or false for each row. In RDFSharp the condition is an **expression**, an object that computes a value from variables and constants. `RDFFilter` wraps it and keeps the row when the value counts as true, the effective boolean value of SPARQL: a false boolean, a 0, an empty string or an error drop it. There is no class per kind of filter: a comparison is an `RDFComparisonExpression`, a language test an `RDFLangMatchesExpression`, a negation an `RDFNotExpression` and so on. The same expressions serve in [Bind and expressions]({{ '/query/expressions/' | relative_url }}) to compute new values.
 
-Two details save time. A constant is written with `RDFConstantExpression`, which wraps a resource or a literal. A number must be a typed literal with a numeric datatype. Numbers compare by value across `xsd:integer`, `xsd:decimal` and `xsd:double`. The page writes the threshold as a decimal like the alcohol of the catalog.
+2 details save time. A constant is written with `RDFConstantExpression`, which wraps a resource or a literal. A number must be a typed literal with a numeric datatype. Numbers compare by value across `xsd:integer`, `xsd:decimal` and `xsd:double`. The page writes the threshold as a decimal like the alcohol of the catalog.
 
 ## The whites under 13 degrees
 
-The filters go on the pattern group, next to the patterns they restrict, with `AddFilter`. Two filters in one group must both hold, exactly as two patterns must. The first keeps the English label, the second the weak wines.
+The filters go on the pattern group, next to the patterns they restrict, with `AddFilter`. 2 filters in 1 group must both hold, exactly as 2 patterns must. The first keeps the English label, the second the weak wines.
 
 <div class="pair" markdown="1">
 
@@ -81,11 +81,11 @@ foreach (DataRow row in lightWhitesResult.SelectResults.Rows)
 
 </div>
 
-The two whites of the catalog come out, each with its English label. A word on the language test: `RDFLangMatchesExpression` takes the variable itself and applies `LANG()` on its own, so you do not wrap the variable in a language expression yourself. Without the language filter, every wine would come twice, once per label.
+The 2 whites of the catalog come out, each with its English label. A word on the language test: `RDFLangMatchesExpression` takes the variable itself and applies `LANG()` on its own, so you do not wrap the variable in a language expression yourself. Without the language filter, every wine would come twice, once per label.
 
 ## Tests on the presence of triples
 
-`RDFExistsExpression` holds a pattern group and is true when that group has at least one match for the values of the row. Wrapped in an `RDFNotExpression` it becomes `NOT EXISTS`. The reds that are not organic:
+`RDFExistsExpression` holds a pattern group and is true when that group has at least 1 match for the values of the row. Wrapped in an `RDFNotExpression` it becomes `NOT EXISTS`. The reds that are not organic:
 
 <div class="pair" markdown="1">
 
@@ -126,7 +126,7 @@ RDFSelectQueryResult conventionalResult = await conventionalReds.ApplyToGraphAsy
 
 </div>
 
-Without the `RDFNotExpression` the filter is a plain `EXISTS`. Asked of the whites instead of the reds, it answers with the two organic ones, `vrd:bianco-2023` and `vrd:vermentino-2023`.
+Without the `RDFNotExpression` the filter is a plain `EXISTS`. Asked of the whites instead of the reds, it answers with the 2 organic ones, `vrd:bianco-2023` and `vrd:vermentino-2023`.
 
 ## Is it bound
 
@@ -180,7 +180,7 @@ RDFSelectQueryResult undeclaredResult = await undeclared.ApplyToGraphAsync(catal
 
 ## Combining tests
 
-`RDFBooleanAndExpression` and `RDFBooleanOrExpression` take two expressions each and `RDFNotExpression` takes one, so any boolean formula is a tree. The strong wines are those with at least 14 degrees that are either red or sweet:
+`RDFBooleanAndExpression` and `RDFBooleanOrExpression` take 2 expressions each and `RDFNotExpression` takes 1, so any boolean formula is a tree. The strong wines are those with at least 14 degrees that are either red or sweet:
 
 <div class="pair" markdown="1">
 
@@ -300,7 +300,7 @@ RDFSelectQueryResult lightAndCheapResult = await lightAndCheap.ApplyToGraphAsync
 
 ## More tests
 
-A regular expression and a list of terms, the two filters that people reach for after the comparison. The wines whose label starts with "Vallerosa", whatever the case and the wines made from Vermentino or Canaiolo:
+A regular expression and a list of terms, the 2 filters that people reach for after the comparison. The wines whose label starts with "Vallerosa", whatever the case and the wines made from Vermentino or Canaiolo:
 
 ```csharp
 using System.Text.RegularExpressions;

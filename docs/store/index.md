@@ -16,10 +16,10 @@ using RDFSharp.Model;
 using RDFSharp.Store;
 ```
 
-A quadruple is a triple with a fourth element, its context: the name of the source it comes from. A store holds quadruples, so the same statement told by two guides stays two statements. The chapters go from the quadruple to the store, then to the formats that carry contexts and last to the databases that can hold a store.
+A quadruple is a triple with a fourth element, its context: the name of the source it comes from. A store holds quadruples, so the same statement told by 2 guides stays 2 statements. The chapters go from the quadruple to the store, then to the formats that carry contexts and last to the databases that can hold a store.
 
 {% include layer-cards.html group="Store" %}
 
 ## Where the data comes from
 
-The examples load [vallerosa-guides.trig]({{ '/assets/data/vallerosa-guides.trig' | relative_url }}), with one named graph per guide. The catalog goes into its own context next to them.
+The examples load [vallerosa-guides.trig]({{ '/assets/data/vallerosa-guides.trig' | relative_url }}), with 1 named graph per guide. The catalog goes into its own context next to them.

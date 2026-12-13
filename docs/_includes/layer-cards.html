@@ -1,4 +1,4 @@
-{%- comment -%} One card per page of a layer, in reading order, from nav.yml: the overview never drifts from the index. {%- endcomment -%}
+{%- comment -%} 1 card per page of a layer, in reading order, from nav.yml: the overview never drifts from the index. {%- endcomment -%}
 {%- for g in site.data.nav -%}{%- if g.group == include.group -%}
 <div class="cards">
 {%- for p in g.pages offset: 1 %}

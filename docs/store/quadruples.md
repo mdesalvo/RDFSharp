@@ -2,22 +2,22 @@
 title: Contexts and quadruples
 permalink: /store/quadruples/
 tagline: Every fact remembers who said it
-lede: A triple says what is true but not who says so. A context adds the missing name. The triple becomes a quadruple that two sources can state differently without ever overwriting each other.
+lede: A triple says what is true but not who says so. A context adds the missing name. The triple becomes a quadruple that 2 sources can state differently without ever overwriting each other.
 ---
 
-> Two wine guides have reviewed the Vallerosa wines and they do not agree: Guida ai Calici gives the Vallerosa Red 88 and WineScope gives it 90. The cooperative wants to keep both scores and always know whose each one is.
+> 2 wine guides have reviewed the Vallerosa wines and they do not agree: Guida ai Calici gives the Vallerosa Red 88 and WineScope gives it 90. The cooperative wants to keep both scores and always know whose each one is.
 {: .story}
 
 ## Why a triple is not enough
 
-In the [Model]({{ '/model/triples/' | relative_url }}) chapters every fact is a triple: subject, predicate, object. A graph is a set of triples. A set holds each triple at most once. That is exactly the problem here. The two guides say something about the same subject with the same predicate:
+In the [Model]({{ '/model/triples/' | relative_url }}) chapters every fact is a triple: subject, predicate, object. A graph is a set of triples. A set holds each triple at most once. That is exactly the problem here. The 2 guides say something about the same subject with the same predicate:
 
 - `vrd:rosso-2021 vr:score 88` according to Guida ai Calici
 - `vrd:rosso-2021 vr:score 90` according to WineScope
 
-Put in one graph, the two triples sit side by side and nothing says which belongs to which guide. Worse, if both guides had said 88 there would be a single triple left and the information that two sources agree would be gone. On the open Web the same triple really can come from many places, so RDF data needs a way to track its **provenance**: where a fact comes from.
+Put in 1 graph, the 2 triples sit side by side and nothing says which belongs to which guide. Worse, if both guides had said 88 there would be a single triple left and the information that 2 sources agree would be gone. On the open Web the same triple really can come from many places, so RDF data needs a way to track its **provenance**: where a fact comes from.
 
-The answer is a fourth element. A triple that carries the name of its source is a **quadruple**. The source is its **context**. The two scores become two different facts, each one filed under the guide that stated it.
+The answer is a fourth element. A triple that carries the name of its source is a **quadruple**. The source is its **context**. The 2 scores become 2 different facts, each one filed under the guide that stated it.
 
 ```mermaid
 flowchart TB
@@ -32,7 +32,7 @@ flowchart TB
   calici ~~~ scope
 ```
 
-The diagram shows how a store sees the data: one box for each context with a small graph inside it. The subject is the same on both sides. What differs is the box it sits in.
+The diagram shows how a store sees the data: 1 box for each context with a small graph inside it. The subject is the same on both sides. What differs is the box it sits in.
 
 ## Contexts
 
@@ -62,7 +62,7 @@ A context must be an absolute IRI that does not stand for a blank node, since it
 
 ## Quadruples
 
-`RDFQuadruple` takes the context first and then the three parts of the triple, as in the other classes of the library: a resource as the object gives a quadruple with the `SPO` flavor, a literal gives the `SPL` flavor. Here are the two scores and one fact of the catalog, which lives in its own context.
+`RDFQuadruple` takes the context first and then the 3 parts of the triple, as in the other classes of the library: a resource as the object gives a quadruple with the `SPO` flavor, a literal gives the `SPL` flavor. Here are the 2 scores and 1 fact of the catalog, which lives in its own context.
 
 ```csharp
 RDFNamespace vr = new RDFNamespace("vr", "https://vallerosa.example/vocab#");
@@ -120,13 +120,13 @@ SPO
 | Property | Holds |
 |---|---|
 | `Context` | the source of the fact |
-| `Subject`, `Predicate`, `Object` | the three parts of the triple, as pattern members |
+| `Subject`, `Predicate`, `Object` | the 3 parts of the triple, as pattern members |
 | `TripleFlavor` | `SPO` when the object is a resource, `SPL` when it is a literal |
-| `QuadrupleID` | a number that identifies the quadruple: it depends on all four parts |
+| `QuadrupleID` | a number that identifies the quadruple: it depends on all 4 parts |
 
-## Same triple, two contexts
+## Same triple, 2 contexts
 
-When you already have a triple, give it a context with the other constructor. Suppose WineScope also lists the producer of the Vallerosa Red, the same fact the catalog states. Two quadruples come out of one triple. They are different:
+When you already have a triple, give it a context with the other constructor. Suppose WineScope also lists the producer of the Vallerosa Red, the same fact the catalog states. 2 quadruples come out of 1 triple. They are different:
 
 ```csharp
 RDFTriple rossoProducedByTriple = new RDFTriple(rosso2021, producedBy, poggioAlto);
@@ -146,7 +146,7 @@ False
 
 </div>
 
-The first comparison is `True`: the quadruple built from the triple is the one built from its parts, so quadruples are compared by value, context included. The second is `False`: the same triple in two contexts is two quadruples. That is how a store can keep every opinion of every source and still tell them apart. It is also how the cooperative can later ask where a fact comes from or count the sources that agree on it.
+The first comparison is `True`: the quadruple built from the triple is the one built from its parts, so quadruples are compared by value, context included. The second is `False`: the same triple in 2 contexts is 2 quadruples. That is how a store can keep every opinion of every source and still tell them apart. It is also how the cooperative can later ask where a fact comes from or count the sources that agree on it.
 
 ## What the library refuses
 
@@ -205,5 +205,5 @@ Cannot create RDFQuadruple because given "triple" parameter is null
 
 The subject is more forgiving: a blank node is a legitimate subject. `new RDFResource()` with no argument gives a fresh one. A missing context is forgiven as well, but silently: passing `null` where the context goes gives the quadruple the default context.
 
-> **Where next.** A single quadruple is little use alone. [Memory stores]({{ '/store/stores/' | relative_url }}) collect them: the catalog and the two guides move into one store. The cooperative asks which guide reviewed which wine.
+> **Where next.** A single quadruple is little use alone. [Memory stores]({{ '/store/stores/' | relative_url }}) collect them: the catalog and the 2 guides move into 1 store. The cooperative asks which guide reviewed which wine.
 {: .tip}

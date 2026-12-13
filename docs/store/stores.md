@@ -5,14 +5,14 @@ tagline: A graph that remembers where each fact came from
 lede: A store is a collection of quadruples. The memory store keeps them in the process, indexed so that any combination of context, subject, predicate and object answers at once.
 ---
 
-> The catalog and the two guides move into one store, each in its own context. Then the cooperative asks its first real question: which guide reviewed which wine?
+> The catalog and the 2 guides move into 1 store, each in its own context. Then the cooperative asks its first real question: which guide reviewed which wine?
 {: .story}
 
 ## The store and the graph
 
 A store is to quadruples what a graph is to triples: a set, with no duplicates and no order. `RDFStore` is the abstract class that says what every store can do and `RDFMemoryStore` is the implementation that lives in the memory of your process. The persistent ones, which keep the same promises on a database, are the subject of [the last page of this chapter]({{ '/store/extensions/' | relative_url }}).
 
-Everything on this page works through `RDFStore`, so it works the same on every store. What belongs to `RDFMemoryStore` alone is the enumeration, the set operations and the readers such as `FromFileAsync`. Start with a small store that holds the two scores of the Vallerosa Red.
+Everything on this page works through `RDFStore`, so it works the same on every store. What belongs to `RDFMemoryStore` alone is the enumeration, the set operations and the readers such as `FromFileAsync`. Start with a small store that holds the 2 scores of the Vallerosa Red.
 
 ```csharp
 using System.Data;
@@ -55,7 +55,7 @@ Adding the first quadruple a second time changes nothing: the count is still 2. 
 
 ## Removing quadruples
 
-`RemoveQuadrupleAsync` takes one quadruple out. `RemoveQuadruplesAsync` takes out every quadruple that matches a pattern. `ClearQuadruplesAsync` empties the store.
+`RemoveQuadrupleAsync` takes 1 quadruple out. `RemoveQuadruplesAsync` takes out every quadruple that matches a pattern. `ClearQuadruplesAsync` empties the store.
 
 ```csharp
 await draft.RemoveQuadrupleAsync(scoreInWinescope);
@@ -81,7 +81,7 @@ False
 
 </div>
 
-The pattern is made of five optional parameters named `c`, `s`, `p`, `o` and `l`, for context, subject, predicate, object and literal. A parameter left out matches anything, so `c: guidaCaliciContext` means "every quadruple of that guide, whatever it says". The same five parameters drive the searches below. The object and the literal exclude each other because a quadruple has only one of them.
+The pattern is made of 5 optional parameters named `c`, `s`, `p`, `o` and `l`, for context, subject, predicate, object and literal. A parameter left out matches anything, so `c: guidaCaliciContext` means "every quadruple of that guide, whatever it says". The same 5 parameters drive the searches below. The object and the literal exclude each other because a quadruple has only 1 of them.
 
 ## Merging a graph
 
@@ -104,11 +104,11 @@ Console.WriteLine(catalogStore.QuadruplesCount);
 
 </div>
 
-All 143 triples of the catalog are now quadruples of one context. Duplicates are skipped here too, so merging the same graph twice is harmless.
+All 143 triples of the catalog are now quadruples of 1 context. Duplicates are skipped here too, so merging the same graph twice is harmless.
 
 ## Loading the guides
 
-The two guides come ready as a file in TriG, the variant of Turtle with room for named graphs: download [vallerosa-guides.trig]({{ '/assets/data/vallerosa-guides.trig' | relative_url }}) and read it with `RDFMemoryStore.FromFileAsync`. The [next page]({{ '/store/formats/' | relative_url }}) is about the formats. A store of its own comes out, with one context for each guide. `UnionWithAsync` then builds the store that holds both.
+The 2 guides come ready as a file in TriG, the variant of Turtle with room for named graphs: download [vallerosa-guides.trig]({{ '/assets/data/vallerosa-guides.trig' | relative_url }}) and read it with `RDFMemoryStore.FromFileAsync`. The [next page]({{ '/store/formats/' | relative_url }}) is about the formats. A store of its own comes out, with 1 context for each guide. `UnionWithAsync` then builds the store that holds both.
 
 ```csharp
 RDFMemoryStore guides = await RDFMemoryStore.FromFileAsync(RDFStoreEnums.RDFFormats.TriG, "vallerosa-guides.trig");
@@ -127,7 +127,7 @@ Console.WriteLine(store.QuadruplesCount);
 
 </div>
 
-143 plus 10 makes 153, as it should: the sources do not overlap, since no quadruple is shared. To see how the store is divided, ask for its graphs back with `ExtractGraphsAsync`. It gives one `RDFGraph` for each context, which is also the way to list the contexts of a store.
+143 plus 10 makes 153, as it should: the sources do not overlap, since no quadruple is shared. To see how the store is divided, ask for its graphs back with `ExtractGraphsAsync`. It gives 1 `RDFGraph` for each context, which is also the way to list the contexts of a store.
 
 ```csharp
 foreach (RDFGraph graph in await store.ExtractGraphsAsync())
@@ -146,7 +146,7 @@ https://winescope.example/2025 5
 
 ## Searching
 
-`SelectQuadruplesAsync` takes the same five parameters as `RemoveQuadruplesAsync` and returns the list of quadruples that satisfy all the given ones. What the Vallerosa Red is known for in WineScope, by context and subject:
+`SelectQuadruplesAsync` takes the same 5 parameters as `RemoveQuadruplesAsync` and returns the list of quadruples that satisfy all the given ones. What the Vallerosa Red is known for in WineScope, by context and subject:
 
 ```csharp
 List<RDFQuadruple> inWinescope = await store.SelectQuadruplesAsync(c: winescopeContext, s: rosso2021);
@@ -162,7 +162,7 @@ https://winescope.example/2025 https://vallerosa.example/id/rosso-2021 https://v
 
 </div>
 
-The five parameters combine freely. Here is who gave a 90 and which wines are red, by literal and by predicate and object:
+The 5 parameters combine freely. Here is who gave a 90 and which wines are red, by literal and by predicate and object:
 
 ```csharp
 RDFResource redWine = new RDFResource(vr + "RedWine");
@@ -210,7 +210,7 @@ Cannot access a store when both object and literals are given: they must be mutu
 
 </div>
 
-The 13 quadruples of the Vallerosa Red are 11 from the catalog plus the two scores. Now the question of the story. Every score is a quadruple with the predicate `vr:score` whose context is the guide. Sorted by wine, the answer reads off the list:
+The 13 quadruples of the Vallerosa Red are 11 from the catalog plus the 2 scores. Now the question of the story. Every score is a quadruple with the predicate `vr:score` whose context is the guide. Sorted by wine, the answer reads off the list:
 
 ```csharp
 List<RDFQuadruple> scores = await store.SelectQuadruplesAsync(p: hasScore);
@@ -237,11 +237,11 @@ https://vallerosa.example/id/vinsanto-2015 | https://winescope.example/2025 | 96
 
 </div>
 
-Four wines appear twice and two appear once: Guida ai Calici reviewed the white blend and never the rosé, WineScope the other way round. The two guides gave the Vallerosa Red 88 and 90 and the store keeps both. How to ask such questions in SPARQL, against a store, is the work of the [Query]({{ '/query/' | relative_url }}) chapters.
+4 wines appear twice and 2 appear once: Guida ai Calici reviewed the white blend and never the rosé, WineScope the other way round. The 2 guides gave the Vallerosa Red 88 and 90 and the store keeps both. How to ask such questions in SPARQL, against a store, is the work of the [Query]({{ '/query/' | relative_url }}) chapters.
 
 ## Iterating and converting
 
-A memory store is an `IEnumerable<RDFQuadruple>`, so `foreach` walks it. The `QuadruplesEnumerator` property gives the same walk as an enumerator. `ToDataTableAsync` writes the store into a table of four columns, one row per quadruple. `RDFMemoryStore.FromDataTableAsync` reads such a table back.
+A memory store is an `IEnumerable<RDFQuadruple>`, so `foreach` walks it. The `QuadruplesEnumerator` property gives the same walk as an enumerator. `ToDataTableAsync` writes the store into a table of 4 columns, 1 row per quadruple. `RDFMemoryStore.FromDataTableAsync` reads such a table back.
 
 ```csharp
 int walked = 0;
@@ -272,7 +272,7 @@ Console.WriteLine(fromTable.QuadruplesCount);
 
 ## Set operations
 
-Because a store is a set, two stores can be combined as sets. `UnionWithAsync` has already merged the catalog and the guides. `DifferenceWithAsync` takes away what another store holds, `IntersectWithAsync` keeps what both hold. Each one builds a new memory store and leaves the two operands alone.
+Because a store is a set, 2 stores can be combined as sets. `UnionWithAsync` has already merged the catalog and the guides. `DifferenceWithAsync` takes away what another store holds, `IntersectWithAsync` keeps what both hold. Each one builds a new memory store and leaves the 2 operands alone.
 
 ```csharp
 RDFMemoryStore guidesAgain = await store.DifferenceWithAsync(catalogStore);
@@ -315,7 +315,7 @@ Console.WriteLine(names.Count);
 
 </div>
 
-The Vallerosa Red has two labels, one in English and one in Italian. On `net8.0` and later a memory store is also an `IAsyncEnumerable<RDFQuadruple>`, so it can be walked with `await foreach`, directly or through `QuadruplesEnumeratorAsync`. A cancellation token goes in through `WithCancellation`:
+The Vallerosa Red has 2 labels, 1 in English and 1 in Italian. On `net8.0` and later a memory store is also an `IAsyncEnumerable<RDFQuadruple>`, so it can be walked with `await foreach`, directly or through `QuadruplesEnumeratorAsync`. A cancellation token goes in through `WithCancellation`:
 
 ```csharp
 int streamed = 0;

@@ -2,13 +2,13 @@
 title: Subqueries
 permalink: /query/subqueries/
 tagline: A query inside a query
-lede: "Some questions have two steps: first compute something, then use it. A subquery is a full SELECT that runs first and hands its columns to the query around it."
+lede: "Some questions have 2 steps: first compute something, then use it. A subquery is a full SELECT that runs first and hands its columns to the query around it."
 ---
 
-> Which wine does each producer take pride in? The cooperative wants the best-scored wine of every winery for its brochure. One step finds the top score of each producer, the other finds the wine that earned it.
+> Which wine does each producer take pride in? The cooperative wants the best-scored wine of every winery for its brochure. 1 step finds the top score of each producer, the other finds the wine that earned it.
 {: .story}
 
-This page runs on a store that holds the catalog and the two guides: the catalog merged into the context `https://vallerosa.example/catalog`, joined with [vallerosa-guides.trig]({{ '/assets/data/vallerosa-guides.trig' | relative_url }}), as in [Memory stores]({{ '/store/stores/' | relative_url }}). The scores live in the guides and the producers in the catalog, so only a store can answer.
+This page runs on a store that holds the catalog and the 2 guides: the catalog merged into the context `https://vallerosa.example/catalog`, joined with [vallerosa-guides.trig]({{ '/assets/data/vallerosa-guides.trig' | relative_url }}), as in [Memory stores]({{ '/store/stores/' | relative_url }}). The scores live in the guides and the producers in the catalog, so only a store can answer.
 
 ```csharp
 RDFNamespace vr = new RDFNamespace("vr", "https://vallerosa.example/vocab#");
@@ -26,13 +26,13 @@ RDFMemoryStore store = await catalogStore.UnionWithAsync(guides);
 
 The top score of a producer is an aggregate: the maximum of the scores of all its wines, which [Aggregates]({{ '/query/aggregates/' | relative_url }}) explains. An aggregate collapses rows, so once the maximum is computed, the wine that earned it is gone from the table. To get both, you compute the maximum in a query of its own and then join its result with the wines. That is a subquery.
 
-A subquery is an `RDFSelectQuery` like any other, with its patterns, filters, modifiers and projection. You add it to the outer query with `AddSubQuery`. Two rules hold:
+A subquery is an `RDFSelectQuery` like any other, with its patterns, filters, modifiers and projection. You add it to the outer query with `AddSubQuery`. 2 rules hold:
 - only a SELECT can be a subquery
 - the subquery hands up to its parent the variables that it projects and only those: the others stay inside
 
 ## The best wine of each producer
 
-The inner query asks for the top score of each producer. It uses its own variables, `anyWine` and `anyScore`, since the wine of the outer query is another thing. It projects `producer` and `score`, the two names that the outer query will join on.
+The inner query asks for the top score of each producer. It uses its own variables, `anyWine` and `anyScore`, since the wine of the outer query is another thing. It projects `producer` and `score`, the 2 names that the outer query will join on.
 
 <div class="pair" markdown="1">
 
@@ -99,7 +99,7 @@ foreach (DataRow row in best.SelectResults.Rows)
 
 </div>
 
-Read it from the inside out. The inner query yields three rows, one for each producer:
+Read it from the inside out. The inner query yields 3 rows, 1 for each producer:
 
 | ?PRODUCER | ?SCORE |
 |---|---|

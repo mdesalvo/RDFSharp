@@ -5,7 +5,7 @@ tagline: Sorting, slicing and deduplicating the answer
 lede: "Patterns and filters decide which rows are in the answer. Modifiers decide how the answer is presented: in what order, how many rows, starting from where and without repetitions."
 ---
 
-> The cooperative prints a price list for the partner shops: every wine from the cheapest to the dearest. The sales team also wants the three most expensive wines at a glance.
+> The cooperative prints a price list for the partner shops: every wine from the cheapest to the dearest. The sales team also wants the 3 most expensive wines at a glance.
 {: .story}
 
 Every example on this page runs on [vallerosa-catalog.ttl]({{ '/assets/data/vallerosa-catalog.ttl' | relative_url }}), loaded as in [Variables and patterns]({{ '/query/patterns/' | relative_url }}). The wines are shown by their English label, so all the queries share the same pattern group:
@@ -33,15 +33,15 @@ RDFPatternGroup priceList = new RDFPatternGroup()
 
 ## What a modifier is
 
-A modifier works on the table of rows that the patterns and filters have produced. The four of this page do not change what the rows say, only which ones are kept and in what order (grouping, which does, has [its own page]({{ '/query/aggregates/' | relative_url }})). You add them to the query with `AddModifier`, after the pattern groups. The query applies them in the order that SPARQL prescribes, whatever the order of the calls: sort first, then deduplicate, then skip, then keep. The order of the calls matters only between two sorts, as the next sections show.
+A modifier works on the table of rows that the patterns and filters have produced. The 4 of this page do not change what the rows say, only which ones are kept and in what order (grouping, which does, has [its own page]({{ '/query/aggregates/' | relative_url }})). You add them to the query with `AddModifier`, after the pattern groups. The query applies them in the order that SPARQL prescribes, whatever the order of the calls: sort first, then deduplicate, then skip, then keep. The order of the calls matters only between 2 sorts, as the next sections show.
 
 | SPARQL | Class | What it does | How many per query |
 |---|---|---|---|
 | `ORDER BY` | `RDFOrderByModifier` | sorts the rows on a variable or on an expression | as many as you need |
-| `LIMIT` | `RDFLimitModifier` | keeps the first rows only | one |
-| `OFFSET` | `RDFOffsetModifier` | skips the first rows | one |
-| `DISTINCT` | `RDFDistinctModifier` | removes the repeated rows | one |
-| `GROUP BY` | `RDFGroupByModifier` | partitions the rows and computes aggregates: see [Aggregates]({{ '/query/aggregates/' | relative_url }}) | one |
+| `LIMIT` | `RDFLimitModifier` | keeps the first rows only | 1 |
+| `OFFSET` | `RDFOffsetModifier` | skips the first rows | 1 |
+| `DISTINCT` | `RDFDistinctModifier` | removes the repeated rows | 1 |
+| `GROUP BY` | `RDFGroupByModifier` | partitions the rows and computes aggregates: see [Aggregates]({{ '/query/aggregates/' | relative_url }}) | 1 |
 
 ## Sorting
 
@@ -91,9 +91,9 @@ foreach (DataRow row in cheapest.SelectResults.Rows)
 
 Swap `ASC` for `DESC` and the list reads from the dearest. The sort is on the value of the variable, so it is also the place where the datatype matters: the prices are `xsd:decimal` and you expect them in numeric order.
 
-### More than one key
+### More than 1 key
 
-Add one `RDFOrderByModifier` for each key. The first one added is the main key, the next ones only break the ties. The wines from the lightest to the strongest and the dearest first among those that are equally strong:
+Add 1 `RDFOrderByModifier` for each key. The first one added is the main key, the next ones only break the ties. The wines from the lightest to the strongest and the dearest first among those that are equally strong:
 
 <div class="pair" markdown="1">
 
@@ -149,9 +149,9 @@ The Le Crete White and the Valley Rosé both have 12 degrees, so the price decid
 
 An order can also rest on a computed value rather than on a variable: `RDFOrderByModifier` has a second constructor that takes an expression, as in `ORDER BY STRLEN(?label)`. [Bind and expressions]({{ '/query/expressions/' | relative_url }}) shows how.
 
-## The three most expensive wines
+## The 3 most expensive wines
 
-`RDFLimitModifier` keeps the first rows of the sorted table. Sort from the dearest and keep three:
+`RDFLimitModifier` keeps the first rows of the sorted table. Sort from the dearest and keep 3:
 
 <div class="pair" markdown="1">
 
@@ -192,7 +192,7 @@ RDFSelectQueryResult top = await topThree.ApplyToGraphAsync(catalog);
 
 </div>
 
-A limit of zero keeps no rows at all. To read the list page by page, add `RDFOffsetModifier`, which skips the given number of rows before the limit counts. The second page of three wines:
+A limit of 0 keeps no rows at all. To read the list page by page, add `RDFOffsetModifier`, which skips the given number of rows before the limit counts. The second page of 3 wines:
 
 ```csharp
 RDFSelectQuery nextThree = new RDFSelectQuery()
@@ -220,7 +220,7 @@ The SPARQL text of this query is the one above with `OFFSET 3` after `LIMIT 3`. 
 
 ## Removing repetitions
 
-The six wines name only three producers, so the pattern gives each producer more than once. `RDFDistinctModifier` keeps each row once:
+The 6 wines name only 3 producers, so the pattern gives each producer more than once. `RDFDistinctModifier` keeps each row once:
 
 <div class="pair" markdown="1">
 
@@ -257,7 +257,7 @@ RDFSelectQueryResult distinctResult = await distinctProducers.ApplyToGraphAsync(
 
 </div>
 
-Without the modifier the table has six rows, one for each wine. Distinct looks at the projected columns only, so projecting one more variable, the wine, would bring the repetitions back.
+Without the modifier the table has 6 rows, 1 for each wine. Distinct looks at the projected columns only, so projecting 1 more variable, the wine, would bring the repetitions back.
 
-> SELECT is the only query form that accepts all five modifiers. The other query forms take the same classes but not `RDFDistinctModifier`, because they do not project variables: [Query forms]({{ '/query/query-forms/' | relative_url }}) tells which form takes what.
+> SELECT is the only query form that accepts all 5 modifiers. The other query forms take the same classes but not `RDFDistinctModifier`, because they do not project variables: [Query forms]({{ '/query/query-forms/' | relative_url }}) tells which form takes what.
 {: .tip}

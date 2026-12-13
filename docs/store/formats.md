@@ -2,27 +2,27 @@
 title: Store formats
 permalink: /store/formats/
 tagline: Saving a store without losing its contexts
-lede: A plain triple file loses the context of every fact. N-Quads, TriX and TriG are the three standard formats that keep it. A store reads and writes all of them.
+lede: A plain triple file loses the context of every fact. N-Quads, TriX and TriG are the 3 standard formats that keep it. A store reads and writes all of them.
 ---
 
-> The cooperative wants to hand the scores of the guides to a partner shop. Which file format the partner reads is the partner's choice, so the store has to speak all three.
+> The cooperative wants to hand the scores of the guides to a partner shop. Which file format the partner reads is the partner's choice, so the store has to speak all 3.
 {: .story}
 
-## Three formats for quadruples
+## 3 formats for quadruples
 
-The formats of the [Model]({{ '/model/formats/' | relative_url }}) chapter write a graph. A graph has one context at most. A store has as many as it likes, so it needs formats with room for a fourth element. RDFSharp reads and writes three, chosen with the `RDFStoreEnums.RDFFormats` enumeration:
+The formats of the [Model]({{ '/model/formats/' | relative_url }}) chapter write a graph. A graph has 1 context at most. A store has as many as it likes, so it needs formats with room for a fourth element. RDFSharp reads and writes 3, chosen with the `RDFStoreEnums.RDFFormats` enumeration:
 
 | Format | Enum value | Media type | Shape |
 |---|---|---|---|
-| N-Quads | `RDFFormats.NQuads` | `application/n-quads` | one quadruple per line, every IRI written in full |
-| TriX | `RDFFormats.TriX` | `application/trix` | XML: one `graph` element for each context |
-| TriG | `RDFFormats.TriG` | `application/trig` | Turtle with prefixes, one block for each context |
+| N-Quads | `RDFFormats.NQuads` | `application/n-quads` | 1 quadruple per line, every IRI written in full |
+| TriX | `RDFFormats.TriX` | `application/trix` | XML: 1 `graph` element for each context |
+| TriG | `RDFFormats.TriG` | `application/trig` | Turtle with prefixes, 1 block for each context |
 
 N-Quads is the easiest for programs to produce and to split into chunks. TriX suits XML tools. TriG is the one people read.
 
 ## The store to save
 
-The example of this page is small on purpose: the scores that the two guides gave to the Vallerosa Red and to the Valley Vin Santo. Four quadruples, cut out of the guides file with the indexer. The cooperative's two namespaces go in the register first, so that TriG can use their prefixes.
+The example of this page is small on purpose: the scores that the 2 guides gave to the Vallerosa Red and to the Valley Vin Santo. 4 quadruples, cut out of the guides file with the indexer. The cooperative's 2 namespaces go in the register first, so that TriG can use their prefixes.
 
 ```csharp
 using System.IO;
@@ -71,7 +71,7 @@ Console.WriteLine(File.ReadAllText("scores.nq"));
 
 </div>
 
-Every line is one quadruple: subject, predicate, object, context, closed by a dot. Note the order, which is the one of the standard: the context comes last, the opposite of the way RDFSharp prints a quadruple.
+Every line is 1 quadruple: subject, predicate, object, context, closed by a dot. Note the order, which is the one of the standard: the context comes last, the opposite of the way RDFSharp prints a quadruple.
 
 ```csharp
 RDFResource hasScore = new RDFResource(vr + "score");
@@ -212,11 +212,11 @@ Console.WriteLine(fromStream.QuadruplesCount);
 
 </div>
 
-The first number is the count of lines of the N-Quads text, one for each quadruple. Each method also has a synchronous form without the suffix: `ToFile`, `FromFile`, `ToStream` and `FromStream`.
+The first number is the count of lines of the N-Quads text, 1 for each quadruple. Each method also has a synchronous form without the suffix: `ToFile`, `FromFile`, `ToStream` and `FromStream`.
 
 ## From the Web
 
-A partner can also publish its store at an address. `RDFMemoryStore.FromUriAsync` asks that address for a store and reads the answer. It sends an `Accept` header that lists the three media types of the table above and picks the parser from the `Content-Type` of the answer. When the server gives a generic content type (`text/plain`, `application/octet-stream`, `application/xml` or `text/xml`) the parser is chosen from the extension of the address (`.nq`, `.trig` or `.trix`). When the server states no content type, the extension decides as well and N-Quads is the fallback. Any other content type raises an `RDFStoreException`. The second parameter is a timeout in milliseconds, 20 seconds by default.
+A partner can also publish its store at an address. `RDFMemoryStore.FromUriAsync` asks that address for a store and reads the answer. It sends an `Accept` header that lists the 3 media types of the table above and picks the parser from the `Content-Type` of the answer. When the server gives a generic content type (`text/plain`, `application/octet-stream`, `application/xml` or `text/xml`) the parser is chosen from the extension of the address (`.nq`, `.trig` or `.trix`). When the server states no content type, the extension decides as well and N-Quads is the fallback. Any other content type raises an `RDFStoreException`. The second parameter is a timeout in milliseconds, 20 seconds by default.
 
 ```csharp
 try

@@ -1,8 +1,8 @@
 ---
 title: Meet Vallerosa
 permalink: /vallerosa/
-tagline: One cooperative, one catalog, every feature
-lede: Every example of this manual works on the same data, the catalog of Vallerosa, a cooperative of three family wineries in a Tuscan valley.
+tagline: 1 cooperative, 1 catalog, every feature
+lede: Every example of this manual works on the same data, the catalog of Vallerosa, a cooperative of 3 family wineries in a Tuscan valley.
 ---
 
 
@@ -12,9 +12,9 @@ The cooperative, its wineries and its wines are fictional. The grapes and the re
 
 <div class="cards">
   <a class="card" href="{{ '/assets/data/vallerosa-vocab.ttl' | relative_url }}"><span class="kind">Turtle · 135 triples</span><h3>vallerosa-vocab.ttl</h3><p>The vocabulary: classes and properties.</p></a>
-  <a class="card" href="{{ '/assets/data/vallerosa-catalog.ttl' | relative_url }}"><span class="kind">Turtle · 143 triples</span><h3>vallerosa-catalog.ttl</h3><p>The catalog: wineries, areas, grapes and six wines.</p></a>
-  <a class="card" href="{{ '/assets/data/vallerosa-guides.trig' | relative_url }}"><span class="kind">TriG · 10 quadruples</span><h3>vallerosa-guides.trig</h3><p>The scores of two wine guides, one named graph each.</p></a>
-  <a class="card" href="{{ '/assets/data/vallerosa-sales.ttl' | relative_url }}"><span class="kind">Turtle · 108 triples</span><h3>vallerosa-sales.ttl</h3><p>The map and the 2025 sales to six partner shops.</p></a>
+  <a class="card" href="{{ '/assets/data/vallerosa-catalog.ttl' | relative_url }}"><span class="kind">Turtle · 143 triples</span><h3>vallerosa-catalog.ttl</h3><p>The catalog: wineries, areas, grapes and 6 wines.</p></a>
+  <a class="card" href="{{ '/assets/data/vallerosa-guides.trig' | relative_url }}"><span class="kind">TriG · 10 quadruples</span><h3>vallerosa-guides.trig</h3><p>The scores of 2 wine guides, 1 named graph each.</p></a>
+  <a class="card" href="{{ '/assets/data/vallerosa-sales.ttl' | relative_url }}"><span class="kind">Turtle · 108 triples</span><h3>vallerosa-sales.ttl</h3><p>The map and the 2025 sales to 6 partner shops.</p></a>
   <a class="card" href="{{ '/assets/data/vallerosa-shapes.ttl' | relative_url }}"><span class="kind">Turtle · 47 triples</span><h3>vallerosa-shapes.ttl</h3><p>The rules of the catalog as SHACL shapes.</p></a>
 </div>
 
@@ -27,11 +27,11 @@ The cooperative, its wineries and its wines are fictional. The grapes and the re
 
 | Winery | Subzone | Makes |
 |---|---|---|
-| Fattoria Poggio Alto (`vrd:poggio-alto`) | Hilltop (`vrd:poggio`) | the two reds |
+| Fattoria Poggio Alto (`vrd:poggio-alto`) | Hilltop (`vrd:poggio`) | the 2 reds |
 | Tenuta Le Crete (`vrd:le-crete`) | North Hill (`vrd:colle-nord`) | the white blend and the Vin Santo |
 | Cantina dei Tre Ulivi (`vrd:tre-ulivi`) | The Plain (`vrd:piana`) | the Vermentino and the rosé |
 
-The three subzones are `vr:partOf` the valley, which is part of Tuscany:
+The 3 subzones are `vr:partOf` the valley, which is part of Tuscany:
 
 ```mermaid
 flowchart BT
@@ -99,4 +99,4 @@ The datatype `vr:abv`, alcohol by volume, is a decimal from 0 to 20.
 | `https://guidacalici.example/2025` | *Guida ai Calici*, an Italian guide |
 | `https://winescope.example/2025` | *WineScope*, an international guide |
 
-The two guides do not always agree: the Vallerosa Red gets 88 from one and 90 from the other.
+The 2 guides do not always agree: the Vallerosa Red gets 88 from one and 90 from the other.

@@ -77,7 +77,7 @@ A wine with 135 degrees of alcohol would go straight into the catalog. What the 
 
 ## A custom datatype
 
-An `RDFDatatype` takes an IRI of your own, a **target datatype** to start from and a list of **facets**. A facet is one more condition on the value: a bound, a length, a pattern. The value must satisfy the target datatype first and then every facet. Alcohol by volume is a decimal from 0 to 20, both included:
+An `RDFDatatype` takes an IRI of your own, a **target datatype** to start from and a list of **facets**. A facet is 1 more condition on the value: a bound, a length, a pattern. The value must satisfy the target datatype first and then every facet. Alcohol by volume is a decimal from 0 to 20, both included:
 
 ```csharp
 RDFDatatype abvDatatype = new RDFDatatype(new Uri(vr + "abv"), RDFModelEnums.RDFDatatypes.XSD_DECIMAL,
@@ -178,7 +178,7 @@ The error arrives at the earliest possible moment, when the wrong value is turne
 
 ## The facets
 
-RDFSharp has eight facets, all following the XML Schema ones. Each is an `RDFFacet` that you pass in the list of a datatype:
+RDFSharp has 8 facets, all following the XML Schema ones. Each is an `RDFFacet` that you pass in the list of a datatype:
 
 | Facet | Requires the value to |
 |---|---|
@@ -191,7 +191,7 @@ RDFSharp has eight facets, all following the XML Schema ones. Each is an `RDFFac
 | `RDFMaxLengthFacet(uint)` | have at most the given number of characters |
 | `RDFPatternFacet(string)` | match the given regular expression |
 
-The four numeric bounds read the value as a number, so they suit the numeric datatypes. The length facets count the characters of the written value and the pattern is a .NET regular expression. Several facets in one list all have to hold.
+The 4 numeric bounds read the value as a number, so they suit the numeric datatypes. The length facets count the characters of the written value and the pattern is a .NET regular expression. Several facets in 1 list all have to hold.
 
 ## A datatype as RDF
 

@@ -5,7 +5,7 @@ tagline: A named set of triples you can search, combine and trim
 lede: A graph is where triples live. It tells you whether a triple is in, finds the ones you describe, merges with other graphs and gives them back as a table.
 ---
 
-> Each winery of the cooperative sends its own wines and the catalog is the sum of what arrives. When the last bottles of the rosé are sold, the wine leaves the catalog the same way it came in: by one call.
+> Each winery of the cooperative sends its own wines and the catalog is the sum of what arrives. When the last bottles of the rosé are sold, the wine leaves the catalog the same way it came in: by 1 call.
 {: .story}
 
 This chapter works with the namespace `RDFSharp.Model` and with `System.Data`. The shorthands below are the ones that every example of the chapter reuses:
@@ -37,7 +37,7 @@ RDFResource rosato2024 = new RDFResource(vrd + "rosato-2024");
 
 An `RDFGraph` is a set of triples with a name. The name is its **context**, an absolute IRI that says where the information comes from. You give it with `SetContext` and `AddTriple` fills the graph. A triple added twice is stored once.
 
-The two wineries each send a graph with their own wines: for each wine its class, its English label, its producer and its price. Both also restate who the cooperative is.
+The 2 wineries each send a graph with their own wines: for each wine its class, its English label, its producer and its price. Both also restate who the cooperative is.
 
 ```csharp
 RDFPlainLiteral rossoLabel = new RDFPlainLiteral("Vallerosa Red", "en");
@@ -146,9 +146,9 @@ Console.WriteLine(labels);
 
 </div>
 
-The triple you pass to `ContainsTripleAsync` does not have to be the object that went in: two triples with the same subject, predicate and object are the same triple.
+The triple you pass to `ContainsTripleAsync` does not have to be the object that went in: 2 triples with the same subject, predicate and object are the same triple.
 
-Two graphs are equal when they hold the same triples: `Equals` ignores their contexts. `ToString` gives the context.
+2 graphs are equal when they hold the same triples: `Equals` ignores their contexts. `ToString` gives the context.
 
 ```csharp
 RDFGraph copy = new RDFGraph(await fromTreUlivi.SelectTriplesAsync())
@@ -168,7 +168,7 @@ True
 
 ## Merge the contributions
 
-The three **set operations** take the graph they are called on and another one and give back a new graph. Neither of the two is changed.
+The 3 **set operations** take the graph they are called on and another one and give back a new graph. Neither of the 2 is changed.
 
 | Method | Gives |
 |---|---|
@@ -176,7 +176,7 @@ The three **set operations** take the graph they are called on and another one a
 | `IntersectWithAsync` | the triples found in both |
 | `DifferenceWithAsync` | the triples of this graph that are not in the other |
 
-The catalog is the union of the two contributions:
+The catalog is the union of the 2 contributions:
 
 ```csharp
 RDFGraph merged = await fromPoggioAlto.UnionWithAsync(fromTreUlivi);
@@ -196,9 +196,9 @@ https://vallerosa.example/catalog
 
 </div>
 
-Nine and nine make seventeen, not eighteen: the sentence about the cooperative arrives from both wineries and a graph keeps it once. A new graph does not inherit the context of its parents, so the merged one starts in the default context and gets its name back with `SetContext`.
+9 and 9 make 17, not 18: the sentence about the cooperative arrives from both wineries and a graph keeps it once. A new graph does not inherit the context of its parents, so the merged one starts in the default context and gets its name back with `SetContext`.
 
-The other two operations tell what the wineries have in common and what only one of them says:
+The other 2 operations tell what the wineries have in common and what only 1 of them says:
 
 ```csharp
 RDFGraph shared = await fromPoggioAlto.IntersectWithAsync(fromTreUlivi);
@@ -222,13 +222,13 @@ False
 
 </div>
 
-What Poggio Alto alone says is eight triples, one less than it sent: the ninth is the shared one, which the other winery says too. That is also why the difference is not equal to the original contribution.
+What Poggio Alto alone says is 8 triples, 1 less than it sent: the ninth is the shared one, which the other winery says too. That is also why the difference is not equal to the original contribution.
 
 The operations return graphs, so they chain: `a.IntersectWith(b).UnionWith(c)` reads left to right.
 
 ## Find triples
 
-`SelectTriplesAsync` answers the question "which triples look like this?". It takes four optional arguments, the **selectors**, one for each position of a triple:
+`SelectTriplesAsync` answers the question "which triples look like this?". It takes 4 optional arguments, the **selectors**, 1 for each position of a triple:
 
 | Selector | Type | Fixes |
 |---|---|---|
@@ -312,7 +312,7 @@ Console.WriteLine((await catalog.SelectTriplesAsync()).Count);
 
 </div>
 
-When you want a graph rather than a list, use the indexer: it takes the same four arguments and returns the matching triples as a new `RDFGraph`. That graph is ready for the next operation, for example to save only the wines of one winery:
+When you want a graph rather than a list, use the indexer: it takes the same 4 arguments and returns the matching triples as a new `RDFGraph`. That graph is ready for the next operation, for example to save only the wines of 1 winery:
 
 ```csharp
 RDFGraph ofTreUlivi = catalog[p: producedBy, o: treUlivi];
@@ -331,7 +331,7 @@ https://rdfsharp.codeplex.com/
 
 The new graph does not inherit the context of the catalog: it has the library's default one, so give it its own with `SetContext` before you write it anywhere.
 
-An object that is a resource and an object that is a literal exclude each other, because a triple has one object only. Asking for both is an error:
+An object that is a resource and an object that is a literal exclude each other, because a triple has 1 object only. Asking for both is an error:
 
 ```csharp
 try
@@ -352,9 +352,9 @@ Cannot access a graph when both object and literals are given: they must be mutu
 
 </div>
 
-Every selector you give is a lookup in one of the four indexes of the graph, by subject, predicate, object or literal, which returns the triples that have that term. The graph then intersects those sets starting from the smallest, so a selection costs as much as its most selective selector and does not depend on the size of the graph. Only a selection with no selector reads every triple.
+Every selector you give is a lookup in 1 of the 4 indexes of the graph, by subject, predicate, object or literal, which returns the triples that have that term. The graph then intersects those sets starting from the smallest, so a selection costs as much as its most selective selector and does not depend on the size of the graph. Only a selection with no selector reads every triple.
 
-The same selectors drive three methods, which differ in what they give back:
+The same selectors drive 3 methods, which differ in what they give back:
 
 | Call | Gives | The graph |
 |---|---|---|
@@ -364,7 +364,7 @@ The same selectors drive three methods, which differ in what they give back:
 
 ## Remove triples
 
-The rosé is sold out. `RemoveTripleAsync` removes one triple and `RemoveTriplesAsync` removes all those that match the same four arguments of `SelectTriplesAsync`. First the price of the rosé, a single triple, then everything else that has the rosé as subject:
+The rosé is sold out. `RemoveTripleAsync` removes 1 triple and `RemoveTriplesAsync` removes all those that match the same 4 arguments of `SelectTriplesAsync`. First the price of the rosé, a single triple, then everything else that has the rosé as subject:
 
 ```csharp
 await catalog.RemoveTripleAsync(new RDFTriple(rosato2024, hasPrice, rosatoPrice));
@@ -390,7 +390,7 @@ Console.WriteLine((await catalog.SelectTriplesAsync(s: rosato2024)).Count);
 
 ## Move a graph through a table
 
-A graph converts to a `DataTable` with one row for each triple and the columns `?SUBJECT`, `?PREDICATE` and `?OBJECT`. The table is named after the context of the graph. `RDFGraph.FromDataTableAsync` does the opposite and reads the context back from the name of the table.
+A graph converts to a `DataTable` with 1 row for each triple and the columns `?SUBJECT`, `?PREDICATE` and `?OBJECT`. The table is named after the context of the graph. `RDFGraph.FromDataTableAsync` does the opposite and reads the context back from the name of the table.
 
 ```csharp
 DataTable table = await catalog.ToDataTableAsync();
@@ -462,4 +462,4 @@ Rosso di Vallerosa@IT
 
 </div>
 
-The catalog is now what the cooperative wanted: the wines of the two wineries in one graph. The next chapter writes it to files that other people can read.
+The catalog is now what the cooperative wanted: the wines of the 2 wineries in 1 graph. The next chapter writes it to files that other people can read.

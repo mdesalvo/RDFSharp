@@ -1,14 +1,14 @@
 ---
 title: Resources, literals and triples
 permalink: /model/triples/
-tagline: The three bricks every RDF statement is built from
+tagline: The 3 bricks every RDF statement is built from
 lede: Name a thing with a resource, describe it with a literal and join them in a triple.
 ---
 
 > Cantina dei Tre Ulivi is the first winery to hand over its data and the cooperative decides to type the Vermentino of the Plain 2023 in by hand, triple by triple. Nothing teaches the model better than describing a wine one statement at a time.
 {: .story}
 
-This chapter needs one namespace of the library, plus the two prefixes of the case:
+This chapter needs 1 namespace of the library, plus the 2 prefixes of the case:
 
 ```csharp
 using RDFSharp.Model;
@@ -41,9 +41,9 @@ True
 
 </div>
 
-The first two resources are **named**: their IRI is the one you gave. The third has no argument, so the library invents a name for it and it is a **blank resource**, one that exists in the graph but has no IRI of its own. Blank resources are handy for things that matter only through their links, such as the cells of a list. You meet them again in [Containers and collections]({{ '/model/containers/' | relative_url }}).
+The first 2 resources are **named**: their IRI is the one you gave. The third has no argument, so the library invents a name for it and it is a **blank resource**, one that exists in the graph but has no IRI of its own. Blank resources are handy for things that matter only through their links, such as the cells of a list. You meet them again in [Containers and collections]({{ '/model/containers/' | relative_url }}).
 
-The `vrd + "..."` form is a convenience of `RDFNamespace`: it glues the namespace and the local name into one IRI string. [Namespaces and vocabularies]({{ '/model/namespaces/' | relative_url }}) tells the rest.
+The `vrd + "..."` form is a convenience of `RDFNamespace`: it glues the namespace and the local name into 1 IRI string. [Namespaces and vocabularies]({{ '/model/namespaces/' | relative_url }}) tells the rest.
 
 ## Plain literals
 
@@ -67,7 +67,7 @@ Vermentino of the Plain@EN
 
 </div>
 
-A winery's name is a proper name, so it gets no tag. A wine's label is read in a language, so it gets one and the Vermentino carries two labels at once. The library writes tags in upper case: language tags are case insensitive and one spelling keeps two equal tags equal.
+A winery's name is a proper name, so it gets no tag. A wine's label is read in a language, so it gets one and the Vermentino carries 2 labels at once. The library writes tags in upper case: language tags are case insensitive and 1 spelling keeps 2 equal tags equal.
 
 RDF 1.2 adds the **base direction** of a text, the side from which it is read. You express it in the tag itself, with the suffix `--ltr` (left to right) or `--rtl` (right to left):
 
@@ -118,9 +118,9 @@ true^^http://www.w3.org/2001/XMLSchema#boolean
 
 </div>
 
-Two things happen here. The first is that the library **checks the value against its datatype** when it builds the literal, so a typed literal that exists is a well formed one. The next chapters show what the check refuses. The second is the `Z` on the year: the library writes a year without a time zone as a year in UTC, which in XML Schema is not the same value. Keep it in mind when you compare years with data from other tools.
+2 things happen here. The first is that the library **checks the value against its datatype** when it builds the literal, so a typed literal that exists is a well formed one. The next chapters show what the check refuses. The second is the `Z` on the year: the library writes a year without a time zone as a year in UTC, which in XML Schema is not the same value. Keep it in mind when you compare years with data from other tools.
 
-The datatype is part of the identity of a literal. The text `12.5` and the decimal `12.5` are two different literals:
+The datatype is part of the identity of a literal. The text `12.5` and the decimal `12.5` are 2 different literals:
 
 ```csharp
 RDFPlainLiteral alcoholAsText = new RDFPlainLiteral("12.5");
@@ -142,7 +142,7 @@ This is the reason the datatype matters. A query that asks for the wines under 1
 
 ## Triples
 
-A **triple** is one statement: a **subject** (who we speak about), a **predicate** (what we say) and an **object** (the value of it). The subject and the predicate are resources. The object is either a resource or a literal, so the library offers two constructors and the triple takes one of two **flavors**: `SPO` when the object is a resource and `SPL` when it is a literal.
+A **triple** is 1 statement: a **subject** (who we speak about), a **predicate** (what we say) and an **object** (the value of it). The subject and the predicate are resources. The object is either a resource or a literal, so the library offers 2 constructors and the triple takes 1 of 2 **flavors**: `SPO` when the object is a resource and `SPL` when it is a literal.
 
 ```csharp
 RDFResource producedBy = new RDFResource(vr + "producedBy");
@@ -189,11 +189,11 @@ Cannot create RDFTriple because given "pred" parameter is a blank resource
 
 </div>
 
-Every error raised by the model layer is an `RDFModelException`, so one `catch` is enough to guard a whole import.
+Every error raised by the model layer is an `RDFModelException`, so 1 `catch` is enough to guard a whole import.
 
 ## The whole description
 
-The Vermentino and its producer make ten triples: nine about the wine and one that gives the winery its name. Here they are as a picture:
+The Vermentino and its producer make 10 triples: 9 about the wine and 1 that gives the winery its name. Here they are as a picture:
 
 ```mermaid
 flowchart LR
@@ -209,7 +209,7 @@ flowchart LR
   tu -- rdfs:label --> tname["#quot;Cantina dei Tre Ulivi#quot;"]:::lit
 ```
 
-The stadiums are resources and the boxes are literals: the arrows to the right of the wine end in a resource or in a value and that is exactly the difference between the two flavors. The same triples in Turtle and in C#:
+The stadiums are resources and the boxes are literals: the arrows to the right of the wine end in a resource or in a value and that is exactly the difference between the 2 flavors. The same triples in Turtle and in C#:
 
 <div class="pair" markdown="1">
 
@@ -266,7 +266,7 @@ Console.WriteLine(catalog.TriplesCount);
 
 </div>
 
-Ten triples are the ten arrows of the picture. In Turtle `a` stands for `rdf:type` and a bare `12.5` or `true` is already a typed literal, while the C# side spells out the datatypes. The properties of the vocabulary (`vr:`) are plain resources that you build from the namespace, whereas the ones of RDF itself come ready in `RDFVocabulary`: `RDFVocabulary.RDF.TYPE` and `RDFVocabulary.RDFS.LABEL` appear above.
+10 triples are the 10 arrows of the picture. In Turtle `a` stands for `rdf:type` and a bare `12.5` or `true` is already a typed literal, while the C# side spells out the datatypes. The properties of the vocabulary (`vr:`) are plain resources that you build from the namespace, whereas the ones of RDF itself come ready in `RDFVocabulary`: `RDFVocabulary.RDF.TYPE` and `RDFVocabulary.RDFS.LABEL` appear above.
 
 > A graph never stores the same triple twice: adding an existing triple does nothing. The next chapter, [Graphs]({{ '/model/graphs/' | relative_url }}), shows how to manage a whole set of them.
 {: .tip}

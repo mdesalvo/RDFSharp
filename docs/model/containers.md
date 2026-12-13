@@ -2,15 +2,15 @@
 title: Containers and collections
 permalink: /model/containers/
 tagline: Groups of things in RDF, with and without an order
-lede: "A triple has one object. To state several values as one group, RDF puts them in closed lists (collections) or in open groups (containers)."
+lede: "A triple has 1 object. To state several values as 1 group, RDF puts them in closed lists (collections) or in open groups (containers)."
 ---
 
 > The catalog lists the grapes of every wine twice: unordered with `vr:grape` and in order of share with `vr:blend`. The cooperative now writes a blend by hand to see what the order costs. It also adds a thing the catalog never had: the awards of the Valley Vin Santo.
 {: .story}
 
-## Two ways to group
+## 2 ways to group
 
-RDF has no array. To say that a wine is made of Sangiovese **and** Canaiolo, you could write two triples with `vr:grape` and the catalog does. That says nothing about which grape is the main one and nothing about whether the list is complete. For those two things RDF offers a structure that is itself made of triples:
+RDF has no array. To say that a wine is made of Sangiovese **and** Canaiolo, you could write 2 triples with `vr:grape` and the catalog does. That says nothing about which grape is the main one and nothing about whether the list is complete. For those 2 things RDF offers a structure that is itself made of triples:
 
 | | Collection | Container |
 |---|---|---|
@@ -18,7 +18,7 @@ RDF has no array. To say that a wine is made of Sangiovese **and** Canaiolo, you
 | Meaning | a closed list: these items and no more | an open group: these items so far |
 | Order | always kept | depends on the type |
 | Duplicates in RDFSharp | refused | depend on the type |
-| In RDF | `rdf:first` and `rdf:rest` cells ending in `rdf:nil` | one resource with `rdf:_1`, `rdf:_2`... |
+| In RDF | `rdf:first` and `rdf:rest` cells ending in `rdf:nil` | 1 resource with `rdf:_1`, `rdf:_2`... |
 
 A container has a type, chosen with `RDFModelEnums.RDFContainerTypes`:
 
@@ -64,11 +64,11 @@ Console.WriteLine(blend.ItemsCount);
 
 </div>
 
-Four items went in and two stayed. The second Sangiovese is a duplicate and the Merlot is a literal where the collection wants resources: `AddItem` ignores both without an error. `RemoveItem` and `ClearItems` take items out. Enumerating the collection, or walking its `ItemsEnumerator`, gives the items in order. A container has the same `ItemsEnumerator`.
+4 items went in and 2 stayed. The second Sangiovese is a duplicate and the Merlot is a literal where the collection wants resources: `AddItem` ignores both without an error. `RemoveItem` and `ClearItems` take items out. Enumerating the collection, or walking its `ItemsEnumerator`, gives the items in order. A container has the same `ItemsEnumerator`.
 
 ## How a graph stores it
 
-A collection is not a triple, so it must be turned into some. `AddCollection` does it and a triple from the wine to the collection joins the two. The wine points to the collection through its `ReificationSubject`: the first cell of the list.
+A collection is not a triple, so it must be turned into some. `AddCollection` does it and a triple from the wine to the collection joins the 2. The wine points to the collection through its `ReificationSubject`: the first cell of the list.
 
 ```csharp
 RDFResource hasBlend = new RDFResource(vr + "blend");
@@ -108,7 +108,7 @@ vrd:rosso-2021 vr:blend _:01efac12ba8449d9ad5099fbe55e7a5e.
 
 </div>
 
-Seven triples: one for the link and for each of the two items a cell with three triples (its type `rdf:List`, its `rdf:first` item and its `rdf:rest`). The names starting with `_:` are blank resources, invented anew at every run, which is the right use of them: nobody needs a name for the cell of a list. Here is the chain that the file describes:
+7 triples: 1 for the link and for each of the 2 items a cell with 3 triples (its type `rdf:List`, its `rdf:first` item and its `rdf:rest`). The names starting with `_:` are blank resources, invented anew at every run, which is the right use of them: nobody needs a name for the cell of a list. Here is the chain that the file describes:
 
 ```mermaid
 flowchart LR
@@ -148,7 +148,7 @@ The Valley Vin Santo is mostly Malvasia, with Trebbiano after it. A query that a
 
 ## A container: the awards
 
-The Valley Vin Santo won two prizes. They are texts, they have no order that matters and nobody can say that the list is complete: a bag of literals.
+The Valley Vin Santo won 2 prizes. They are texts, they have no order that matters and nobody can say that the list is complete: a bag of literals.
 
 ```csharp
 RDFResource awards = new RDFResource(vr + "awards");
@@ -194,9 +194,9 @@ vrd:vinsanto-2015 vr:awards _:e493c35ac08745178e7633e6f4c71cb7.
 
 </div>
 
-Four triples: the link, the type `rdf:Bag` and one `rdf:_N` property for each item. The property names are what carry the position, so a container of three items has `rdf:_1`, `rdf:_2` and `rdf:_3` and that is also why a container can be extended by anyone who knows the next number.
+4 triples: the link, the type `rdf:Bag` and 1 `rdf:_N` property for each item. The property names are what carry the position, so a container of 3 items has `rdf:_1`, `rdf:_2` and `rdf:_3` and that is also why a container can be extended by anyone who knows the next number.
 
-Two choices of this example are the cooperative's, not the library's. `vr:awards` is the property of the vocabulary for prizes, with a bag as its range. The prizes are literals, which is the simplest form: if the awards had a date and a jury, each would be a resource of its own and the container would hold resources.
+2 choices of this example are the cooperative's, not the library's. `vr:awards` is the property of the vocabulary for prizes, with a bag as its range. The prizes are literals, which is the simplest form: if the awards had a date and a jury, each would be a resource of its own and the container would hold resources.
 
 The graph methods that put the groups into a graph have asynchronous twins: `AddCollectionAsync` and `AddContainerAsync`.
 

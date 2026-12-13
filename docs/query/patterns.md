@@ -8,7 +8,7 @@ lede: A query is a drawing of the triples you expect to find, with holes where t
 > The cooperative wants a first list for its website: every wine with the name of its producer. Then it asks for the organic flag where there is one and for reds and whites together.
 {: .story}
 
-This page runs on [vallerosa-catalog.ttl]({{ '/assets/data/vallerosa-catalog.ttl' | relative_url }}), loaded as in [Getting started]({{ '/getting-started/' | relative_url }}) with `RDFGraph.FromFileAsync` and at the end on a store that holds the catalog and the two guides, built as in [Memory stores]({{ '/store/stores/' | relative_url }}). It needs three namespaces of the library:
+This page runs on [vallerosa-catalog.ttl]({{ '/assets/data/vallerosa-catalog.ttl' | relative_url }}), loaded as in [Getting started]({{ '/getting-started/' | relative_url }}) with `RDFGraph.FromFileAsync` and at the end on a store that holds the catalog and the 2 guides, built as in [Memory stores]({{ '/store/stores/' | relative_url }}). It needs 3 namespaces of the library:
 
 ```csharp
 using System.Data;
@@ -35,9 +35,9 @@ The engine writes every variable name in upper case, so `wine` becomes `?WINE` i
 
 ## Patterns and pattern groups
 
-A **pattern** is a triple in which any of the three positions can be a variable. It answers the question "which triples look like this?". A **pattern group** is a set of patterns that must all hold together for the same values of their shared variables: the engine joins them on the variables they have in common.
+A **pattern** is a triple in which any of the 3 positions can be a variable. It answers the question "which triples look like this?". A **pattern group** is a set of patterns that must all hold together for the same values of their shared variables: the engine joins them on the variables they have in common.
 
-Two patterns tell the whole story of the first list: a wine has a producer and that producer has a label.
+2 patterns tell the whole story of the first list: a wine has a producer and that producer has a label.
 
 <div class="pair" markdown="1">
 
@@ -87,7 +87,7 @@ foreach (DataRow row in result.SelectResults.Rows)
 
 </div>
 
-Three things to notice. The projection, which says which variables come out, is explicit: `?producer` takes part in the join but it is not a column of the result. A pattern is built from resources, literals and variables and the constructor refuses anything else with an `RDFQueryException`. Last, `ApplyToGraphAsync` is the call that runs the query: it returns an `RDFSelectQueryResult` whose `SelectResults` is a plain `DataTable`. The other forms of query and their results are the subject of [Query forms]({{ '/query/query-forms/' | relative_url }}).
+3 things to notice. The projection, which says which variables come out, is explicit: `?producer` takes part in the join but it is not a column of the result. A pattern is built from resources, literals and variables and the constructor refuses anything else with an `RDFQueryException`. Last, `ApplyToGraphAsync` is the call that runs the query: it returns an `RDFSelectQueryResult` whose `SelectResults` is a plain `DataTable`. The other forms of query and their results are the subject of [Query forms]({{ '/query/query-forms/' | relative_url }}).
 
 The rows below this one are all printed by the same loop, so from here on only the tables are shown.
 
@@ -95,7 +95,7 @@ The rows below this one are all printed by the same loop, so from here on only t
 
 A pattern group drops every row for which one of its patterns finds nothing. An **optional** pattern changes that: the row stays and the variables that the optional pattern would have filled stay **unbound**. In SPARQL this is `OPTIONAL { ... }`. In C# it is `Optional()` on the pattern, a left join in database terms.
 
-All six wines of the catalog carry the organic flag, so the difference would not show. The harvest of 2025 has started and the cooperative has registered a new wine, `vrd:novello-2025`, whose flag nobody has declared yet. It lives in a small graph of its own, joined to the catalog by `UnionWithAsync`, so that the catalog stays untouched.
+All 6 wines of the catalog carry the organic flag, so the difference would not show. The harvest of 2025 has started and the cooperative has registered a new wine, `vrd:novello-2025`, whose flag nobody has declared yet. It lives in a small graph of its own, joined to the catalog by `UnionWithAsync`, so that the catalog stays untouched.
 
 <div class="pair" markdown="1">
 
@@ -153,7 +153,7 @@ The last row has an empty cell: in the `DataTable` it holds `DBNull`, the sign o
 
 ## Union and minus between patterns
 
-Two operators combine alternatives. **Union** keeps the rows of both sides: it is the "or". **Minus** keeps the rows of the left side that have no counterpart on the right: it is the "except". Both are written as methods that build a tree. `Union` and `Minus` called on a pattern give an `RDFBinaryPatternGroupMember` and the group takes it with `AddBinaryPatternGroupMember`. Since the result is again a binary member, you can nest as deep as you need: `a.Union(b.Minus(c))`.
+2 operators combine alternatives. **Union** keeps the rows of both sides: it is the "or". **Minus** keeps the rows of the left side that have no counterpart on the right: it is the "except". Both are written as methods that build a tree. `Union` and `Minus` called on a pattern give an `RDFBinaryPatternGroupMember` and the group takes it with `AddBinaryPatternGroupMember`. Since the result is again a binary member, you can nest as deep as you need: `a.Union(b.Minus(c))`.
 
 Reds and whites together, on the same variable:
 
@@ -236,13 +236,13 @@ RDFSelectQueryResult notOrganic = await conventional.ApplyToGraphAsync(catalog);
 
 </div>
 
-A row on the right is a counterpart only if it agrees with the left row on every variable that both bind and it binds at least one of them. When the two sides share no variable, or the right side leaves the shared ones unbound because an `Optional()` part found nothing, minus removes nothing.
+A row on the right is a counterpart only if it agrees with the left row on every variable that both bind and it binds at least 1 of them. When the 2 sides share no variable, or the right side leaves the shared ones unbound because an `Optional()` part found nothing, minus removes nothing.
 
 ## Union and minus between pattern groups
 
-When each side needs more than one pattern, or its own filters, combine whole pattern groups instead. The methods are the same, but they live on `RDFPatternGroup` and give an `RDFBinaryQueryMember`, which the query takes with `AddBinaryQueryMember`. Pattern groups can also be joined as optional, with `Optional()` on the group and the same operators work on subqueries, which are the subject of [their own page]({{ '/query/subqueries/' | relative_url }}).
+When each side needs more than 1 pattern, or its own filters, combine whole pattern groups instead. The methods are the same, but they live on `RDFPatternGroup` and give an `RDFBinaryQueryMember`, which the query takes with `AddBinaryQueryMember`. Pattern groups can also be joined as optional, with `Optional()` on the group and the same operators work on subqueries, which are the subject of [their own page]({{ '/query/subqueries/' | relative_url }}).
 
-The web page needs the names too, so each side carries two patterns:
+The web page needs the names too, so each side carries 2 patterns:
 
 <div class="pair" markdown="1">
 
@@ -297,7 +297,7 @@ Every wine comes twice, once for each language of its label. [Filters]({{ '/quer
 
 A store keeps quadruples, so a pattern on a store can say a fourth thing: **where** the triple was stated. The context goes in the first position of the constructor, ahead of the subject and it is either an `RDFContext` for a fixed source or a variable that the engine fills with the contexts it finds.
 
-The store of this section is the one of the Store chapters: the catalog merged into the context `https://vallerosa.example/catalog`, plus the two guides of [vallerosa-guides.trig]({{ '/assets/data/vallerosa-guides.trig' | relative_url }}). `ApplyToStoreAsync` is the counterpart of `ApplyToGraphAsync`.
+The store of this section is the one of the Store chapters: the catalog merged into the context `https://vallerosa.example/catalog`, plus the 2 guides of [vallerosa-guides.trig]({{ '/assets/data/vallerosa-guides.trig' | relative_url }}). `ApplyToStoreAsync` is the counterpart of `ApplyToGraphAsync`.
 
 ```csharp
 RDFResource hasScore = new RDFResource(vr + "score");
@@ -364,9 +364,9 @@ RDFSelectQueryResult winescopeResult = await winescopeScores.ApplyToStoreAsync(s
 
 </div>
 
-A pattern with no context at all, the three-position constructor, looks into every context of the store at once. This is why the same patterns work on a graph and on a store: on a store they read across all sources unless you pin one down. A SPARQL service behaves differently: there a pattern outside `GRAPH` sees only the default graph. Keep it in mind when the same query moves from a store to an [endpoint]({{ '/query/endpoints/' | relative_url }}).
+A pattern with no context at all, the 3-position constructor, looks into every context of the store at once. This is why the same patterns work on a graph and on a store: on a store they read across all sources unless you pin one down. A SPARQL service behaves differently: there a pattern outside `GRAPH` sees only the default graph. Keep it in mind when the same query moves from a store to an [endpoint]({{ '/query/endpoints/' | relative_url }}).
 
-> On a graph, use the three-position constructor: the graph is the only source there is. The four-position constructor is for stores, where the context is a real part of the question.
+> On a graph, use the 3-position constructor: the graph is the only source there is. The 4-position constructor is for stores, where the context is a real part of the question.
 {: .tip}
 
 ## What comes next

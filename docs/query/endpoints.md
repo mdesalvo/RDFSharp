@@ -177,7 +177,7 @@ Whatever case you write in the query and whatever the endpoint answers, you read
 
 ## Query options
 
-The `RDFSPARQLEndpointQueryOptions` object tunes one call. It has three properties and all of them are optional.
+The `RDFSPARQLEndpointQueryOptions` object tunes 1 call. It has 3 properties and all of them are optional.
 
 | Property | Default | What it decides |
 |---|---|---|
@@ -185,7 +185,7 @@ The `RDFSPARQLEndpointQueryOptions` object tunes one call. It has three properti
 | `ErrorBehavior` | `ThrowException` | what happens when the call fails: an `RDFQueryException` or an empty result (`GiveEmptyResult`) |
 | `QueryMethod` | `Get` | the HTTP method: `Get` or `Post` |
 
-The two behaviors on error deserve a look. The address below is a port where nothing listens, which is how an endpoint that is down looks from the outside. The first call keeps the default and the second asks for an empty result.
+The 2 behaviors on error deserve a look. The address below is a port where nothing listens, which is how an endpoint that is down looks from the outside. The first call keeps the default and the second asks for an empty result.
 
 ```csharp
 RDFSPARQLEndpoint offline = new RDFSPARQLEndpoint(new Uri("http://localhost:3031/sparql"));
@@ -213,7 +213,7 @@ SELECT query on SPARQL endpoint failed because: Connection refused [::ffff:127.0
 
 </div>
 
-The text after "because" comes from the system and changes with it. The empty result has no rows and no columns: it cannot be told apart from an endpoint that answers with nothing, so use `GiveEmptyResult` where a missing answer is acceptable and keep the default where it is not. A timeout fails like any other error. A server on the same machine that takes three seconds to answer, called with a timeout of half a second, ends like this:
+The text after "because" comes from the system and changes with it. The empty result has no rows and no columns: it cannot be told apart from an endpoint that answers with nothing, so use `GiveEmptyResult` where a missing answer is acceptable and keep the default where it is not. A timeout fails like any other error. A server on the same machine that takes 3 seconds to answer, called with a timeout of half a second, ends like this:
 
 ```csharp
 RDFSPARQLEndpoint slow = new RDFSPARQLEndpoint(new Uri("http://localhost:3030/slow/sparql"));
@@ -300,7 +300,7 @@ update=COPY+%3chttps%3a%2f%2fguidacalici.example%2f2025%3e+TO+%3chttps%3a%2f%2fv
 
 </div>
 
-An `RDFOperationSet` is sent as one request, with its operations separated by a semicolon, so the server decides how the chain is applied.
+An `RDFOperationSet` is sent as 1 request, with its operations separated by a semicolon, so the server decides how the chain is applied.
 
 ```csharp
 RDFCopyOperation archiveWinescope = new RDFCopyOperation()
@@ -372,7 +372,7 @@ Operation on SPARQL UPDATE endpoint http://localhost:3030/broken/update failed b
 
 </div>
 
-The insert and delete operations have no `SILENT` form and always raise. An operation set raises too: its operations travel in one request, so the library cannot give each of them its own handling of errors.
+The insert and delete operations have no `SILENT` form and always raise. An operation set raises too: its operations travel in 1 request, so the library cannot give each of them its own handling of errors.
 
 ## Which formats the endpoint speaks
 
@@ -426,4 +426,4 @@ http://dbpedia.org/resource/Sangiovese http://dbpedia.org/ontology/origin http:/
 
 </div>
 
-The query forms and their results, including the XML format that the library reads and writes, are the subject of [Query forms]({{ '/query/query-forms/' | relative_url }}). To combine an endpoint with local data in one query, read [Federations]({{ '/query/federations/' | relative_url }}).
+The query forms and their results, including the XML format that the library reads and writes, are the subject of [Query forms]({{ '/query/query-forms/' | relative_url }}). To combine an endpoint with local data in 1 query, read [Federations]({{ '/query/federations/' | relative_url }}).

@@ -5,7 +5,7 @@ tagline: Short names for long IRIs and a register that remembers them
 lede: A namespace gives an IRI prefix a short name. The register of namespaces keeps those names for the serializers. The built-in vocabularies save you from typing the standard IRIs.
 ---
 
-> The cooperative's two namespaces, `vr:` for the vocabulary and `vrd:` for the data, have been typed in every example so far. Now they become official: they go into the register of the library and every file the cooperative writes from then on speaks in prefixes.
+> The cooperative's 2 namespaces, `vr:` for the vocabulary and `vrd:` for the data, have been typed in every example so far. Now they become official: they go into the register of the library and every file the cooperative writes from then on speaks in prefixes.
 {: .story}
 
 ## A namespace
@@ -100,7 +100,7 @@ await grape.ToFileAsync(RDFModelEnums.RDFFormats.Turtle, "grape-before.ttl");
 
 </div>
 
-The standard vocabularies come out as `rdf:`, `rdfs:` and `owl:`, because the library knows them. The two IRIs of the cooperative are written in full: nobody told the library about `vr` and `vrd`.
+The standard vocabularies come out as `rdf:`, `rdfs:` and `owl:`, because the library knows them. The 2 IRIs of the cooperative are written in full: nobody told the library about `vr` and `vrd`.
 
 ## The register
 
@@ -222,7 +222,7 @@ True
 
 ## The built-in vocabularies
 
-The IRIs of RDF, RDF Schema, XML Schema and the other well-known vocabularies are ready as constants in the static class `RDFVocabulary`, one nested class for each vocabulary. Each has its `PREFIX` and its `BASE_URI` and a resource for every term it defines:
+The IRIs of RDF, RDF Schema, XML Schema and the other well-known vocabularies are ready as constants in the static class `RDFVocabulary`, 1 nested class for each vocabulary. Each has its `PREFIX` and its `BASE_URI` and a resource for every term it defines:
 
 ```csharp
 RDFResource rdfType = new RDFResource("http://www.w3.org/1999/02/22-rdf-syntax-ns#type");
@@ -273,7 +273,7 @@ The vocabulary of the cooperative is not on the list and does not need to be: `v
 
 ## The default namespace
 
-One namespace of the register has a special job. A graph that was never given a context gets the default namespace as its context and that is the `https://rdfsharp.codeplex.com/` that showed up in the earlier chapters. You can change it for every graph created afterwards:
+1 namespace of the register has a special job. A graph that was never given a context gets the default namespace as its context and that is the `https://rdfsharp.codeplex.com/` that showed up in the earlier chapters. You can change it for every graph created afterwards:
 
 ```csharp
 Console.WriteLine(new RDFGraph().Context);
