@@ -34,6 +34,11 @@ namespace RDFSharp.Model
         /// It must project "?this"; it may optionally project "?value", "?path" and "?message".
         /// </summary>
         public RDFSelectQuery SelectQuery { get; internal set; }
+
+        /// <summary>
+        /// Human-readable messages of this constraint (sh:message), which explain its violations better than the messages of the shape
+        /// </summary>
+        internal List<RDFLiteral> Messages { get; set; }
         #endregion
 
         #region Ctors
@@ -42,10 +47,25 @@ namespace RDFSharp.Model
         /// </summary>
         /// <exception cref="RDFModelException"></exception>
         public RDFSPARQLConstraint(RDFSelectQuery selectQuery)
-            => SelectQuery = selectQuery ?? throw new RDFModelException("Cannot create RDFSPARQLConstraint because given \"selectQuery\" parameter is null.");
+        {
+            SelectQuery = selectQuery ?? throw new RDFModelException("Cannot create RDFSPARQLConstraint because given \"selectQuery\" parameter is null.");
+            Messages = new List<RDFLiteral>();
+        }
         #endregion
 
         #region Methods
+        /// <summary>
+        /// Adds the given human-readable message to this constraint
+        /// </summary>
+        public RDFSPARQLConstraint AddMessage(RDFLiteral message)
+        {
+            //A message is text: like sh:message of shapes, only plain literals and xsd:string literals are kept
+            if (message is RDFPlainLiteral
+                 || (message is RDFTypedLiteral messageTypedLiteral && messageTypedLiteral.Datatype.ToString().Equals(RDFVocabulary.XSD.STRING.ToString())))
+                Messages.Add(message);
+            return this;
+        }
+
         /// <summary>
         /// Evaluates this constraint against the given data graph
         /// </summary>
@@ -56,10 +76,11 @@ namespace RDFSharp.Model
             //SHACL-SPARQL constraints validate per focus node (the value nodes are irrelevant here)
             if (focusNode is RDFResource focusNodeResource)
             {
-                //In case no shape messages have been provided, this constraint emits a default one (for usability)
-                List<RDFLiteral> shapeMessages = new List<RDFLiteral>(shape.Messages);
-                if (shapeMessages.Count == 0)
-                    shapeMessages.Add(new RDFPlainLiteral("Focus node did not satisfy the given SHACL-SPARQL constraint"));
+                //SHACL 5.3.2 takes the messages of the constraint itself; when it has none, those of the shape
+                //are used and, lacking these too, a default one (for usability)
+                List<RDFLiteral> constraintMessages = new List<RDFLiteral>(Messages.Count > 0 ? Messages : shape.Messages);
+                if (constraintMessages.Count == 0)
+                    constraintMessages.Add(new RDFPlainLiteral("Focus node did not satisfy the given SHACL-SPARQL constraint"));
 
                 #region Evaluation
                 //Each returned solution describes a violation of the focus node: pre-binding "?this" through the engine
@@ -81,8 +102,8 @@ namespace RDFSharp.Model
                          && RDFQueryUtilities.ParseRDFPatternMember(constraintResult["?PATH"].ToString()) is RDFResource resultPathResource)
                         resultPath = RDFValidationHelper.SinglePredicatePath(resultPathResource);
 
-                    //sh:resultMessage (optional): the per-solution message overrides the shape messages
-                    List<RDFLiteral> resultMessages = shapeMessages;
+                    //sh:resultMessage (optional): the per-solution message overrides the messages of the constraint
+                    List<RDFLiteral> resultMessages = constraintMessages;
                     if (constraintResults.Columns.Contains("?MESSAGE") && !constraintResult.IsNull("?MESSAGE")
                          && RDFQueryUtilities.ParseRDFPatternMember(constraintResult["?MESSAGE"].ToString()) is RDFLiteral resultMessageLiteral)
                         resultMessages = new List<RDFLiteral> { resultMessageLiteral };
@@ -120,6 +141,9 @@ namespace RDFSharp.Model
 
                 //_:c sh:select "<SelectQuery>"^^xsd:string
                 result.AddTriple(new RDFTriple(this, RDFVocabulary.SHACL.SELECT, new RDFTypedLiteral(SelectQuery.ToString(), RDFModelEnums.RDFDatatypes.XSD_STRING)));
+
+                //_:c sh:message "<Message>"
+                Messages.ForEach(message => result.AddTriple(new RDFTriple(this, RDFVocabulary.SHACL.MESSAGE, message)));
             }
 
             return result;

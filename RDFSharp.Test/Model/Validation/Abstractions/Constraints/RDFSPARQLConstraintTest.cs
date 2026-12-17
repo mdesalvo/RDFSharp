@@ -15,7 +15,9 @@
 */
 
 using System;
+using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RDFSharp.Model;
@@ -410,6 +412,65 @@ public class RDFSPARQLConstraintTest
 
         Assert.AreEqual(1, validationReport.ResultsCount);
         Assert.IsTrue(validationReport.Results[0].ResultPath.AsSinglePredicate().Equals(new RDFResource("http://example.com/label")));
+    }
+    [TestMethod]
+    public void ShouldReportMessagesOfConstraintRatherThanOfShape()
+    {
+        RDFGraph dataGraph = new RDFGraph();
+        dataGraph.AddTriple(new RDFTriple(new RDFResource("http://example.com/Barolo"), RDFVocabulary.RDF.TYPE, new RDFResource("http://example.com/Wine")));
+        RDFSPARQLConstraint sparqlConstraint = new RDFSPARQLConstraint(RDFSelectQuery.FromString("SELECT $this WHERE { $this a <http://example.com/Wine> }"))
+            .AddMessage(new RDFPlainLiteral("Wine must declare its vintage", "en"))
+            .AddMessage(new RDFTypedLiteral("Il vino deve dichiarare l'annata", RDFModelEnums.RDFDatatypes.XSD_STRING))
+            .AddMessage(new RDFTypedLiteral("2019", RDFModelEnums.RDFDatatypes.XSD_GYEAR)) //Not text: discarded
+            .AddMessage(null); //Discarded
+
+        RDFShapesGraph shapesGraph = new RDFShapesGraph(new RDFResource("ex:ShapesGraph"));
+        RDFNodeShape nodeShape = new RDFNodeShape(new RDFResource("ex:NodeShape"));
+        nodeShape.AddTarget(new RDFTargetNode(new RDFResource("http://example.com/Barolo")));
+        nodeShape.AddMessage(new RDFPlainLiteral("ShapeMessage"));
+        nodeShape.AddConstraint(sparqlConstraint);
+        shapesGraph.AddShape(nodeShape);
+        RDFValidationReport validationReport = shapesGraph.Validate(dataGraph);
+
+        Assert.AreEqual(1, validationReport.ResultsCount);
+        Assert.HasCount(2, validationReport.Results[0].ResultMessages);
+        Assert.IsTrue(validationReport.Results[0].ResultMessages[0].Equals(new RDFPlainLiteral("Wine must declare its vintage", "en")));
+        Assert.IsTrue(validationReport.Results[0].ResultMessages[1].Equals(new RDFTypedLiteral("Il vino deve dichiarare l'annata", RDFModelEnums.RDFDatatypes.XSD_STRING)));
+    }
+
+    [TestMethod]
+    public void ShouldPreferBoundMessageOverMessagesOfConstraint()
+    {
+        RDFGraph dataGraph = new RDFGraph();
+        dataGraph.AddTriple(new RDFTriple(new RDFResource("http://example.com/Barolo"), RDFVocabulary.RDF.TYPE, new RDFResource("http://example.com/Wine")));
+        RDFSPARQLConstraint sparqlConstraint = new RDFSPARQLConstraint(RDFSelectQuery.FromString("SELECT $this ?message WHERE { $this a <http://example.com/Wine> . BIND(\"Barolo lacks its vintage\" AS ?message) }"))
+            .AddMessage(new RDFPlainLiteral("Wine must declare its vintage"));
+
+        RDFValidationReport validationReport = ValidateWithNodeTargets(sparqlConstraint, dataGraph, "http://example.com/Barolo");
+
+        Assert.AreEqual(1, validationReport.ResultsCount);
+        Assert.HasCount(1, validationReport.Results[0].ResultMessages);
+        Assert.IsTrue(validationReport.Results[0].ResultMessages[0].Equals(new RDFPlainLiteral("Barolo lacks its vintage")));
+    }
+
+    [TestMethod]
+    public void ShouldReadAndWriteMessagesOfConstraint()
+    {
+        const string shapesTurtle = "@prefix sh: <http://www.w3.org/ns/shacl#> . @prefix ex: <http://example.com/> . "
+                                    + "ex:WineShape a sh:NodeShape ; sh:targetNode ex:Barolo ; sh:message \"ShapeMessage\" ; "
+                                    + "sh:sparql ex:VintageCheck . "
+                                    + "ex:VintageCheck sh:message \"Wine must declare its vintage\" ; "
+                                    + "sh:select \"SELECT $this WHERE { FILTER ($this = <http://example.com/Barolo>) }\" .";
+        RDFGraph shapesDefinition = RDFGraph.FromStream(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(Encoding.UTF8.GetBytes(shapesTurtle)));
+        RDFShapesGraph shapesGraph = RDFShapesGraph.FromRDFGraph(shapesDefinition);
+
+        RDFValidationReport validationReport = shapesGraph.Validate(new RDFGraph());
+        RDFGraph exportedGraph = shapesGraph.ToRDFGraph();
+
+        Assert.AreEqual(1, validationReport.ResultsCount);
+        Assert.HasCount(1, validationReport.Results[0].ResultMessages);
+        Assert.IsTrue(validationReport.Results[0].ResultMessages[0].Equals(new RDFPlainLiteral("Wine must declare its vintage")));
+        Assert.IsTrue(exportedGraph.ContainsTriple(new RDFTriple(new RDFResource("http://example.com/VintageCheck"), RDFVocabulary.SHACL.MESSAGE, new RDFPlainLiteral("Wine must declare its vintage"))));
     }
     #endregion
 

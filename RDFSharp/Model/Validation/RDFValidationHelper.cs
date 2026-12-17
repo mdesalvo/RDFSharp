@@ -688,6 +688,10 @@ namespace RDFSharp.Model
                     //and the shape written back to RDF keeps the same node
                     RDFSPARQLConstraint sparqlConstraint = new RDFSPARQLConstraint(sparqlConstraintQuery);
                     sparqlConstraint.URI = ((RDFResource)shapeSparqlConstraint.Object).URI;
+                    //The sh:message of the sh:sparql node explains its own violations (SHACL 5.3.2)
+                    foreach (RDFTriple sparqlConstraintMessage in sparqlConstraintDefinition.SelectTriples(p: RDFVocabulary.SHACL.MESSAGE)
+                                                                                            .Where(t => t.TripleFlavor == RDFModelEnums.RDFTripleFlavors.SPL))
+                        sparqlConstraint.AddMessage((RDFLiteral)sparqlConstraintMessage.Object);
                     shape.AddConstraint(sparqlConstraint);
                 }
             }
