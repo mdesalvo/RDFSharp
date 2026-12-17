@@ -64,9 +64,6 @@ namespace RDFSharp.Model
                 RDFValidationReport nodeShapeReport = RDFValidationEngine.ValidateShape(shapesGraph, dataGraph, nodeShape, new List<RDFPatternMember>(1) { valueNode });
                 if (!nodeShapeReport.Conforms)
                 {
-                    //Report evidences from linked node shape
-                    report.MergeResults(nodeShapeReport);
-
                     //Report evidence from working shape
                     report.AddResult(new RDFValidationResult(shape,
                                                              RDFVocabulary.SHACL.NODE_CONSTRAINT_COMPONENT,

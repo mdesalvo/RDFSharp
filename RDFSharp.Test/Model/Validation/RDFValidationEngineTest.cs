@@ -973,9 +973,9 @@ public class RDFValidationEngineTest
             "ex:S a sh:NodeShape ; sh:targetNode ex:n ; sh:property [ sh:path ex:knows ; sh:node [ sh:class ex:Person ] ] .",
             "ex:n ex:knows ex:m .");
 
-        //The engine also reports the violations that the sh:node value shape raises on the value node: only sh:node is asserted
         Assert.IsFalse(validationReport.Conforms);
-        Assert.IsTrue(validationReport.Results.Exists(result => result.SourceConstraintComponent.Equals(RDFVocabulary.SHACL.NODE_CONSTRAINT_COMPONENT)));
+        Assert.AreEqual(1, validationReport.ResultsCount);
+        Assert.IsTrue(validationReport.Results[0].SourceConstraintComponent.Equals(RDFVocabulary.SHACL.NODE_CONSTRAINT_COMPONENT));
     }
 
     [TestMethod]
@@ -1053,6 +1053,20 @@ public class RDFValidationEngineTest
 
         Assert.IsTrue(validationReport.Conforms);
         Assert.AreEqual(0, validationReport.ResultsCount);
+    }
+
+    [TestMethod]
+    public void ShouldReportOnlyNodeResultWhenValueViolatesNestedShape()
+    {
+        RDFValidationReport validationReport = ValidateTurtle(
+            "ex:IssueShape a sh:NodeShape ; sh:targetNode ex:Issue1 ; sh:property [ sh:path ex:assignedTo ; sh:node [ sh:property [ sh:path ex:email ; sh:minCount 1 ] ] ] .",
+            "ex:Issue1 ex:assignedTo ex:Anon .");
+
+        Assert.IsFalse(validationReport.Conforms);
+        Assert.AreEqual(1, validationReport.ResultsCount);
+        Assert.IsTrue(validationReport.Results[0].SourceConstraintComponent.Equals(RDFVocabulary.SHACL.NODE_CONSTRAINT_COMPONENT));
+        Assert.IsTrue(validationReport.Results[0].FocusNode.Equals(new RDFResource("http://example.com/Issue1")));
+        Assert.IsTrue(validationReport.Results[0].ResultValue.Equals(new RDFResource("http://example.com/Anon")));
     }
     #endregion
 }
