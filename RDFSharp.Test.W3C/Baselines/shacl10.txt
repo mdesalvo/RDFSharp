@@ -2,22 +2,6 @@
 # A line starting with "#" is a comment and blank lines are ignored.
 # A listed test that fails is reported as inconclusive; a listed test that passes fails the run until the line is removed; a line matching no test fails the run as stale.
 
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/misc/deactivated-002 H1 literal focus nodes (sh:targetNode or sh:targetObjectsOf literals) are not validated
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/misc/severity-001 H1 literal focus nodes (sh:targetNode or sh:targetObjectsOf literals) are not validated
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/node/class-002 H1 literal focus nodes (sh:targetNode or sh:targetObjectsOf literals) are not validated
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/node/datatype-002 H1 literal focus nodes (sh:targetNode or sh:targetObjectsOf literals) are not validated
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/node/hasValue-001 H1 literal focus nodes (sh:targetNode or sh:targetObjectsOf literals) are not validated
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/node/languageIn-001 H1 literal focus nodes (sh:targetNode or sh:targetObjectsOf literals) are not validated
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/node/maxExclusive-001 H1 literal focus nodes (sh:targetNode or sh:targetObjectsOf literals) are not validated
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/node/maxInclusive-001 H1 literal focus nodes (sh:targetNode or sh:targetObjectsOf literals) are not validated
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/node/minExclusive-001 H1 literal focus nodes (sh:targetNode or sh:targetObjectsOf literals) are not validated
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/node/minInclusive-001 H1 literal focus nodes (sh:targetNode or sh:targetObjectsOf literals) are not validated
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/node/minInclusive-002 H1 literal focus nodes (sh:targetNode or sh:targetObjectsOf literals) are not validated
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/node/minInclusive-003 H1 literal focus nodes (sh:targetNode or sh:targetObjectsOf literals) are not validated
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/node/nodeKind-001 H1 literal focus nodes (sh:targetNode or sh:targetObjectsOf literals) are not validated
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/node/pattern-001 H1 literal focus nodes (sh:targetNode or sh:targetObjectsOf literals) are not validated
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/node/pattern-002 H1 literal focus nodes (sh:targetNode or sh:targetObjectsOf literals) are not validated
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/targets/targetObjectsOf-001 H1 literal focus nodes (sh:targetNode or sh:targetObjectsOf literals) are not validated
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/node/datatype-001 H2 the Turtle reader refuses ill-typed literals by design (legal in RDF)
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/property/datatype-001 H2 the Turtle reader refuses ill-typed literals by design (legal in RDF)
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/property/datatype-ill-formed H2 the Turtle reader refuses ill-typed literals by design (legal in RDF)
@@ -28,6 +12,7 @@ https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/misc/severit
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/path/path-strange-001 H8 ill-formed path node that is both a list and an sh:inversePath is read as the inverse path
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/path/path-strange-002 H8 ill-formed path node that is both a list and an sh:inversePath is read as the inverse path
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/property/uniqueLang-002 H9 sh:uniqueLang "1"^^xsd:boolean activates the constraint (the suite expects only the literal true to)
+https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/node/minInclusive-003 H10 dateTimes with and without timezone are compared after UTC normalization instead of being incomparable
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/node/prefixes-001 S1 sh:declare reached through owl:imports is not read (OWL is out of the SHACL engine by design)
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/component/optional-001 S2 SPARQL-based constraint components (sh:validator) are not supported
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/component/propertyValidator-select-001 S2 SPARQL-based constraint components (sh:validator) are not supported

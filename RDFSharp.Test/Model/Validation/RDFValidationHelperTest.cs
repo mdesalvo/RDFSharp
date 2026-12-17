@@ -300,16 +300,17 @@ public class RDFValidationHelperTest
     }
 
     [TestMethod]
-    public void ShouldGetFocusNodesOfNodeShapeWithTargetSPARQLDiscardingLiterals()
+    public void ShouldGetFocusNodesOfNodeShapeWithTargetSPARQLKeepingLiterals()
     {
-        //The "?this" binding may legally hit a literal (foaf:name), which is not a legal focus node and must be discarded
+        //The "?this" binding may legally hit a literal (foaf:name), which is a focus node like any other term (SHACL 2.1)
         RDFShape nShape = new RDFNodeShape(new RDFResource("ex:nodeShape"))
             .AddTarget(new RDFTargetSPARQL(RDFSelectQuery.FromString(
                 "SELECT ?THIS WHERE { ?S <http://xmlns.com/foaf/0.1/name> ?THIS }")));
         List<RDFPatternMember> focusNodes = dataGraph.GetFocusNodesOf(nShape);
 
         Assert.IsNotNull(focusNodes);
-        Assert.IsEmpty(focusNodes);
+        Assert.HasCount(4, focusNodes);
+        Assert.IsTrue(focusNodes.TrueForAll(focusNode => focusNode is RDFLiteral));
     }
 
     [TestMethod]

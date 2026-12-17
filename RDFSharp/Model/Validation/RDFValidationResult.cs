@@ -126,8 +126,15 @@ namespace RDFSharp.Model
                 result.AddTriple(new RDFTriple(this, RDFVocabulary.SHACL.SOURCE_CONSTRAINT, SourceConstraint));
 
             //FocusNode
-            if (FocusNode is RDFResource focusNodeResource)
-                result.AddTriple(new RDFTriple(this, RDFVocabulary.SHACL.FOCUS_NODE, focusNodeResource));
+            switch (FocusNode)
+            {
+                case RDFResource focusNodeResource:
+                    result.AddTriple(new RDFTriple(this, RDFVocabulary.SHACL.FOCUS_NODE, focusNodeResource));
+                    break;
+                case RDFLiteral focusNodeLiteral:
+                    result.AddTriple(new RDFTriple(this, RDFVocabulary.SHACL.FOCUS_NODE, focusNodeLiteral));
+                    break;
+            }
 
             //ResultPath
             if (ResultPath != null)

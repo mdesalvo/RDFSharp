@@ -44,8 +44,8 @@ namespace RDFSharp.Model
                             break;
 
                         //sh:targetNode
-                        case RDFTargetNode _:
-                            result.Add(target.TargetValue);
+                        case RDFTargetNode targetNode:
+                            result.Add((RDFPatternMember)targetNode.TargetLiteral ?? targetNode.TargetValue);
                             break;
 
                         //sh:targetSubjectsOf
@@ -58,8 +58,7 @@ namespace RDFSharp.Model
                         //sh:targetObjectsOf
                         case RDFTargetObjectsOf _:
                             result.AddRange(dataGraph.SelectTriples(p: target.TargetValue)
-                                  .Select(x => x.Object)
-                                  .OfType<RDFResource>());
+                                  .Select(x => x.Object));
                             break;
 
                         //sh:SPARQLTarget
@@ -72,9 +71,8 @@ namespace RDFSharp.Model
                                     if (targetResult.IsNull("?THIS"))
                                         continue;
 
-                                    //Only resources are legal focus nodes: literals bound to "?this" are silently discarded
-                                    if (RDFQueryUtilities.ParseRDFPatternMember(targetResult["?THIS"].ToString()) is RDFResource focusNode)
-                                        result.Add(focusNode);
+                                    //Any term bound to "?this" is a focus node, literals included (SHACL 2.1)
+                                    result.Add(RDFQueryUtilities.ParseRDFPatternMember(targetResult["?THIS"].ToString()));
                                 }
                             break;
                     }
@@ -99,42 +97,60 @@ namespace RDFSharp.Model
 
                     //sh:PropertyShape
                     case RDFPropertyShape propertyShape:
-                        if (focusNode is RDFResource focusNodeResource)
+                        switch (focusNode)
                         {
-                            RDFPropertyPathStep pathStep = propertyShape.Path.StepThree;
-
-                            #region single predicate (fast path)
-                            //A plain single predicate (possibly inverse) is a ground triple lookup, not a path evaluation
-                            if (pathStep.Kind == RDFQueryEnums.RDFPropertyPathStepKinds.Link
-                                 && pathStep.Cardinality == RDFQueryEnums.RDFPropertyPathStepCardinalities.ExactlyOne)
+                            case RDFResource focusNodeResource:
                             {
-                                if (pathStep.IsInverse)
-                                    result.AddRange(dataGraph.SelectTriples(p: pathStep.Property, o: focusNodeResource)
-                                          .Select(t => t.Subject));
+                                RDFPropertyPathStep pathStep = propertyShape.Path.StepThree;
+
+                                #region single predicate (fast path)
+                                //A plain single predicate (possibly inverse) is a ground triple lookup, not a path evaluation
+                                if (pathStep.Kind == RDFQueryEnums.RDFPropertyPathStepKinds.Link
+                                    && pathStep.Cardinality == RDFQueryEnums.RDFPropertyPathStepCardinalities.ExactlyOne)
+                                {
+                                    if (pathStep.IsInverse)
+                                        result.AddRange(dataGraph.SelectTriples(p: pathStep.Property, o: focusNodeResource)
+                                            .Select(t => t.Subject));
+                                    else
+                                        result.AddRange(dataGraph.SelectTriples(s: focusNodeResource, p: pathStep.Property)
+                                            .Select(t => t.Object));
+                                }
+                                #endregion
+
+                                #region complex path (tree evaluation)
+                                //Every other SHACL path (sequence/alternative/inverse-of-group/recursive cardinality)
+                                //is evaluated as a binary relation rooted at the focus node, collecting the endpoints
                                 else
-                                    result.AddRange(dataGraph.SelectTriples(s: focusNodeResource, p: pathStep.Property)
-                                          .Select(t => t.Object));
-                            }
-                            #endregion
+                                {
+                                    //Compute the property path on a fresh copy rooted at the given focus node (sharing the
+                                    //immutable path units): the shape's stored path is never touched, so concurrent
+                                    //validations stay isolated and the focus node is the only varying boundary term
+                                    RDFPropertyPath contextualizedPath = new RDFPropertyPath(focusNode, new RDFVariable("?END"));
+                                    propertyShape.Path.Steps.ForEach(pathUnit => contextualizedPath.AddStep(pathUnit));
+                                    RDFTable pathResult = new RDFQueryEngine().ApplyPropertyPath(contextualizedPath, dataGraph);
+                                    result.AddRange(from RDFTableRow pathResultRow
+                                            in pathResult.Rows
+                                        select pathResultRow["?END"]
+                                        into prValue where !string.IsNullOrEmpty(prValue)
+                                        select RDFQueryUtilities.ParseRDFPatternMember(prValue));
+                                }
+                                #endregion
 
-                            #region complex path (tree evaluation)
-                            //Every other SHACL path (sequence/alternative/inverse-of-group/recursive cardinality)
-                            //is evaluated as a binary relation rooted at the focus node, collecting the endpoints
-                            else
-                            {
-                                //Compute the property path on a fresh copy rooted at the given focus node (sharing the
-                                //immutable path units): the shape's stored path is never touched, so concurrent
-                                //validations stay isolated and the focus node is the only varying boundary term
-                                RDFPropertyPath contextualizedPath = new RDFPropertyPath(focusNode, new RDFVariable("?END"));
-                                propertyShape.Path.Steps.ForEach(pathUnit => contextualizedPath.AddStep(pathUnit));
-                                RDFTable pathResult = new RDFQueryEngine().ApplyPropertyPath(contextualizedPath, dataGraph);
-                                result.AddRange(from RDFTableRow pathResultRow
-                                                in pathResult.Rows
-                                                select pathResultRow["?END"]
-                                                into prValue where !string.IsNullOrEmpty(prValue)
-                                                select RDFQueryUtilities.ParseRDFPatternMember(prValue));
+                                break;
                             }
-                            #endregion
+                            //A literal is never the subject of a triple: the only path leaving a literal focus node
+                            //is a plain inverse predicate, back to the subjects having the literal as object
+                            case RDFLiteral focusNodeLiteral:
+                            {
+                                //Exactly one hop backwards along a single predicate, which a triple lookup answers
+                                bool isPlainInverseStep = propertyShape.Path.StepThree.Kind == RDFQueryEnums.RDFPropertyPathStepKinds.Link
+                                                           && propertyShape.Path.StepThree.Cardinality == RDFQueryEnums.RDFPropertyPathStepCardinalities.ExactlyOne
+                                                           && propertyShape.Path.StepThree.IsInverse;
+                                if (isPlainInverseStep)
+                                    result.AddRange(dataGraph.SelectTriples(p: propertyShape.Path.StepThree.Property, l: focusNodeLiteral)
+                                          .Select(t => t.Subject));
+                                break;
+                            }
                         }
                         break;
                 }
@@ -317,9 +333,9 @@ namespace RDFSharp.Model
                 shape.AddTarget(new RDFTargetClass((RDFResource)targetClass.Object));
 
             //sh:TargetNode (accepted occurrences: N)
-            foreach (RDFTriple targetNode in shapeDefinition.SelectTriples(p: RDFVocabulary.SHACL.TARGET_NODE)
-                                                            .Where(t => t.TripleFlavor == RDFModelEnums.RDFTripleFlavors.SPO))
-                shape.AddTarget(new RDFTargetNode((RDFResource)targetNode.Object));
+            foreach (RDFTriple targetNode in shapeDefinition.SelectTriples(p: RDFVocabulary.SHACL.TARGET_NODE))
+                shape.AddTarget(targetNode.Object is RDFLiteral targetNodeLiteral ? new RDFTargetNode(targetNodeLiteral)
+                                                                                  : new RDFTargetNode((RDFResource)targetNode.Object));
 
             //sh:TargetSubjectsOf (accepted occurrences: N)
             foreach (RDFTriple targetSubjectOf in shapeDefinition.SelectTriples(p: RDFVocabulary.SHACL.TARGET_SUBJECTS_OF)

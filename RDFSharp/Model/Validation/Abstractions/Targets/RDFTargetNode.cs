@@ -21,6 +21,13 @@ namespace RDFSharp.Model
     /// </summary>
     public sealed class RDFTargetNode : RDFTarget
     {
+        #region Properties
+        /// <summary>
+        /// Indicates the literal targeted by this node target, in place of a resource (SHACL 2.1.3.1)
+        /// </summary>
+        public RDFLiteral TargetLiteral { get; internal set; }
+        #endregion
+
         #region Ctors
         /// <summary>
         /// Builds a node target on the given resource
@@ -28,6 +35,13 @@ namespace RDFSharp.Model
         /// <exception cref="RDFModelException"></exception>
         public RDFTargetNode(RDFResource targetResource)
             => TargetValue = targetResource ?? throw new RDFModelException("Cannot create RDFTargetNode because given \"targetResource\" parameter is null.");
+
+        /// <summary>
+        /// Builds a node target on the given literal
+        /// </summary>
+        /// <exception cref="RDFModelException"></exception>
+        public RDFTargetNode(RDFLiteral targetLiteral)
+            => TargetLiteral = targetLiteral ?? throw new RDFModelException("Cannot create RDFTargetNode because given \"targetLiteral\" parameter is null.");
         #endregion
 
         #region Methods
@@ -40,7 +54,8 @@ namespace RDFSharp.Model
 
             //sh:targetNode
             if (shape != null)
-                result.AddTriple(new RDFTriple(shape, RDFVocabulary.SHACL.TARGET_NODE, TargetValue));
+                result.AddTriple(TargetLiteral != null ? new RDFTriple(shape, RDFVocabulary.SHACL.TARGET_NODE, TargetLiteral)
+                                                       : new RDFTriple(shape, RDFVocabulary.SHACL.TARGET_NODE, TargetValue));
 
             return result;
         }

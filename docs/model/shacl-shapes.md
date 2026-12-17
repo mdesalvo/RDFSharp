@@ -242,7 +242,7 @@ A target decides which nodes a shape looks at. RDFSharp has 5:
 | Target | Chooses |
 |---|---|
 | `RDFTargetClass(class)` | the instances of the class, as in the wine shape |
-| `RDFTargetNode(resource)` | exactly the given resource |
+| `RDFTargetNode(resource)`, `RDFTargetNode(literal)` | exactly the given resource or literal |
 | `RDFTargetSubjectsOf(property)` | every node that is the subject of a triple with the property |
 | `RDFTargetObjectsOf(property)` | every node that is the object of a triple with the property |
 | `RDFTargetSPARQL(query)` | the nodes that a SPARQL `SELECT` returns in its `?this` variable |

@@ -34,7 +34,30 @@ public class RDFTargetNodeTest
 
     [TestMethod]
     public void ShouldThrowExceptionOnCreatingTargetNodeBecauseNullValue()
-        => Assert.ThrowsExactly<RDFModelException>(() => _ = new RDFTargetNode(null));
+        => Assert.ThrowsExactly<RDFModelException>(() => _ = new RDFTargetNode(null as RDFResource));
+
+    [TestMethod]
+    public void ShouldCreateTargetNodeOnLiteral()
+    {
+        RDFTargetNode targetNode = new RDFTargetNode(new RDFTypedLiteral("42", RDFModelEnums.RDFDatatypes.XSD_INTEGER));
+
+        Assert.IsTrue(targetNode.TargetLiteral.Equals(new RDFTypedLiteral("42", RDFModelEnums.RDFDatatypes.XSD_INTEGER)));
+        Assert.IsNull(targetNode.TargetValue);
+    }
+
+    [TestMethod]
+    public void ShouldThrowExceptionOnCreatingTargetNodeBecauseNullLiteral()
+        => Assert.ThrowsExactly<RDFModelException>(() => _ = new RDFTargetNode(null as RDFLiteral));
+
+    [TestMethod]
+    public void ShouldExportTargetNodeOnLiteral()
+    {
+        RDFTargetNode targetNode = new RDFTargetNode(new RDFPlainLiteral("yesterday"));
+        RDFGraph graph = targetNode.ToRDFGraph(new RDFNodeShape(new RDFResource("ex:nodeShape")));
+
+        Assert.AreEqual(1, graph.TriplesCount);
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("ex:nodeShape"), RDFVocabulary.SHACL.TARGET_NODE, new RDFPlainLiteral("yesterday"))));
+    }
 
     [TestMethod]
     public void ShouldExportTargetNode()

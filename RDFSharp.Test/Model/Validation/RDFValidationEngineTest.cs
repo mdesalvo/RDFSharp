@@ -1088,5 +1088,57 @@ public class RDFValidationEngineTest
             Assert.IsNull(validationReport.Results[0].ResultPath.AsSinglePredicate());
         }
     }
+
+    [TestMethod]
+    public void ShouldValidateLiteralObjectsOfTargetProperty()
+    {
+        RDFValidationReport validationReport = ValidateTurtle(
+            "ex:BirthDateShape a sh:NodeShape ; sh:targetObjectsOf ex:birthDate ; sh:datatype xsd:date .",
+            "ex:alice ex:birthDate \"yesterday\" . ex:bob ex:birthDate \"1980-01-01\"^^xsd:date .");
+
+        Assert.IsFalse(validationReport.Conforms);
+        Assert.AreEqual(1, validationReport.ResultsCount);
+        Assert.IsTrue(validationReport.Results[0].SourceConstraintComponent.Equals(RDFVocabulary.SHACL.DATATYPE_CONSTRAINT_COMPONENT));
+        Assert.IsTrue(validationReport.Results[0].FocusNode.Equals(new RDFPlainLiteral("yesterday")));
+        Assert.IsTrue(validationReport.Results[0].ResultValue.Equals(new RDFPlainLiteral("yesterday")));
+        Assert.IsTrue(validationReport.ToRDFGraph().ContainsTriple(new RDFTriple(validationReport.Results[0], RDFVocabulary.SHACL.FOCUS_NODE, new RDFPlainLiteral("yesterday"))));
+    }
+
+    [TestMethod]
+    public void ShouldValidateLiteralNamedByNodeTarget()
+    {
+        RDFValidationReport validationReport = ValidateTurtle(
+            "ex:YearShape a sh:NodeShape ; sh:targetNode \"1980\", 1980 ; sh:datatype xsd:integer .",
+            "ex:alice ex:name \"Alice\" .");
+
+        Assert.IsFalse(validationReport.Conforms);
+        Assert.AreEqual(1, validationReport.ResultsCount);
+        Assert.IsTrue(validationReport.Results[0].FocusNode.Equals(new RDFPlainLiteral("1980")));
+    }
+
+    [TestMethod]
+    public void ShouldValidateLiteralsSelectedBySPARQLTarget()
+    {
+        RDFValidationReport validationReport = ValidateTurtle(
+            "ex:NameShape a sh:NodeShape ; sh:target [ a sh:SPARQLTarget ; sh:select \"SELECT ?this WHERE { ?person <http://example.com/name> ?this }\" ] ; sh:minLength 4 .",
+            "ex:alice ex:name \"Alice\" . ex:bo ex:name \"Bo\" .");
+
+        Assert.IsFalse(validationReport.Conforms);
+        Assert.AreEqual(1, validationReport.ResultsCount);
+        Assert.IsTrue(validationReport.Results[0].FocusNode.Equals(new RDFPlainLiteral("Bo")));
+    }
+
+    [TestMethod]
+    public void ShouldWalkInversePathFromLiteralFocusNode()
+    {
+        RDFValidationReport validationReport = ValidateTurtle(
+            "ex:SharedEmailShape a sh:NodeShape ; sh:targetObjectsOf ex:email ; sh:property [ sh:path [ sh:inversePath ex:email ] ; sh:maxCount 1 ] .",
+            "ex:alice ex:email \"info@example.com\" . ex:bob ex:email \"info@example.com\" . ex:carol ex:email \"carol@example.com\" .");
+
+        Assert.IsFalse(validationReport.Conforms);
+        Assert.AreEqual(1, validationReport.ResultsCount);
+        Assert.IsTrue(validationReport.Results[0].SourceConstraintComponent.Equals(RDFVocabulary.SHACL.MAX_COUNT_CONSTRAINT_COMPONENT));
+        Assert.IsTrue(validationReport.Results[0].FocusNode.Equals(new RDFPlainLiteral("info@example.com")));
+    }
     #endregion
 }
