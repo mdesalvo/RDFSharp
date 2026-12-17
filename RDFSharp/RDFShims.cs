@@ -57,6 +57,8 @@ namespace RDFSharp
         internal const string IriReferencePattern = @"^(?:(?<scheme>[^:/?#]+):)?(?://(?<authority>[^/?#]*))?(?<path>[^?#]*)(?:\?(?<query>[^#]*))?(?:#(?<fragment>.*))?$";
         /*SPARQL parser*/
         internal const string TurtleCoordinatesPattern = @"\s*\[LINE:\d+,COL:\d+\]";
+        /*SHACL-SPARQL*/
+        internal const string SHACLPathVariablePattern = @"[?$]PATH(?![\p{L}\p{N}_\u00B7\u0300-\u036F\u203F\u2040])";
         /*NTriples*/
         internal const string SPBPattern  = @"^<[^<>\s]+>\s*<[^<>\s]+>\s*_:[^<>\s]+\s*\.$";
         internal const string SPOPattern  = @"^<[^<>\s]+>\s*<[^<>\s]+>\s*<[^<>\s]+>\s*\.$";
@@ -199,6 +201,13 @@ namespace RDFSharp
         internal static readonly Lazy<Regex> TurtleCoordinatesRegex = new Lazy<Regex>(GeneratedTurtleCoordinatesRegex);
         [GeneratedRegex(TurtleCoordinatesPattern)]
         private static partial Regex GeneratedTurtleCoordinatesRegex();
+
+        /// <summary>
+        /// Regex to catch the PATH variable of a SHACL-SPARQL query, which stands for the path of its property shape
+        /// </summary>
+        internal static readonly Lazy<Regex> SHACLPathVariableRegex = new Lazy<Regex>(GeneratedSHACLPathVariableRegex);
+        [GeneratedRegex(SHACLPathVariablePattern)]
+        private static partial Regex GeneratedSHACLPathVariableRegex();
 
         /// <summary>
         /// Regex to detect S->P->B form of N-Triple/N-Quad
@@ -424,6 +433,11 @@ namespace RDFSharp
         /// Regex to catch the "[LINE:x,COL:y]" coordinates that the Turtle reader writes into its error messages, at the end or in the middle
         /// </summary>
         internal static readonly Lazy<Regex> TurtleCoordinatesRegex = new Lazy<Regex>(() => new Regex(TurtleCoordinatesPattern, RegexOptions.Compiled));
+
+        /// <summary>
+        /// Regex to catch the PATH variable of a SHACL-SPARQL query, which stands for the path of its property shape
+        /// </summary>
+        internal static readonly Lazy<Regex> SHACLPathVariableRegex = new Lazy<Regex>(() => new Regex(SHACLPathVariablePattern, RegexOptions.Compiled));
 
         /// <summary>
         /// Regex to detect S->P->B form of N-Triple/N-Quad

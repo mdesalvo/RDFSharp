@@ -655,7 +655,7 @@ namespace RDFSharp.Query
         /// (<c>? * +</c>) decorations. A decoration wrapping a composite base (sequence/alternative) parenthesizes
         /// that base so it binds as a unit.
         /// </summary>
-        private static string PrintPathStep(RDFPropertyPathStep step, List<RDFNamespace> prefixes)
+        internal static string PrintPathStep(RDFPropertyPathStep step, List<RDFNamespace> prefixes)
         {
             //Render the base (kind + children), ignoring the node's own inverse/cardinality decorations
             string baseString;

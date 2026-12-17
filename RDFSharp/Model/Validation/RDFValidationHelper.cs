@@ -697,7 +697,7 @@ namespace RDFSharp.Model
             {
                 //The sh:sparql object needs no sh:SPARQLConstraint type (SHACL 5.2): it only has to carry an sh:select query
                 RDFGraph sparqlConstraintDefinition = graph[s: (RDFResource)shapeSparqlConstraint.Object];
-                RDFSelectQuery sparqlConstraintQuery = DetectSPARQLSelectQuery(graph, sparqlConstraintDefinition);
+                RDFSelectQuery sparqlConstraintQuery = DetectSPARQLSelectQuery(graph, sparqlConstraintDefinition, (shape as RDFPropertyShape)?.Path);
                 if (sparqlConstraintQuery != null)
                 {
                     //The constraint keeps the identity of its sh:sparql node: results name it as sh:sourceConstraint
@@ -716,7 +716,7 @@ namespace RDFSharp.Model
         /// <summary>
         /// Parses the sh:select query of the given SHACL-SPARQL definition, giving it the prefixes declared through sh:prefixes
         /// </summary>
-        private static RDFSelectQuery DetectSPARQLSelectQuery(RDFGraph graph, RDFGraph sparqlDefinition)
+        private static RDFSelectQuery DetectSPARQLSelectQuery(RDFGraph graph, RDFGraph sparqlDefinition, RDFPropertyPath shapePath=null)
         {
             //The query text is the sh:select literal: a definition without it has no query to run
             RDFTriple sparqlSelect = sparqlDefinition.SelectTriples(p: RDFVocabulary.SHACL.SELECT)
@@ -752,8 +752,18 @@ namespace RDFSharp.Model
                 }
             }
 
+            //The query as the shape author wrote it
+            string sparqlSelectText = ((RDFLiteral)sparqlSelect.Object).Value;
+            //SHACL 5.3: in a property shape $PATH stands for the path of the shape, written into the text before parsing
+            if (shapePath != null)
+            {
+                //The path in SPARQL surface syntax, with full IRIs because the query may not declare the prefixes of the shapes graph
+                string shapePathText = RDFQueryPrinter.PrintPathStep(shapePath.StepThree, RDFModelUtilities.EmptyNamespaceList);
+                //Every $PATH becomes that text verbatim: an IRI of the path may contain "$", which must not be read as a group reference
+                sparqlSelectText = RDFShims.SHACLPathVariableRegex.Value.Replace(sparqlSelectText, pathVariable => shapePathText);
+            }
             //The declared prefixes stay on the parsed query, so its sh:select written back by ToGraph needs no sh:prefixes
-            sparqlText.Append(((RDFLiteral)sparqlSelect.Object).Value);
+            sparqlText.Append(sparqlSelectText);
             return RDFSelectQuery.FromString(sparqlText.ToString());
         }
         

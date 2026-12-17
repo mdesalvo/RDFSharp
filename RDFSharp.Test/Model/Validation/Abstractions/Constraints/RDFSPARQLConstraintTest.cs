@@ -472,9 +472,51 @@ public class RDFSPARQLConstraintTest
         Assert.IsTrue(validationReport.Results[0].ResultMessages[0].Equals(new RDFPlainLiteral("Wine must declare its vintage")));
         Assert.IsTrue(exportedGraph.ContainsTriple(new RDFTriple(new RDFResource("http://example.com/VintageCheck"), RDFVocabulary.SHACL.MESSAGE, new RDFPlainLiteral("Wine must declare its vintage"))));
     }
+    [TestMethod]
+    public void ShouldReplacePathVariableWithPathOfPropertyShape()
+    {
+        RDFValidationReport validationReport = ValidateTurtleShapes(
+            "ex:GermanLabelShape a sh:PropertyShape ; sh:targetNode ex:Spain ; sh:path ex:germanLabel ; "
+            + "sh:sparql [ sh:select \"SELECT $this ?value WHERE { $this $PATH ?value . FILTER (!langMatches(lang(?value), 'de')) }\" ] .",
+            "ex:Spain ex:germanLabel \"Spanien\"@de ; ex:englishLabel \"Spain\"@en .");
+
+        Assert.IsTrue(validationReport.Conforms);
+    }
+
+    [TestMethod]
+    public void ShouldReplacePathVariableWithSequencePathOfPropertyShape()
+    {
+        RDFValidationReport validationReport = ValidateTurtleShapes(
+            "ex:GrandparentShape a sh:PropertyShape ; sh:targetNode ex:Kid ; sh:path ( ex:parent ex:parent ) ; "
+            + "sh:sparql [ sh:select \"SELECT $this ?value WHERE { $this $PATH ?value . FILTER NOT EXISTS { ?value a <http://example.com/Elder> } }\" ] .",
+            "ex:Kid ex:parent ex:Mom . ex:Mom ex:parent ex:Granny . ex:Granny a ex:Elder . ex:Kid ex:parent ex:Dad . ex:Dad ex:parent ex:Grandpa .");
+
+        Assert.AreEqual(1, validationReport.ResultsCount);
+        Assert.IsTrue(validationReport.Results[0].ResultValue.Equals(new RDFResource("http://example.com/Grandpa")));
+    }
+
+    [TestMethod]
+    public void ShouldReplacePathVariableNextToBoundResultPath()
+    {
+        //Without the replacement $PATH and ?path would be the same variable, bound twice in the same query
+        RDFValidationReport validationReport = ValidateTurtleShapes(
+            "ex:LabelShape a sh:PropertyShape ; sh:targetNode ex:Spain ; sh:path ex:germanLabel ; "
+            + "sh:sparql [ sh:select \"SELECT $this ?value ?path WHERE { $this $PATH ?value . BIND(<http://example.com/label> AS ?path) }\" ] .",
+            "ex:Spain ex:germanLabel \"Spanien\"@de .");
+
+        Assert.AreEqual(1, validationReport.ResultsCount);
+        Assert.IsTrue(validationReport.Results[0].ResultPath.AsSinglePredicate().Equals(new RDFResource("http://example.com/label")));
+    }
     #endregion
 
     #region Utilities
+    private static RDFValidationReport ValidateTurtleShapes(string shapesTurtle, string dataTurtle)
+    {
+        const string prefixes = "@prefix sh: <http://www.w3.org/ns/shacl#> . @prefix ex: <http://example.com/> . ";
+        RDFGraph shapesDefinition = RDFGraph.FromStream(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(Encoding.UTF8.GetBytes(prefixes + shapesTurtle)));
+        RDFGraph dataGraph = RDFGraph.FromStream(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(Encoding.UTF8.GetBytes(prefixes + dataTurtle)));
+        return RDFShapesGraph.FromRDFGraph(shapesDefinition).Validate(dataGraph);
+    }
     private static RDFValidationReport ValidateWithNodeTargets(RDFSPARQLConstraint sparqlConstraint, RDFGraph dataGraph, params string[] targetNodes)
     {
         RDFShapesGraph shapesGraph = new RDFShapesGraph(new RDFResource("ex:ShapesGraph"));
