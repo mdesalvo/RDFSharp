@@ -6,7 +6,7 @@ Run of December 3, 2026 on branch `v4.1` with `RDFSharp.Test.W3C`. A test is eit
 | --- | --- | --- | --- | --- |
 | RDF 1.1 | 993 | 815 | 178 | 82.1% |
 | SPARQL 1.1 | 524 | 427 | 97 | 81.5% |
-| SHACL 1.0 | 120 | 76 | 44 | 63.3% |
+| SHACL 1.0 | 120 | 99 | 21 | 82.5% |
 
 ## RDF 1.1
 
@@ -1647,7 +1647,7 @@ RDFSharp passes 427 of the 524 SPARQL 1.1 tests in scope (81.5%). Suites from w3
 
 ## SHACL 1.0
 
-RDFSharp passes 76 of the 120 approved SHACL tests (63.3%): 66 of 98 SHACL Core and 10 of 22 SHACL-SPARQL. Suite from w3c/data-shapes at commit 0d4b2d0b; `sparql/component/nodeValidator-001` is out of scope because it is still `sht:proposed`. The runner follows the [W3C test suite page](https://w3c.github.io/data-shapes/data-shapes-test-suite/):
+RDFSharp passes 99 of the 120 approved SHACL tests (82.5%): 87 of 98 SHACL Core and 12 of 22 SHACL-SPARQL. Suite from w3c/data-shapes at commit 0d4b2d0b; `sparql/component/nodeValidator-001` is out of scope because it is still `sht:proposed`. The runner follows the [W3C test suite page](https://w3c.github.io/data-shapes/data-shapes-test-suite/):
 
 - The produced report must be isomorphic to the expected one (the subgraph of `mf:result`) after keeping only `sh:conforms`, `sh:result`, the report and result types, `sh:focusNode`, `sh:resultPath` with its path nodes, `sh:resultSeverity`, `sh:sourceConstraint`, `sh:sourceConstraintComponent`, `sh:sourceShape` and `sh:value`; `sh:resultMessage` is kept only where the test states the same text. This is full compliance, not only `sh:conforms`.
 - A test that expects `sht:Failure` passes when RDFSharp raises an error instead of producing a report.
@@ -1656,91 +1656,82 @@ RDFSharp passes 76 of the 120 approved SHACL tests (63.3%): 66 of 98 SHACL Core 
 | Folder | Tests | Pass | Baselined |
 | --- | --- | --- | --- |
 | core/complex | 2 | 2 | 0 |
-| core/misc | 5 | 2 | 3 |
-| core/node | 32 | 14 | 18 |
-| core/path | 13 | 10 | 3 |
-| core/property | 38 | 31 | 7 |
-| core/targets | 7 | 6 | 1 |
+| core/misc | 5 | 4 | 1 |
+| core/node | 32 | 28 | 4 |
+| core/path | 13 | 11 | 2 |
+| core/property | 38 | 34 | 4 |
+| core/targets | 7 | 7 | 0 |
 | core/validation-reports | 1 | 1 | 0 |
 | sparql/component | 3 | 0 | 3 |
 | sparql/node | 4 | 3 | 1 |
-| sparql/pre-binding | 14 | 7 | 7 |
-| sparql/property | 1 | 0 | 1 |
+| sparql/pre-binding | 14 | 8 | 6 |
+| sparql/property | 1 | 1 | 0 |
 
 | Code | Cause | Tests |
 | --- | --- | --- |
-| H1 | literal focus nodes (sh:targetNode or sh:targetObjectsOf literals) are not validated | 16 |
 | H2 | the Turtle reader refuses ill-typed literals by design (legal in RDF) | 4 |
 | H3 | IRIs with a one-letter scheme are refused by System.Uri (.NET limit) | 2 |
-| H4 | sh:node also reports the results of the nested shape | 3 |
-| H5 | sh:datatype rdf:langString rejects language-tagged literals | 1 |
 | H6 | custom sh:severity values are not supported | 1 |
-| H7 | a shape listed twice in sh:xone is counted once | 1 |
-| H8 | ill-formed or repeated-step paths are read differently (list with sh:inversePath, repeated blank node step) | 3 |
+| H8 | ill-formed path node that is both a list and an sh:inversePath is read as the inverse path | 2 |
 | H9 | sh:uniqueLang "1"^^xsd:boolean activates the constraint (the suite expects only the literal true to) | 1 |
+| H10 | dateTimes with and without timezone are compared after UTC normalization by design (the suite wants them incomparable) | 1 |
 | S1 | sh:declare reached through owl:imports is not read (OWL is out of the SHACL engine by design) | 1 |
 | S2 | SPARQL-based constraint components (sh:validator) are not supported | 4 |
-| S3 | SPARQL queries that break the pre-binding rules are not refused | 4 |
-| S5 | SPARQL constraint results lack sh:sourceConstraint and ignore the sh:message of the constraint | 1 |
-| S6 | $shapesGraph and $currentShape are not pre-bound in SPARQL constraints | 1 |
-| S7 | $PATH is not replaced by the sh:path of the property shape in SPARQL constraints | 1 |
+| S3 | SPARQL queries that break the pre-binding rules are not refused by design (RDFSharp pre-binds by joining, which keeps them well defined) | 4 |
+| S6 | $shapesGraph and $currentShape are not supported: the query is refused, as the spec allows (the test expects support) | 1 |
 
 ### SHACL Core
 
 | Test | Status | Cause |
 | --- | --- | --- |
-| core/misc/deactivated-002 | Baselined | H1 |
-| core/misc/severity-001 | Baselined | H1 |
-| core/node/class-002 | Baselined | H1 |
-| core/node/datatype-002 | Baselined | H1 |
-| core/node/hasValue-001 | Baselined | H1 |
-| core/node/languageIn-001 | Baselined | H1 |
-| core/node/maxExclusive-001 | Baselined | H1 |
-| core/node/maxInclusive-001 | Baselined | H1 |
-| core/node/minExclusive-001 | Baselined | H1 |
-| core/node/minInclusive-001 | Baselined | H1 |
-| core/node/minInclusive-002 | Baselined | H1 |
-| core/node/minInclusive-003 | Baselined | H1 |
-| core/node/nodeKind-001 | Baselined | H1 |
-| core/node/pattern-001 | Baselined | H1 |
-| core/node/pattern-002 | Baselined | H1 |
-| core/targets/targetObjectsOf-001 | Baselined | H1 |
 | core/node/datatype-001 | Baselined | H2 |
 | core/property/datatype-001 | Baselined | H2 |
 | core/property/datatype-ill-formed | Baselined | H2 |
 | core/property/or-datatypes-001 | Baselined | H2 |
 | core/node/maxLength-001 | Baselined | H3 |
 | core/node/minLength-001 | Baselined | H3 |
-| core/node/node-001 | Baselined | H4 |
-| core/property/node-001 | Baselined | H4 |
-| core/property/node-002 | Baselined | H4 |
-| core/property/datatype-003 | Baselined | H5 |
 | core/misc/severity-002 | Baselined | H6 |
-| core/node/xone-duplicate | Baselined | H7 |
-| core/path/path-complex-002 | Baselined | H8 |
 | core/path/path-strange-001 | Baselined | H8 |
 | core/path/path-strange-002 | Baselined | H8 |
 | core/property/uniqueLang-002 | Baselined | H9 |
+| core/node/minInclusive-003 | Baselined | H10 |
 | core/complex/personexample | Pass |  |
 | core/complex/shacl-shacl | Pass |  |
 | core/misc/deactivated-001 | Pass |  |
+| core/misc/deactivated-002 | Pass |  |
 | core/misc/message-001 | Pass |  |
+| core/misc/severity-001 | Pass |  |
 | core/node/and-001 | Pass |  |
 | core/node/and-002 | Pass |  |
 | core/node/class-001 | Pass |  |
+| core/node/class-002 | Pass |  |
 | core/node/class-003 | Pass |  |
 | core/node/closed-001 | Pass |  |
 | core/node/closed-002 | Pass |  |
+| core/node/datatype-002 | Pass |  |
 | core/node/disjoint-001 | Pass |  |
 | core/node/equals-001 | Pass |  |
+| core/node/hasValue-001 | Pass |  |
 | core/node/in-001 | Pass |  |
+| core/node/languageIn-001 | Pass |  |
+| core/node/maxExclusive-001 | Pass |  |
+| core/node/maxInclusive-001 | Pass |  |
+| core/node/minExclusive-001 | Pass |  |
+| core/node/minInclusive-001 | Pass |  |
+| core/node/minInclusive-002 | Pass |  |
+| core/node/node-001 | Pass |  |
+| core/node/nodeKind-001 | Pass |  |
 | core/node/not-001 | Pass |  |
 | core/node/not-002 | Pass |  |
 | core/node/or-001 | Pass |  |
+| core/node/pattern-001 | Pass |  |
+| core/node/pattern-002 | Pass |  |
 | core/node/qualified-001 | Pass |  |
 | core/node/xone-001 | Pass |  |
+| core/node/xone-duplicate | Pass |  |
 | core/path/path-alternative-001 | Pass |  |
 | core/path/path-complex-001 | Pass |  |
+| core/path/path-complex-002 | Pass |  |
 | core/path/path-inverse-001 | Pass |  |
 | core/path/path-oneOrMore-001 | Pass |  |
 | core/path/path-sequence-001 | Pass |  |
@@ -1752,6 +1743,7 @@ RDFSharp passes 76 of the 120 approved SHACL tests (63.3%): 66 of 98 SHACL Core 
 | core/property/and-001 | Pass |  |
 | core/property/class-001 | Pass |  |
 | core/property/datatype-002 | Pass |  |
+| core/property/datatype-003 | Pass |  |
 | core/property/disjoint-001 | Pass |  |
 | core/property/equals-001 | Pass |  |
 | core/property/hasValue-001 | Pass |  |
@@ -1770,6 +1762,8 @@ RDFSharp passes 76 of the 120 approved SHACL tests (63.3%): 66 of 98 SHACL Core 
 | core/property/minExclusive-001 | Pass |  |
 | core/property/minExclusive-002 | Pass |  |
 | core/property/minLength-001 | Pass |  |
+| core/property/node-001 | Pass |  |
+| core/property/node-002 | Pass |  |
 | core/property/nodeKind-001 | Pass |  |
 | core/property/not-001 | Pass |  |
 | core/property/or-001 | Pass |  |
@@ -1784,6 +1778,7 @@ RDFSharp passes 76 of the 120 approved SHACL tests (63.3%): 66 of 98 SHACL Core 
 | core/targets/targetClass-001 | Pass |  |
 | core/targets/targetClassImplicit-001 | Pass |  |
 | core/targets/targetNode-001 | Pass |  |
+| core/targets/targetObjectsOf-001 | Pass |  |
 | core/targets/targetSubjectsOf-001 | Pass |  |
 | core/targets/targetSubjectsOf-002 | Pass |  |
 | core/validation-reports/shared | Pass |  |
@@ -1801,12 +1796,11 @@ RDFSharp passes 76 of the 120 approved SHACL tests (63.3%): 66 of 98 SHACL Core 
 | sparql/pre-binding/unsupported-sparql-001 | Baselined | S3 |
 | sparql/pre-binding/unsupported-sparql-002 | Baselined | S3 |
 | sparql/pre-binding/unsupported-sparql-004 | Baselined | S3 |
-| sparql/pre-binding/pre-binding-001 | Baselined | S5 |
 | sparql/pre-binding/shapesGraph-001 | Baselined | S6 |
-| sparql/property/sparql-001 | Baselined | S7 |
 | sparql/node/sparql-001 | Pass |  |
 | sparql/node/sparql-002 | Pass |  |
 | sparql/node/sparql-003 | Pass |  |
+| sparql/pre-binding/pre-binding-001 | Pass |  |
 | sparql/pre-binding/pre-binding-002 | Pass |  |
 | sparql/pre-binding/pre-binding-003 | Pass |  |
 | sparql/pre-binding/pre-binding-004 | Pass |  |
@@ -1814,3 +1808,4 @@ RDFSharp passes 76 of the 120 approved SHACL tests (63.3%): 66 of 98 SHACL Core 
 | sparql/pre-binding/pre-binding-007 | Pass |  |
 | sparql/pre-binding/unsupported-sparql-003 | Pass |  |
 | sparql/pre-binding/unsupported-sparql-005 | Pass |  |
+| sparql/property/sparql-001 | Pass |  |
