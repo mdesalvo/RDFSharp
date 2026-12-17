@@ -14,11 +14,11 @@ jobs:
       id-token: write  # Trusted Publishing: the OIDC token NuGet/login exchanges for a short-lived API key
     steps:
       - name: Checkout code
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Set up .NET
         id: dotnet
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
 
