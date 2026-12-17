@@ -26,9 +26,9 @@ namespace RDFSharp.Model
     {
         #region Properties
         /// <summary>
-        /// Shapes required for the given RDF term
+        /// Shapes of which the given RDF term must conform to exactly one
         /// </summary>
-        internal Dictionary<long, RDFResource> XoneShapes { get; set; }
+        internal List<RDFResource> XoneShapes { get; set; }
         #endregion
 
         #region Ctors
@@ -36,7 +36,7 @@ namespace RDFSharp.Model
         /// Builds a xone constraint
         /// </summary>
         public RDFXoneConstraint()
-            => XoneShapes = new Dictionary<long, RDFResource>();
+            => XoneShapes = new List<RDFResource>();
         #endregion
 
         #region Methods
@@ -45,8 +45,9 @@ namespace RDFSharp.Model
         /// </summary>
         public RDFXoneConstraint AddShape(RDFResource shapeUri)
         {
-            if (shapeUri != null && !XoneShapes.ContainsKey(shapeUri.PatternMemberID))
-                XoneShapes.Add(shapeUri.PatternMemberID, shapeUri);
+            //A shape listed twice counts twice (SHACL 4.6.3): a value conforming to it has 2 matches and violates sh:xone
+            if (shapeUri != null)
+                XoneShapes.Add(shapeUri);
             return this;
         }
 
@@ -60,7 +61,7 @@ namespace RDFSharp.Model
 
             //Search for given xone shapes
             List<RDFShape> xoneShapes = new List<RDFShape>(XoneShapes.Count);
-            foreach (RDFResource xoneShapeUri in XoneShapes.Values)
+            foreach (RDFResource xoneShapeUri in XoneShapes)
             {
                 RDFShape xoneShape = shapesGraph.SelectShape(xoneShapeUri.ToString());
                 if (xoneShape != null)
@@ -111,8 +112,8 @@ namespace RDFSharp.Model
             if (shape != null)
             {
                 //Get collection from xoneShapes
-                RDFCollection xoneShapes = new RDFCollection(RDFModelEnums.RDFItemTypes.Resource) { InternalReificationSubject = this };
-                foreach (RDFResource xoneShape in XoneShapes.Values)
+                RDFCollection xoneShapes = new RDFCollection(RDFModelEnums.RDFItemTypes.Resource, true) { InternalReificationSubject = this };
+                foreach (RDFResource xoneShape in XoneShapes)
                     xoneShapes.AddItem(xoneShape);
                 result.AddCollection(xoneShapes);
 

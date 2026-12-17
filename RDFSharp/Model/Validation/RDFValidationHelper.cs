@@ -669,7 +669,8 @@ namespace RDFSharp.Model
                                                                      .Where(t => t.TripleFlavor == RDFModelEnums.RDFTripleFlavors.SPO))
             {
                 RDFXoneConstraint xoneConstraint = new RDFXoneConstraint();
-                RDFCollection xoneConstraintCollection = RDFModelUtilities.DeserializeCollectionFromGraph(graph, (RDFResource)shapeXoneConstraint.Object, RDFModelEnums.RDFTripleFlavors.SPO);
+                //A shape listed twice in sh:xone counts twice, so the list keeps its repeated items
+                RDFCollection xoneConstraintCollection = RDFModelUtilities.DeserializeCollectionFromGraph(graph, (RDFResource)shapeXoneConstraint.Object, RDFModelEnums.RDFTripleFlavors.SPO, true);
                 xoneConstraintCollection.Items.ForEach(item => xoneConstraint.AddShape((RDFResource)item));
                 shape.AddConstraint(xoneConstraint);
             }

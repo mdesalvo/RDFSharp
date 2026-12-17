@@ -17,7 +17,9 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RDFSharp.Model;
 using System;
+using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace RDFSharp.Test.Model;
@@ -42,12 +44,12 @@ public class RDFXoneConstraintTest
         RDFXoneConstraint xoneConstraint = new RDFXoneConstraint();
         xoneConstraint.AddShape(new RDFNodeShape(new RDFResource("ex:NodeShape1")));
         xoneConstraint.AddShape(new RDFNodeShape(new RDFResource("ex:NodeShape2")));
-        xoneConstraint.AddShape(new RDFNodeShape(new RDFResource("ex:NodeShape1"))); //Will be discarded
+        xoneConstraint.AddShape(new RDFNodeShape(new RDFResource("ex:NodeShape1"))); //Will count twice
         xoneConstraint.AddShape(null); //Will be discarded
 
         Assert.IsNotNull(xoneConstraint);
         Assert.IsNotNull(xoneConstraint.XoneShapes);
-        Assert.HasCount(2, xoneConstraint.XoneShapes);
+        Assert.HasCount(3, xoneConstraint.XoneShapes);
     }
 
     [TestMethod]
@@ -758,6 +760,44 @@ public class RDFXoneConstraintTest
         Assert.IsNull(validationReport.Results[0].ResultPath);
         Assert.IsTrue(validationReport.Results[0].SourceConstraintComponent.Equals(RDFVocabulary.SHACL.XONE_CONSTRAINT_COMPONENT));
         Assert.IsTrue(validationReport.Results[0].SourceShape.Equals(new RDFResource("ex:ExampleXoneShape")));
+    }
+
+    //DUPLICATE SHAPES
+
+    [TestMethod]
+    public void ShouldCountTwiceShapeListedTwice()
+    {
+        const string shapesTurtle = "ex:WineShape a sh:NodeShape ; sh:targetClass ex:Wine ; sh:xone ( ex:RedShape ex:RedShape ) . "
+                                    + "ex:RedShape sh:class ex:RedWine .";
+        const string dataTurtle = "ex:Moscato a ex:Wine . ex:Barolo a ex:Wine, ex:RedWine .";
+        const string prefixes = "@prefix sh: <http://www.w3.org/ns/shacl#> . @prefix ex: <http://example.com/> . ";
+        RDFGraph shapesDefinition = RDFGraph.FromStream(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(Encoding.UTF8.GetBytes(prefixes + shapesTurtle)));
+        RDFGraph dataGraph = RDFGraph.FromStream(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(Encoding.UTF8.GetBytes(prefixes + dataTurtle)));
+
+        RDFValidationReport validationReport = RDFShapesGraph.FromRDFGraph(shapesDefinition).Validate(dataGraph);
+
+        Assert.IsFalse(validationReport.Conforms);
+        Assert.AreEqual(2, validationReport.ResultsCount);
+        Assert.IsTrue(validationReport.Results.Any(result => result.FocusNode.Equals(new RDFResource("http://example.com/Moscato"))));
+        Assert.IsTrue(validationReport.Results.Any(result => result.FocusNode.Equals(new RDFResource("http://example.com/Barolo"))));
+    }
+
+    [TestMethod]
+    public void ShouldKeepShapeListedTwiceThroughExportAndReload()
+    {
+        RDFShapesGraph shapesGraph = new RDFShapesGraph(new RDFResource("ex:ShapesGraph"));
+        RDFNodeShape wineShape = new RDFNodeShape(new RDFResource("ex:WineShape"));
+        wineShape.AddConstraint(new RDFXoneConstraint().AddShape(new RDFResource("ex:RedShape")).AddShape(new RDFResource("ex:RedShape")));
+        shapesGraph.AddShape(wineShape);
+
+        RDFXoneConstraint reloadedConstraint = RDFShapesGraph.FromRDFGraph(shapesGraph.ToRDFGraph())
+                                                             .SelectShape("ex:WineShape")
+                                                             .Constraints
+                                                             .OfType<RDFXoneConstraint>()
+                                                             .Single();
+
+        Assert.HasCount(2, reloadedConstraint.XoneShapes);
+        Assert.IsTrue(reloadedConstraint.XoneShapes.All(xoneShape => xoneShape.Equals(new RDFResource("ex:RedShape"))));
     }
     #endregion
 }

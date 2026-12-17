@@ -886,7 +886,7 @@ public class RDFValidationHelperTest
         Assert.IsTrue(shape2UniqueLangConstraint.UniqueLang);
         RDFXoneConstraint shape2XoneConstraint = shape2.Constraints.First(x => x is RDFXoneConstraint) as RDFXoneConstraint;
         Assert.IsNotNull(shape2XoneConstraint);
-        Assert.IsTrue(shape2XoneConstraint.XoneShapes.ContainsKey(shape2.PatternMemberID));
+        Assert.IsTrue(shape2XoneConstraint.XoneShapes.Contains(shape2));
         #endregion
     }
 
@@ -1100,7 +1100,7 @@ public class RDFValidationHelperTest
         Assert.IsTrue(shape2UniqueLangConstraint.UniqueLang);
         RDFXoneConstraint shape2XoneConstraint = shape2.Constraints.First(x => x is RDFXoneConstraint) as RDFXoneConstraint;
         Assert.IsNotNull(shape2XoneConstraint);
-        Assert.IsTrue(shape2XoneConstraint.XoneShapes.ContainsKey(shape2.PatternMemberID));
+        Assert.IsTrue(shape2XoneConstraint.XoneShapes.Contains(shape2));
         #endregion
     }
 

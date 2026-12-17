@@ -28,7 +28,6 @@ https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/node/node-00
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/property/node-001 H4 sh:node also reports the results of the nested shape
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/property/node-002 H4 sh:node also reports the results of the nested shape
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/misc/severity-002 H6 custom sh:severity values are not supported
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/node/xone-duplicate H7 a shape listed twice in sh:xone is counted once
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/path/path-complex-002 H8 ill-formed or repeated-step paths are read differently (list with sh:inversePath, repeated blank node step)
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/path/path-strange-001 H8 ill-formed or repeated-step paths are read differently (list with sh:inversePath, repeated blank node step)
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/core/path/path-strange-002 H8 ill-formed or repeated-step paths are read differently (list with sh:inversePath, repeated blank node step)
