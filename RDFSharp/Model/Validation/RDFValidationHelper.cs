@@ -784,8 +784,9 @@ namespace RDFSharp.Model
                                                                                   .ToList());
             }
 
-            //Otherwise the node is an rdf:List (sequence) -> P1/P2/...
-            RDFCollection sequenceList = RDFModelUtilities.DeserializeCollectionFromGraph(graph, node, RDFModelEnums.RDFTripleFlavors.SPO);
+            //Otherwise the node is an rdf:List (sequence) -> P1/P2/...: a repeated step is another hop
+            //along the same property, as ( ex:parent ex:parent ) walks to the grandparent
+            RDFCollection sequenceList = RDFModelUtilities.DeserializeCollectionFromGraph(graph, node, RDFModelEnums.RDFTripleFlavors.SPO, true);
             List<RDFPropertyPathStep> sequenceSteps = sequenceList.Items.OfType<RDFResource>()
                                                                               .Select(item => DetectShapePathStep(graph, item))
                                                                               .ToList();
@@ -817,7 +818,8 @@ namespace RDFSharp.Model
             //Builds the rdf:List of the SHACL path nodes of the given children, returning the list head
             RDFResource SerializeShaclPathList(List<RDFPropertyPathStep> pathSteps)
             {
-                RDFCollection pathNodes = new RDFCollection(RDFModelEnums.RDFItemTypes.Resource);
+                //A step written twice stays twice: ( ex:parent ex:parent ) must not shrink to the parent
+                RDFCollection pathNodes = new RDFCollection(RDFModelEnums.RDFItemTypes.Resource, true);
                 pathSteps.ForEach(pathStep => pathNodes.AddItem(SerializeShapePath(graph, pathStep)));
                 graph.AddCollection(pathNodes);
                 return pathNodes.ReificationSubject;

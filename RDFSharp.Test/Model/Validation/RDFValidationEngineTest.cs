@@ -1068,5 +1068,25 @@ public class RDFValidationEngineTest
         Assert.IsTrue(validationReport.Results[0].FocusNode.Equals(new RDFResource("http://example.com/Issue1")));
         Assert.IsTrue(validationReport.Results[0].ResultValue.Equals(new RDFResource("http://example.com/Anon")));
     }
+
+    [TestMethod]
+    public void ShouldWalkRepeatedStepOfSequencePathTwice()
+    {
+        const string shapesTurtle = "ex:GrandparentShape a sh:PropertyShape ; sh:targetNode ex:Kid ; sh:path ( ex:parent ex:parent ) ; sh:class ex:Elder .";
+        const string dataTurtle = "ex:Kid ex:parent ex:Mom . ex:Mom ex:parent ex:Granny .";
+        RDFShapesGraph shapesGraph = RDFShapesGraph.FromRDFGraph(RDFGraph.FromStream(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(Encoding.UTF8.GetBytes(TurtlePrefixes + shapesTurtle))));
+        RDFGraph dataGraph = RDFGraph.FromStream(RDFModelEnums.RDFFormats.Turtle, new MemoryStream(Encoding.UTF8.GetBytes(TurtlePrefixes + dataTurtle)));
+
+        //The path must also survive the shapes graph being written back to RDF and read again
+        RDFShapesGraph reloadedShapesGraph = RDFShapesGraph.FromRDFGraph(shapesGraph.ToRDFGraph());
+
+        foreach (RDFShapesGraph validatingShapesGraph in new[] { shapesGraph, reloadedShapesGraph })
+        {
+            RDFValidationReport validationReport = validatingShapesGraph.Validate(dataGraph);
+            Assert.AreEqual(1, validationReport.ResultsCount);
+            Assert.IsTrue(validationReport.Results[0].ResultValue.Equals(new RDFResource("http://example.com/Granny")));
+            Assert.IsNull(validationReport.Results[0].ResultPath.AsSinglePredicate());
+        }
+    }
     #endregion
 }
