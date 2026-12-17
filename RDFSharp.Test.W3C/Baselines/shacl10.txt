@@ -22,4 +22,4 @@ https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-bindin
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/unsupported-sparql-001 S3 SPARQL queries that break the pre-binding rules are not refused
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/unsupported-sparql-002 S3 SPARQL queries that break the pre-binding rules are not refused
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/unsupported-sparql-004 S3 SPARQL queries that break the pre-binding rules are not refused
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/shapesGraph-001 S6 $shapesGraph and $currentShape are not pre-bound in SPARQL constraints
+https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/shapesGraph-001 S6 $shapesGraph and $currentShape are not supported: the query is refused, as the spec allows (the test expects support)

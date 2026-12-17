@@ -49,6 +49,10 @@ namespace RDFSharp.Model
         public RDFSPARQLConstraint(RDFSelectQuery selectQuery)
         {
             SelectQuery = selectQuery ?? throw new RDFModelException("Cannot create RDFSPARQLConstraint because given \"selectQuery\" parameter is null.");
+            //SHACL 5.3.1: $shapesGraph and $currentShape are optional and RDFSharp does not pre-bind them, so a query that uses
+            //them must be refused: left unbound, they would silently switch the constraint off
+            if (RDFShims.SHACLOptionalPreBoundVariableRegex.Value.IsMatch(SelectQuery.ToString()))
+                throw new RDFModelException("Cannot create RDFSPARQLConstraint because given \"selectQuery\" parameter uses $shapesGraph or $currentShape, which are not supported.");
             Messages = new List<RDFLiteral>();
         }
         #endregion

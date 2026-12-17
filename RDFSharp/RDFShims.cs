@@ -59,6 +59,7 @@ namespace RDFSharp
         internal const string TurtleCoordinatesPattern = @"\s*\[LINE:\d+,COL:\d+\]";
         /*SHACL-SPARQL*/
         internal const string SHACLPathVariablePattern = @"[?$]PATH(?![\p{L}\p{N}_\u00B7\u0300-\u036F\u203F\u2040])";
+        internal const string SHACLOptionalPreBoundVariablePattern = @"\?(SHAPESGRAPH|CURRENTSHAPE)(?![\p{L}\p{N}_\u00B7\u0300-\u036F\u203F\u2040])";
         /*NTriples*/
         internal const string SPBPattern  = @"^<[^<>\s]+>\s*<[^<>\s]+>\s*_:[^<>\s]+\s*\.$";
         internal const string SPOPattern  = @"^<[^<>\s]+>\s*<[^<>\s]+>\s*<[^<>\s]+>\s*\.$";
@@ -208,6 +209,13 @@ namespace RDFSharp
         internal static readonly Lazy<Regex> SHACLPathVariableRegex = new Lazy<Regex>(GeneratedSHACLPathVariableRegex);
         [GeneratedRegex(SHACLPathVariablePattern)]
         private static partial Regex GeneratedSHACLPathVariableRegex();
+
+        /// <summary>
+        /// Regex to catch the optional pre-bound variables $shapesGraph and $currentShape in a printed SHACL-SPARQL query
+        /// </summary>
+        internal static readonly Lazy<Regex> SHACLOptionalPreBoundVariableRegex = new Lazy<Regex>(GeneratedSHACLOptionalPreBoundVariableRegex);
+        [GeneratedRegex(SHACLOptionalPreBoundVariablePattern)]
+        private static partial Regex GeneratedSHACLOptionalPreBoundVariableRegex();
 
         /// <summary>
         /// Regex to detect S->P->B form of N-Triple/N-Quad
@@ -438,6 +446,11 @@ namespace RDFSharp
         /// Regex to catch the PATH variable of a SHACL-SPARQL query, which stands for the path of its property shape
         /// </summary>
         internal static readonly Lazy<Regex> SHACLPathVariableRegex = new Lazy<Regex>(() => new Regex(SHACLPathVariablePattern, RegexOptions.Compiled));
+
+        /// <summary>
+        /// Regex to catch the optional pre-bound variables $shapesGraph and $currentShape in a printed SHACL-SPARQL query
+        /// </summary>
+        internal static readonly Lazy<Regex> SHACLOptionalPreBoundVariableRegex = new Lazy<Regex>(() => new Regex(SHACLOptionalPreBoundVariablePattern, RegexOptions.Compiled));
 
         /// <summary>
         /// Regex to detect S->P->B form of N-Triple/N-Quad

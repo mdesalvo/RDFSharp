@@ -507,6 +507,18 @@ public class RDFSPARQLConstraintTest
         Assert.AreEqual(1, validationReport.ResultsCount);
         Assert.IsTrue(validationReport.Results[0].ResultPath.AsSinglePredicate().Equals(new RDFResource("http://example.com/label")));
     }
+    [TestMethod]
+    [DataRow("SELECT $this WHERE { FILTER bound($shapesGraph) }")]
+    [DataRow("SELECT $this WHERE { $currentShape <http://example.com/property> 42 }")]
+    public void ShouldThrowExceptionOnCreatingSPARQLConstraintUsingOptionalPreBoundVariables(string selectQuery)
+        => Assert.ThrowsExactly<RDFModelException>(() => _ = new RDFSPARQLConstraint(RDFSelectQuery.FromString(selectQuery)));
+
+    [TestMethod]
+    public void ShouldThrowExceptionOnReadingSPARQLConstraintUsingOptionalPreBoundVariables()
+        => Assert.ThrowsExactly<RDFModelException>(() => _ = ValidateTurtleShapes(
+            "ex:TestShape a sh:NodeShape ; sh:targetNode ex:Item ; "
+            + "sh:sparql [ sh:select \"SELECT $this WHERE { FILTER bound($currentShape) . FILTER bound($shapesGraph) }\" ] .",
+            "ex:Item ex:property 42 ."));
     #endregion
 
     #region Utilities
