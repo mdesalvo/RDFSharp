@@ -44,9 +44,11 @@ jobs:
       - name: Build and pack
         run: dotnet build RDFSharp.sln -c Release -p:PackageOutputPath=${{ github.workspace }}/nupkg -p:ContinuousIntegrationBuild=true
 
-      # A version pushed to nuget.org can only be unlisted, never deleted: nothing goes up unless the suite is green
+      # A version pushed to nuget.org can only be unlisted, never deleted: nothing goes up unless the suite is green.
+      # The lookups on the live prefix.cc service are left to the CI workflows: an outage of that service
+      # must not stop a release
       - name: Test
-        run: dotnet test RDFSharp.Test/RDFSharp.Test.csproj -c Release --no-build
+        run: dotnet test RDFSharp.Test/RDFSharp.Test.csproj -c Release --no-build --filter "Name!=ShouldGetNamespaceByPrefixWithLookupService&Name!=ShouldGetNamespaceByUriWithLookupService"
 
       - name: Login to NuGet
         id: nuget
