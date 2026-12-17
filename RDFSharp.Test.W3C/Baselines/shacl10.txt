@@ -18,8 +18,8 @@ https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/component/
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/component/propertyValidator-select-001 S2 SPARQL-based constraint components (sh:validator) are not supported
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/component/validator-001 S2 SPARQL-based constraint components (sh:validator) are not supported
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/unsupported-sparql-006 S2 SPARQL-based constraint components (sh:validator) are not supported
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/pre-binding-006 S3 SPARQL queries that break the pre-binding rules are not refused
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/unsupported-sparql-001 S3 SPARQL queries that break the pre-binding rules are not refused
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/unsupported-sparql-002 S3 SPARQL queries that break the pre-binding rules are not refused
-https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/unsupported-sparql-004 S3 SPARQL queries that break the pre-binding rules are not refused
+https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/pre-binding-006 S3 SPARQL queries that break the pre-binding rules are not refused by design (RDFSharp pre-binds by joining, which keeps them well defined)
+https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/unsupported-sparql-001 S3 SPARQL queries that break the pre-binding rules are not refused by design (RDFSharp pre-binds by joining, which keeps them well defined)
+https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/unsupported-sparql-002 S3 SPARQL queries that break the pre-binding rules are not refused by design (RDFSharp pre-binds by joining, which keeps them well defined)
+https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/unsupported-sparql-004 S3 SPARQL queries that break the pre-binding rules are not refused by design (RDFSharp pre-binds by joining, which keeps them well defined)
 https://w3c.github.io/data-shapes/data-shapes-test-suite/tests/sparql/pre-binding/shapesGraph-001 S6 $shapesGraph and $currentShape are not supported: the query is refused, as the spec allows (the test expects support)
