@@ -76,7 +76,13 @@ namespace RDFSharp.Model
 
                     //PlainLiteral
                     case RDFPlainLiteral valueNodePlainLiteral:
-                        if (!string.Equals(Datatype.ToString(), RDFVocabulary.XSD.STRING.ToString()) || valueNodePlainLiteral.HasLanguage())
+                        //A plain literal has datatype xsd:string, rdf:langString when it carries a language tag (RDF 1.1)
+                        //or rdf:dirLangString when that tag also carries a base direction (RDF 1.2)
+                        RDFResource valueNodePlainLiteralDatatype = valueNodePlainLiteral.HasDirection() ? RDFVocabulary.RDF.DIR_LANG_STRING
+                                                                     : valueNodePlainLiteral.HasLanguage() ? RDFVocabulary.RDF.LANG_STRING
+                                                                     : RDFVocabulary.XSD.STRING;
+                        //So "A"@en violates sh:datatype xsd:string but satisfies sh:datatype rdf:langString
+                        if (!string.Equals(Datatype.ToString(), valueNodePlainLiteralDatatype.ToString()))
                             report.AddResult(new RDFValidationResult(shape,
                                                                      RDFVocabulary.SHACL.DATATYPE_CONSTRAINT_COMPONENT,
                                                                      focusNode,

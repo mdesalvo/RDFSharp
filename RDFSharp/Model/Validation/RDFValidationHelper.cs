@@ -447,7 +447,16 @@ namespace RDFSharp.Model
             //sh:datatype (accepted occurrences: N)
             foreach (RDFTriple shapeDatatypeConstraint in shapeDefinition.SelectTriples(p: RDFVocabulary.SHACL.DATATYPE)
                                                                          .Where(t => t.TripleFlavor == RDFModelEnums.RDFTripleFlavors.SPO))
-                shape.AddConstraint(new RDFDatatypeConstraint(RDFDatatypeRegister.GetDatatype(shapeDatatypeConstraint.Object.ToString())));
+            {
+                //The SPO flavor guarantees that the required datatype is given as an IRI
+                RDFResource shapeDatatypeIRI = (RDFResource)shapeDatatypeConstraint.Object;
+                //A datatype unknown to the register (e.g. rdf:langString, which only language-tagged literals have)
+                //keeps its IRI: the constraint would otherwise fall back to rdfs:Literal and require another datatype
+                RDFDatatype shapeDatatype = RDFDatatypeRegister.GetDatatype(shapeDatatypeIRI.ToString())
+                                             ?? new RDFDatatype(shapeDatatypeIRI.URI, RDFModelEnums.RDFDatatypes.RDFS_LITERAL, null);
+                //Every value node of the shape must then have exactly that datatype
+                shape.AddConstraint(new RDFDatatypeConstraint(shapeDatatype));
+            }
 
             //sh:disjoint (accepted occurrences: N)
             foreach (RDFTriple shapeDisjointConstraint in shapeDefinition.SelectTriples(p: RDFVocabulary.SHACL.DISJOINT)
