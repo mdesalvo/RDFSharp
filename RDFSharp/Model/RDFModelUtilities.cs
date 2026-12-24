@@ -56,6 +56,13 @@ namespace RDFSharp.Model
             MD5 md5Encryptor = MD5Engine ?? (MD5Engine = MD5.Create());
             return BitConverter.ToInt64(md5Encryptor.ComputeHash(UTF8_NoBOM.GetBytes(input)), 0);
         }
+
+        /// <summary>
+        /// Creates the random number from which a query or operation derives its new blank nodes
+        /// </summary>
+        internal static long CreateBlankNodeSeed()
+            //Two executions started in the same instant must not share the seed, as they could with a Random initialized from the clock
+            => BitConverter.ToInt64(Guid.NewGuid().ToByteArray(), 0);
         #endregion
 
         #region Strings

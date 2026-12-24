@@ -470,10 +470,13 @@ namespace RDFSharp.Query
                     break;
             }
 
+            //A blank node of an INSERT/INSERT-WHERE template is a new node in every solution
+            bool needsNewBlankNodes = deleteInsertCommand == "INSERT" || operation is RDFInsertWhereOperation;
+
             //Fill the templates from the WHERE result and run the operation modifiers, then build the patterns
             //straight from the resulting table (columns ?CONTEXT?/?SUBJECT/?PREDICATE/?OBJECT)
             bool needsContext = datasource.IsStore();
-            RDFTable filledResultTable = ApplyModifiers(operation, FillTemplates(templates, resultTable, needsContext), datasource);
+            RDFTable filledResultTable = ApplyModifiers(operation, FillTemplates(templates, resultTable, needsContext, needsNewBlankNodes), datasource);
             return BuildPatternsFromTemplateTable(filledResultTable, needsContext);
         }
 

@@ -32,12 +32,12 @@ namespace RDFSharp.Query
         public RDFBNodeExpression() { }
 
         /// <summary>
-        /// Builds a blank node generator function deterministically derived from the given argument
+        /// Builds a blank node generator function giving the same blank node for the same argument within one solution
         /// </summary>
         public RDFBNodeExpression(RDFExpression leftArgument) : base(leftArgument, null as RDFExpression) { }
 
         /// <summary>
-        /// Builds a blank node generator function deterministically derived from the given argument
+        /// Builds a blank node generator function giving the same blank node for the same argument within one solution
         /// </summary>
         public RDFBNodeExpression(RDFVariable leftArgument) : base(leftArgument, null as RDFExpression) { }
         #endregion
@@ -98,12 +98,22 @@ namespace RDFSharp.Query
                 #endregion
 
                 #region Calculate Result
-                return new RDFResource($"bnode:{RDFModelUtilities.CreateHash(leftArgumentPMember.ToString())}");
+                return GetBlankNode(row.BlankNodeSeed, leftArgumentPMember.ToString());
                 #endregion
             }
             catch { /* Just a no-op, since type errors are normal when trying to face variable's bindings */ }
 
             return null;
+        }
+
+        /// <summary>
+        /// Gives the blank node that the given label denotes within the solution having the given seed
+        /// </summary>
+        internal static RDFResource GetBlankNode(long blankNodeSeed, string label)
+        {
+            //Hashing the seed with the label finds the same node again wherever the solution repeats the label, with no need to remember it
+            long blankNodeHash = RDFModelUtilities.CreateHash($"{blankNodeSeed}:{label}");
+            return new RDFResource($"bnode:{blankNodeHash}");
         }
         #endregion
     }

@@ -85,7 +85,7 @@ public class RDFBNodeExpressionTest
     }
 
     [TestMethod]
-    public void ShouldApplyExpressionWithArgumentAndCalculateDeterministicResult()
+    public void ShouldApplyExpressionWithArgumentAndCalculateSameResultWithinSolution()
     {
         RDFTable table = new RDFTable();
         table.AddColumn("?A");
@@ -96,13 +96,52 @@ public class RDFBNodeExpressionTest
 
         RDFBNodeExpression expression = new RDFBNodeExpression(new RDFVariable("?A"));
 
-        //Same argument value => the very same blank node on every evaluation (deterministic, hash-derived)
+        //Same argument value => the very same blank node on every evaluation of the same solution
         RDFPatternMember expressionResult = expression.ApplyExpression(table.Rows[0]);
         RDFPatternMember expressionResult2 = expression.ApplyExpression(table.Rows[0]);
 
         Assert.IsNotNull(expressionResult);
         Assert.IsTrue(expressionResult is RDFResource { IsBlank: true });
         Assert.IsTrue(expressionResult.Equals(expressionResult2));
+    }
+
+    [TestMethod]
+    public void ShouldGiveOneBlankNodePerSolutionToSameArgument()
+    {
+        RDFGraph graph = new RDFGraph(
+        [
+            new RDFTriple(new RDFResource("http://example.org/s1"), new RDFResource("http://example.org/str"), new RDFPlainLiteral("foo")),
+            new RDFTriple(new RDFResource("http://example.org/s3"), new RDFResource("http://example.org/str"), new RDFPlainLiteral("BAZ"))
+        ]);
+        System.Data.DataTable results = RDFSelectQuery.FromString(
+            "PREFIX : <http://example.org/> SELECT ?s1 ?s2 (BNODE(?s1) AS ?b1) (BNODE(?s2) AS ?b2) WHERE { ?a :str ?s1 . ?b :str ?s2 }").ApplyToGraph(graph).SelectResults;
+
+        Assert.AreEqual(4, results.Rows.Count);
+        HashSet<string> blankNodesOfPreviousSolutions = [];
+        foreach (System.Data.DataRow solution in results.Rows)
+        {
+            string firstBlankNode = solution["?B1"].ToString();
+            string secondBlankNode = solution["?B2"].ToString();
+
+            //Within the solution the node depends on the argument alone
+            Assert.AreEqual(solution["?S1"].Equals(solution["?S2"]), firstBlankNode.Equals(secondBlankNode, System.StringComparison.Ordinal));
+            //Another solution never gives the same node
+            Assert.DoesNotContain(firstBlankNode, blankNodesOfPreviousSolutions);
+            Assert.DoesNotContain(secondBlankNode, blankNodesOfPreviousSolutions);
+            blankNodesOfPreviousSolutions.Add(firstBlankNode);
+            blankNodesOfPreviousSolutions.Add(secondBlankNode);
+        }
+    }
+
+    [TestMethod]
+    public void ShouldGiveNewBlankNodesToSameArgumentInEveryExecution()
+    {
+        RDFSelectQuery query = RDFSelectQuery.FromString("SELECT (BNODE('seed') AS ?b) WHERE { }");
+
+        string firstBlankNode = query.ApplyToGraph(new RDFGraph()).SelectResults.Rows[0]["?B"].ToString();
+        string secondBlankNode = query.ApplyToGraph(new RDFGraph()).SelectResults.Rows[0]["?B"].ToString();
+
+        Assert.AreNotEqual(firstBlankNode, secondBlankNode);
     }
 
     [TestMethod]

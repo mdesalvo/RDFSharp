@@ -112,8 +112,14 @@ namespace RDFSharp.Query
             //Opening brace of the ConstructTemplate
             ExpectChar(parserContext, '{', "CONSTRUCT template");
 
+            //The blank nodes of the template are nodes of the constructed graph
+            parserContext.TemplateNeedsNewBlankNodes = true;
+
             //Read the template triples into a fresh sink (so they reach AddTemplate, not a pattern group)
             List<RDFPattern> templatePatterns = ParseTemplateTriples(parserContext);
+
+            //The blank nodes of the WHERE clause, parsed right after, match any term of the data instead
+            parserContext.TemplateNeedsNewBlankNodes = false;
 
             //Closing brace of the ConstructTemplate
             ExpectChar(parserContext, '}', "CONSTRUCT template");

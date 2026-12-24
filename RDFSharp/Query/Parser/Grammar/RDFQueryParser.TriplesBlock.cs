@@ -430,12 +430,20 @@ namespace RDFSharp.Query
                     return insertDataBlankNode;
                 }
 
+                //In a CONSTRUCT or INSERT template the label only says which triples share the node: the engine replaces it with a new node in every solution
+                if (parserContext.TemplateNeedsNewBlankNodes)
+                    return blankNodeResource;
+
                 //Resolve (or create) the stable variable that this label denotes within the query
                 if (!parserContext.LabeledBlankNodeVariables.TryGetValue(blankNodeLabel, out RDFVariable labeledBlankNodeVariable))
                 {
-                    //Use a reserved-looking, valid VARNAME so it round-trips as a plain variable and is unlikely
-                    //to collide with author-written variables: "_BNODE_" + the original label.
-                    labeledBlankNodeVariable = new RDFVariable("_BNODE_" + blankNodeLabel);
+                    //Use a reserved-looking VARNAME so it round-trips as a plain variable and is unlikely to collide with
+                    //author-written variables: '-' and '.' are legal in a label but would end the name in the printed query
+                    labeledBlankNodeVariable = new RDFVariable("_BNODE_" + blankNodeLabel.Replace('-', '_').Replace('.', '_'));
+
+                    //Labels that differ only by those characters or by case are distinct nodes, which one shared variable would join
+                    while (parserContext.LabeledBlankNodeVariables.ContainsValue(labeledBlankNodeVariable))
+                        labeledBlankNodeVariable = new RDFVariable(labeledBlankNodeVariable.VariableName + "_");
                     parserContext.LabeledBlankNodeVariables[blankNodeLabel] = labeledBlankNodeVariable;
                 }
                 return labeledBlankNodeVariable;
@@ -449,12 +457,12 @@ namespace RDFSharp.Query
 
         /// <summary>
         /// Synthesises a fresh node for an anonymous blank node (the <c>[]</c> / <c>[ … ]</c> node, or an internal
-        /// collection list node): a variable named <c>_BNODE0</c>, <c>_BNODE1</c>, … in a pattern, a blank node in INSERT DATA.
+        /// collection list node): a variable named <c>_BNODE0</c>, <c>_BNODE1</c>, … in a pattern, a blank node in INSERT DATA and in the CONSTRUCT and INSERT templates.
         /// </summary>
         private static RDFPatternMember NewAnonymousBlankNode(RDFQueryParserContext parserContext)
         {
-            //INSERT DATA writes blank nodes as data: each anonymous one is a distinct node of the store
-            if (parserContext.InsertDataBlankNodes != null)
+            //INSERT DATA and the CONSTRUCT and INSERT templates create triples: each anonymous blank node is a distinct node of theirs
+            if (parserContext.InsertDataBlankNodes != null || parserContext.TemplateNeedsNewBlankNodes)
                 return new RDFResource();
 
             //In a pattern the blank node is existential: a variable that no other anonymous node shares, which round-trips as a plain variable

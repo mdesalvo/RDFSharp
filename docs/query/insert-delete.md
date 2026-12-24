@@ -127,7 +127,7 @@ https://vallerosa.example/vocab#grape | https://vallerosa.example/id/canaiolo
 
 </div>
 
-10 triples went in and the catalog grew from 143 to 153. The last line applies the same operation a second time: nothing is added, because a graph is a set and every one of the 10 triples is already there. The blend of the new wine is left out on purpose: an RDF list is made of blank nodes and `INSERT DATA` accepts only ground triples.
+10 triples went in and the catalog grew from 143 to 153. The last line applies the same operation a second time: nothing is added, because a graph is a set and every one of the 10 triples is already there. The blend of the new wine is left out to keep the example short: an RDF list takes 2 triples for every grape.
 
 ## Insert where
 

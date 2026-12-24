@@ -230,7 +230,7 @@ namespace RDFSharp.Query
             //instantiated templates are de-duplicated: DISTINCT is not a CONSTRUCT/DESCRIBE modifier, the set semantics is inherent.
             return new RDFConstructQueryResult
             {
-                ConstructResults = RDFTableEngine.DistinctTable(FillTemplates(constructQuery.Templates, ApplyModifiers(constructQuery, queryResultTable, datasource), false)).ToDataTable()
+                ConstructResults = RDFTableEngine.DistinctTable(FillTemplates(constructQuery.Templates, ApplyModifiers(constructQuery, queryResultTable, datasource), false, true)).ToDataTable()
             };
         }
 
@@ -1152,9 +1152,9 @@ namespace RDFSharp.Query
 
         /// <summary>
         /// Fills the given templates with data from the given result table<br/>
-        /// (needsContext flag is true only when the caller is a store operation)
+        /// (needsContext flag is true only when the caller is a store operation, needsNewBlankNodes flag only when the templates create triples)
         /// </summary>
-        internal RDFTable FillTemplates(List<RDFPattern> templates, RDFTable resultTable, bool needsContext)
+        internal RDFTable FillTemplates(List<RDFPattern> templates, RDFTable resultTable, bool needsContext, bool needsNewBlankNodes)
         {
             //Create the structure of the result table
             RDFTable result = new RDFTable();
@@ -1172,6 +1172,10 @@ namespace RDFSharp.Query
             bindings.Add("?PREDICATE", null);
             bindings.Add("?OBJECT", null);
 
+            //A blank node of the templates is a new node in every solution. The seed is random because
+            //the nodes may enter a graph or store that already holds those of an earlier execution, which must stay distinct
+            long blankNodeSeed = RDFModelUtilities.CreateBlankNodeSeed();
+
             //Iterate on the templates
             string defaultContext = RDFNamespaceRegister.DefaultNamespace.ToString();
             foreach (RDFPattern template in templates.Where(tp => tp.Variables.Count == 0
@@ -1182,8 +1186,13 @@ namespace RDFSharp.Query
                 string templatePred = template.Predicate.ToString();
                 string templateObj = template.Object.ToString();
 
+                //Only subject and object can hold a blank node to replace, since RDF has no blank predicates and a context is always an IRI
+                bool subjectNeedsNewBlankNode = needsNewBlankNodes && template.Subject is RDFResource subjectResource && subjectResource.IsBlank;
+                bool objectNeedsNewBlankNode = needsNewBlankNodes && template.Object is RDFResource objectResource && objectResource.IsBlank;
+
                 #region GROUND TEMPLATE
-                if (template.Variables.Count == 0)
+                //Without variables and new blank nodes every solution gives the same triple, so one row is enough
+                if (template.Variables.Count == 0 && !subjectNeedsNewBlankNode && !objectNeedsNewBlankNode)
                 {
                     //A template is instantiated once per solution: a ground one has nothing to instantiate when the WHERE clause has none
                     if (resultTable.RowsCount == 0)
@@ -1200,8 +1209,13 @@ namespace RDFSharp.Query
                 #endregion
 
                 #region NON-GROUND TEMPLATE
-                foreach (RDFTableRow resultRow in resultTable.Rows)
+                for (int solutionIndex = 0; solutionIndex < resultTable.RowsCount; solutionIndex++)
                 {
+                    RDFTableRow resultRow = resultTable.Rows[solutionIndex];
+
+                    //The next templates give this solution the same seed, so their triples link to the nodes created here
+                    long solutionBlankNodeSeed = blankNodeSeed + solutionIndex;
+
                     #region CONTEXT
                     if (needsContext)
                     {
@@ -1247,7 +1261,7 @@ namespace RDFSharp.Query
                     //Subject of the template is a resource
                     else
                     {
-                        bindings["?SUBJECT"] = templateSubj;
+                        bindings["?SUBJECT"] = subjectNeedsNewBlankNode ? RDFBNodeExpression.GetBlankNode(solutionBlankNodeSeed, templateSubj).ToString() : templateSubj;
                     }
                     #endregion
 
@@ -1290,7 +1304,7 @@ namespace RDFSharp.Query
                     //Object of the template is a resource or a literal
                     else
                     {
-                        bindings["?OBJECT"] = templateObj;
+                        bindings["?OBJECT"] = objectNeedsNewBlankNode ? RDFBNodeExpression.GetBlankNode(solutionBlankNodeSeed, templateObj).ToString() : templateObj;
                     }
                     #endregion
 

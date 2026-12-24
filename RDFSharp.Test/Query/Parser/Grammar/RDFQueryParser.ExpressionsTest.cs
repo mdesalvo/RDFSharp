@@ -290,8 +290,7 @@ public partial class RDFQueryParserTest
             new RDFStrAfterExpression(objectVariable, new RDFConstantExpression(new RDFPlainLiteral("l"))),
             new RDFTzExpression(objectVariable),
             new RDFTimezoneExpression(objectVariable),
-            new RDFIriExpression(objectVariable),
-            new RDFBNodeExpression(objectVariable)
+            new RDFIriExpression(objectVariable)
         };
 
         foreach (RDFExpression newExpression in newExpressions)
@@ -303,6 +302,12 @@ public partial class RDFQueryParserTest
 
             RDFTestUtilities.AssertIso(apiQuery, sampleGraph);
         }
+
+        //Two executions of BNODE never give the same nodes, so only its text can be compared
+        RDFTestUtilities.AssertIso(new RDFSelectQuery()
+            .AddPatternGroup(new RDFPatternGroup()
+                .AddPattern(new RDFPattern(new RDFVariable("?s"), predicate, objectVariable)))
+            .AddProjectionVariable(new RDFVariable("?v"), new RDFBNodeExpression(objectVariable)));
     }
 
     /// <summary>

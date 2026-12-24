@@ -749,23 +749,30 @@ namespace RDFSharp.Query
         /// </summary>
         internal static void ProjectExpressions(RDFSelectQuery query, RDFTable table)
         {
+            //All the expressions of the SELECT start from the same seed: in (BNODE(?x) AS ?a) (BNODE(?x) AS ?b) each solution must have ?a equal to ?b.
+            //It is random because the nodes may enter a store that already holds those of an earlier query, which must stay distinct
+            long blankNodeSeed = RDFModelUtilities.CreateBlankNodeSeed();
+
+            //The expressions are evaluated in the order of the SELECT, since each one can read the variables assigned before it
             foreach (KeyValuePair<RDFVariable, (int, RDFExpression)> projectionExpression in query.ProjectionVars.Where(pv => pv.Value.Item2 != null)
                                                                                                                  .OrderBy(pv => pv.Value.Item1))
-                EvaluateExpression(projectionExpression.Value.Item2, projectionExpression.Key, table);
+                EvaluateExpression(projectionExpression.Value.Item2, projectionExpression.Key, table, blankNodeSeed: blankNodeSeed);
         }
 
         /// <summary>
         /// Fills the given table with new column from the given bind's variable
         /// </summary>
         internal static void ProjectBind(RDFBind bind, RDFTable table)
-            => EvaluateExpression(bind.Expression, bind.Variable, table);
+            //Each BIND has its own seed, since it makes new solutions out of those before it: BNODE gives 2 of them different nodes even for the same string
+            => EvaluateExpression(bind.Expression, bind.Variable, table, blankNodeSeed: RDFModelUtilities.CreateBlankNodeSeed());
 
         /// <summary>
         /// Evaluates the given expression on every row of the given table and projects the given variable. When
         /// <paramref name="isSynthetic"/> is true the projected column is flagged synthetic (internal scratch
-        /// not meant to surface in the results), e.g. for ORDER BY over a non-variable expression.
+        /// not meant to surface in the results), e.g. for ORDER BY over a non-variable expression. The solutions take
+        /// their blank nodes from consecutive seeds starting at <paramref name="blankNodeSeed"/>.
         /// </summary>
-        internal static void EvaluateExpression(RDFExpression expression, RDFVariable variable, RDFTable table, bool isSynthetic = false)
+        internal static void EvaluateExpression(RDFExpression expression, RDFVariable variable, RDFTable table, bool isSynthetic = false, long blankNodeSeed = 0)
         {
             string bindVariable = variable.ToString();
             if (!table.HasColumn(bindVariable))
@@ -780,8 +787,10 @@ namespace RDFSharp.Query
                 RDFTableRowCollection rows = table.Rows;
                 for (int i = 0; i < rowCount; i++)
                 {
+                    //Row i has the same seed in every expression evaluated from the same start, so BNODE finds its nodes again
+                    RDFTableRow solution = new RDFTableRow(rows[i], blankNodeSeed + i);
                     string[] cells = table.GetRowArray(i);
-                    cells[bindOrdinal] = expression.ApplyExpression(rows[i])?.ToString();
+                    cells[bindOrdinal] = expression.ApplyExpression(solution)?.ToString();
                 }
             }
         }

@@ -39,6 +39,10 @@ public class RDFModelUtilitiesTest
         => Assert.ThrowsExactly<RDFModelException>(() => RDFModelUtilities.CreateHash(null));
 
     [TestMethod]
+    public void ShouldCreateDifferentBlankNodeSeeds()
+        => Assert.AreNotEqual(RDFModelUtilities.CreateBlankNodeSeed(), RDFModelUtilities.CreateBlankNodeSeed());
+
+    [TestMethod]
     [DataRow("http://example.org/test#")]
     public void ShouldGetUriFromString(string uriString)
     {

@@ -18,6 +18,7 @@ using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RDFSharp.Model;
 using RDFSharp.Query;
+using RDFSharp.Store;
 
 namespace RDFSharp.Test.Query;
 
@@ -120,6 +121,41 @@ public partial class RDFOperationParserTest
             .AddInsertTemplate(new RDFPattern(new RDFVariable("s"), new RDFVariable("p"), new RDFVariable("o2")))
             .AddPatternGroup(new RDFPatternGroup()
                 .AddPattern(new RDFPattern(new RDFVariable("s"), new RDFVariable("p"), new RDFVariable("o")))));
+
+    [TestMethod]
+    public void ShouldInsertNewBlankNodesInEveryOperationOfRequest()
+    {
+        RDFMemoryStore store = new RDFMemoryStore();
+        RDFOperationSet operationSet = RDFOperationSet.FromString(
+            """
+            PREFIX ex: <http://example.org/>
+            INSERT { GRAPH ex:g1 { _:b ex:p ex:o } } WHERE {} ;
+            INSERT { GRAPH ex:g2 { _:b ex:p ex:o } } WHERE {} ;
+            INSERT { GRAPH ex:g2 { ?S ?P ?O } } WHERE { GRAPH ex:g1 { ?S ?P ?O } }
+            """);
+        operationSet.ApplyToStore(store);
+
+        //The copy from the first graph brings a node that the second graph does not have yet
+        Assert.AreEqual(1, store[new RDFContext("http://example.org/g1")].QuadruplesCount);
+        Assert.AreEqual(2, store[new RDFContext("http://example.org/g2")].QuadruplesCount);
+    }
+
+    [TestMethod]
+    public void ShouldInsertNewBlankNodesInEverySolution()
+    {
+        RDFGraph graph = new RDFGraph(
+        [
+            new RDFTriple(new RDFResource("http://example.org/s1"), new RDFResource("http://example.org/p"), new RDFResource("http://example.org/o")),
+            new RDFTriple(new RDFResource("http://example.org/s2"), new RDFResource("http://example.org/p"), new RDFResource("http://example.org/o"))
+        ]);
+        RDFDeleteInsertWhereOperation operation = RDFDeleteInsertWhereOperation.FromString(
+            "PREFIX ex: <http://example.org/> DELETE { ?s ex:p ?o } INSERT { ?s ex:q [ ex:value ?o ] } WHERE { ?s ex:p ?o }");
+        operation.ApplyToGraph(graph);
+
+        //Each of the 2 subjects links to its own node
+        Assert.AreEqual(4, graph.TriplesCount);
+        Assert.AreEqual(2, graph[null, new RDFResource("http://example.org/value")].TriplesCount);
+    }
 
     #endregion
 

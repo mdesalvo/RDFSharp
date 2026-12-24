@@ -14,6 +14,8 @@
    limitations under the License.
 */
 
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RDFSharp.Model;
@@ -210,6 +212,45 @@ public partial class RDFQueryParserTest
         Assert.AreEqual(1, query.Templates.Count);
         Assert.IsTrue(query.GetModifiers().Any(m => m is RDFLimitModifier));
         Assert.IsTrue(query.GetModifiers().Any(m => m is RDFOffsetModifier));
+    }
+
+    [TestMethod]
+    public void ShouldConstructCollectionInEverySolution()
+    {
+        RDFGraph graph = new RDFGraph(
+        [
+            new RDFTriple(new RDFResource("http://example.org/s1"), new RDFResource("http://example.org/p"), new RDFResource("http://example.org/o1")),
+            new RDFTriple(new RDFResource("http://example.org/s2"), new RDFResource("http://example.org/p"), new RDFResource("http://example.org/o1"))
+        ]);
+        RDFConstructQuery query = RDFConstructQuery.FromString("PREFIX ex: <http://example.org/> CONSTRUCT { (?s ?o) ex:prop ?p } WHERE { ?s ?p ?o }");
+        RDFGraph constructedGraph = query.ApplyToGraph(graph).ToRDFGraph();
+
+        //Each solution writes 2 list nodes with their first and rest: with the triple on the head they make 5 triples
+        Assert.AreEqual(10, constructedGraph.TriplesCount);
+        List<RDFTriple> headTriples = [.. constructedGraph[null, new RDFResource("http://example.org/prop")]];
+        Assert.AreEqual(2, headTriples.Count);
+        List<string> firstItems = [.. headTriples.Select(headTriple =>
+            constructedGraph[(RDFResource)headTriple.Subject, RDFVocabulary.RDF.FIRST].Single().Object.ToString()).OrderBy(firstItem => firstItem, StringComparer.Ordinal)];
+        CollectionAssert.AreEqual(new[] { "http://example.org/s1", "http://example.org/s2" }, firstItems);
+        //The printed query builds the same graph
+        Assert.AreEqual(10, RDFConstructQuery.FromString(query.ToString()).ApplyToGraph(graph).ToRDFGraph().TriplesCount);
+    }
+
+    [TestMethod]
+    public void ShouldConstructBlankNodesApartFromThoseOfWhereClause()
+    {
+        RDFGraph graph = new RDFGraph(
+        [
+            new RDFTriple(new RDFResource("http://example.org/s1"), new RDFResource("http://example.org/p"), new RDFResource("http://example.org/o1"))
+        ]);
+        //The label of the template names a new node, the one of the WHERE clause matches any term
+        RDFConstructQuery query = RDFConstructQuery.FromString("PREFIX ex: <http://example.org/> CONSTRUCT { _:x ex:object ?o ; ex:note [ ex:about ?o ] } WHERE { _:x ex:p ?o }");
+        RDFGraph constructedGraph = query.ApplyToGraph(graph).ToRDFGraph();
+
+        Assert.IsInstanceOfType<RDFResource>(query.Templates[0].Subject);
+        Assert.IsInstanceOfType<RDFVariable>(query.GetPatternGroups().Single().GetPatterns().Single().Subject);
+        Assert.AreEqual(3, constructedGraph.TriplesCount);
+        Assert.IsTrue(constructedGraph.All(triple => ((RDFResource)triple.Subject).IsBlank));
     }
 
     #endregion

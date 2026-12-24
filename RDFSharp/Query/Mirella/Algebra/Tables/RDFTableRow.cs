@@ -40,6 +40,14 @@ namespace RDFSharp.Query
         private readonly Dictionary<string, int> _ordinals;
         #endregion
 
+        #region Properties
+        /// <summary>
+        /// Number from which BNODE derives the blank nodes of the solution held by the row, different in every solution
+        /// </summary>
+        /// <remarks>It is 0 in the rows read directly from a table, since only the evaluation of an expression assigns it.</remarks>
+        internal long BlankNodeSeed { get; }
+        #endregion
+
         #region Ctor
         /// <summary>
         /// Builds a view over the given backing cells, using the owning table's ordinal map
@@ -48,6 +56,20 @@ namespace RDFSharp.Query
         {
             _cells = cells;
             _ordinals = ordinals;
+            BlankNodeSeed = 0;
+        }
+
+        /// <summary>
+        /// Builds a view over the cells of the given row, giving its solution the seed of its own blank nodes
+        /// </summary>
+        internal RDFTableRow(RDFTableRow row, long blankNodeSeed)
+        {
+            //The expression reads the same bindings that the row has in its table
+            _cells = row._cells;
+            _ordinals = row._ordinals;
+
+            //The cells cannot tell 2 solutions with equal bindings apart, while BNODE must give each of them its own nodes
+            BlankNodeSeed = blankNodeSeed;
         }
         #endregion
 

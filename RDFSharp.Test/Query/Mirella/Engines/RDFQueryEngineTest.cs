@@ -3603,7 +3603,7 @@ public class RDFQueryEngineTest
         table.AddRow(new Dictionary<string, string> { { "?Y", "" }, { "?X", "ex:paperino" } });
         table.AddRow(new Dictionary<string, string> { { "?Y", "hello" }, { "?X", "ex:paperino" } });
         RDFQueryEngine queryEngine = new RDFQueryEngine();
-        RDFTable filledTable = queryEngine.FillTemplates(templates, table, false);
+        RDFTable filledTable = queryEngine.FillTemplates(templates, table, false, false);
 
         Assert.IsNotNull(filledTable);
         Assert.AreEqual(3, filledTable.ColumnsCount);
@@ -3635,7 +3635,7 @@ public class RDFQueryEngineTest
         table.AddRow(new Dictionary<string, string> { { "?Y", "" }, { "?X", "ex:paperino" } });
         table.AddRow(new Dictionary<string, string> { { "?Y", "hello" }, { "?X", "ex:paperino" } });
         RDFQueryEngine queryEngine = new RDFQueryEngine();
-        RDFTable filledTable = queryEngine.FillTemplates(templates, table, true);
+        RDFTable filledTable = queryEngine.FillTemplates(templates, table, true, false);
 
         Assert.IsNotNull(filledTable);
         Assert.AreEqual(4, filledTable.ColumnsCount);
@@ -3652,6 +3652,44 @@ public class RDFQueryEngineTest
         Assert.IsTrue(string.Equals(filledTable.Rows[2]["?SUBJECT"], "ex:fido", StringComparison.Ordinal));
         Assert.IsTrue(string.Equals(filledTable.Rows[2]["?PREDICATE"], $"{RDFVocabulary.RDF.TYPE}", StringComparison.Ordinal));
         Assert.IsTrue(string.Equals(filledTable.Rows[2]["?OBJECT"], "ex:dog", StringComparison.Ordinal));
+    }
+
+    [TestMethod]
+    public void ShouldFillTemplatesWithNewBlankNodesInEverySolution()
+    {
+        List<RDFPattern> templates =
+        [
+            new RDFPattern(new RDFVariable("?Y"), new RDFResource("ex:owner"), new RDFResource("bnode:owner")),
+            new RDFPattern(new RDFResource("bnode:owner"), RDFVocabulary.RDF.TYPE, new RDFResource("ex:person"))
+        ];
+        RDFTable table = new RDFTable();
+        table.AddColumn("?Y");
+        //The last 2 rows hold the same cells, but they are 2 solutions
+        table.AddRow(new Dictionary<string, string> { { "?Y", "ex:pluto" } });
+        table.AddRow(new Dictionary<string, string> { { "?Y", "ex:fido" } });
+        table.AddRow(new Dictionary<string, string> { { "?Y", "ex:fido" } });
+        RDFTable filledTable = new RDFQueryEngine().FillTemplates(templates, table, false, true);
+
+        Assert.AreEqual(6, filledTable.RowsCount);
+        List<string> owners = Enumerable.Range(0, 3).Select(i => filledTable.Rows[i]["?OBJECT"]).ToList();
+        Assert.AreEqual(3, owners.Distinct().Count());
+        Assert.IsTrue(owners.TrueForAll(owner => new RDFResource(owner).IsBlank));
+        Assert.DoesNotContain("bnode:owner", owners);
+        //The second template links to the node that the first one wrote for the same solution
+        CollectionAssert.AreEqual(owners, Enumerable.Range(3, 3).Select(i => filledTable.Rows[i]["?SUBJECT"]).ToList());
+    }
+
+    [TestMethod]
+    public void ShouldFillDeleteTemplatesWithTheirOwnBlankNodes()
+    {
+        List<RDFPattern> templates = [ new RDFPattern(new RDFResource("bnode:owner"), new RDFResource("ex:owns"), new RDFVariable("?Y")) ];
+        RDFTable table = new RDFTable();
+        table.AddColumn("?Y");
+        table.AddRow(new Dictionary<string, string> { { "?Y", "ex:pluto" } });
+        RDFTable filledTable = new RDFQueryEngine().FillTemplates(templates, table, false, false);
+
+        Assert.AreEqual(1, filledTable.RowsCount);
+        Assert.AreEqual("bnode:owner", filledTable.Rows[0]["?SUBJECT"]);
     }
 
     [TestMethod]

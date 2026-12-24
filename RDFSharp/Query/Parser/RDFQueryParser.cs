@@ -132,7 +132,7 @@ namespace RDFSharp.Query
             /// behaves like a non-distinguished variable, matching any term in that position. RDFSharp's engine,
             /// however, treats a blank-node <c>RDFResource</c> in a pattern as a CONSTANT (only a fixed-position
             /// hole that <c>is RDFVariable</c> is a join hole). Desugaring blank nodes into fresh blank-node
-            /// resources would therefore never match real data. So the parser maps EVERY query blank node — the
+            /// resources would therefore never match real data. So the parser maps EVERY blank node of a pattern — the
             /// anonymous ones here and the labelled <c>_:x</c> ones in <see cref="LabeledBlankNodeVariables"/> —
             /// onto fresh <see cref="RDFVariable"/> instances, which the engine evaluates with the intended
             /// existential semantics.
@@ -161,6 +161,12 @@ namespace RDFSharp.Query
             /// </summary>
             /// <remarks>INSERT DATA is data, not a pattern: its blank nodes are fresh nodes of the store instead of existential variables (SPARQL 1.1 Update §3.1.1).</remarks>
             internal Dictionary<string, RDFResource> InsertDataBlankNodes { get; set; }
+
+            /// <summary>
+            /// Tells that the template being parsed creates triples (CONSTRUCT and INSERT), so its blank nodes must stay blank nodes.
+            /// </summary>
+            /// <remarks>As variables the WHERE clause would never bind them and their triples would be lost: the engine replaces them with new nodes in every solution.</remarks>
+            internal bool TemplateNeedsNewBlankNodes { get; set; }
 
             /// <summary>
             /// Blank node labels written by the INSERT DATA operations already parsed in the request, which no later operation may reuse.

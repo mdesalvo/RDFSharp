@@ -118,6 +118,8 @@ namespace RDFSharp.Query
             List<RDFPattern> templatePatterns = new List<RDFPattern>();
             RDFPatternGroup scratchGroupForPaths = new RDFPatternGroup();
             parserContext.TemplatePatternSink = templatePatterns;
+            //The blank nodes of the template of INSERT ... WHERE are nodes to create in every solution
+            parserContext.TemplateNeedsNewBlankNodes = operationName == "INSERT";
             try
             {
                 while (true)
@@ -163,6 +165,8 @@ namespace RDFSharp.Query
             {
                 //Remove the sink so nothing else accidentally diverts into it
                 parserContext.TemplatePatternSink = null;
+                //The blank nodes of the WHERE clause, parsed right after, match any term of the data instead
+                parserContext.TemplateNeedsNewBlankNodes = false;
             }
 
             //Closing brace of the QuadData

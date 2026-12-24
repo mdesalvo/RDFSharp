@@ -131,6 +131,20 @@ public partial class RDFQueryParserTest
     }
 
     [TestMethod]
+    public void ShouldPrintLabeledBlankNodesAsParsableVariables()
+    {
+        //'-' and '.' are legal in a blank node label but not in the name of a variable
+        RDFSelectQuery query = RDFSelectQuery.FromString(
+            "SELECT * WHERE { _:a-b <http://example.org/p> _:a.b . _:a_b <http://example.org/p> _:A_B }");
+
+        List<RDFPattern> patterns = PatternsOf(query);
+        string[] variableNames = [.. patterns.SelectMany(p => p.Variables).Select(v => v.ToString())];
+        //The 4 labels are 4 nodes, however similar the names they give
+        CollectionAssert.AreEqual(new[] { "?_BNODE_A_B", "?_BNODE_A_B_", "?_BNODE_A_B__", "?_BNODE_A_B___" }, variableNames);
+        Assert.AreEqual(query.ToString(), RDFSelectQuery.FromString(query.ToString()).ToString());
+    }
+
+    [TestMethod]
     public void ShouldPropagateGraphContextThroughCollectionDesugaring()
     {
         //GRAPH ?g { ?s :p ( 1 2 ) } — every desugared chain triple must carry the graph context
