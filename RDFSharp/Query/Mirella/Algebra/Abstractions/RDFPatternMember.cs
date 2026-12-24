@@ -22,7 +22,7 @@ namespace RDFSharp.Query
     /// <summary>
     /// RDFPatternMember defines an object which can be member of a pattern
     /// </summary>
-    public class RDFPatternMember : RDFExpressionArgument, IEquatable<RDFPatternMember>
+    public abstract class RDFPatternMember : RDFExpressionArgument, IEquatable<RDFPatternMember>
     {
         #region Properties
         /// <summary>
@@ -35,6 +35,16 @@ namespace RDFSharp.Query
         /// Lazy evaluation of the pattern member identifier
         /// </summary>
         protected Lazy<long> LazyPatternMemberID;
+
+        /// <summary>
+        /// Kind of term represented by the pattern member
+        /// </summary>
+        internal abstract RDFQueryEnums.RDFTermKinds TermKind { get; }
+
+        /// <summary>
+        /// Key which only the same term has: the identifier alone is shared by the terms written with the same text
+        /// </summary>
+        internal string TermKey => $"{(int)TermKind}:{PatternMemberID}";
         #endregion
 
         #region Interfaces
@@ -48,13 +58,14 @@ namespace RDFSharp.Query
         /// Performs the equality comparison between two pattern members
         /// </summary>
         public bool Equals(RDFPatternMember other)
-            => other != null && PatternMemberID == other.PatternMemberID;
+            //Terms written with the same text share the identifier: the kind tells the IRI ex:a from the literal "ex:a"
+            => other != null && PatternMemberID == other.PatternMemberID && TermKind == other.TermKind;
 
         /// <summary>
         /// Performs the equality comparison between two pattern members
         /// </summary>
         public override bool Equals(object other)
-            => other is RDFPatternMember pm && PatternMemberID == pm.PatternMemberID;
+            => Equals(other as RDFPatternMember);
 
         /// <summary>
         /// Calculates the hashcode of this pattern member

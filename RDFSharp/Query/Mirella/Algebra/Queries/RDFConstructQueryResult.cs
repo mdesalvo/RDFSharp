@@ -29,21 +29,34 @@ namespace RDFSharp.Query
         /// <summary>
         /// Tabular response of the query
         /// </summary>
-        public DataTable ConstructResults { get; internal set; }
+        public DataTable ConstructResults
+            //Whoever only counts, serializes or converts the results never pays for their copy as strings
+            => _constructResults ?? (_constructResults = ResultTable.ToDataTable());
+        private DataTable _constructResults;
+
+        /// <summary>
+        /// Table holding the RDF terms of the results, of which the tabular response is a copy as strings
+        /// </summary>
+        internal RDFTable ResultTable { get; }
 
         /// <summary>
         /// Gets the number of results produced by the query
         /// </summary>
         public long ConstructResultsCount
-            => ConstructResults.Rows.Count;
+            => ResultTable.RowsCount;
         #endregion
 
         #region Ctors
         /// <summary>
         /// Builds an empty CONSTRUCT result
         /// </summary>
-        internal RDFConstructQueryResult()
-            => ConstructResults = new DataTable();
+        internal RDFConstructQueryResult() : this(new RDFTable()) { }
+
+        /// <summary>
+        /// Builds a CONSTRUCT result on the given table
+        /// </summary>
+        internal RDFConstructQueryResult(RDFTable resultTable)
+            => ResultTable = resultTable;
         #endregion
 
         #region Methods
@@ -54,16 +67,15 @@ namespace RDFSharp.Query
         {
             RDFGraph result = new RDFGraph();
 
-            //Iterate the datatable rows and generate the corresponding triples to be added to the result graph
-            foreach (DataRow resultRow in ConstructResults.Rows)
+            //Iterate the table rows and generate the corresponding triples to be added to the result graph
+            foreach (RDFTableRow resultRow in ResultTable.Rows)
             {
-                RDFPatternMember subj = RDFQueryUtilities.ParseRDFPatternMember(resultRow["?SUBJECT"].ToString());
-                RDFPatternMember pred = RDFQueryUtilities.ParseRDFPatternMember(resultRow["?PREDICATE"].ToString());
-                RDFPatternMember obj = RDFQueryUtilities.ParseRDFPatternMember(resultRow["?OBJECT"].ToString());
-                if (obj is RDFResource objRes)
-                    result.AddTriple(new RDFTriple((RDFResource)subj, (RDFResource)pred, objRes));
+                RDFResource subj = (RDFResource)resultRow["?SUBJECT"];
+                RDFResource pred = (RDFResource)resultRow["?PREDICATE"];
+                if (resultRow["?OBJECT"] is RDFResource objRes)
+                    result.AddTriple(new RDFTriple(subj, pred, objRes));
                 else
-                    result.AddTriple(new RDFTriple((RDFResource)subj, (RDFResource)pred, (RDFLiteral)obj));
+                    result.AddTriple(new RDFTriple(subj, pred, (RDFLiteral)resultRow["?OBJECT"]));
             }
 
             return result;
@@ -80,13 +92,14 @@ namespace RDFSharp.Query
         /// </summary>
         public static RDFConstructQueryResult FromRDFGraph(RDFGraph graph)
         {
-            RDFConstructQueryResult result = new RDFConstructQueryResult();
-            if (graph != null)
-            {
-                //Transform the graph into a datatable and assign it to the query result
-                result.ConstructResults = graph.ToDataTable();
-            }
-            return result;
+            //Without a graph there are no results
+            if (graph == null)
+                return new RDFConstructQueryResult();
+
+            //The pattern matching every triple gives the whole graph as a table, which exports the name of the graph as its own
+            RDFTable resultTable = new RDFQueryEngine().ApplyPatternToGraph(RDFQueryEngine.AnyTriplePattern, graph);
+            resultTable.Name = graph.ToString();
+            return new RDFConstructQueryResult(resultTable);
         }
 
         /// <summary>

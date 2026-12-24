@@ -38,6 +38,26 @@ internal static class RDFTestUtilities
     internal static string NormalizeEOL(string value)
         => value?.Replace("\r\n", "\n");
 
+    #region Table builders
+    /// <summary>
+    /// Adds a row to the table reading each term from its text (null stays unbound)
+    /// </summary>
+    internal static void AddRow(this RDFTable table, Dictionary<string, string> bindings)
+        => table.AddRow(bindings.ToDictionary(binding => binding.Key, binding => ToTerm(binding.Value)));
+
+    /// <summary>
+    /// Adds a row to the table reading the term of each cell from its text (null stays unbound)
+    /// </summary>
+    internal static void AddRow(this RDFTable table, string[] cells)
+        => table.AddRow(cells?.Select(ToTerm).ToArray());
+
+    /// <summary>
+    /// Reads a term from its text (null stays unbound)
+    /// </summary>
+    internal static RDFPatternMember ToTerm(string text)
+        => text == null ? null : RDFQueryUtilities.ParseRDFPatternMember(text);
+    #endregion
+
     #region SHACL path builders
     /// <summary>
     /// Builds the SHACL property path of a single predicate (optionally traversed backward), with the SHACL

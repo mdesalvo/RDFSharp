@@ -14,6 +14,7 @@
    limitations under the License.
 */
 
+using System.Collections.Generic;
 using System.Data;
 using System.Threading.Tasks;
 using RDFSharp.Model;
@@ -30,21 +31,34 @@ namespace RDFSharp.Query
         /// <summary>
         /// Tabular response of the query
         /// </summary>
-        public DataTable DescribeResults { get; internal set; }
+        public DataTable DescribeResults
+            //Whoever only counts, serializes or converts the results never pays for their copy as strings
+            => _describeResults ?? (_describeResults = ResultTable.ToDataTable());
+        private DataTable _describeResults;
+
+        /// <summary>
+        /// Table holding the RDF terms of the results, of which the tabular response is a copy as strings
+        /// </summary>
+        internal RDFTable ResultTable { get; }
 
         /// <summary>
         /// Gets the number of results produced by the query
         /// </summary>
         public long DescribeResultsCount
-            => DescribeResults.Rows.Count;
+            => ResultTable.RowsCount;
         #endregion
 
         #region Ctors
         /// <summary>
         /// Builds an empty DESCRIBE result
         /// </summary>
-        internal RDFDescribeQueryResult()
-            => DescribeResults = new DataTable();
+        internal RDFDescribeQueryResult() : this(new RDFTable()) { }
+
+        /// <summary>
+        /// Builds a DESCRIBE result on the given table
+        /// </summary>
+        internal RDFDescribeQueryResult(RDFTable resultTable)
+            => ResultTable = resultTable;
         #endregion
 
         #region Methods
@@ -55,16 +69,15 @@ namespace RDFSharp.Query
         {
             RDFGraph result = new RDFGraph();
 
-            //Iterate the datatable rows and generate the corresponding triples to be added to the result graph
-            foreach (DataRow resultRow in DescribeResults.Rows)
+            //Iterate the table rows and generate the corresponding triples to be added to the result graph
+            foreach (RDFTableRow resultRow in ResultTable.Rows)
             {
-                RDFPatternMember subj = RDFQueryUtilities.ParseRDFPatternMember(resultRow["?SUBJECT"].ToString());
-                RDFPatternMember pred = RDFQueryUtilities.ParseRDFPatternMember(resultRow["?PREDICATE"].ToString());
-                RDFPatternMember obj = RDFQueryUtilities.ParseRDFPatternMember(resultRow["?OBJECT"].ToString());
-                if (obj is RDFResource objRes)
-                    result.AddTriple(new RDFTriple((RDFResource)subj, (RDFResource)pred, objRes));
+                RDFResource subj = (RDFResource)resultRow["?SUBJECT"];
+                RDFResource pred = (RDFResource)resultRow["?PREDICATE"];
+                if (resultRow["?OBJECT"] is RDFResource objRes)
+                    result.AddTriple(new RDFTriple(subj, pred, objRes));
                 else
-                    result.AddTriple(new RDFTriple((RDFResource)subj, (RDFResource)pred, (RDFLiteral)obj));
+                    result.AddTriple(new RDFTriple(subj, pred, (RDFLiteral)resultRow["?OBJECT"]));
             }
 
             return result;
@@ -84,25 +97,24 @@ namespace RDFSharp.Query
             RDFMemoryStore result = new RDFMemoryStore();
 
             //Prepare context data
-            bool hasCtx = DescribeResults.Columns.Contains("?CONTEXT");
+            bool hasCtx = ResultTable.HasColumn("?CONTEXT");
             RDFContext defCtx = new RDFContext();
+            //The quadruples of a graph share the context of its name, instead of reading its IRI again one by one
+            Dictionary<RDFPatternMember, RDFContext> contexts = new Dictionary<RDFPatternMember, RDFContext>();
 
-            //Iterate the datatable rows and generate the corresponding triples to be added to the result memory store
-            foreach (DataRow resultRow in DescribeResults.Rows)
+            //Iterate the table rows and generate the corresponding quadruples to be added to the result memory store
+            foreach (RDFTableRow resultRow in ResultTable.Rows)
             {
                 //In case the context column is unbound, we can safely apply default context
-                RDFContext ctx;
-                if (!hasCtx || string.IsNullOrEmpty(resultRow["?CONTEXT"].ToString()))
-                    ctx = defCtx;
+                RDFContext ctx = defCtx;
+                if (hasCtx && resultRow.IsBound("?CONTEXT") && !contexts.TryGetValue(resultRow["?CONTEXT"], out ctx))
+                    contexts[resultRow["?CONTEXT"]] = ctx = new RDFContext(resultRow["?CONTEXT"].ToString());
+                RDFResource subj = (RDFResource)resultRow["?SUBJECT"];
+                RDFResource pred = (RDFResource)resultRow["?PREDICATE"];
+                if (resultRow["?OBJECT"] is RDFResource objRes)
+                    result.AddQuadruple(new RDFQuadruple(ctx, subj, pred, objRes));
                 else
-                    ctx = new RDFContext(RDFQueryUtilities.ParseRDFPatternMember(resultRow["?CONTEXT"].ToString()).ToString());
-                RDFPatternMember subj = RDFQueryUtilities.ParseRDFPatternMember(resultRow["?SUBJECT"].ToString());
-                RDFPatternMember pred = RDFQueryUtilities.ParseRDFPatternMember(resultRow["?PREDICATE"].ToString());
-                RDFPatternMember obj = RDFQueryUtilities.ParseRDFPatternMember(resultRow["?OBJECT"].ToString());
-                if (obj is RDFResource objRes)
-                    result.AddQuadruple(new RDFQuadruple(ctx, (RDFResource)subj, (RDFResource)pred, objRes));
-                else
-                    result.AddQuadruple(new RDFQuadruple(ctx, (RDFResource)subj, (RDFResource)pred, (RDFLiteral)obj));
+                    result.AddQuadruple(new RDFQuadruple(ctx, subj, pred, (RDFLiteral)resultRow["?OBJECT"]));
             }
 
             return result;
@@ -119,13 +131,14 @@ namespace RDFSharp.Query
         /// </summary>
         public static RDFDescribeQueryResult FromRDFGraph(RDFGraph graph)
         {
-            RDFDescribeQueryResult result = new RDFDescribeQueryResult();
-            if (graph != null)
-            {
-                //Transform the graph into a datatable and assign it to the query result
-                result.DescribeResults = graph.ToDataTable();
-            }
-            return result;
+            //Without a graph there are no results
+            if (graph == null)
+                return new RDFDescribeQueryResult();
+
+            //The pattern matching every triple gives the whole graph as a table, which exports the name of the graph as its own
+            RDFTable resultTable = new RDFQueryEngine().ApplyPatternToGraph(RDFQueryEngine.AnyTriplePattern, graph);
+            resultTable.Name = graph.ToString();
+            return new RDFDescribeQueryResult(resultTable);
         }
 
         /// <summary>
@@ -139,13 +152,14 @@ namespace RDFSharp.Query
         /// </summary>
         public static RDFDescribeQueryResult FromRDFMemoryStore(RDFMemoryStore store)
         {
-            RDFDescribeQueryResult result = new RDFDescribeQueryResult();
-            if (store != null)
-            {
-                //Transform the memory store into a datatable and assign it to the query result
-                result.DescribeResults = store.ToDataTable();
-            }
-            return result;
+            //Without a store there are no results
+            if (store == null)
+                return new RDFDescribeQueryResult();
+
+            //The pattern matching every quadruple gives the whole store as a table, which exports the name of the store as its own
+            RDFTable resultTable = new RDFQueryEngine().ApplyPatternToStore(RDFQueryEngine.AnyQuadruplePattern, store);
+            resultTable.Name = store.ToString();
+            return new RDFDescribeQueryResult(resultTable);
         }
 
         /// <summary>

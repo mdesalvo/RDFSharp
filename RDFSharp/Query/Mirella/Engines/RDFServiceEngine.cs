@@ -37,7 +37,7 @@ namespace RDFSharp.Query
         {
             RDFSelectQueryResult serviceResult = BuildServiceQuery(service.InnerPattern)
                                                     .ApplyToSPARQLEndpoint(service.Endpoint, service.QueryOptions);
-            RDFTable serviceTable = RDFTable.FromDataTable(serviceResult.SelectResults);
+            RDFTable serviceTable = serviceResult.ResultTable;
             serviceTable.IsOptional = service.IsOptional;
             return serviceTable;
         }
@@ -71,12 +71,12 @@ namespace RDFSharp.Query
             {
                 //Reuse the single endpoint by overwriting its address with the current bound IRI
                 service.Endpoint.BaseAddress = new Uri(endpointIRI.ToString());
-                RDFTable endpointTable = RDFTable.FromDataTable(serviceQuery.ApplyToSPARQLEndpoint(service.Endpoint, service.QueryOptions).SelectResults);
+                RDFTable endpointTable = serviceQuery.ApplyToSPARQLEndpoint(service.Endpoint, service.QueryOptions).ResultTable;
 
                 //Bind the endpoint variable to the IRI on every returned row (cross-join with a single-row constant table)
                 RDFTable endpointBinding = new RDFTable();
                 endpointBinding.AddColumn(endpointColumn);
-                endpointBinding.AddRow(new Dictionary<string, string> { { endpointColumn, endpointIRI.ToString() } });
+                endpointBinding.AddRow(new Dictionary<string, RDFPatternMember> { { endpointColumn, endpointIRI } });
 
                 //UNION (multiset) the per-endpoint results
                 RDFTableEngine.MergeTable(serviceTable, RDFTableEngine.CombineTables(new List<RDFTable> { endpointTable, endpointBinding }));
@@ -97,14 +97,12 @@ namespace RDFSharp.Query
             if (contextTable.OrdinalOf(endpointColumn) == -1)
                 return endpointIRIs;
 
-            HashSet<string> seenEndpoints = new HashSet<string>();
+            HashSet<RDFResource> seenEndpoints = new HashSet<RDFResource>();
             foreach (RDFTableRow contextRow in contextTable.Rows)
             {
-                string endpointValue = contextRow[endpointColumn];
-                if (endpointValue != null
-                     && seenEndpoints.Add(endpointValue)
-                     && RDFQueryUtilities.ParseRDFPatternMember(endpointValue) is RDFResource endpointResource
-                     && !endpointResource.IsBlank)
+                if (contextRow[endpointColumn] is RDFResource endpointResource
+                     && !endpointResource.IsBlank
+                     && seenEndpoints.Add(endpointResource))
                 {
                     endpointIRIs.Add(endpointResource);
                 }

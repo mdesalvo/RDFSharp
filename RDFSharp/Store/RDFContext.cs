@@ -31,6 +31,11 @@ namespace RDFSharp.Store
         /// Uri representing the context of the pattern
         /// </summary>
         public Uri Context { get; internal set; }
+
+        /// <summary>
+        /// Kind of term represented by the context
+        /// </summary>
+        internal override RDFQueryEnums.RDFTermKinds TermKind => RDFQueryEnums.RDFTermKinds.Resource;
         #endregion
 
         #region Ctors

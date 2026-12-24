@@ -15,7 +15,7 @@
 */
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using System.Data;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using RDFSharp.Model;
 using RDFSharp.Query;
@@ -41,30 +41,29 @@ public class RDFConstructQueryResultTest
     public void ShouldSerializeConstructQueryResultToGraph()
     {
         RDFConstructQueryResult constructResult = new RDFConstructQueryResult();
-        constructResult.ConstructResults.Columns.Add(new DataColumn("?SUBJECT", typeof(string)));
-        constructResult.ConstructResults.Columns.Add(new DataColumn("?PREDICATE", typeof(string)));
-        constructResult.ConstructResults.Columns.Add(new DataColumn("?OBJECT", typeof(string)));
-        DataRow row0 = constructResult.ConstructResults.NewRow();
+        constructResult.ResultTable.AddColumn("?SUBJECT");
+        constructResult.ResultTable.AddColumn("?PREDICATE");
+        constructResult.ResultTable.AddColumn("?OBJECT");
+        Dictionary<string, string> row0 = new Dictionary<string, string>();
         row0["?SUBJECT"] = "ex:subj";
         row0["?PREDICATE"] = "ex:pred";
         row0["?OBJECT"] = "lit@EN-US";
-        constructResult.ConstructResults.Rows.Add(row0);
-        DataRow row1 = constructResult.ConstructResults.NewRow();
+        constructResult.ResultTable.AddRow(row0);
+        Dictionary<string, string> row1 = new Dictionary<string, string>();
         row1["?SUBJECT"] = "bnode:12345";
         row1["?PREDICATE"] = $"{RDFVocabulary.RDF.TYPE}";
         row1["?OBJECT"] = "ex:obj";
-        constructResult.ConstructResults.Rows.Add(row1);
-        DataRow row2 = constructResult.ConstructResults.NewRow();
+        constructResult.ResultTable.AddRow(row1);
+        Dictionary<string, string> row2 = new Dictionary<string, string>();
         row2["?SUBJECT"] = "ex:subj";
         row2["?PREDICATE"] = "ex:pred";
         row2["?OBJECT"] = "lit";
-        constructResult.ConstructResults.Rows.Add(row2);
-        DataRow row3 = constructResult.ConstructResults.NewRow();
+        constructResult.ResultTable.AddRow(row2);
+        Dictionary<string, string> row3 = new Dictionary<string, string>();
         row3["?SUBJECT"] = "ex:subj";
         row3["?PREDICATE"] = "ex:pred";
         row3["?OBJECT"] = $"lit^^{RDFVocabulary.XSD.STRING}";
-        constructResult.ConstructResults.Rows.Add(row3);
-        constructResult.ConstructResults.AcceptChanges();
+        constructResult.ResultTable.AddRow(row3);
 
         Assert.AreEqual(3, constructResult.ConstructResults.Columns.Count);
         Assert.AreEqual(4, constructResult.ConstructResultsCount);
@@ -83,30 +82,29 @@ public class RDFConstructQueryResultTest
     public async Task ShouldSerializeConstructQueryResultToGraphAsync()
     {
         RDFConstructQueryResult constructResult = new RDFConstructQueryResult();
-        constructResult.ConstructResults.Columns.Add(new DataColumn("?SUBJECT", typeof(string)));
-        constructResult.ConstructResults.Columns.Add(new DataColumn("?PREDICATE", typeof(string)));
-        constructResult.ConstructResults.Columns.Add(new DataColumn("?OBJECT", typeof(string)));
-        DataRow row0 = constructResult.ConstructResults.NewRow();
+        constructResult.ResultTable.AddColumn("?SUBJECT");
+        constructResult.ResultTable.AddColumn("?PREDICATE");
+        constructResult.ResultTable.AddColumn("?OBJECT");
+        Dictionary<string, string> row0 = new Dictionary<string, string>();
         row0["?SUBJECT"] = "ex:subj";
         row0["?PREDICATE"] = "ex:pred";
         row0["?OBJECT"] = "lit@EN-US";
-        constructResult.ConstructResults.Rows.Add(row0);
-        DataRow row1 = constructResult.ConstructResults.NewRow();
+        constructResult.ResultTable.AddRow(row0);
+        Dictionary<string, string> row1 = new Dictionary<string, string>();
         row1["?SUBJECT"] = "bnode:12345";
         row1["?PREDICATE"] = $"{RDFVocabulary.RDF.TYPE}";
         row1["?OBJECT"] = "ex:obj";
-        constructResult.ConstructResults.Rows.Add(row1);
-        DataRow row2 = constructResult.ConstructResults.NewRow();
+        constructResult.ResultTable.AddRow(row1);
+        Dictionary<string, string> row2 = new Dictionary<string, string>();
         row2["?SUBJECT"] = "ex:subj";
         row2["?PREDICATE"] = "ex:pred";
         row2["?OBJECT"] = "lit";
-        constructResult.ConstructResults.Rows.Add(row2);
-        DataRow row3 = constructResult.ConstructResults.NewRow();
+        constructResult.ResultTable.AddRow(row2);
+        Dictionary<string, string> row3 = new Dictionary<string, string>();
         row3["?SUBJECT"] = "ex:subj";
         row3["?PREDICATE"] = "ex:pred";
         row3["?OBJECT"] = $"lit^^{RDFVocabulary.XSD.STRING}";
-        constructResult.ConstructResults.Rows.Add(row3);
-        constructResult.ConstructResults.AcceptChanges();
+        constructResult.ResultTable.AddRow(row3);
 
         Assert.AreEqual(3, constructResult.ConstructResults.Columns.Count);
         Assert.AreEqual(4, constructResult.ConstructResultsCount);

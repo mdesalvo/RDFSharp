@@ -65,7 +65,7 @@ namespace RDFSharp.Query
         internal override void ExecutePartition(string partitionKey, RDFTableRow tableRow)
         {
             //Get row value
-            string rowValue = GetRowValueAsString(tableRow);
+            RDFPatternMember rowValue = GetRowValue(tableRow);
             if (Metadata.IsDistinct)
             {
                 //Cache-Hit: distinctness failed
@@ -76,9 +76,9 @@ namespace RDFSharp.Query
             }
             //Get aggregator value
             string aggregatorValue = Context.GetPartitionKeyExecutionResult(partitionKey, string.Empty) ?? string.Empty;
-            //The joined text takes only the lexical form of each value (SPARQL 1.1 18.5.1.7), so that listed labels do not
+            //The joined text takes only the lexical form of each value, so that listed labels do not
             //show their language tag or datatype; DISTINCT above still compares the values whole, "1"@en apart from "1"@fr
-            string rowText = RDFQueryUtilities.ParseRDFPatternMember(rowValue) is RDFLiteral rowLiteral ? rowLiteral.Value : rowValue;
+            string rowText = rowValue is RDFLiteral rowLiteral ? rowLiteral.Value : rowValue?.ToString();
             //Update aggregator context (group_concat)
             Context.UpdatePartitionKeyExecutionResult(partitionKey, string.Concat(aggregatorValue, rowText, Separator));
         }
@@ -111,11 +111,11 @@ namespace RDFSharp.Query
         internal override void UpdateProjectionTable(string partitionKey, RDFTable projFuncTable)
         {
             //Get bindings from context
-            Dictionary<string, string> bindings = GetProjectionBindings(partitionKey);
+            Dictionary<string, RDFPatternMember> bindings = GetProjectionBindings(partitionKey);
 
             //Add aggregator value to bindings
             string aggregatorValue = Context.GetPartitionKeyExecutionResult(partitionKey, string.Empty);
-            bindings.Add(Metadata.ProjectionVariable.VariableName, aggregatorValue.TrimEnd(Separator));
+            bindings.Add(Metadata.ProjectionVariable.VariableName, new RDFPlainLiteral(aggregatorValue.TrimEnd(Separator)));
 
             //Add bindings to result's table
             projFuncTable.AddRow(bindings);

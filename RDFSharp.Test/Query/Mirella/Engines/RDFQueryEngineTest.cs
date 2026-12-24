@@ -3030,13 +3030,13 @@ public class RDFQueryEngineTest
         Assert.IsTrue((bool)opUnTable.IsOptional);
         Assert.AreEqual(3, opUnTable.Columns.Count);
         Assert.AreEqual(3, opUnTable.Rows.Count);
-        Assert.IsTrue(string.Equals(opUnTable.Rows[0]["?Y"], "ex:pluto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(opUnTable.Rows[0]["?X"], "ex:topolino", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(opUnTable.Rows[0]["?N"], "Mickey Mouse@EN-US", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(opUnTable.Rows[1]["?Y"], "ex:fido", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(opUnTable.Rows[1]["?X"], "ex:paperino", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(opUnTable.Rows[1]["?N"], "Donald Duck@EN-US", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(opUnTable.Rows[2]["?Y"], "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(opUnTable.Rows[0]["?Y"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(opUnTable.Rows[0]["?X"]?.ToString(), "ex:topolino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(opUnTable.Rows[0]["?N"]?.ToString(), "Mickey Mouse@EN-US", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(opUnTable.Rows[1]["?Y"]?.ToString(), "ex:fido", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(opUnTable.Rows[1]["?X"]?.ToString(), "ex:paperino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(opUnTable.Rows[1]["?N"]?.ToString(), "Donald Duck@EN-US", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(opUnTable.Rows[2]["?Y"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
         Assert.IsNull(opUnTable.Rows[2]["?X"]);
         Assert.IsNull(opUnTable.Rows[2]["?N"]);
     }
@@ -3076,13 +3076,13 @@ public class RDFQueryEngineTest
         Assert.IsFalse((bool)unOpTable.IsOptional);
         Assert.AreEqual(3, unOpTable.Columns.Count);
         Assert.AreEqual(3, unOpTable.Rows.Count);
-        Assert.IsTrue(string.Equals(unOpTable.Rows[0]["?Y"], "ex:pluto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(unOpTable.Rows[0]["?X"], "ex:topolino", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(unOpTable.Rows[0]["?N"], "Mickey Mouse@EN-US", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(unOpTable.Rows[1]["?Y"], "ex:fido", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(unOpTable.Rows[1]["?X"], "ex:paperino", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(unOpTable.Rows[1]["?N"], "Donald Duck@EN-US", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(unOpTable.Rows[2]["?Y"], "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(unOpTable.Rows[0]["?Y"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(unOpTable.Rows[0]["?X"]?.ToString(), "ex:topolino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(unOpTable.Rows[0]["?N"]?.ToString(), "Mickey Mouse@EN-US", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(unOpTable.Rows[1]["?Y"]?.ToString(), "ex:fido", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(unOpTable.Rows[1]["?X"]?.ToString(), "ex:paperino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(unOpTable.Rows[1]["?N"]?.ToString(), "Donald Duck@EN-US", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(unOpTable.Rows[2]["?Y"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
         Assert.IsNull(unOpTable.Rows[2]["?X"]);
         Assert.IsNull(unOpTable.Rows[2]["?N"]);
     }
@@ -3310,7 +3310,7 @@ public class RDFQueryEngineTest
         Assert.IsFalse((bool)queryEngine.PatternGroupMemberResultTables.ElementAt(0).Value[0].IsOptional); //UNDEF does not make the block optional
         Assert.AreEqual(1, queryEngine.PatternGroupMemberResultTables.ElementAt(0).Value[0].Columns.Count);
         Assert.AreEqual(1, queryEngine.PatternGroupMemberResultTables.ElementAt(0).Value[0].Rows.Count);
-        Assert.IsTrue(string.Equals(queryEngine.PatternGroupMemberResultTables.ElementAt(0).Value[0].Rows[0]["?Y"] ?? string.Empty, string.Empty, StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(queryEngine.PatternGroupMemberResultTables.ElementAt(0).Value[0].Rows[0]["?Y"]?.ToString() ?? string.Empty, string.Empty, StringComparison.Ordinal));
         //VALUES is now a pure join member: no dedicated filter is injected into the pattern group anymore
         Assert.IsFalse(patternGroup.GetFilters().Any());
     }
@@ -3473,7 +3473,7 @@ public class RDFQueryEngineTest
         Assert.IsTrue(string.Equals(queryEngine.QueryMemberResultTables.ElementAt(0).Value.Rows[1]["?N"].ToString(), "Donald Duck@EN-US", StringComparison.Ordinal));
         Assert.IsTrue(string.Equals(queryEngine.QueryMemberResultTables.ElementAt(0).Value.Rows[2]["?Y"].ToString(), "ex:balto", StringComparison.Ordinal));
         Assert.IsTrue(string.Equals(queryEngine.QueryMemberResultTables.ElementAt(0).Value.Rows[2]["?X"].ToString(), "ex:whoever", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(queryEngine.QueryMemberResultTables.ElementAt(0).Value.Rows[2]["?N"] ?? string.Empty, string.Empty, StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(queryEngine.QueryMemberResultTables.ElementAt(0).Value.Rows[2]["?N"]?.ToString() ?? string.Empty, string.Empty, StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -3511,7 +3511,7 @@ public class RDFQueryEngineTest
         Assert.IsTrue(string.Equals(queryEngine.QueryMemberResultTables.ElementAt(0).Value.Rows[1]["?N"].ToString(), "Donald Duck@EN-US", StringComparison.Ordinal));
         Assert.IsTrue(string.Equals(queryEngine.QueryMemberResultTables.ElementAt(0).Value.Rows[2]["?Y"].ToString(), "ex:balto", StringComparison.Ordinal));
         Assert.IsTrue(string.Equals(queryEngine.QueryMemberResultTables.ElementAt(0).Value.Rows[2]["?X"].ToString(), "ex:whoever", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(queryEngine.QueryMemberResultTables.ElementAt(0).Value.Rows[2]["?N"] ?? string.Empty, string.Empty, StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(queryEngine.QueryMemberResultTables.ElementAt(0).Value.Rows[2]["?N"]?.ToString() ?? string.Empty, string.Empty, StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -3608,15 +3608,15 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(filledTable);
         Assert.AreEqual(3, filledTable.ColumnsCount);
         Assert.AreEqual(3, filledTable.RowsCount);
-        Assert.IsTrue(string.Equals(filledTable.Rows[0]["?SUBJECT"], "ex:bracco", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(filledTable.Rows[0]["?PREDICATE"], $"{RDFVocabulary.RDF.TYPE}", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(filledTable.Rows[0]["?OBJECT"], "ex:dog", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(filledTable.Rows[1]["?SUBJECT"], "ex:pluto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(filledTable.Rows[1]["?PREDICATE"], $"{RDFVocabulary.RDF.TYPE}", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(filledTable.Rows[1]["?OBJECT"], "ex:dog", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(filledTable.Rows[2]["?SUBJECT"], "ex:fido", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(filledTable.Rows[2]["?PREDICATE"], $"{RDFVocabulary.RDF.TYPE}", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(filledTable.Rows[2]["?OBJECT"], "ex:dog", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(filledTable.Rows[0]["?SUBJECT"]?.ToString(), "ex:bracco", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(filledTable.Rows[0]["?PREDICATE"]?.ToString(), $"{RDFVocabulary.RDF.TYPE}", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(filledTable.Rows[0]["?OBJECT"]?.ToString(), "ex:dog", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(filledTable.Rows[1]["?SUBJECT"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(filledTable.Rows[1]["?PREDICATE"]?.ToString(), $"{RDFVocabulary.RDF.TYPE}", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(filledTable.Rows[1]["?OBJECT"]?.ToString(), "ex:dog", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(filledTable.Rows[2]["?SUBJECT"]?.ToString(), "ex:fido", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(filledTable.Rows[2]["?PREDICATE"]?.ToString(), $"{RDFVocabulary.RDF.TYPE}", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(filledTable.Rows[2]["?OBJECT"]?.ToString(), "ex:dog", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -3640,18 +3640,18 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(filledTable);
         Assert.AreEqual(4, filledTable.ColumnsCount);
         Assert.AreEqual(3, filledTable.RowsCount);
-        Assert.IsTrue(string.Equals(filledTable.Rows[0]["?CONTEXT"], "ex:ctx", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(filledTable.Rows[0]["?SUBJECT"], "ex:bracco", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(filledTable.Rows[0]["?PREDICATE"], $"{RDFVocabulary.RDF.TYPE}", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(filledTable.Rows[0]["?OBJECT"], "ex:dog", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(filledTable.Rows[1]["?CONTEXT"], "ex:pluto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(filledTable.Rows[1]["?SUBJECT"], "ex:pluto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(filledTable.Rows[1]["?PREDICATE"], $"{RDFVocabulary.RDF.TYPE}", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(filledTable.Rows[1]["?OBJECT"], "ex:dog", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(filledTable.Rows[2]["?CONTEXT"], "ex:fido", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(filledTable.Rows[2]["?SUBJECT"], "ex:fido", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(filledTable.Rows[2]["?PREDICATE"], $"{RDFVocabulary.RDF.TYPE}", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(filledTable.Rows[2]["?OBJECT"], "ex:dog", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(filledTable.Rows[0]["?CONTEXT"]?.ToString(), "ex:ctx", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(filledTable.Rows[0]["?SUBJECT"]?.ToString(), "ex:bracco", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(filledTable.Rows[0]["?PREDICATE"]?.ToString(), $"{RDFVocabulary.RDF.TYPE}", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(filledTable.Rows[0]["?OBJECT"]?.ToString(), "ex:dog", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(filledTable.Rows[1]["?CONTEXT"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(filledTable.Rows[1]["?SUBJECT"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(filledTable.Rows[1]["?PREDICATE"]?.ToString(), $"{RDFVocabulary.RDF.TYPE}", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(filledTable.Rows[1]["?OBJECT"]?.ToString(), "ex:dog", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(filledTable.Rows[2]["?CONTEXT"]?.ToString(), "ex:fido", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(filledTable.Rows[2]["?SUBJECT"]?.ToString(), "ex:fido", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(filledTable.Rows[2]["?PREDICATE"]?.ToString(), $"{RDFVocabulary.RDF.TYPE}", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(filledTable.Rows[2]["?OBJECT"]?.ToString(), "ex:dog", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -3671,12 +3671,12 @@ public class RDFQueryEngineTest
         RDFTable filledTable = new RDFQueryEngine().FillTemplates(templates, table, false, true);
 
         Assert.AreEqual(6, filledTable.RowsCount);
-        List<string> owners = Enumerable.Range(0, 3).Select(i => filledTable.Rows[i]["?OBJECT"]).ToList();
+        List<string> owners = Enumerable.Range(0, 3).Select(i => filledTable.Rows[i]["?OBJECT"]?.ToString()).ToList();
         Assert.AreEqual(3, owners.Distinct().Count());
         Assert.IsTrue(owners.TrueForAll(owner => new RDFResource(owner).IsBlank));
         Assert.DoesNotContain("bnode:owner", owners);
         //The second template links to the node that the first one wrote for the same solution
-        CollectionAssert.AreEqual(owners, Enumerable.Range(3, 3).Select(i => filledTable.Rows[i]["?SUBJECT"]).ToList());
+        CollectionAssert.AreEqual(owners, Enumerable.Range(3, 3).Select(i => filledTable.Rows[i]["?SUBJECT"]?.ToString()).ToList());
     }
 
     [TestMethod]
@@ -3689,7 +3689,7 @@ public class RDFQueryEngineTest
         RDFTable filledTable = new RDFQueryEngine().FillTemplates(templates, table, false, false);
 
         Assert.AreEqual(1, filledTable.RowsCount);
-        Assert.AreEqual("bnode:owner", filledTable.Rows[0]["?SUBJECT"]);
+        Assert.AreEqual("bnode:owner", filledTable.Rows[0]["?SUBJECT"]?.ToString());
     }
 
     [TestMethod]
@@ -4095,12 +4095,12 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(2, result.ColumnsCount);
         Assert.AreEqual(3, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"], "ex:pluto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[0]["?X"], "ex:topolino", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[1]["?Y"], "ex:fido", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[1]["?X"], "ex:paperino", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[2]["?Y"], "ex:balto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[2]["?X"], "ex:whoever", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?X"]?.ToString(), "ex:topolino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[1]["?Y"]?.ToString(), "ex:fido", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[1]["?X"]?.ToString(), "ex:paperino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[2]["?Y"]?.ToString(), "ex:balto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[2]["?X"]?.ToString(), "ex:whoever", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4121,12 +4121,12 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(2, result.ColumnsCount);
         Assert.AreEqual(3, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"], "ex:pluto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[0]["?X"], "ex:topolino", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[1]["?Y"], "ex:fido", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[1]["?X"], "ex:paperino", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[2]["?Y"], "ex:balto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[2]["?X"], "ex:whoever", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?X"]?.ToString(), "ex:topolino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[1]["?Y"]?.ToString(), "ex:fido", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[1]["?X"]?.ToString(), "ex:paperino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[2]["?Y"]?.ToString(), "ex:balto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[2]["?X"]?.ToString(), "ex:whoever", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4153,12 +4153,12 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(2, result.ColumnsCount);
         Assert.AreEqual(3, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"], "ex:pluto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[0]["?X"], "ex:topolino", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[1]["?Y"], "ex:fido", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[1]["?X"], "ex:paperino", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[2]["?Y"], "ex:balto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[2]["?X"], "ex:whoever", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?X"]?.ToString(), "ex:topolino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[1]["?Y"]?.ToString(), "ex:fido", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[1]["?X"]?.ToString(), "ex:paperino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[2]["?Y"]?.ToString(), "ex:balto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[2]["?X"]?.ToString(), "ex:whoever", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4179,7 +4179,7 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(1, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"], "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4200,7 +4200,7 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(1, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?P"], "ex:dogOf", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?P"]?.ToString(), "ex:dogOf", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4221,7 +4221,7 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(1, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?X"], "ex:topolino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?X"]?.ToString(), "ex:topolino", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4242,7 +4242,7 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(1, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?X"], "Mickey Mouse@EN-US", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?X"]?.ToString(), "Mickey Mouse@EN-US", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4263,8 +4263,8 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(2, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"], "ex:pluto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[0]["?V"], "ex:dogOf", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?V"]?.ToString(), "ex:dogOf", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4285,7 +4285,7 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(1, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"], "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4306,12 +4306,12 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(2, result.ColumnsCount);
         Assert.AreEqual(3, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"], "ex:pluto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[0]["?X"], "ex:topolino", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[1]["?Y"], "ex:fido", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[1]["?X"], "ex:paperino", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[2]["?Y"], "ex:balto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[2]["?X"], "ex:whoever", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?X"]?.ToString(), "ex:topolino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[1]["?Y"]?.ToString(), "ex:fido", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[1]["?X"]?.ToString(), "ex:paperino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[2]["?Y"]?.ToString(), "ex:balto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[2]["?X"]?.ToString(), "ex:whoever", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4332,7 +4332,7 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(1, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"], "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4353,8 +4353,8 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(2, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?V"], "ex:dogOf", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[0]["?X"], "ex:topolino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?V"]?.ToString(), "ex:dogOf", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?X"]?.ToString(), "ex:topolino", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4375,7 +4375,7 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(1, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?V"], "ex:dogOf", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?V"]?.ToString(), "ex:dogOf", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4416,7 +4416,7 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(1, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"], "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4437,7 +4437,7 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(1, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?C"], "ex:ctx", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?C"]?.ToString(), "ex:ctx", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4458,7 +4458,7 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(1, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"], "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4479,7 +4479,7 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(1, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?P"], "ex:dogOf", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?P"]?.ToString(), "ex:dogOf", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4500,7 +4500,7 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(1, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?X"], "ex:topolino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?X"]?.ToString(), "ex:topolino", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4521,7 +4521,7 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(1, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?X"], "Mickey Mouse@EN-US", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?X"]?.ToString(), "Mickey Mouse@EN-US", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4542,8 +4542,8 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(2, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?C"], "ex:ctx", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"], "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?C"]?.ToString(), "ex:ctx", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4564,7 +4564,7 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(1, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?C"], "ex:ctx", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?C"]?.ToString(), "ex:ctx", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4585,8 +4585,8 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(2, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?C"], "ex:ctx", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[0]["?P"], "ex:dogOf", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?C"]?.ToString(), "ex:ctx", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?P"]?.ToString(), "ex:dogOf", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4607,7 +4607,7 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(1, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?C"], "ex:ctx", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?C"]?.ToString(), "ex:ctx", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4628,8 +4628,8 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(2, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?C"], "ex:ctx", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[0]["?X"], "ex:topolino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?C"]?.ToString(), "ex:ctx", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?X"]?.ToString(), "ex:topolino", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4650,7 +4650,7 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(1, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?C"], "ex:ctx", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?C"]?.ToString(), "ex:ctx", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4671,8 +4671,8 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(2, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?C"], "ex:ctx", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[0]["?N"], "Mickey Mouse@EN-US", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?C"]?.ToString(), "ex:ctx", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?N"]?.ToString(), "Mickey Mouse@EN-US", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4693,9 +4693,9 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(3, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?C"], "ex:ctx", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"], "ex:pluto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[0]["?P"], "ex:dogOf", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?C"]?.ToString(), "ex:ctx", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?P"]?.ToString(), "ex:dogOf", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4716,7 +4716,7 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(1, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?C"], "ex:ctx", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?C"]?.ToString(), "ex:ctx", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4737,15 +4737,15 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(3, result.ColumnsCount);
         Assert.AreEqual(3, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?C"], "ex:ctx", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"], "ex:pluto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[0]["?X"], "ex:topolino", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[1]["?C"], "ex:ctx", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[1]["?Y"], "ex:fido", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[1]["?X"], "ex:paperino", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[2]["?C"], "ex:ctx", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[2]["?Y"], "ex:balto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[2]["?X"], "ex:whoever", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?C"]?.ToString(), "ex:ctx", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?X"]?.ToString(), "ex:topolino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[1]["?C"]?.ToString(), "ex:ctx", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[1]["?Y"]?.ToString(), "ex:fido", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[1]["?X"]?.ToString(), "ex:paperino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[2]["?C"]?.ToString(), "ex:ctx", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[2]["?Y"]?.ToString(), "ex:balto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[2]["?X"]?.ToString(), "ex:whoever", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4766,7 +4766,7 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(1, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?C"], "ex:ctx", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?C"]?.ToString(), "ex:ctx", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4787,9 +4787,9 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(3, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?C"], "ex:ctx", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[0]["?P"], "ex:dogOf", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[0]["?X"], "ex:topolino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?C"]?.ToString(), "ex:ctx", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?P"]?.ToString(), "ex:dogOf", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?X"]?.ToString(), "ex:topolino", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4810,7 +4810,7 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(1, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?C"], "ex:ctx", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?C"]?.ToString(), "ex:ctx", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4851,7 +4851,7 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(1, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?C"], "ex:ctx", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?C"]?.ToString(), "ex:ctx", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4872,8 +4872,8 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(2, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"], "ex:pluto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[0]["?V"], "ex:dogOf", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?V"]?.ToString(), "ex:dogOf", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4894,7 +4894,7 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(1, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"], "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4915,12 +4915,12 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(2, result.ColumnsCount);
         Assert.AreEqual(3, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"], "ex:pluto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[0]["?X"], "ex:topolino", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[1]["?Y"], "ex:fido", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[1]["?X"], "ex:paperino", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[2]["?Y"], "ex:balto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[2]["?X"], "ex:whoever", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?X"]?.ToString(), "ex:topolino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[1]["?Y"]?.ToString(), "ex:fido", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[1]["?X"]?.ToString(), "ex:paperino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[2]["?Y"]?.ToString(), "ex:balto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[2]["?X"]?.ToString(), "ex:whoever", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4941,7 +4941,7 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(1, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"], "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4962,8 +4962,8 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(2, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?V"], "ex:dogOf", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[0]["?X"], "ex:topolino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?V"]?.ToString(), "ex:dogOf", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?X"]?.ToString(), "ex:topolino", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -4984,7 +4984,7 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(1, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?V"], "ex:dogOf", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?V"]?.ToString(), "ex:dogOf", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -5025,7 +5025,7 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(1, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"], "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -5053,12 +5053,12 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(2, result.ColumnsCount);
         Assert.AreEqual(3, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"], "ex:pluto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[0]["?X"], "ex:topolino", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[1]["?Y"], "ex:fido", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[1]["?X"], "ex:paperino", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[2]["?Y"], "ex:balto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[2]["?X"], "ex:whoever", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?X"]?.ToString(), "ex:topolino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[1]["?Y"]?.ToString(), "ex:fido", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[1]["?X"]?.ToString(), "ex:paperino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[2]["?Y"]?.ToString(), "ex:balto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[2]["?X"]?.ToString(), "ex:whoever", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -5086,12 +5086,12 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(2, result.ColumnsCount);
         Assert.AreEqual(3, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"], "ex:pluto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[0]["?X"], "ex:topolino", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[1]["?Y"], "ex:fido", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[1]["?X"], "ex:paperino", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[2]["?Y"], "ex:balto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[2]["?X"], "ex:whoever", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?X"]?.ToString(), "ex:topolino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[1]["?Y"]?.ToString(), "ex:fido", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[1]["?X"]?.ToString(), "ex:paperino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[2]["?Y"]?.ToString(), "ex:balto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[2]["?X"]?.ToString(), "ex:whoever", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -5119,12 +5119,12 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(2, result.ColumnsCount);
         Assert.AreEqual(3, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"], "ex:pluto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[0]["?X"], "ex:topolino", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[1]["?Y"], "ex:fido", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[1]["?X"], "ex:paperino", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[2]["?Y"], "ex:balto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[2]["?X"], "ex:whoever", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?X"]?.ToString(), "ex:topolino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[1]["?Y"]?.ToString(), "ex:fido", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[1]["?X"]?.ToString(), "ex:paperino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[2]["?Y"]?.ToString(), "ex:balto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[2]["?X"]?.ToString(), "ex:whoever", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -5184,12 +5184,12 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(2, result.ColumnsCount);
         Assert.AreEqual(3, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"], "ex:fido", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[0]["?X"], "ex:paperino", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[1]["?Y"], "ex:balto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[1]["?X"], "ex:whoever", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[2]["?Y"], "ex:pluto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[2]["?X"], "ex:topolino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"]?.ToString(), "ex:fido", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?X"]?.ToString(), "ex:paperino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[1]["?Y"]?.ToString(), "ex:balto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[1]["?X"]?.ToString(), "ex:whoever", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[2]["?Y"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[2]["?X"]?.ToString(), "ex:topolino", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -5211,10 +5211,10 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(2, result.ColumnsCount);
         Assert.AreEqual(2, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"], "ex:pluto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[0]["?N"], "Mickey Mouse@EN-US", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[1]["?Y"], "ex:fido", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[1]["?N"], "Donald Duck@EN-US", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?N"]?.ToString(), "Mickey Mouse@EN-US", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[1]["?Y"]?.ToString(), "ex:fido", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[1]["?N"]?.ToString(), "Donald Duck@EN-US", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -5234,8 +5234,8 @@ public class RDFQueryEngineTest
         RDFTable result = new RDFQueryEngine().ApplyPropertyPath(propertyPath, graph);
 
         Assert.AreEqual(2, result.RowsCount);
-        Assert.AreEqual("ex:c", result.Rows[0]["?X"]);
-        Assert.AreEqual("ex:c", result.Rows[1]["?X"]);
+        Assert.AreEqual("ex:c", result.Rows[0]["?X"]?.ToString());
+        Assert.AreEqual("ex:c", result.Rows[1]["?X"]?.ToString());
     }
 
     [TestMethod]
@@ -5256,8 +5256,8 @@ public class RDFQueryEngineTest
         RDFTable result = new RDFQueryEngine().ApplyPropertyPath(propertyPath, graph);
 
         Assert.AreEqual(2, result.RowsCount);
-        Assert.AreEqual("ex:c", result.Rows[0]["?T"]);
-        Assert.AreEqual("ex:c", result.Rows[1]["?T"]);
+        Assert.AreEqual("ex:c", result.Rows[0]["?T"]?.ToString());
+        Assert.AreEqual("ex:c", result.Rows[1]["?T"]?.ToString());
     }
 
     [TestMethod]
@@ -5274,8 +5274,8 @@ public class RDFQueryEngineTest
         RDFTable result = new RDFQueryEngine().ApplyPropertyPath(propertyPath, graph);
 
         Assert.AreEqual(2, result.RowsCount);
-        Assert.AreEqual("ex:b", result.Rows[0]["?X"]);
-        Assert.AreEqual("ex:b", result.Rows[1]["?X"]);
+        Assert.AreEqual("ex:b", result.Rows[0]["?X"]?.ToString());
+        Assert.AreEqual("ex:b", result.Rows[1]["?X"]?.ToString());
     }
 
     [TestMethod]
@@ -5294,7 +5294,7 @@ public class RDFQueryEngineTest
         RDFTable result = new RDFQueryEngine().ApplyPropertyPath(propertyPath, graph);
 
         Assert.AreEqual(1, result.RowsCount);
-        Assert.AreEqual("ex:c", result.Rows[0]["?X"]);
+        Assert.AreEqual("ex:c", result.Rows[0]["?X"]?.ToString());
     }
 
     [TestMethod]
@@ -5313,8 +5313,8 @@ public class RDFQueryEngineTest
         RDFTable result = new RDFQueryEngine().ApplyPropertyPath(propertyPath, graph);
 
         Assert.AreEqual(2, result.RowsCount);
-        Assert.AreEqual("ex:a", result.Rows[0]["?X"]);
-        Assert.AreEqual("ex:a", result.Rows[1]["?X"]);
+        Assert.AreEqual("ex:a", result.Rows[0]["?X"]?.ToString());
+        Assert.AreEqual("ex:a", result.Rows[1]["?X"]?.ToString());
     }
 
     [TestMethod]
@@ -5331,8 +5331,8 @@ public class RDFQueryEngineTest
         RDFTable result = new RDFQueryEngine().ApplyPropertyPath(propertyPath, graph);
 
         Assert.AreEqual(2, result.RowsCount);
-        Assert.AreEqual("ex:a", result.Rows[0]["?X"]);
-        Assert.AreEqual("ex:a", result.Rows[1]["?X"]);
+        Assert.AreEqual("ex:a", result.Rows[0]["?X"]?.ToString());
+        Assert.AreEqual("ex:a", result.Rows[1]["?X"]?.ToString());
     }
 
     [TestMethod]
@@ -5351,8 +5351,8 @@ public class RDFQueryEngineTest
         RDFTable result = new RDFQueryEngine().ApplyPropertyPath(propertyPath, graph);
 
         Assert.AreEqual(2, result.RowsCount);
-        Assert.AreEqual("ex:a", result.Rows[0]["?X"]);
-        Assert.AreEqual("ex:c", result.Rows[1]["?X"]);
+        Assert.AreEqual("ex:a", result.Rows[0]["?X"]?.ToString());
+        Assert.AreEqual("ex:c", result.Rows[1]["?X"]?.ToString());
     }
 
     [TestMethod]
@@ -5367,9 +5367,9 @@ public class RDFQueryEngineTest
         RDFTable zeroOrOneResult = new RDFQueryEngine().ApplyPropertyPath(zeroOrOnePath, new RDFGraph());
 
         Assert.AreEqual(1, zeroOrMoreResult.RowsCount);
-        Assert.AreEqual("ex:o", zeroOrMoreResult.Rows[0]["?S"]);
+        Assert.AreEqual("ex:o", zeroOrMoreResult.Rows[0]["?S"]?.ToString());
         Assert.AreEqual(1, zeroOrOneResult.RowsCount);
-        Assert.AreEqual("ex:o", zeroOrOneResult.Rows[0]["?S"]);
+        Assert.AreEqual("ex:o", zeroOrOneResult.Rows[0]["?S"]?.ToString());
     }
 
     [TestMethod]
@@ -5385,8 +5385,8 @@ public class RDFQueryEngineTest
         RDFTable result = new RDFQueryEngine().ApplyPropertyPath(propertyPath, graph);
 
         Assert.AreEqual(2, result.RowsCount);
-        Assert.AreEqual("ex:s", result.Rows[0]["?S"]);
-        Assert.AreEqual("ex:o", result.Rows[1]["?S"]);
+        Assert.AreEqual("ex:s", result.Rows[0]["?S"]?.ToString());
+        Assert.AreEqual("ex:o", result.Rows[1]["?S"]?.ToString());
     }
 
     [TestMethod]
@@ -5407,8 +5407,8 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(2, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"], "ex:pluto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[0]["?N"], "ex:topolinoName", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?N"]?.ToString(), "ex:topolinoName", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -5460,8 +5460,8 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(2, result.ColumnsCount);
         Assert.AreEqual(2, result.RowsCount);
-        Assert.IsTrue(result.Rows.Any(row => string.Equals(row["?Y"], "ex:pluto", StringComparison.Ordinal) && string.Equals(row["?N"], "ex:topolinoName", StringComparison.Ordinal)));
-        Assert.IsTrue(result.Rows.Any(row => string.Equals(row["?Y"], "ex:fido", StringComparison.Ordinal) && string.Equals(row["?N"], "ex:paperinoName", StringComparison.Ordinal)));
+        Assert.IsTrue(result.Rows.Any(row => string.Equals(row["?Y"]?.ToString(), "ex:pluto", StringComparison.Ordinal) && string.Equals(row["?N"]?.ToString(), "ex:topolinoName", StringComparison.Ordinal)));
+        Assert.IsTrue(result.Rows.Any(row => string.Equals(row["?Y"]?.ToString(), "ex:fido", StringComparison.Ordinal) && string.Equals(row["?N"]?.ToString(), "ex:paperinoName", StringComparison.Ordinal)));
     }
 
     [TestMethod]
@@ -5510,8 +5510,8 @@ public class RDFQueryEngineTest
         Assert.IsNotNull(result);
         Assert.AreEqual(2, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"], "ex:fido", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(result.Rows[0]["?N"], "ex:paperinoName", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?Y"]?.ToString(), "ex:fido", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(result.Rows[0]["?N"]?.ToString(), "ex:paperinoName", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -7213,6 +7213,128 @@ public class RDFQueryEngineTest
         Assert.AreEqual(7, results.Rows.Count);
     }
 
+    #endregion
+
+    #region Terms with the same text
+    /// <summary>
+    /// Graph with an IRI and a literal having the same text and with a literal written like a language-tagged one
+    /// </summary>
+    private static RDFGraph BuildSameTextGraph()
+        => new RDFGraph(
+        [
+            new RDFTriple(new RDFResource("ex:a"), new RDFResource("ex:p"), new RDFResource("https://example.com/page")),
+            new RDFTriple(new RDFResource("ex:b"), new RDFResource("ex:p"), new RDFPlainLiteral("https://example.com/page")),
+            new RDFTriple(new RDFResource("ex:c"), new RDFResource("ex:q"), new RDFPlainLiteral("info@ACME"))
+        ]);
+
+    /// <summary>
+    /// Runs the query on the graph of the terms with the same text, giving the values of the wanted column in alphabetical order
+    /// </summary>
+    private static string[] SelectOnSameTextGraph(string column, string query)
+        => [.. RDFSelectQuery.FromString(query).ApplyToGraph(BuildSameTextGraph()).SelectResults.AsEnumerable()
+                             .Select(row => row[column].ToString()).Order(StringComparer.Ordinal)];
+
+    [TestMethod]
+    [DataRow("?S", "SELECT ?s WHERE { ?s <ex:p> ?o FILTER(isIRI(?o)) }", "ex:a")]
+    [DataRow("?S", "SELECT ?s WHERE { ?s <ex:p> ?o FILTER(isLiteral(?o)) }", "ex:b")]
+    [DataRow("?S", "SELECT ?s WHERE { ?s <ex:q> ?o FILTER(LANG(?o) = \"\") }", "ex:c")]
+    [DataRow("?O", "SELECT ?o WHERE { VALUES ?o { \"info@ACME\" \"info\"@acme } FILTER(LANG(?o) = \"\") }", "info@ACME")]
+    [DataRow("?S", "SELECT ?s WHERE { ?s <ex:q> ?o VALUES ?o { \"info\"@acme } }")]
+    [DataRow("?S", "SELECT ?s WHERE { ?s <ex:p> ?o FILTER(sameTerm(?o, <https://example.com/page>)) }", "ex:a")]
+    [DataRow("?S", "SELECT ?s WHERE { ?s <ex:p> ?o VALUES ?o { \"https://example.com/page\" } }", "ex:b")]
+    [DataRow("?S", "SELECT ?s WHERE { ?s <ex:p> ?o MINUS { <ex:a> <ex:p> ?o } }", "ex:b")]
+    [DataRow("?S", "SELECT ?s WHERE { ?s <ex:p> ?o FILTER EXISTS { <ex:a> <ex:p> ?o } }", "ex:a")]
+    [DataRow("?S", "SELECT ?s WHERE { ?s <ex:p> ?o FILTER NOT EXISTS { <ex:a> <ex:p> ?o } }", "ex:b")]
+    [DataRow("?S", "SELECT ?s WHERE { ?s <ex:p> ?o . <ex:b> <ex:p> ?o }", "ex:b")]
+    [DataRow("?S", "SELECT ?s WHERE { ?s <ex:p> ?o { SELECT ?o WHERE { <ex:a> <ex:p> ?o } } }", "ex:a")]
+    [DataRow("?S", "SELECT ?s WHERE { ?s <ex:p> ?o OPTIONAL { ?s <ex:none> ?o } FILTER(isIRI(?o)) }", "ex:a")]
+    [DataRow("?T", "SELECT (IF(isIRI(?o), \"iri\", \"text\") AS ?t) WHERE { ?s <ex:p> ?o }", "iri", "text")]
+    [DataRow("?O", "SELECT DISTINCT ?o WHERE { ?s <ex:p> ?o }", "https://example.com/page", "https://example.com/page")]
+    [DataRow("?O", "SELECT ?o WHERE { VALUES ?o { \"info@ACME\" \"info\"@acme \"info\"@ACME } } GROUP BY ?o", "info@ACME", "info@ACME")]
+    [DataRow("?S", "SELECT (SAMPLE(?s) AS ?s1) (?s1 AS ?S) WHERE { ?s <ex:p> ?o } GROUP BY ?o HAVING(isLiteral(?o))", "ex:b")]
+    public void ShouldKeepApartTermsWithTheSameText(string column, string query, params string[] expectedValues)
+        => CollectionAssert.AreEqual(expectedValues, SelectOnSameTextGraph(column, query));
+
+    [TestMethod]
+    [DataRow("SELECT (COUNT(DISTINCT ?o) AS ?n) WHERE { ?s ?p ?o }", 3)]
+    [DataRow("SELECT (COUNT(DISTINCT *) AS ?n) WHERE { { SELECT ?o WHERE { ?s ?p ?o } } }", 3)]
+    [DataRow("SELECT (COUNT(?o) AS ?n) WHERE { VALUES ?o { \"\" UNDEF \"a\" } }", 2)]
+    public void ShouldCountTermsWithTheSameTextApart(string query, int expectedCount)
+        => CollectionAssert.AreEqual(new[] { $"{expectedCount}^^{RDFVocabulary.XSD.INTEGER}" }, SelectOnSameTextGraph("?N", query));
+
+    [TestMethod]
+    public void ShouldConstructTheTermsFoundInTheGraph()
+    {
+        RDFGraph graph = BuildSameTextGraph();
+
+        RDFGraph constructedGraph = RDFConstructQuery.FromString("CONSTRUCT { ?s ?p ?o } WHERE { ?s ?p ?o }").ApplyToGraph(graph).ToRDFGraph();
+        RDFGraph describedGraph = RDFDescribeQuery.FromString("DESCRIBE <ex:b> <ex:c>").ApplyToGraph(graph).ToRDFGraph();
+
+        foreach (RDFGraph resultGraph in new[] { constructedGraph, describedGraph })
+        {
+            Assert.IsTrue(resultGraph[new RDFResource("ex:b")].Single().Object is RDFPlainLiteral { Value: "https://example.com/page" });
+            Assert.IsTrue(resultGraph[new RDFResource("ex:c")].Single().Object is RDFPlainLiteral { Value: "info@ACME", Language: "" });
+        }
+        Assert.IsTrue(constructedGraph[new RDFResource("ex:a")].Single().Object is RDFResource);
+    }
+
+    [TestMethod]
+    public void ShouldInsertTheTermsFoundInTheGraph()
+    {
+        RDFGraph graph = BuildSameTextGraph();
+
+        RDFInsertWhereOperation.FromString("INSERT { ?s <ex:copy> ?o } WHERE { ?s ?p ?o }").ApplyToGraph(graph);
+
+        Assert.IsTrue(graph[new RDFResource("ex:a"), new RDFResource("ex:copy")].Single().Object is RDFResource);
+        Assert.IsTrue(graph[new RDFResource("ex:b"), new RDFResource("ex:copy")].Single().Object is RDFPlainLiteral);
+        Assert.IsTrue(graph[new RDFResource("ex:c"), new RDFResource("ex:copy")].Single().Object is RDFPlainLiteral { Language: "" });
+    }
+
+    [TestMethod]
+    public void ShouldNotMatchRepeatedVariableOnLiteralWithTheTextOfTheSubject()
+    {
+        RDFGraph graph = new RDFGraph(
+        [
+            new RDFTriple(new RDFResource("ex:a"), new RDFResource("ex:p"), new RDFResource("ex:a")),
+            new RDFTriple(new RDFResource("ex:b"), new RDFResource("ex:p"), new RDFPlainLiteral("ex:b"))
+        ]);
+
+        DataTable results = RDFSelectQuery.FromString("SELECT ?x WHERE { ?x <ex:p> ?x }").ApplyToGraph(graph).SelectResults;
+
+        Assert.AreEqual("ex:a", results.AsEnumerable().Single()["?X"]);
+    }
+
+    [TestMethod]
+    public void ShouldKeepTheTermsAnsweredByTheEndpointToSubQuery()
+    {
+        RDFSPARQLEndpoint endpoint = ServeAnswer("/RDFQueryEngineTest/ShouldKeepTheTermsAnsweredByTheEndpointToSubQuery",
+            """<sparql xmlns="http://www.w3.org/2005/sparql-results#"><head><variable name="o"/></head><results><result><binding name="o"><literal>https://example.com/page</literal></binding></result></results></sparql>""");
+        RDFSelectQuery BuildSubQuery() => new RDFSelectQuery()
+            .AddPatternGroup(new RDFPatternGroup().AddPattern(new RDFPattern(new RDFResource("ex:s"), new RDFResource("ex:p"), new RDFVariable("?O"))));
+
+        RDFTable subQueryTable = new RDFQueryEngine().EvaluateSelectQueryToTable(new RDFSelectQuery().AddSubQuery(BuildSubQuery()), endpoint);
+        RDFTable unionTable = new RDFQueryEngine().EvaluateSelectQueryToTable(new RDFSelectQuery().AddBinaryQueryMember(BuildSubQuery().Union(BuildSubQuery())), endpoint);
+
+        Assert.AreEqual(1, subQueryTable.RowsCount);
+        Assert.AreEqual(2, unionTable.RowsCount);
+        foreach (RDFTableRow row in subQueryTable.Rows.Concat(unionTable.Rows))
+            Assert.AreEqual(new RDFPlainLiteral("https://example.com/page"), row["?O"]);
+    }
+
+    [TestMethod]
+    public void ShouldJoinTheNameOfTheGraphWithItsSubjects()
+    {
+        //The name of the graph is the same term as the subject describing the graph
+        RDFMemoryStore store = new RDFMemoryStore(
+        [
+            new RDFQuadruple(new RDFContext("ex:g1"), new RDFResource("ex:g1"), new RDFResource("ex:p"), new RDFPlainLiteral("about")),
+            new RDFQuadruple(new RDFContext("ex:g2"), new RDFResource("ex:other"), new RDFResource("ex:p"), new RDFPlainLiteral("about"))
+        ]);
+
+        DataTable results = RDFSelectQuery.FromString("SELECT ?g WHERE { GRAPH ?g { ?g <ex:p> ?o } FILTER(isIRI(?g)) }").ApplyToStore(store).SelectResults;
+
+        Assert.AreEqual("ex:g1", results.AsEnumerable().Single()["?G"]);
+    }
     #endregion
 
     #endregion

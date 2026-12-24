@@ -65,7 +65,7 @@ namespace RDFSharp.Query
                 for (int i = Offset; i < table.RowsCount; i++)
                 {
                     RDFTableRow row = table.Rows[i];
-                    string[] cells = new string[width];
+                    RDFPatternMember[] cells = new RDFPatternMember[width];
                     for (int c = 0; c < width; c++)
                         cells[c] = row[c];
                     offsetTable.AddRow(cells);

@@ -52,7 +52,7 @@ namespace RDFSharp.Query
         internal override void ExecutePartition(string partitionKey, RDFTableRow tableRow)
         {
             //Get row value
-            string rowValue = GetRowValueAsString(tableRow);
+            RDFPatternMember rowValue = GetRowValue(tableRow);
             if (Metadata.IsDistinct)
             {
                 //Cache-Hit: distinctness failed
@@ -62,9 +62,9 @@ namespace RDFSharp.Query
                 Context.UpdatePartitionKeyRowValueCache(partitionKey, rowValue);
             }
             //Get aggregator value
-            string aggregatorValue = Context.GetPartitionKeyExecutionResult(partitionKey, string.Empty) ?? string.Empty;
-            //Update aggregator context (sample)
-            if (string.IsNullOrEmpty(aggregatorValue))
+            RDFPatternMember aggregatorValue = Context.GetPartitionKeyExecutionResult<RDFPatternMember>(partitionKey, null);
+            //Update aggregator context (sample): the first bound value of the group is its sample, even when it is the empty literal
+            if (aggregatorValue == null)
                 Context.UpdatePartitionKeyExecutionResult(partitionKey, rowValue);
         }
 
@@ -96,10 +96,10 @@ namespace RDFSharp.Query
         internal override void UpdateProjectionTable(string partitionKey, RDFTable projFuncTable)
         {
             //Get bindings from context
-            Dictionary<string, string> bindings = GetProjectionBindings(partitionKey);
+            Dictionary<string, RDFPatternMember> bindings = GetProjectionBindings(partitionKey);
 
             //Add aggregator value to bindings (a group with no value, like the seeded empty implicit group, projects an unbound value)
-            string aggregatorValue = Context.GetPartitionKeyExecutionResult<string>(partitionKey, null);
+            RDFPatternMember aggregatorValue = Context.GetPartitionKeyExecutionResult<RDFPatternMember>(partitionKey, null);
             bindings.Add(Metadata.ProjectionVariable.VariableName, aggregatorValue);
 
             //Add bindings to result's table

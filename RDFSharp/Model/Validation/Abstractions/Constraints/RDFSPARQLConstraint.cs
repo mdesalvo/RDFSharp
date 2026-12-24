@@ -15,7 +15,6 @@
 */
 
 using System.Collections.Generic;
-using System.Data;
 using RDFSharp.Query;
 
 namespace RDFSharp.Model
@@ -90,26 +89,24 @@ namespace RDFSharp.Model
                 //Each returned solution describes a violation of the focus node: pre-binding "?this" through the engine
                 //makes it visible to FILTERs and EXISTS without touching the shared query
                 RDFValues focusNodeBinding = new RDFValues().AddColumn(new RDFVariable("?this"), new List<RDFPatternMember> { focusNodeResource });
-                DataTable constraintResults = new RDFQueryEngine(new RDFQueryContext(focusNodeBinding)).EvaluateSelectQuery(SelectQuery, dataGraph).SelectResults;
-                foreach (DataRow constraintResult in constraintResults.Rows)
+                RDFTable constraintResults = new RDFQueryEngine(new RDFQueryContext(focusNodeBinding)).EvaluateSelectQueryToTable(SelectQuery, dataGraph);
+                foreach (RDFTableRow constraintResult in constraintResults.Rows)
                 {
                     //sh:value: the ?value binding names the value which caused the violation; without it SHACL 5.3.2 falls back to
                     //the value node, which in a node shape is the focus node itself (a property shape has many, so none is chosen)
                     RDFPatternMember resultValue = shape is RDFNodeShape ? focusNode : null;
-                    if (constraintResults.Columns.Contains("?VALUE") && !constraintResult.IsNull("?VALUE"))
-                        resultValue = RDFQueryUtilities.ParseRDFPatternMember(constraintResult["?VALUE"].ToString());
+                    if (constraintResults.HasColumn("?VALUE") && constraintResult.IsBound("?VALUE"))
+                        resultValue = constraintResult["?VALUE"];
 
                     //sh:resultPath: the ?path binding names the path which caused the violation (only an IRI is legal there);
                     //without it SHACL 5.3.2 falls back to the path of the property shape, a node shape having none
                     RDFPropertyPath resultPath = (shape as RDFPropertyShape)?.Path;
-                    if (constraintResults.Columns.Contains("?PATH") && !constraintResult.IsNull("?PATH")
-                         && RDFQueryUtilities.ParseRDFPatternMember(constraintResult["?PATH"].ToString()) is RDFResource resultPathResource)
+                    if (constraintResults.HasColumn("?PATH") && constraintResult["?PATH"] is RDFResource resultPathResource)
                         resultPath = RDFValidationHelper.SinglePredicatePath(resultPathResource);
 
                     //sh:resultMessage (optional): the per-solution message overrides the messages of the constraint
                     List<RDFLiteral> resultMessages = constraintMessages;
-                    if (constraintResults.Columns.Contains("?MESSAGE") && !constraintResult.IsNull("?MESSAGE")
-                         && RDFQueryUtilities.ParseRDFPatternMember(constraintResult["?MESSAGE"].ToString()) is RDFLiteral resultMessageLiteral)
+                    if (constraintResults.HasColumn("?MESSAGE") && constraintResult["?MESSAGE"] is RDFLiteral resultMessageLiteral)
                         resultMessages = new List<RDFLiteral> { resultMessageLiteral };
 
                     //sh:sourceConstraint is this constraint (SHACL 5.3.2): a shape may carry several sh:sparql checks,

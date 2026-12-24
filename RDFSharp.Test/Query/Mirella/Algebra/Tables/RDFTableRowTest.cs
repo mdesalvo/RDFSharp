@@ -17,6 +17,7 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using RDFSharp.Model;
 using RDFSharp.Query;
 
@@ -34,7 +35,7 @@ public class RDFTableRowTest
             { "?P", 1 },
             { "?O", 2 }
         };
-        return new RDFTableRow(cells, ordinals);
+        return new RDFTableRow(cells.Select(RDFTestUtilities.ToTerm).ToArray(), ordinals);
     }
     #endregion
 
@@ -44,9 +45,9 @@ public class RDFTableRowTest
     {
         RDFTableRow row = BuildRow("ex:s", "ex:p", "ex:o");
 
-        Assert.AreEqual("ex:s", row["?S"]);
-        Assert.AreEqual("ex:p", row["?P"]);
-        Assert.AreEqual("ex:o", row["?O"]);
+        Assert.AreEqual("ex:s", row["?S"]?.ToString());
+        Assert.AreEqual("ex:p", row["?P"]?.ToString());
+        Assert.AreEqual("ex:o", row["?O"]?.ToString());
     }
 
     [TestMethod]
@@ -54,8 +55,8 @@ public class RDFTableRowTest
     {
         RDFTableRow row = BuildRow("ex:s", "ex:p", "ex:o");
 
-        Assert.AreEqual("ex:s", row[" ?s "]);
-        Assert.AreEqual("ex:p", row["?p"]);
+        Assert.AreEqual("ex:s", row[" ?s "]?.ToString());
+        Assert.AreEqual("ex:p", row["?p"]?.ToString());
     }
 
     [TestMethod]
@@ -63,9 +64,9 @@ public class RDFTableRowTest
     {
         RDFTableRow row = BuildRow("ex:s", "ex:p", "ex:o");
 
-        Assert.AreEqual("ex:s", row[0]);
-        Assert.AreEqual("ex:p", row[1]);
-        Assert.AreEqual("ex:o", row[2]);
+        Assert.AreEqual("ex:s", row[0]?.ToString());
+        Assert.AreEqual("ex:p", row[1]?.ToString());
+        Assert.AreEqual("ex:o", row[2]?.ToString());
     }
 
     [TestMethod]
@@ -203,23 +204,37 @@ public class RDFTableRowTest
         Assert.ThrowsExactly<RDFQueryException>(() => row.GetPatternMember("?X"));
     }
 
-    //IP3.1 — full-row signature (used to tell distinct solutions apart, e.g. COUNT(DISTINCT *))
+    [TestMethod]
+    public void ShouldGiveSameKeyToRowsWithSameTerms()
+        => Assert.AreEqual(BuildRow("ex:s", null, "hello@en").GetKey(), BuildRow("ex:s", null, "hello@EN").GetKey());
 
     [TestMethod]
-    public void ShouldGiveRowSignature()
+    public void ShouldGiveDifferentKeysToRowsWithSameTextButDifferentTerms()
     {
-        RDFTableRow row = BuildRow("ex:s", "ex:p", "ex:o");
+        Dictionary<string, int> ordinals = new Dictionary<string, int>(StringComparer.Ordinal) { { "?S", 0 } };
+        RDFPatternMember[] terms =
+        [
+            new RDFResource("http://ex.org/"), new RDFPlainLiteral("http://ex.org/"),
+            new RDFPlainLiteral("info@ACME"), new RDFPlainLiteral("info", "acme"),
+            new RDFPlainLiteral($"5^^{RDFVocabulary.XSD.INTEGER}"), new RDFTypedLiteral("5", RDFModelEnums.RDFDatatypes.XSD_INTEGER),
+            RDFPlainLiteral.Empty, null
+        ];
 
-        Assert.AreEqual("ex:s§ex:p§ex:o", row.Signature);
+        HashSet<string> keys = [.. terms.Select(term => new RDFTableRow([term], ordinals).GetKey())];
+
+        Assert.HasCount(terms.Length, keys);
     }
 
     [TestMethod]
-    public void ShouldGiveRowSignatureWithUnboundCell()
+    public void ShouldGiveKeyOfRequestedColumnsOnly()
     {
-        //An UNBOUND (null) cell contributes an empty chunk, so two differently-bound rows stay distinguishable
-        RDFTableRow row = BuildRow("ex:s", null, "ex:o");
+        RDFTableRow row = BuildRow("ex:s", "ex:p1", null);
+        RDFTableRow otherRow = BuildRow("ex:s", "ex:p2", null);
 
-        Assert.AreEqual("ex:s§§ex:o", row.Signature);
+        Assert.AreEqual(row.GetKey([0, 2]), otherRow.GetKey([0, 2]));
+        Assert.AreNotEqual(row.GetKey([0, 1]), otherRow.GetKey([0, 1]));
+        //The place of an unbound cell counts: the same term in another column is another row
+        Assert.AreNotEqual(BuildRow("ex:s", null, null).GetKey(), BuildRow(null, "ex:s", null).GetKey());
     }
     #endregion
 }

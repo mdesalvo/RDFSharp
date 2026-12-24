@@ -83,6 +83,33 @@ namespace RDFSharp.Query
         }
 
         /// <summary>
+        /// RDFTermKinds represents an enumeration for the kinds of term, which tell apart the terms written with the same text (e.g. the IRI ex:a and the literal "ex:a")
+        /// </summary>
+        internal enum RDFTermKinds
+        {
+            /// <summary>
+            /// IRI or blank node, including the name of a graph
+            /// </summary>
+            Resource = 1,
+            /// <summary>
+            /// Literal without language and datatype
+            /// </summary>
+            PlainLiteral = 2,
+            /// <summary>
+            /// Literal with language
+            /// </summary>
+            LanguageLiteral = 3,
+            /// <summary>
+            /// Literal with datatype
+            /// </summary>
+            TypedLiteral = 4,
+            /// <summary>
+            /// Variable
+            /// </summary>
+            Variable = 5
+        }
+
+        /// <summary>
         /// RDFPropertyPathStepKinds represents an enumeration for the node kinds of a SPARQL property path step tree.
         /// </summary>
         public enum RDFPropertyPathStepKinds

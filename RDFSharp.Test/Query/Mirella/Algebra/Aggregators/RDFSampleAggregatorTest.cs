@@ -208,5 +208,25 @@ public class RDFSampleAggregatorTest
     [TestMethod]
     public void ShouldThrowExceptionOnCreatingSampleAggregatorOverExpressionBecauseNullExpression()
         => Assert.ThrowsExactly<RDFQueryException>(() => _ = new RDFSampleAggregator(null as RDFExpression, new RDFVariable("?PROJVAR")));
+
+    [TestMethod]
+    [DataRow(null, "", "a", "")]
+    [DataRow("a", null, "", "a")]
+    [DataRow(null, null, null, null)]
+    public void ShouldSampleTheFirstBoundValue(string firstValue, string secondValue, string thirdValue, string expectedSample)
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddColumn("?G");
+        foreach (string value in new[] { firstValue, secondValue, thirdValue })
+            table.AddRow([value, "ex:g"]);
+
+        RDFGroupByModifier modifier = new RDFGroupByModifier([new RDFVariable("?G")]);
+        modifier.AddAggregator(new RDFSampleAggregator(new RDFVariable("?A"), new RDFVariable("?S")));
+        RDFTable result = modifier.ApplyModifier(table);
+
+        //The empty literal is a value like any other: only a group without values has no sample
+        Assert.AreEqual(expectedSample, result.Rows[0]["?S"]?.ToString());
+    }
     #endregion
 }

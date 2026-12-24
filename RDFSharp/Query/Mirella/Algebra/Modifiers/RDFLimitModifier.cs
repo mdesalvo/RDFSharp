@@ -66,7 +66,7 @@ namespace RDFSharp.Query
                 for (int i = 0; i < take; i++)
                 {
                     RDFTableRow row = table.Rows[i];
-                    string[] cells = new string[width];
+                    RDFPatternMember[] cells = new RDFPatternMember[width];
                     for (int c = 0; c < width; c++)
                         cells[c] = row[c];
                     limitedTable.AddRow(cells);

@@ -147,7 +147,7 @@ public class RDFAggregatorTest
     }
 
     [TestMethod]
-    public void ShouldGetRowValueAsString()
+    public void ShouldGetRowValue()
     {
         RDFAggregator aggregator = new RDFAggregator(new RDFVariable("?AGGVAR"), new RDFVariable("?PROJVAR"));
         RDFTable table = new RDFTable();
@@ -157,33 +157,93 @@ public class RDFAggregatorTest
         {
             { "?AGGVAR", new RDFTypedLiteral("25", RDFModelEnums.RDFDatatypes.XSD_FLOAT).ToString() }
         });
-        string value0 = aggregator.GetRowValueAsString(table.Rows[0]);
-        Assert.IsTrue(value0.Equals($"25^^{RDFVocabulary.XSD.FLOAT}", StringComparison.Ordinal));
+        RDFPatternMember value0 = aggregator.GetRowValue(table.Rows[0]);
+        Assert.AreEqual(new RDFTypedLiteral("25", RDFModelEnums.RDFDatatypes.XSD_FLOAT), value0);
 
         table.AddRow([null]);
-        string value1 = aggregator.GetRowValueAsString(table.Rows[1]);
-        Assert.IsTrue(value1.Equals(string.Empty, StringComparison.Ordinal));
+        RDFPatternMember value1 = aggregator.GetRowValue(table.Rows[1]);
+        Assert.IsNull(value1);
 
         table.AddRow(new Dictionary<string, string>
         {
             { "?AGGVAR", null }
         });
-        string value2 = aggregator.GetRowValueAsString(table.Rows[2]);
-        Assert.IsTrue(value2.Equals(string.Empty, StringComparison.Ordinal));
+        RDFPatternMember value2 = aggregator.GetRowValue(table.Rows[2]);
+        Assert.IsNull(value2);
 
         table.AddRow(new Dictionary<string, string>
         {
             { "?AGGVAR", new RDFResource("ex:res").ToString() }
         });
-        string value3 = aggregator.GetRowValueAsString(table.Rows[3]);
-        Assert.IsTrue(value3.Equals("ex:res", StringComparison.Ordinal));
+        RDFPatternMember value3 = aggregator.GetRowValue(table.Rows[3]);
+        Assert.AreEqual(new RDFResource("ex:res"), value3);
 
         table.AddRow(new Dictionary<string, string>
         {
             { "?AGGVAR", new RDFPlainLiteral("hello", "en-US").ToString() }
         });
-        string value4 = aggregator.GetRowValueAsString(table.Rows[4]);
-        Assert.IsTrue(value4.Equals("hello@EN-US", StringComparison.Ordinal));
+        RDFPatternMember value4 = aggregator.GetRowValue(table.Rows[4]);
+        Assert.AreEqual(new RDFPlainLiteral("hello", "en-US"), value4);
+    }
+
+    [TestMethod]
+    [DataRow("COUNT", "2^^http://www.w3.org/2001/XMLSchema#integer")]
+    [DataRow("MIN", "a")]
+    [DataRow("MAX", "b")]
+    [DataRow("SAMPLE", "a")]
+    [DataRow("GROUP_CONCAT", "a-b")]
+    public void ShouldAggregateEveryDistinctValueOnce(string function, string expectedValue)
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?V");
+        foreach (string value in new[] { "a", "b", "a" })
+            table.AddRow([value]);
+        RDFVariable aggregatedVariable = new RDFVariable("?V"), resultVariable = new RDFVariable("?R");
+        RDFAggregator aggregator = function switch
+        {
+            "COUNT" => new RDFCountAggregator(aggregatedVariable, resultVariable),
+            "MIN" => new RDFMinAggregator(aggregatedVariable, resultVariable, RDFQueryEnums.RDFMinMaxAggregatorFlavors.String),
+            "MAX" => new RDFMaxAggregator(aggregatedVariable, resultVariable, RDFQueryEnums.RDFMinMaxAggregatorFlavors.String),
+            "SAMPLE" => new RDFSampleAggregator(aggregatedVariable, resultVariable),
+            _ => new RDFGroupConcatAggregator(aggregatedVariable, resultVariable, "-")
+        };
+
+        RDFTable resultTable = new RDFGroupByModifier().AddAggregator(aggregator.Distinct()).ApplyModifier(table);
+
+        Assert.AreEqual(expectedValue, resultTable.Rows[0]["?R"]?.ToString());
+    }
+
+    [TestMethod]
+    public void ShouldGetNoRowValueFromTableWithoutTheAggregatedColumn()
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?OTHER");
+        table.AddRow(["a"]);
+
+        Assert.IsNull(new RDFAggregator(new RDFVariable("?AGGVAR"), new RDFVariable("?PROJVAR")).GetRowValue(table.Rows[0]));
+    }
+
+    [TestMethod]
+    [DataRow("MIN", "")]
+    [DataRow("MAX", "a")]
+    [DataRow("GROUP_CONCAT", "a-")]
+    public void ShouldReadUnboundValueAsEmptyText(string function, string expectedValue)
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?V");
+        table.AddRow(["a"]);
+        table.AddRow([null]);
+        RDFVariable aggregatedVariable = new RDFVariable("?V"), resultVariable = new RDFVariable("?R");
+        RDFAggregator aggregator = function switch
+        {
+            "MIN" => new RDFMinAggregator(aggregatedVariable, resultVariable, RDFQueryEnums.RDFMinMaxAggregatorFlavors.String),
+            "MAX" => new RDFMaxAggregator(aggregatedVariable, resultVariable, RDFQueryEnums.RDFMinMaxAggregatorFlavors.String),
+            _ => new RDFGroupConcatAggregator(aggregatedVariable, resultVariable, "-")
+        };
+
+        RDFTable resultTable = new RDFGroupByModifier().AddAggregator(aggregator).ApplyModifier(table);
+
+        Assert.AreEqual(expectedValue, resultTable.Rows[0]["?R"]?.ToString());
     }
 
     //Virtuals (for test completeness, since they're just no-op at this level)

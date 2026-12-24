@@ -110,19 +110,16 @@ namespace RDFSharp.Query
             if (Bindings.Count == 0)
             {
                 for (int i = 0; i < NilRowsCount; i++)
-                    result.AddRow(Array.Empty<string>());
+                    result.AddRow(Array.Empty<RDFPatternMember>());
                 return result;
             }
 
             //Create the rows of the SPARQL values: UNDEF cells stay UNBOUND, which the join treats as compatible with any value
             for (int i = 0; i < MaxBindingsLength(); i++)
             {
-                Dictionary<string, string> bindings = new Dictionary<string, string>();
+                Dictionary<string, RDFPatternMember> bindings = new Dictionary<string, RDFPatternMember>();
                 foreach (KeyValuePair<string, List<RDFPatternMember>> binding in Bindings)
-                {
-                    RDFPatternMember bindingValue = binding.Value.ElementAtOrDefault(i);
-                    bindings.Add(binding.Key, bindingValue?.ToString());
-                }
+                    bindings.Add(binding.Key, binding.Value.ElementAtOrDefault(i));
                 result.AddRow(bindings);
             }
 

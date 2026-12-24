@@ -80,19 +80,19 @@ namespace RDFSharp.Query
             {
                 if (Metadata.IsDistinct)
                 {
-                    string rowSignature = tableRow.Signature;
+                    string rowKey = tableRow.GetKey();
                     //Cache-Hit: distinctness failed
-                    if (Context.CheckPartitionKeyRowValueCache(partitionKey, rowSignature))
+                    if (Context.CheckPartitionKeyRowValueCache(partitionKey, rowKey))
                         return;
                     //Cache-Miss: distinctness passed
-                    Context.UpdatePartitionKeyRowValueCache(partitionKey, rowSignature);
+                    Context.UpdatePartitionKeyRowValueCache(partitionKey, rowKey);
                 }
                 Context.UpdatePartitionKeyExecutionResult(partitionKey, Context.GetPartitionKeyExecutionResult(partitionKey, 0d) + 1d);
                 return;
             }
 
             //Get row value
-            string rowValue = GetRowValueAsString(tableRow);
+            RDFPatternMember rowValue = GetRowValue(tableRow);
             if (Metadata.IsDistinct)
             {
                 //Cache-Hit: distinctness failed
@@ -101,9 +101,11 @@ namespace RDFSharp.Query
                 //Cache-Miss: distinctness passed
                 Context.UpdatePartitionKeyRowValueCache(partitionKey, rowValue);
             }
-            //Update aggregator context (count)
-            if (!string.IsNullOrEmpty(rowValue))
-                Context.UpdatePartitionKeyExecutionResult(partitionKey, Context.GetPartitionKeyExecutionResult(partitionKey, 0d) + 1d);
+            //Get aggregator value: a group whose values are all unbound enters the results too, with count 0
+            double aggregatorValue = Context.GetPartitionKeyExecutionResult(partitionKey, 0d);
+            //Update aggregator context (count): only an unbound value is not counted, while the empty literal is a value like any other
+            if (rowValue != null)
+                Context.UpdatePartitionKeyExecutionResult(partitionKey, aggregatorValue + 1d);
         }
 
         /// <summary>
@@ -134,11 +136,11 @@ namespace RDFSharp.Query
         internal override void UpdateProjectionTable(string partitionKey, RDFTable projFuncTable)
         {
             //Get bindings from context
-            Dictionary<string, string> bindings = GetProjectionBindings(partitionKey);
+            Dictionary<string, RDFPatternMember> bindings = GetProjectionBindings(partitionKey);
 
             //Add aggregator value to bindings (COUNT yields xsd:integer per the SPARQL spec)
             double aggregatorValue = Context.GetPartitionKeyExecutionResult(partitionKey, 0d);
-            bindings.Add(Metadata.ProjectionVariable.VariableName, new RDFTypedLiteral(((long)aggregatorValue).ToString(CultureInfo.InvariantCulture), RDFModelEnums.RDFDatatypes.XSD_INTEGER).ToString());
+            bindings.Add(Metadata.ProjectionVariable.VariableName, new RDFTypedLiteral(((long)aggregatorValue).ToString(CultureInfo.InvariantCulture), RDFModelEnums.RDFDatatypes.XSD_INTEGER));
 
             //Add bindings to result's table
             projFuncTable.AddRow(bindings);

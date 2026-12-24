@@ -22,11 +22,8 @@ using System.Data;
 namespace RDFSharp.Query
 {
     /// <summary>
-    /// RDFTable is the lightweight, string-only tabular structure backing Mirella's query
-    /// evaluation. It stores bindings as plain strings (a null cell represents an UNBOUND
-    /// variable), keeps no typing, no constraints, no relations and no change-tracking, and
-    /// can be exported to / imported from a System.Data.DataTable at the public boundary,
-    /// since for Mirella every value is a string anyway.
+    /// RDFTable is the lightweight tabular structure backing Mirella's query evaluation: each cell holds
+    /// the RDF term bound to the variable of its column (a null cell represents an UNBOUND variable).
     /// </summary>
     internal sealed class RDFTable
     {
@@ -46,7 +43,7 @@ namespace RDFSharp.Query
         /// Rows of the table: each row is an array sized to the columns count, where a null
         /// entry represents an UNBOUND variable
         /// </summary>
-        private readonly List<string[]> _rows = new List<string[]>();
+        private readonly List<RDFPatternMember[]> _rows = new List<RDFPatternMember[]>();
         #endregion
 
         #region Properties
@@ -76,6 +73,11 @@ namespace RDFSharp.Query
         #endregion
 
         #region Metadata
+        /// <summary>
+        /// Name given to the DataTable exported from this table
+        /// </summary>
+        internal string Name = string.Empty;
+
         /// <summary>
         /// Marks this table as the result of an OPTIONAL pattern
         /// </summary>
@@ -136,7 +138,7 @@ namespace RDFSharp.Query
                 int newWidth = _columns.Count;
                 for (int i = 0; i < _rows.Count; i++)
                 {
-                    string[] widened = new string[newWidth];
+                    RDFPatternMember[] widened = new RDFPatternMember[newWidth];
                     Array.Copy(_rows[i], widened, _rows[i].Length);
                     _rows[i] = widened;
                 }
@@ -182,8 +184,8 @@ namespace RDFSharp.Query
             int newWidth = _columns.Count;
             for (int r = 0; r < _rows.Count; r++)
             {
-                string[] oldCells = _rows[r];
-                string[] newCells = new string[newWidth];
+                RDFPatternMember[] oldCells = _rows[r];
+                RDFPatternMember[] newCells = new RDFPatternMember[newWidth];
                 if (removedOrdinal > 0)
                     Array.Copy(oldCells, 0, newCells, 0, removedOrdinal);
                 if (removedOrdinal < newWidth)
@@ -195,15 +197,15 @@ namespace RDFSharp.Query
 
         #region Data
         /// <summary>
-        /// Adds a row from the given variable=>value bindings: only bindings matching an existing
-        /// column are written, and the row is added only if at least one binding matched a column.
+        /// Adds a row from the given variable=>term bindings: only bindings matching an existing column are
+        /// written. Bindings of which none matches a column add no row.
         /// Missing columns stay UNBOUND (null).
         /// </summary>
-        internal void AddRow(IDictionary<string, string> bindings)
+        internal void AddRow(IDictionary<string, RDFPatternMember> bindings)
         {
-            string[] cells = new string[_columns.Count];
+            RDFPatternMember[] cells = new RDFPatternMember[_columns.Count];
             bool rowAdded = false;
-            foreach (KeyValuePair<string, string> binding in bindings)
+            foreach (KeyValuePair<string, RDFPatternMember> binding in bindings)
             {
                 if (_ordinals.TryGetValue(NormalizeColumnName(binding.Key), out int ordinal))
                 {
@@ -212,7 +214,8 @@ namespace RDFSharp.Query
                 }
             }
 
-            if (rowAdded)
+            //A row without bindings is a valid solution in which no variable is bound (the only solution of a variable-less query)
+            if (rowAdded || bindings.Count == 0)
                 _rows.Add(cells);
         }
 
@@ -221,7 +224,7 @@ namespace RDFSharp.Query
         /// join/product results). The array length must equal the columns count; null entries
         /// represent UNBOUND variables. The array is taken by reference (no defensive copy).
         /// </summary>
-        internal void AddRow(string[] cells)
+        internal void AddRow(RDFPatternMember[] cells)
         {
             if (cells == null)
                 throw new RDFQueryException("Cannot add row to table because given \"cells\" parameter is null.");
@@ -237,13 +240,13 @@ namespace RDFSharp.Query
         /// table (e.g. BIND on a zero-row table).
         /// </summary>
         internal RDFTableRow NewRow()
-            => new RDFTableRow(new string[_columns.Count], _ordinals);
+            => new RDFTableRow(new RDFPatternMember[_columns.Count], _ordinals);
 
         /// <summary>
         /// Gets the mutable backing cells array of the row at the given index (by reference, no copy), so the
         /// engine can valorize a freshly projected column in place. The array length equals the columns count.
         /// </summary>
-        internal string[] GetRowArray(int index)
+        internal RDFPatternMember[] GetRowArray(int index)
             => _rows[index];
 
         /// <summary>
@@ -269,53 +272,23 @@ namespace RDFSharp.Query
         /// </summary>
         internal DataTable ToDataTable()
         {
-            DataTable dataTable = new DataTable();
+            DataTable dataTable = new DataTable(Name);
             foreach (RDFTableColumn column in _columns)
                 dataTable.Columns.Add(column.Name, typeof(string));
 
             dataTable.BeginLoadData();
             int width = _columns.Count;
-            foreach (string[] cells in _rows)
+            foreach (RDFPatternMember[] cells in _rows)
             {
                 object[] items = new object[width];
                 for (int i = 0; i < width; i++)
-                    items[i] = cells[i] ?? (object)DBNull.Value;
+                    items[i] = cells[i]?.ToString() ?? (object)DBNull.Value;
                 dataTable.LoadDataRow(items, true);
             }
             dataTable.EndLoadData();
 
             return dataTable;
         }
-
-        /// <summary>
-        /// Imports an equivalent RDFTable from the given System.Data.DataTable: every cell is
-        /// projected to its string representation (since, for Mirella, everything is a string),
-        /// mapping null / DBNull to UNBOUND. Column names are normalized (Trim + UpperInvariant).
-        /// </summary>
-        internal static RDFTable FromDataTable(DataTable dataTable)
-        {
-            if (dataTable == null)
-                throw new RDFQueryException("Cannot import RDFTable because given \"dataTable\" parameter is null.");
-
-            RDFTable table = new RDFTable();
-            foreach (DataColumn column in dataTable.Columns)
-                table.AddColumn(column.ColumnName);
-
-            int width = table._columns.Count;
-            foreach (DataRow dataRow in dataTable.Rows)
-            {
-                string[] cells = new string[width];
-                for (int i = 0; i < width; i++)
-                {
-                    object value = dataRow[i];
-                    cells[i] = value == null || value is DBNull ? null : value.ToString();
-                }
-                table._rows.Add(cells);
-            }
-
-            return table;
-        }
-
         #endregion
 
         #endregion
@@ -329,12 +302,12 @@ namespace RDFSharp.Query
     internal readonly struct RDFTableRowCollection : IEnumerable<RDFTableRow>
     {
         #region Fields
-        private readonly List<string[]> _rows;
+        private readonly List<RDFPatternMember[]> _rows;
         private readonly Dictionary<string, int> _ordinals;
         #endregion
 
         #region Ctor
-        internal RDFTableRowCollection(List<string[]> rows, Dictionary<string, int> ordinals)
+        internal RDFTableRowCollection(List<RDFPatternMember[]> rows, Dictionary<string, int> ordinals)
         {
             _rows = rows;
             _ordinals = ordinals;
@@ -373,11 +346,11 @@ namespace RDFSharp.Query
         /// </summary>
         public struct Enumerator : IEnumerator<RDFTableRow>
         {
-            private readonly List<string[]> _rows;
+            private readonly List<RDFPatternMember[]> _rows;
             private readonly Dictionary<string, int> _ordinals;
             private int _index;
 
-            internal Enumerator(List<string[]> rows, Dictionary<string, int> ordinals)
+            internal Enumerator(List<RDFPatternMember[]> rows, Dictionary<string, int> ordinals)
             {
                 _rows = rows;
                 _ordinals = ordinals;

@@ -32,23 +32,11 @@ public class RDFTableEngineTest
 {
     #region Tests
     [TestMethod]
-    public void ShouldAddDataColumn()
-    {
-        DataTable table = new DataTable();
-        RDFTableEngine.AddColumn(table, " ?Col ");
-        RDFTableEngine.AddColumn(table, "?COL");
-
-        Assert.AreEqual(1, table.Columns.Count);
-        Assert.IsTrue(string.Equals(table.Columns[0].ColumnName, "?COL", StringComparison.Ordinal));
-        Assert.IsTrue(table.Columns[0].DataType == typeof(string));
-    }
-
-    [TestMethod]
     public void ShouldAddDataRow()
     {
         DataTable table = new DataTable();
-        RDFTableEngine.AddColumn(table, "?Y");
-        RDFTableEngine.AddColumn(table, "?X");
+        table.Columns.Add("?Y", typeof(string));
+        table.Columns.Add("?X", typeof(string));
         Dictionary<string, string> bindings = new Dictionary<string, string>
         {
             { "?Y", "ex:pluto" },
@@ -65,7 +53,7 @@ public class RDFTableEngineTest
     public void ShouldAddDataRowWithoutBindings()
     {
         DataTable table = new DataTable();
-        RDFTableEngine.AddColumn(table, "?Y");
+        table.Columns.Add("?Y", typeof(string));
         RDFTableEngine.AddRow(table, new Dictionary<string, string>());
 
         //A solution that binds no variable keeps its row with an unbound cell
@@ -77,8 +65,8 @@ public class RDFTableEngineTest
     public void ShouldNotAddDataRowBecauseUnknownBinding()
     {
         DataTable table = new DataTable();
-        RDFTableEngine.AddColumn(table, "?Y");
-        RDFTableEngine.AddColumn(table, "?X");
+        table.Columns.Add("?Y", typeof(string));
+        table.Columns.Add("?X", typeof(string));
         Dictionary<string, string> bindings = new Dictionary<string, string>
         {
             { "?Z", "ex:pluto" } //Will not be added to the table, because it is not a column
@@ -101,7 +89,7 @@ public class RDFTableEngineTest
         RDFTableEngine.PopulateTable(pattern, matchingTriples, table);
 
         Assert.AreEqual(1, table.RowsCount);
-        Assert.IsTrue(string.Equals(table.Rows[0]["?S"], "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?S"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -117,7 +105,7 @@ public class RDFTableEngineTest
         RDFTableEngine.PopulateTable(pattern, matchingTriples, table);
 
         Assert.AreEqual(1, table.RowsCount);
-        Assert.IsTrue(string.Equals(table.Rows[0]["?P"], "ex:dogOf", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?P"]?.ToString(), "ex:dogOf", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -133,7 +121,7 @@ public class RDFTableEngineTest
         RDFTableEngine.PopulateTable(pattern, matchingTriples, table);
 
         Assert.AreEqual(1, table.RowsCount);
-        Assert.IsTrue(string.Equals(table.Rows[0]["?O"], "ex:topolino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?O"]?.ToString(), "ex:topolino", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -150,8 +138,8 @@ public class RDFTableEngineTest
         RDFTableEngine.PopulateTable(pattern, matchingTriples, table);
 
         Assert.AreEqual(1, table.RowsCount);
-        Assert.IsTrue(string.Equals(table.Rows[0]["?S"], "ex:pluto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(table.Rows[0]["?P"], "ex:dogOf", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?S"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?P"]?.ToString(), "ex:dogOf", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -168,8 +156,8 @@ public class RDFTableEngineTest
         RDFTableEngine.PopulateTable(pattern, matchingTriples, table);
 
         Assert.AreEqual(1, table.RowsCount);
-        Assert.IsTrue(string.Equals(table.Rows[0]["?S"], "ex:pluto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(table.Rows[0]["?O"], "ex:topolino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?S"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?O"]?.ToString(), "ex:topolino", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -186,8 +174,8 @@ public class RDFTableEngineTest
         RDFTableEngine.PopulateTable(pattern, matchingTriples, table);
 
         Assert.AreEqual(1, table.RowsCount);
-        Assert.IsTrue(string.Equals(table.Rows[0]["?P"], "ex:dogOf", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(table.Rows[0]["?O"], "ex:topolino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?P"]?.ToString(), "ex:dogOf", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?O"]?.ToString(), "ex:topolino", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -205,9 +193,9 @@ public class RDFTableEngineTest
         RDFTableEngine.PopulateTable(pattern, matchingTriples, table);
 
         Assert.AreEqual(1, table.RowsCount);
-        Assert.IsTrue(string.Equals(table.Rows[0]["?S"], "ex:pluto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(table.Rows[0]["?P"], "ex:dogOf", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(table.Rows[0]["?O"], "ex:topolino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?S"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?P"]?.ToString(), "ex:dogOf", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?O"]?.ToString(), "ex:topolino", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -223,7 +211,7 @@ public class RDFTableEngineTest
         RDFTableEngine.PopulateTable(pattern, matchingQuadruples, table);
 
         Assert.AreEqual(1, table.RowsCount);
-        Assert.IsTrue(string.Equals(table.Rows[0]["?C"], "ex:ctx", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?C"]?.ToString(), "ex:ctx", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -239,7 +227,7 @@ public class RDFTableEngineTest
         RDFTableEngine.PopulateTable(pattern, matchingQuadruples, table);
 
         Assert.AreEqual(1, table.RowsCount);
-        Assert.IsTrue(string.Equals(table.Rows[0]["?S"], "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?S"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -255,7 +243,7 @@ public class RDFTableEngineTest
         RDFTableEngine.PopulateTable(pattern, matchingQuadruples, table);
 
         Assert.AreEqual(1, table.RowsCount);
-        Assert.IsTrue(string.Equals(table.Rows[0]["?P"], "ex:dogOf", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?P"]?.ToString(), "ex:dogOf", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -271,7 +259,7 @@ public class RDFTableEngineTest
         RDFTableEngine.PopulateTable(pattern, matchingQuadruples, table);
 
         Assert.AreEqual(1, table.RowsCount);
-        Assert.IsTrue(string.Equals(table.Rows[0]["?O"], "ex:topolino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?O"]?.ToString(), "ex:topolino", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -288,8 +276,8 @@ public class RDFTableEngineTest
         RDFTableEngine.PopulateTable(pattern, matchingQuadruples, table);
 
         Assert.AreEqual(1, table.RowsCount);
-        Assert.IsTrue(string.Equals(table.Rows[0]["?C"], "ex:ctx", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(table.Rows[0]["?S"], "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?C"]?.ToString(), "ex:ctx", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?S"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -306,8 +294,8 @@ public class RDFTableEngineTest
         RDFTableEngine.PopulateTable(pattern, matchingQuadruples, table);
 
         Assert.AreEqual(1, table.RowsCount);
-        Assert.IsTrue(string.Equals(table.Rows[0]["?C"], "ex:ctx", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(table.Rows[0]["?P"], "ex:dogOf", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?C"]?.ToString(), "ex:ctx", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?P"]?.ToString(), "ex:dogOf", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -324,8 +312,8 @@ public class RDFTableEngineTest
         RDFTableEngine.PopulateTable(pattern, matchingQuadruples, table);
 
         Assert.AreEqual(1, table.RowsCount);
-        Assert.IsTrue(string.Equals(table.Rows[0]["?C"], "ex:ctx", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(table.Rows[0]["?O"], "ex:topolino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?C"]?.ToString(), "ex:ctx", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?O"]?.ToString(), "ex:topolino", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -342,8 +330,8 @@ public class RDFTableEngineTest
         RDFTableEngine.PopulateTable(pattern, matchingQuadruples, table);
 
         Assert.AreEqual(1, table.RowsCount);
-        Assert.IsTrue(string.Equals(table.Rows[0]["?S"], "ex:pluto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(table.Rows[0]["?P"], "ex:dogOf", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?S"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?P"]?.ToString(), "ex:dogOf", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -360,8 +348,8 @@ public class RDFTableEngineTest
         RDFTableEngine.PopulateTable(pattern, matchingQuadruples, table);
 
         Assert.AreEqual(1, table.RowsCount);
-        Assert.IsTrue(string.Equals(table.Rows[0]["?S"], "ex:pluto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(table.Rows[0]["?O"], "ex:topolino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?S"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?O"]?.ToString(), "ex:topolino", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -378,8 +366,8 @@ public class RDFTableEngineTest
         RDFTableEngine.PopulateTable(pattern, matchingQuadruples, table);
 
         Assert.AreEqual(1, table.RowsCount);
-        Assert.IsTrue(string.Equals(table.Rows[0]["?P"], "ex:dogOf", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(table.Rows[0]["?O"], "ex:topolino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?P"]?.ToString(), "ex:dogOf", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?O"]?.ToString(), "ex:topolino", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -397,9 +385,9 @@ public class RDFTableEngineTest
         RDFTableEngine.PopulateTable(pattern, matchingQuadruples, table);
 
         Assert.AreEqual(1, table.RowsCount);
-        Assert.IsTrue(string.Equals(table.Rows[0]["?C"], "ex:ctx", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(table.Rows[0]["?S"], "ex:pluto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(table.Rows[0]["?P"], "ex:dogOf", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?C"]?.ToString(), "ex:ctx", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?S"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?P"]?.ToString(), "ex:dogOf", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -417,9 +405,9 @@ public class RDFTableEngineTest
         RDFTableEngine.PopulateTable(pattern, matchingQuadruples, table);
 
         Assert.AreEqual(1, table.RowsCount);
-        Assert.IsTrue(string.Equals(table.Rows[0]["?C"], "ex:ctx", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(table.Rows[0]["?S"], "ex:pluto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(table.Rows[0]["?O"], "ex:topolino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?C"]?.ToString(), "ex:ctx", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?S"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?O"]?.ToString(), "ex:topolino", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -437,9 +425,9 @@ public class RDFTableEngineTest
         RDFTableEngine.PopulateTable(pattern, matchingQuadruples, table);
 
         Assert.AreEqual(1, table.RowsCount);
-        Assert.IsTrue(string.Equals(table.Rows[0]["?C"], "ex:ctx", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(table.Rows[0]["?P"], "ex:dogOf", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(table.Rows[0]["?O"], "ex:topolino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?C"]?.ToString(), "ex:ctx", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?P"]?.ToString(), "ex:dogOf", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?O"]?.ToString(), "ex:topolino", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -457,9 +445,9 @@ public class RDFTableEngineTest
         RDFTableEngine.PopulateTable(pattern, matchingQuadruples, table);
 
         Assert.AreEqual(1, table.RowsCount);
-        Assert.IsTrue(string.Equals(table.Rows[0]["?S"], "ex:pluto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(table.Rows[0]["?P"], "ex:dogOf", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(table.Rows[0]["?O"], "ex:topolino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?S"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?P"]?.ToString(), "ex:dogOf", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?O"]?.ToString(), "ex:topolino", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -478,10 +466,10 @@ public class RDFTableEngineTest
         RDFTableEngine.PopulateTable(pattern, matchingQuadruples, table);
 
         Assert.AreEqual(1, table.RowsCount);
-        Assert.IsTrue(string.Equals(table.Rows[0]["?C"], "ex:ctx", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(table.Rows[0]["?S"], "ex:pluto", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(table.Rows[0]["?P"], "ex:dogOf", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(table.Rows[0]["?O"], "ex:topolino", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?C"]?.ToString(), "ex:ctx", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?S"]?.ToString(), "ex:pluto", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?P"]?.ToString(), "ex:dogOf", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?O"]?.ToString(), "ex:topolino", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -769,8 +757,8 @@ public class RDFTableEngineTest
         Assert.AreEqual(5, table.ColumnsCount);
         Assert.IsTrue(table.HasColumn("?AGEX2"));
         Assert.AreEqual(3, table.RowsCount);
-        Assert.IsTrue(string.Equals(table.Rows[0]["?AGEX2"], $"170^^{RDFVocabulary.XSD.INTEGER}", StringComparison.Ordinal));
-        Assert.IsTrue(string.Equals(table.Rows[1]["?AGEX2"], $"166^^{RDFVocabulary.XSD.INTEGER}", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[0]["?AGEX2"]?.ToString(), $"170^^{RDFVocabulary.XSD.INTEGER}", StringComparison.Ordinal));
+        Assert.IsTrue(string.Equals(table.Rows[1]["?AGEX2"]?.ToString(), $"166^^{RDFVocabulary.XSD.INTEGER}", StringComparison.Ordinal));
         Assert.IsTrue(table.Rows[2].IsUnbound("?AGEX2"));
     }
 
@@ -1092,7 +1080,7 @@ public class RDFTableEngineTest
         StringBuilder sb = new StringBuilder();
         sb.Append(string.Join("|", table.Columns.Select(c => c.Name)));
         foreach (RDFTableRow row in table.Rows)
-            sb.Append('\n').Append(string.Join("|", Enumerable.Range(0, table.ColumnsCount).Select(i => row[i] ?? "<U>")));
+            sb.Append('\n').Append(string.Join("|", Enumerable.Range(0, table.ColumnsCount).Select(i => row[i]?.ToString() ?? "<U>")));
         return sb.ToString();
     }
 
@@ -1116,10 +1104,10 @@ public class RDFTableEngineTest
     {
         for (int i = 0; i < leftCommon.Length; i++)
         {
-            string leftCell = leftRow[leftCommon[i]];
-            string rightCell = rightRow[rightCommon[i]];
+            RDFPatternMember leftCell = leftRow[leftCommon[i]];
+            RDFPatternMember rightCell = rightRow[rightCommon[i]];
             //Incompatible only when BOTH sides are bound to DIFFERENT values
-            if (leftCell != null && rightCell != null && !string.Equals(leftCell, rightCell, StringComparison.Ordinal))
+            if (leftCell != null && rightCell != null && !leftCell.Equals(rightCell))
                 return false;
         }
         return true;
@@ -1161,7 +1149,7 @@ public class RDFTableEngineTest
                     continue;
 
                 found = true;
-                string[] cells = new string[joinWidth];
+                RDFPatternMember[] cells = new RDFPatternMember[joinWidth];
                 //1) copy the left row as-is
                 for (int i = 0; i < leftWidth; i++)
                     cells[i] = leftRow[i];
@@ -1177,7 +1165,7 @@ public class RDFTableEngineTest
             //OPTIONAL right with no match => keep the left row, right-only columns stay UNBOUND
             if (!found && rightTable.IsOptional)
             {
-                string[] cells = new string[joinWidth];
+                RDFPatternMember[] cells = new RDFPatternMember[joinWidth];
                 for (int i = 0; i < leftWidth; i++)
                     cells[i] = leftRow[i];
                 joinTable.AddRow(cells);
@@ -1205,7 +1193,7 @@ public class RDFTableEngineTest
         {
             foreach (RDFTableRow leftRow in leftTable.Rows)
             {
-                string[] cells = new string[width];
+                RDFPatternMember[] cells = new RDFPatternMember[width];
                 for (int i = 0; i < width; i++)
                     cells[i] = leftRow[i];
                 diffTable.AddRow(cells);
@@ -1228,7 +1216,7 @@ public class RDFTableEngineTest
 
             if (!hasMatch)
             {
-                string[] cells = new string[width];
+                RDFPatternMember[] cells = new RDFPatternMember[width];
                 for (int i = 0; i < width; i++)
                     cells[i] = leftRow[i];
                 diffTable.AddRow(cells);
@@ -1623,13 +1611,13 @@ public class RDFTableEngineTest
     {
         //The dates are not given in chronological order, so that the sort has to reorder them
         RDFTable table = BuildTable(["?N"],
-            ["2023-05-01^^http://www.w3.org/2001/XMLSchema#date"],
-            ["2021-12-31^^http://www.w3.org/2001/XMLSchema#date"],
-            ["2022-01-15^^http://www.w3.org/2001/XMLSchema#date"]);
+            ["2023-05-01Z^^http://www.w3.org/2001/XMLSchema#date"],
+            ["2021-12-31Z^^http://www.w3.org/2001/XMLSchema#date"],
+            ["2022-01-15Z^^http://www.w3.org/2001/XMLSchema#date"]);
 
         //Ascending order is the chronological one
         Assert.AreEqual(
-            "?N\n2021-12-31^^http://www.w3.org/2001/XMLSchema#date\n2022-01-15^^http://www.w3.org/2001/XMLSchema#date\n2023-05-01^^http://www.w3.org/2001/XMLSchema#date",
+            "?N\n2021-12-31Z^^http://www.w3.org/2001/XMLSchema#date\n2022-01-15Z^^http://www.w3.org/2001/XMLSchema#date\n2023-05-01Z^^http://www.w3.org/2001/XMLSchema#date",
             RenderTable(RDFTableEngine.SortTable(table, [("?N", false)])));
     }
 
@@ -1638,17 +1626,17 @@ public class RDFTableEngineTest
     {
         //The years are not given in chronological order, so that the sort has to reorder them by value
         RDFTable table = BuildTable(["?N"],
-            ["2021^^http://www.w3.org/2001/XMLSchema#gYear"],
-            ["2015^^http://www.w3.org/2001/XMLSchema#gYear"],
-            ["2019^^http://www.w3.org/2001/XMLSchema#gYear"]);
+            ["2021Z^^http://www.w3.org/2001/XMLSchema#gYear"],
+            ["2015Z^^http://www.w3.org/2001/XMLSchema#gYear"],
+            ["2019Z^^http://www.w3.org/2001/XMLSchema#gYear"]);
 
         //Ascending order is the chronological one
         Assert.AreEqual(
-            "?N\n2015^^http://www.w3.org/2001/XMLSchema#gYear\n2019^^http://www.w3.org/2001/XMLSchema#gYear\n2021^^http://www.w3.org/2001/XMLSchema#gYear",
+            "?N\n2015Z^^http://www.w3.org/2001/XMLSchema#gYear\n2019Z^^http://www.w3.org/2001/XMLSchema#gYear\n2021Z^^http://www.w3.org/2001/XMLSchema#gYear",
             RenderTable(RDFTableEngine.SortTable(table, [("?N", false)])));
         //Descending order is the reverse chronological one
         Assert.AreEqual(
-            "?N\n2021^^http://www.w3.org/2001/XMLSchema#gYear\n2019^^http://www.w3.org/2001/XMLSchema#gYear\n2015^^http://www.w3.org/2001/XMLSchema#gYear",
+            "?N\n2021Z^^http://www.w3.org/2001/XMLSchema#gYear\n2019Z^^http://www.w3.org/2001/XMLSchema#gYear\n2015Z^^http://www.w3.org/2001/XMLSchema#gYear",
             RenderTable(RDFTableEngine.SortTable(table, [("?N", true)])));
     }
 
@@ -1670,13 +1658,13 @@ public class RDFTableEngineTest
         //An integer and a date are incomparable by value, so only the ordinal order of their cells can place them
         RDFTable table = BuildTable(["?N"],
             ["5^^http://www.w3.org/2001/XMLSchema#integer"],
-            ["2022-01-15^^http://www.w3.org/2001/XMLSchema#date"]);
+            ["2022-01-15Z^^http://www.w3.org/2001/XMLSchema#date"]);
         //The same rows in the opposite insertion order, to prove that the result does not depend on it
         RDFTable reversedTable = BuildTable(["?N"],
-            ["2022-01-15^^http://www.w3.org/2001/XMLSchema#date"],
+            ["2022-01-15Z^^http://www.w3.org/2001/XMLSchema#date"],
             ["5^^http://www.w3.org/2001/XMLSchema#integer"]);
         //"2" precedes "5" in code-point order, so the date comes first
-        string expected = "?N\n2022-01-15^^http://www.w3.org/2001/XMLSchema#date\n5^^http://www.w3.org/2001/XMLSchema#integer";
+        string expected = "?N\n2022-01-15Z^^http://www.w3.org/2001/XMLSchema#date\n5^^http://www.w3.org/2001/XMLSchema#integer";
 
         //Repeating the sort proves that the order of incomparable terms is fixed
         for (int run = 0; run < 3; run++)

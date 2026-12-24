@@ -92,10 +92,10 @@ public class RDFValuesTest
         Assert.IsTrue(valuesTable.HasColumn("?V2"));
         Assert.IsTrue(valuesTable.HasColumn("?V3"));
         Assert.AreEqual(2, valuesTable.Rows.Count);
-        Assert.AreEqual(RDFVocabulary.RDF.TYPE.ToString(), valuesTable.Rows[0]["?V1"]);
-        Assert.AreEqual(RDFVocabulary.FOAF.KNOWS.ToString(), valuesTable.Rows[0]["?V2"]);
+        Assert.AreEqual(RDFVocabulary.RDF.TYPE.ToString(), valuesTable.Rows[0]["?V1"]?.ToString());
+        Assert.AreEqual(RDFVocabulary.FOAF.KNOWS.ToString(), valuesTable.Rows[0]["?V2"]?.ToString());
         Assert.IsTrue(valuesTable.Rows[0].IsUnbound("?V3"));
-        Assert.AreEqual(RDFVocabulary.RDF.ALT.ToString(), valuesTable.Rows[1]["?V1"]);
+        Assert.AreEqual(RDFVocabulary.RDF.ALT.ToString(), valuesTable.Rows[1]["?V1"]?.ToString());
         Assert.IsTrue(valuesTable.Rows[1].IsUnbound("?V2"));
         Assert.IsTrue(valuesTable.Rows[1].IsUnbound("?V3"));
     }
@@ -160,9 +160,9 @@ public class RDFValuesTest
 
         RDFTable valuesTable = values.GetRDFTable();
         Assert.AreEqual(3, valuesTable.Rows.Count);
-        Assert.AreEqual(five.ToString(), valuesTable.Rows[0]["?V1"]);
+        Assert.AreEqual(five.ToString(), valuesTable.Rows[0]["?V1"]?.ToString());
         Assert.IsTrue(valuesTable.Rows[1].IsUnbound("?V1"));
-        Assert.AreEqual(twentyfive.ToString(), valuesTable.Rows[2]["?V1"]);
+        Assert.AreEqual(twentyfive.ToString(), valuesTable.Rows[2]["?V1"]?.ToString());
         //An UNDEF binding does not make the values block optional
         Assert.IsFalse(valuesTable.IsOptional);
     }

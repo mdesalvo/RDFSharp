@@ -43,13 +43,8 @@ namespace RDFSharp.Query
         /// Executes the partition on the given tablerow
         /// </summary>
         internal override void ExecutePartition(string partitionKey, RDFTableRow tableRow)
-        {
-            //Get aggregator value
-            string aggregatorValue = Context.GetPartitionKeyExecutionResult(partitionKey, string.Empty) ?? string.Empty;
-            //Update aggregator context (partition)
-            if (string.IsNullOrEmpty(aggregatorValue))
-                Context.UpdatePartitionKeyExecutionResult(partitionKey, partitionKey);
-        }
+            //The rows of a group have the same term in the partition variable, so the first row gives it for all of them
+            => Context.AddPartitionKey(partitionKey, GetRowValue(tableRow));
 
         /// <summary>
         /// Executes the projection producing result's table
@@ -79,11 +74,10 @@ namespace RDFSharp.Query
         internal override void UpdateProjectionTable(string partitionKey, RDFTable projFuncTable)
         {
             //Get bindings from context
-            Dictionary<string, string> bindings = GetProjectionBindings(partitionKey);
+            Dictionary<string, RDFPatternMember> bindings = GetProjectionBindings(partitionKey);
 
-            //Add aggregator value to bindings
-            if (!bindings.ContainsKey(Metadata.ProjectionVariable.VariableName))
-                bindings.Add(Metadata.ProjectionVariable.VariableName, Context.GetPartitionKeyExecutionResult(partitionKey, string.Empty));
+            //Add aggregator value to bindings (the group whose variable is unbound projects an unbound value)
+            bindings.Add(Metadata.ProjectionVariable.VariableName, Context.GetPartitionKeyExecutionResult<RDFPatternMember>(partitionKey, null));
 
             //Add bindings to result's table
             projFuncTable.AddRow(bindings);

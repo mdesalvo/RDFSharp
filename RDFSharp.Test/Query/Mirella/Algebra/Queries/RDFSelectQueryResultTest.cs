@@ -16,6 +16,7 @@
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using System.Text;
@@ -46,9 +47,8 @@ public class RDFSelectQueryResultTest
   public void ShouldSerializeEmptyLiteralWithoutWhitespace(string emptyLiteral, string expectedElement)
   {
     RDFSelectQueryResult selectResult = new RDFSelectQueryResult();
-    selectResult.SelectResults.Columns.Add(new DataColumn("?T", typeof(string)));
-    selectResult.SelectResults.Rows.Add(emptyLiteral);
-    selectResult.SelectResults.AcceptChanges();
+    selectResult.ResultTable.AddColumn("?T");
+    selectResult.ResultTable.AddRow([emptyLiteral]);
 
     MemoryStream stream = new MemoryStream();
     selectResult.ToSparqlXmlResult(stream);
@@ -62,21 +62,20 @@ public class RDFSelectQueryResultTest
   public void ShouldSerializeSelectQueryResultToStream()
   {
     RDFSelectQueryResult selectResult = new RDFSelectQueryResult();
-    selectResult.SelectResults.Columns.Add(new DataColumn("?S", typeof(string)));
-    selectResult.SelectResults.Columns.Add(new DataColumn("?T", typeof(string)));
-    DataRow row0 = selectResult.SelectResults.NewRow();
+    selectResult.ResultTable.AddColumn("?S");
+    selectResult.ResultTable.AddColumn("?T");
+    Dictionary<string, string> row0 = new Dictionary<string, string>();
     row0["?S"] = "ex:org";
     row0["?T"] = "hello@EN-US";
-    selectResult.SelectResults.Rows.Add(row0);
-    DataRow row1 = selectResult.SelectResults.NewRow();
+    selectResult.ResultTable.AddRow(row0);
+    Dictionary<string, string> row1 = new Dictionary<string, string>();
     row1["?S"] = "bnode:12345";
     row1["?T"] = $"hello^^{RDFVocabulary.XSD.STRING}";
-    selectResult.SelectResults.Rows.Add(row1);
-    DataRow row2 = selectResult.SelectResults.NewRow();
+    selectResult.ResultTable.AddRow(row1);
+    Dictionary<string, string> row2 = new Dictionary<string, string>();
     row2["?S"] = "ex:org";
     row2["?T"] = "hello";
-    selectResult.SelectResults.Rows.Add(row2);
-    selectResult.SelectResults.AcceptChanges();
+    selectResult.ResultTable.AddRow(row2);
 
     MemoryStream stream = new MemoryStream();
     selectResult.ToSparqlXmlResult(stream);
@@ -108,13 +107,12 @@ public class RDFSelectQueryResultTest
   public async Task ShouldSerializeSelectQueryResultToStreamAsync()
   {
     RDFSelectQueryResult selectResult = new RDFSelectQueryResult();
-    selectResult.SelectResults.Columns.Add(new DataColumn("?S", typeof(string)));
-    selectResult.SelectResults.Columns.Add(new DataColumn("?T", typeof(string)));
-    DataRow row = selectResult.SelectResults.NewRow();
+    selectResult.ResultTable.AddColumn("?S");
+    selectResult.ResultTable.AddColumn("?T");
+    Dictionary<string, string> row = new Dictionary<string, string>();
     row["?S"] = "ex:org";
     row["?T"] = "hello@EN-US";
-    selectResult.SelectResults.Rows.Add(row);
-    selectResult.SelectResults.AcceptChanges();
+    selectResult.ResultTable.AddRow(row);
 
     MemoryStream stream = new MemoryStream();
     await selectResult.ToSparqlXmlResultAsync(stream);
@@ -138,13 +136,12 @@ public class RDFSelectQueryResultTest
   public void ShouldSerializeSelectQueryResultToFile()
   {
     RDFSelectQueryResult selectResult = new RDFSelectQueryResult();
-    selectResult.SelectResults.Columns.Add(new DataColumn("?S", typeof(string)));
-    selectResult.SelectResults.Columns.Add(new DataColumn("?T", typeof(string)));
-    DataRow row = selectResult.SelectResults.NewRow();
+    selectResult.ResultTable.AddColumn("?S");
+    selectResult.ResultTable.AddColumn("?T");
+    Dictionary<string, string> row = new Dictionary<string, string>();
     row["?S"] = "ex:org";
     row["?T"] = "hello@EN-US";
-    selectResult.SelectResults.Rows.Add(row);
-    selectResult.SelectResults.AcceptChanges();
+    selectResult.ResultTable.AddRow(row);
 
     selectResult.ToSparqlXmlResult(Path.Combine(Environment.CurrentDirectory, "RDFSelectQueryResultTest_ShouldSerializeSelectQueryResultToFile.srx"));
 
@@ -166,13 +163,12 @@ public class RDFSelectQueryResultTest
   public async Task ShouldSerializeSelectQueryResultToFileAsync()
   {
     RDFSelectQueryResult selectResult = new RDFSelectQueryResult();
-    selectResult.SelectResults.Columns.Add(new DataColumn("?S", typeof(string)));
-    selectResult.SelectResults.Columns.Add(new DataColumn("?T", typeof(string)));
-    DataRow row = selectResult.SelectResults.NewRow();
+    selectResult.ResultTable.AddColumn("?S");
+    selectResult.ResultTable.AddColumn("?T");
+    Dictionary<string, string> row = new Dictionary<string, string>();
     row["?S"] = "ex:org";
     row["?T"] = "hello@EN-US";
-    selectResult.SelectResults.Rows.Add(row);
-    selectResult.SelectResults.AcceptChanges();
+    selectResult.ResultTable.AddRow(row);
 
     await selectResult.ToSparqlXmlResultAsync(Path.Combine(Environment.CurrentDirectory, "RDFSelectQueryResultTest_ShouldSerializeSelectQueryResultToFileAsync.srx"));
 
@@ -693,16 +689,15 @@ public class RDFSelectQueryResultTest
   public void ShouldSerializeSelectQueryResultToStreamWithVariableNamesWithoutQuestionMark()
   {
     RDFSelectQueryResult selectResult = new RDFSelectQueryResult();
-    selectResult.SelectResults.Columns.Add(new DataColumn("?S", typeof(string)));
-    selectResult.SelectResults.Columns.Add(new DataColumn("?T", typeof(string)));
-    DataRow row0 = selectResult.SelectResults.NewRow();
+    selectResult.ResultTable.AddColumn("?S");
+    selectResult.ResultTable.AddColumn("?T");
+    Dictionary<string, string> row0 = new Dictionary<string, string>();
     row0["?S"] = "ex:org";
     row0["?T"] = "hello@EN-US";
-    selectResult.SelectResults.Rows.Add(row0);
-    DataRow row1 = selectResult.SelectResults.NewRow();
+    selectResult.ResultTable.AddRow(row0);
+    Dictionary<string, string> row1 = new Dictionary<string, string>();
     row1["?S"] = "ex:other";
-    selectResult.SelectResults.Rows.Add(row1);
-    selectResult.SelectResults.AcceptChanges();
+    selectResult.ResultTable.AddRow(row1);
 
     MemoryStream stream = new MemoryStream();
     selectResult.ToSparqlXmlResult(stream);
@@ -777,7 +772,7 @@ public class RDFSelectQueryResultTest
     Assert.AreEqual("?T", result.SelectResults.Columns[1].ColumnName);
     Assert.AreEqual(2, result.SelectResultsCount);
     Assert.AreEqual("ex:org", result.SelectResults.Rows[0]["?S"]);
-    Assert.AreEqual("hello@en", result.SelectResults.Rows[0]["?T"]);
+    Assert.AreEqual("hello@EN", result.SelectResults.Rows[0]["?T"]);
     Assert.AreEqual("ex:other", result.SelectResults.Rows[1]["?S"]);
     Assert.AreEqual($"world^^{RDFVocabulary.XSD.STRING}", result.SelectResults.Rows[1]["?T"]);
   }
@@ -832,11 +827,10 @@ public class RDFSelectQueryResultTest
   public void ShouldRoundTripLiteralBreakingOutOfItsXmlElement(string hostileValue)
   {
     RDFSelectQueryResult selectResult = new RDFSelectQueryResult();
-    selectResult.SelectResults.Columns.Add(new DataColumn("?S", typeof(string)));
-    DataRow row = selectResult.SelectResults.NewRow();
+    selectResult.ResultTable.AddColumn("?S");
+    Dictionary<string, string> row = new Dictionary<string, string>();
     row["?S"] = hostileValue;
-    selectResult.SelectResults.Rows.Add(row);
-    selectResult.SelectResults.AcceptChanges();
+    selectResult.ResultTable.AddRow(row);
 
     MemoryStream stream = new MemoryStream();
     selectResult.ToSparqlXmlResult(stream);
@@ -855,13 +849,12 @@ public class RDFSelectQueryResultTest
   public void ShouldRoundTripSparqlXmlResultKeepingEntityLikeSequencesInLiterals(string value)
   {
     RDFSelectQueryResult selectResult = new RDFSelectQueryResult();
-    selectResult.SelectResults.Columns.Add(new DataColumn("?P", typeof(string)));
-    selectResult.SelectResults.Columns.Add(new DataColumn("?T", typeof(string)));
-    DataRow row = selectResult.SelectResults.NewRow();
+    selectResult.ResultTable.AddColumn("?P");
+    selectResult.ResultTable.AddColumn("?T");
+    Dictionary<string, string> row = new Dictionary<string, string>();
     row["?P"] = value;
     row["?T"] = $"{value}^^{RDFVocabulary.XSD.STRING}";
-    selectResult.SelectResults.Rows.Add(row);
-    selectResult.SelectResults.AcceptChanges();
+    selectResult.ResultTable.AddRow(row);
 
     MemoryStream stream = new MemoryStream();
     selectResult.ToSparqlXmlResult(stream);
@@ -869,6 +862,83 @@ public class RDFSelectQueryResultTest
 
     Assert.AreEqual(value, reloadedResult.SelectResults.Rows[0]["?P"]);
     Assert.AreEqual($"{value}^^{RDFVocabulary.XSD.STRING}", reloadedResult.SelectResults.Rows[0]["?T"]);
+  }
+
+  /// <summary>
+  /// Reads the SRX answer of an endpoint having the given term as its only value
+  /// </summary>
+  private static RDFPatternMember ReadSparqlXmlTerm(string xmlTerm)
+    => RDFSelectQueryResult.FromSparqlXmlResult(new MemoryStream(Encoding.UTF8.GetBytes(
+         $"""<sparql xmlns="http://www.w3.org/2005/sparql-results#"><head><variable name="x"/></head><results><result><binding name="x">{xmlTerm}</binding></result></results></sparql>""")))
+       .ResultTable.Rows[0]["?X"];
+
+  [TestMethod]
+  public void ShouldReadTheTermsOfSparqlXmlResult()
+  {
+    Assert.AreEqual(new RDFResource("ex:a"), ReadSparqlXmlTerm("<uri>ex:a</uri>"));
+    Assert.AreEqual(new RDFPlainLiteral("ex:a"), ReadSparqlXmlTerm("<literal>ex:a</literal>"));
+    Assert.AreEqual(new RDFResource("bnode:b0"), ReadSparqlXmlTerm("<bnode>b0</bnode>"));
+    Assert.AreEqual(new RDFPlainLiteral("info@acme"), ReadSparqlXmlTerm("<literal>info@acme</literal>"));
+    Assert.AreEqual(new RDFPlainLiteral("info", "acme"), ReadSparqlXmlTerm("<literal xml:lang=\"acme\">info</literal>"));
+    Assert.AreEqual(new RDFTypedLiteral("5", RDFModelEnums.RDFDatatypes.XSD_INTEGER), ReadSparqlXmlTerm($"<literal datatype=\"{RDFVocabulary.XSD.INTEGER}\">5</literal>"));
+  }
+
+  [TestMethod]
+  [DataRow("http://ex.org/dt/unknown", "anything")]
+  [DataRow("http://www.w3.org/2001/XMLSchema#integer", "abc")]
+  public void ShouldReadTypedLiteralWhichTheLibraryCannotInterpret(string datatypeIri, string value)
+  {
+    RDFTypedLiteral typedLiteral = (RDFTypedLiteral)ReadSparqlXmlTerm($"<literal datatype=\"{datatypeIri}\">{value}</literal>");
+
+    Assert.AreEqual(value, typedLiteral.Value);
+    Assert.AreEqual(datatypeIri, typedLiteral.Datatype.URI.ToString());
+    //The literal is no number, even when its datatype is the one of the integers
+    Assert.IsFalse(typedLiteral.HasDecimalDatatype());
+  }
+
+  [TestMethod]
+  public void ShouldReadSolutionWithoutBindings()
+  {
+    RDFSelectQueryResult selectResult = RDFSelectQueryResult.FromSparqlXmlResult(new MemoryStream(Encoding.UTF8.GetBytes(
+      """<sparql xmlns="http://www.w3.org/2005/sparql-results#"><head><variable name="x"/></head><results><result/></results></sparql>""")));
+
+    Assert.AreEqual(1, selectResult.SelectResultsCount);
+    Assert.IsTrue(selectResult.SelectResults.Rows[0].IsNull("?X"));
+  }
+
+  [TestMethod]
+  public void ShouldRoundTripTermsWithTheSameTextThroughSparqlXmlResult()
+  {
+    RDFPatternMember[] terms =
+    [
+      new RDFResource("https://example.com/page"), new RDFPlainLiteral("https://example.com/page"),
+      new RDFPlainLiteral("info@ACME"), new RDFPlainLiteral("info", "acme"),
+      new RDFPlainLiteral($"5^^{RDFVocabulary.XSD.INTEGER}"), new RDFTypedLiteral("5", RDFModelEnums.RDFDatatypes.XSD_INTEGER),
+      new RDFPlainLiteral("bnode:b0"), new RDFResource("bnode:b0"), RDFPlainLiteral.Empty, null
+    ];
+    RDFSelectQueryResult selectResult = new RDFSelectQueryResult();
+    selectResult.ResultTable.AddColumn("?X");
+    foreach (RDFPatternMember term in terms)
+      selectResult.ResultTable.AddRow([term]);
+
+    MemoryStream stream = new MemoryStream();
+    selectResult.ToSparqlXmlResult(stream);
+    RDFTable reloadedTable = RDFSelectQueryResult.FromSparqlXmlResult(new MemoryStream(stream.ToArray())).ResultTable;
+
+    Assert.AreEqual(terms.Length, reloadedTable.RowsCount);
+    for (int i = 0; i < terms.Length; i++)
+      Assert.AreEqual(terms[i], reloadedTable.Rows[i]["?X"]);
+  }
+
+  [TestMethod]
+  public void ShouldGiveTheSameTabularResponseAtEveryRequest()
+  {
+    RDFSelectQueryResult selectResult = new RDFSelectQueryResult();
+
+    DataTable firstResponse = selectResult.SelectResults;
+    DataTable secondResponse = selectResult.SelectResults;
+
+    Assert.AreSame(firstResponse, secondResponse);
   }
   #endregion
 }

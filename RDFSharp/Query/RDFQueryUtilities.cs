@@ -407,10 +407,10 @@ namespace RDFSharp.Query
             if (elements?.Count > 0)
             {
                 List<T> results = new List<T>(elements.Count);
-                HashSet<long> lookup = new HashSet<long>();
+                HashSet<T> lookup = new HashSet<T>();
                 elements.ForEach(element =>
                 {
-                    if (lookup.Add(element.PatternMemberID))
+                    if (lookup.Add(element))
                         results.Add(element);
                 });
                 return results;

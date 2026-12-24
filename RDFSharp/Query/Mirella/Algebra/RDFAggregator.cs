@@ -42,18 +42,6 @@ namespace RDFSharp.Query
         internal RDFAggregatorContext Context { get; set; }
 
         /// <summary>
-        /// Delimiter separating a partition-variable chunk from the next inside a partition key
-        /// </summary>
-        internal const string ProjectionKeyPlaceholder = "§PK§";
-        internal static readonly string[] ProjectionKeyPlaceholders = { ProjectionKeyPlaceholder };
-
-        /// <summary>
-        /// Delimiter separating a partition variable's name from its value inside a partition key
-        /// </summary>
-        internal const string ProjectionValuePlaceholder = "§PV§";
-        internal static readonly string[] ProjectionValuePlaceholders = { ProjectionValuePlaceholder };
-
-        /// <summary>
         /// Reserved column carrying the partition key, on which the modifier joins the projection tables of its aggregators group by group
         /// </summary>
         internal static readonly RDFVariable PartitionKeyVariable = new RDFVariable("?__PARTITIONKEY");
@@ -138,25 +126,8 @@ namespace RDFSharp.Query
         /// </summary>
         internal double GetRowValueAsNumber(RDFTableRow tableRow)
         {
-            try
-            {
-                if (tableRow.IsBound(Metadata.AggregatorVariable.VariableName))
-                {
-                    RDFPatternMember rowAggregatorValue = RDFQueryUtilities.ParseRDFPatternMember(tableRow[Metadata.AggregatorVariable.VariableName]);
-                    //Only numeric typedliterals are suitable for processing
-                    if (rowAggregatorValue is RDFTypedLiteral rowAggregatorValueTLit && rowAggregatorValueTLit.HasDecimalDatatype())
-                    {
-                        //owl:rational needs parsing and evaluation before being compared
-                        if (rowAggregatorValueTLit.Datatype.TargetDatatype == RDFModelEnums.RDFDatatypes.OWL_RATIONAL)
-                            return Convert.ToDouble(RDFArithmeticEngine.ComputeOWLRationalValue(rowAggregatorValueTLit), CultureInfo.InvariantCulture);
-                        //The XSD infinities (INF, -INF) are valid double values that the .NET parser alone would reject
-                        if (RDFModelUtilities.TryParseFloatingPoint(rowAggregatorValueTLit.Value, out double result))
-                            return result;
-                    }
-                }
-                return double.NaN;
-            }
-            catch { return double.NaN; }
+            RDFTypedLiteral rowAggregatorValue = GetRowValueAsTypedLiteral(tableRow);
+            return rowAggregatorValue == null ? double.NaN : ParseTypedLiteralAsDouble(rowAggregatorValue);
         }
 
         /// <summary>
@@ -165,19 +136,7 @@ namespace RDFSharp.Query
         /// value is not a numeric typed literal.
         /// </summary>
         internal RDFTypedLiteral GetRowValueAsTypedLiteral(RDFTableRow tableRow)
-        {
-            try
-            {
-                if (tableRow.IsBound(Metadata.AggregatorVariable.VariableName)
-                     && RDFQueryUtilities.ParseRDFPatternMember(tableRow[Metadata.AggregatorVariable.VariableName]) is RDFTypedLiteral rowAggregatorValueTLit
-                     && rowAggregatorValueTLit.HasDecimalDatatype())
-                {
-                    return rowAggregatorValueTLit;
-                }
-                return null;
-            }
-            catch { return null; }
-        }
+            => GetRowValue(tableRow) is RDFTypedLiteral rowAggregatorValue && rowAggregatorValue.HasDecimalDatatype() ? rowAggregatorValue : null;
 
         /// <summary>
         /// Parses a numeric typed literal to double for ordering comparisons (owl:rational is evaluated first)
@@ -194,34 +153,18 @@ namespace RDFSharp.Query
         }
 
         /// <summary>
-        /// Gets the row value for the aggregator as string
+        /// Gets the term that the aggregator reads from the given row (null when it is unbound)
         /// </summary>
-        internal string GetRowValueAsString(RDFTableRow tableRow)
-        {
-            try
-            {
-                return tableRow.IsBound(Metadata.AggregatorVariable.VariableName)
-                    ? tableRow[Metadata.AggregatorVariable.VariableName]
-                    : string.Empty;
-            }
-            catch { return string.Empty; }
-        }
+        internal RDFPatternMember GetRowValue(RDFTableRow tableRow)
+            //A row which does not even own the aggregated column gives no value, like an unbound one
+            => tableRow.HasColumn(Metadata.AggregatorVariable.VariableName) ? tableRow[Metadata.AggregatorVariable.VariableName] : null;
 
         /// <summary>
-        /// Parses a partition key ("name§PV§value§PK§name§PK§name§PV§value…") back into its variable => value bindings,
-        /// plus the key itself under <see cref="PartitionKeyVariable"/>. A chunk without value placeholder is a variable
-        /// left unbound in its group (SPARQL 1.1 11.2), which projects as unbound rather than as the empty literal.
-        /// This is the inverse of RDFGroupByModifier.GetPartitionKey, used by every aggregator's projection step.
+        /// Gets the bindings from which the projection of the given group starts
         /// </summary>
-        internal static Dictionary<string, string> GetProjectionBindings(string partitionKey)
-        {
-            Dictionary<string, string> bindings = partitionKey.Split(ProjectionKeyPlaceholders, StringSplitOptions.RemoveEmptyEntries)
-                                                              .Select(variableChunk => variableChunk.Split(ProjectionValuePlaceholders, StringSplitOptions.None))
-                                                              .ToDictionary(nameAndValue => nameAndValue[0], nameAndValue => nameAndValue.Length > 1 ? nameAndValue[1] : null);
+        internal static Dictionary<string, RDFPatternMember> GetProjectionBindings(string partitionKey)
             //The key lets the modifier join the projection tables of its aggregators group by group
-            bindings.Add(PartitionKeyVariable.VariableName, partitionKey);
-            return bindings;
-        }
+            => new Dictionary<string, RDFPatternMember> { { PartitionKeyVariable.VariableName, new RDFPlainLiteral(partitionKey) } };
 
         /// <summary>
         /// Sets the aggregator to discard duplicates
@@ -300,8 +243,8 @@ namespace RDFSharp.Query
     {
         /// <summary>
         /// Running result of the aggregation for this partition. It stays an object because its concrete type is
-        /// aggregator-dependent: a double for COUNT/SUM/AVG/MIN/MAX over numbers, a string for GROUP_CONCAT/
-        /// SAMPLE/PARTITION and for MIN/MAX over strings.
+        /// aggregator-dependent: a double for COUNT, a typed literal for SUM/AVG/MIN/MAX over numbers, a string for
+        /// GROUP_CONCAT and the term itself for SAMPLE/PARTITION and for MIN/MAX over strings.
         /// </summary>
         internal object ExecutionResult { get; set; }
 

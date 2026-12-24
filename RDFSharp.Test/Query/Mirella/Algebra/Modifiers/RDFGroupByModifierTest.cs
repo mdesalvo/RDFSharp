@@ -237,8 +237,8 @@ public class RDFGroupByModifierTest
         Assert.AreEqual(1, result.ColumnsCount);
         Assert.AreEqual("?C", result.Columns[0].Name);
         Assert.AreEqual(2, result.RowsCount);
-        Assert.IsTrue(result.Rows[0]["?C"].Equals("ex:value1", StringComparison.Ordinal));
-        Assert.IsTrue(result.Rows[1]["?C"].Equals("ex:value0", StringComparison.Ordinal));
+        Assert.IsTrue(result.Rows[0]["?C"].ToString().Equals("ex:value1", StringComparison.Ordinal));
+        Assert.IsTrue(result.Rows[1]["?C"].ToString().Equals("ex:value0", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -284,7 +284,7 @@ public class RDFGroupByModifierTest
         Assert.AreEqual(1, result.ColumnsCount);
         Assert.AreEqual("?C", result.Columns[0].Name);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(result.Rows[0]["?C"].Equals("ex:value0", StringComparison.Ordinal));
+        Assert.IsTrue(result.Rows[0]["?C"].ToString().Equals("ex:value0", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -322,7 +322,7 @@ public class RDFGroupByModifierTest
 
         Assert.IsNotNull(result);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(result.Rows[0]["?C"].Equals("ex:c1", StringComparison.Ordinal));
+        Assert.IsTrue(result.Rows[0]["?C"].ToString().Equals("ex:c1", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -343,7 +343,7 @@ public class RDFGroupByModifierTest
 
         Assert.IsNotNull(result);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(result.Rows[0]["?C"].Equals("ex:c2", StringComparison.Ordinal));
+        Assert.IsTrue(result.Rows[0]["?C"].ToString().Equals("ex:c2", StringComparison.Ordinal));
     }
 
     //The following two tests guard against a regression where the aggregators' execution
@@ -384,16 +384,16 @@ public class RDFGroupByModifierTest
         RDFTable firstResult = modifier.ApplyModifier(table);
         Assert.IsNotNull(firstResult);
         Assert.AreEqual(2, firstResult.RowsCount);
-        Assert.IsTrue(firstResult.Rows[0]["?S"].Equals(expectedSum0, StringComparison.Ordinal));
-        Assert.IsTrue(firstResult.Rows[1]["?S"].Equals(expectedSum1, StringComparison.Ordinal));
+        Assert.IsTrue(firstResult.Rows[0]["?S"].ToString().Equals(expectedSum0, StringComparison.Ordinal));
+        Assert.IsTrue(firstResult.Rows[1]["?S"].ToString().Equals(expectedSum1, StringComparison.Ordinal));
 
         //Second application of the very same modifier must produce identical results
         //(before the fix the sums would have doubled to 102 and 54, since state was carried over)
         RDFTable secondResult = modifier.ApplyModifier(table);
         Assert.IsNotNull(secondResult);
         Assert.AreEqual(2, secondResult.RowsCount);
-        Assert.IsTrue(secondResult.Rows[0]["?S"].Equals(expectedSum0, StringComparison.Ordinal));
-        Assert.IsTrue(secondResult.Rows[1]["?S"].Equals(expectedSum1, StringComparison.Ordinal));
+        Assert.IsTrue(secondResult.Rows[0]["?S"].ToString().Equals(expectedSum0, StringComparison.Ordinal));
+        Assert.IsTrue(secondResult.Rows[1]["?S"].ToString().Equals(expectedSum1, StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -430,7 +430,7 @@ public class RDFGroupByModifierTest
         RDFTable firstResult = modifier.ApplyModifier(table);
         Assert.IsNotNull(firstResult);
         Assert.AreEqual(1, firstResult.RowsCount);
-        Assert.IsTrue(firstResult.Rows[0]["?C"].Equals("ex:value1", StringComparison.Ordinal));
+        Assert.IsTrue(firstResult.Rows[0]["?C"].ToString().Equals("ex:value1", StringComparison.Ordinal));
 
         //Second application must keep the same surviving row: before the fix the averages drifted
         //downward across runs (ex:value1 dropping below 28), so the HAVING clause discarded every
@@ -438,7 +438,7 @@ public class RDFGroupByModifierTest
         RDFTable secondResult = modifier.ApplyModifier(table);
         Assert.IsNotNull(secondResult);
         Assert.AreEqual(1, secondResult.RowsCount);
-        Assert.IsTrue(secondResult.Rows[0]["?C"].Equals("ex:value1", StringComparison.Ordinal));
+        Assert.IsTrue(secondResult.Rows[0]["?C"].ToString().Equals("ex:value1", StringComparison.Ordinal));
     }
 
     //IP3.1 — implicit grouping (no partition variables = single group over the whole result set)
@@ -485,7 +485,7 @@ public class RDFGroupByModifierTest
         Assert.AreEqual(1, result.ColumnsCount);
         Assert.AreEqual("?CNT", result.Columns[0].Name);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(result.Rows[0]["?CNT"].Equals($"3^^{RDFVocabulary.XSD.INTEGER}", StringComparison.Ordinal));
+        Assert.IsTrue(result.Rows[0]["?CNT"].ToString().Equals($"3^^{RDFVocabulary.XSD.INTEGER}", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -504,7 +504,7 @@ public class RDFGroupByModifierTest
         Assert.AreEqual(1, result.ColumnsCount);
         Assert.AreEqual("?CNT", result.Columns[0].Name);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(result.Rows[0]["?CNT"].Equals($"0^^{RDFVocabulary.XSD.INTEGER}", StringComparison.Ordinal));
+        Assert.IsTrue(result.Rows[0]["?CNT"].ToString().Equals($"0^^{RDFVocabulary.XSD.INTEGER}", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -526,9 +526,9 @@ public class RDFGroupByModifierTest
         Assert.IsNotNull(result);
         Assert.AreEqual(6, result.ColumnsCount);
         Assert.AreEqual(1, result.RowsCount);
-        Assert.IsTrue(result.Rows[0]["?CNT"].Equals($"0^^{RDFVocabulary.XSD.INTEGER}", StringComparison.Ordinal));
-        Assert.IsTrue(result.Rows[0]["?SUM"].Equals($"0^^{RDFVocabulary.XSD.INTEGER}", StringComparison.Ordinal));
-        Assert.IsTrue(result.Rows[0]["?AVG"].Equals($"0^^{RDFVocabulary.XSD.INTEGER}", StringComparison.Ordinal));
+        Assert.IsTrue(result.Rows[0]["?CNT"].ToString().Equals($"0^^{RDFVocabulary.XSD.INTEGER}", StringComparison.Ordinal));
+        Assert.IsTrue(result.Rows[0]["?SUM"].ToString().Equals($"0^^{RDFVocabulary.XSD.INTEGER}", StringComparison.Ordinal));
+        Assert.IsTrue(result.Rows[0]["?AVG"].ToString().Equals($"0^^{RDFVocabulary.XSD.INTEGER}", StringComparison.Ordinal));
         Assert.IsTrue(result.Rows[0].IsUnbound("?MAX"));
         Assert.IsTrue(result.Rows[0].IsUnbound("?MIN"));
         Assert.IsTrue(result.Rows[0].IsUnbound("?SMP"));
@@ -589,14 +589,14 @@ public class RDFGroupByModifierTest
         Assert.AreEqual(3, result.ColumnsCount);
         Assert.AreEqual(3, result.RowsCount);
         Assert.IsTrue(result.Rows[0].IsUnbound("?C"));
-        Assert.AreEqual($"2^^{RDFVocabulary.XSD.INTEGER}", result.Rows[0]["?CNT"]);
-        Assert.AreEqual($"3^^{RDFVocabulary.XSD.INTEGER}", result.Rows[0]["?SUM"]);
-        Assert.AreEqual(string.Empty, result.Rows[1]["?C"]);
-        Assert.AreEqual($"1^^{RDFVocabulary.XSD.INTEGER}", result.Rows[1]["?CNT"]);
-        Assert.AreEqual($"4^^{RDFVocabulary.XSD.INTEGER}", result.Rows[1]["?SUM"]);
-        Assert.AreEqual("ex:c1", result.Rows[2]["?C"]);
-        Assert.AreEqual($"1^^{RDFVocabulary.XSD.INTEGER}", result.Rows[2]["?CNT"]);
-        Assert.AreEqual($"8^^{RDFVocabulary.XSD.INTEGER}", result.Rows[2]["?SUM"]);
+        Assert.AreEqual($"2^^{RDFVocabulary.XSD.INTEGER}", result.Rows[0]["?CNT"]?.ToString());
+        Assert.AreEqual($"3^^{RDFVocabulary.XSD.INTEGER}", result.Rows[0]["?SUM"]?.ToString());
+        Assert.AreEqual(string.Empty, result.Rows[1]["?C"]?.ToString());
+        Assert.AreEqual($"1^^{RDFVocabulary.XSD.INTEGER}", result.Rows[1]["?CNT"]?.ToString());
+        Assert.AreEqual($"4^^{RDFVocabulary.XSD.INTEGER}", result.Rows[1]["?SUM"]?.ToString());
+        Assert.AreEqual("ex:c1", result.Rows[2]["?C"]?.ToString());
+        Assert.AreEqual($"1^^{RDFVocabulary.XSD.INTEGER}", result.Rows[2]["?CNT"]?.ToString());
+        Assert.AreEqual($"8^^{RDFVocabulary.XSD.INTEGER}", result.Rows[2]["?SUM"]?.ToString());
     }
 
     [TestMethod]
@@ -613,7 +613,7 @@ public class RDFGroupByModifierTest
 
         Assert.AreEqual(1, firstResult.RowsCount);
         Assert.AreEqual(1, secondResult.RowsCount);
-        Assert.IsTrue(secondResult.Rows[0]["?CNT"].Equals($"0^^{RDFVocabulary.XSD.INTEGER}", StringComparison.Ordinal));
+        Assert.IsTrue(secondResult.Rows[0]["?CNT"].ToString().Equals($"0^^{RDFVocabulary.XSD.INTEGER}", StringComparison.Ordinal));
     }
     #endregion
 }

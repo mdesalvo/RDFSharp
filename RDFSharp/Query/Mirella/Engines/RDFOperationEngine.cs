@@ -482,7 +482,7 @@ namespace RDFSharp.Query
 
         /// <summary>
         /// Builds the list of patterns from a filled template table (the columns produced by FillTemplates),
-        /// parsing each cell into its RDF term. Rows that could not yield a legal triple/quadruple are skipped
+        /// taking the RDF term of each cell. Rows that could not yield a legal triple/quadruple are skipped
         /// (they cannot arise from FillTemplates, which already discards illegal templates).
         /// </summary>
         private static List<RDFPattern> BuildPatternsFromTemplateTable(RDFTable templateTable, bool needsContext)
@@ -492,31 +492,33 @@ namespace RDFSharp.Query
             int predOrdinal = templateTable.OrdinalOf("?PREDICATE");
             int objOrdinal = templateTable.OrdinalOf("?OBJECT");
             RDFContext defaultContext = new RDFContext();
+            //The rows written into a graph share the context of its name, instead of reading its IRI again one by one
+            Dictionary<RDFResource, RDFContext> contexts = new Dictionary<RDFResource, RDFContext>();
 
             List<RDFPattern> patterns = new List<RDFPattern>(templateTable.RowsCount);
             foreach (RDFTableRow row in templateTable.Rows)
             {
                 //SUBJECT must be a resource, PREDICATE a non-blank resource, OBJECT a bound resource or literal
-                string subjCell = subjOrdinal >= 0 ? row[subjOrdinal] : null;
-                string predCell = predOrdinal >= 0 ? row[predOrdinal] : null;
-                string objCell = objOrdinal >= 0 ? row[objOrdinal] : null;
-                if (string.IsNullOrEmpty(subjCell) || string.IsNullOrEmpty(predCell) || objCell == null)
+                if (!(row[subjOrdinal] is RDFResource subj))
                     continue;
-                if (!(ParseRDFPatternMember(subjCell) is RDFResource subj))
+                if (!(row[predOrdinal] is RDFResource pred) || pred.IsBlank)
                     continue;
-                if (!(ParseRDFPatternMember(predCell) is RDFResource pred) || pred.IsBlank)
+                RDFPatternMember obj = row[objOrdinal];
+                if (obj == null)
                     continue;
-                RDFPatternMember obj = ParseRDFPatternMember(objCell);
 
                 if (needsContext)
                 {
                     //CONTEXT defaults to the default namespace when unbound; a bound value must be a resource
-                    string ctxCell = ctxOrdinal >= 0 ? row[ctxOrdinal] : null;
+                    RDFPatternMember ctxCell = row[ctxOrdinal];
                     RDFContext context;
-                    if (string.IsNullOrEmpty(ctxCell))
+                    if (ctxCell == null)
                         context = defaultContext;
-                    else if (ParseRDFPatternMember(ctxCell) is RDFResource ctxRes && !ctxRes.IsBlank)
-                        context = new RDFContext(ctxRes.ToString());
+                    else if (ctxCell is RDFResource ctxRes && !ctxRes.IsBlank)
+                    {
+                        if (!contexts.TryGetValue(ctxRes, out context))
+                            contexts[ctxRes] = context = new RDFContext(ctxRes.ToString());
+                    }
                     else
                         continue;
 

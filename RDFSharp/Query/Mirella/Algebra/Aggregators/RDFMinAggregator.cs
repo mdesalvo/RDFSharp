@@ -83,12 +83,11 @@ namespace RDFSharp.Query
             RDFTypedLiteral rowValue = GetRowValueAsTypedLiteral(tableRow);
             if (Metadata.IsDistinct)
             {
-                string distinctKey = rowValue?.ToString() ?? string.Empty;
                 //Cache-Hit: distinctness failed
-                if (Context.CheckPartitionKeyRowValueCache(partitionKey, distinctKey))
+                if (Context.CheckPartitionKeyRowValueCache(partitionKey, rowValue))
                     return;
                 //Cache-Miss: distinctness passed
-                Context.UpdatePartitionKeyRowValueCache(partitionKey, distinctKey);
+                Context.UpdatePartitionKeyRowValueCache(partitionKey, rowValue);
             }
             //An already-poisoned partition stays poisoned
             if (Context.IsPartitionKeyPoisoned(partitionKey))
@@ -118,8 +117,8 @@ namespace RDFSharp.Query
         /// </summary>
         private void ExecutePartitionString(string partitionKey, RDFTableRow tableRow)
         {
-            //Get row value
-            string rowValue = GetRowValueAsString(tableRow);
+            //Get row value (an unbound value takes part in the comparison as the empty text)
+            RDFPatternMember rowValue = GetRowValue(tableRow) ?? RDFPlainLiteral.Empty;
             if (Metadata.IsDistinct)
             {
                 //Cache-Hit: distinctness failed
@@ -129,12 +128,12 @@ namespace RDFSharp.Query
                 Context.UpdatePartitionKeyRowValueCache(partitionKey, rowValue);
             }
             //Get aggregator value
-            string aggregatorValue = Context.GetPartitionKeyExecutionResult<string>(partitionKey, null);
+            RDFPatternMember aggregatorValue = Context.GetPartitionKeyExecutionResult<RDFPatternMember>(partitionKey, null);
             //Update aggregator context (min)
             if (aggregatorValue == null)
                 Context.UpdatePartitionKeyExecutionResult(partitionKey, rowValue);
             else
-                Context.UpdatePartitionKeyExecutionResult(partitionKey, string.Compare(rowValue, aggregatorValue, false, CultureInfo.InvariantCulture) == -1 ? rowValue : aggregatorValue);
+                Context.UpdatePartitionKeyExecutionResult(partitionKey, string.Compare(rowValue.ToString(), aggregatorValue.ToString(), false, CultureInfo.InvariantCulture) == -1 ? rowValue : aggregatorValue);
         }
 
         /// <summary>
@@ -180,14 +179,14 @@ namespace RDFSharp.Query
         private void UpdateProjectionTableNumeric(string partitionKey, RDFTable projFuncTable)
         {
             //Get bindings from context
-            Dictionary<string, string> bindings = GetProjectionBindings(partitionKey);
+            Dictionary<string, RDFPatternMember> bindings = GetProjectionBindings(partitionKey);
 
             //Add aggregator value to bindings (no numeric row / poisoned partition projects an unbound value)
             RDFTypedLiteral aggregatorValue = Context.GetPartitionKeyExecutionResult<RDFTypedLiteral>(partitionKey, null);
             bindings.Add(Metadata.ProjectionVariable.VariableName,
                 aggregatorValue == null || Context.IsPartitionKeyPoisoned(partitionKey)
                     ? null
-                    : aggregatorValue.ToString());
+                    : aggregatorValue);
 
             //Add bindings to result's table
             projFuncTable.AddRow(bindings);
@@ -198,10 +197,10 @@ namespace RDFSharp.Query
         private void UpdateProjectionTableString(string partitionKey, RDFTable projFuncTable)
         {
             //Get bindings from context
-            Dictionary<string, string> bindings = GetProjectionBindings(partitionKey);
+            Dictionary<string, RDFPatternMember> bindings = GetProjectionBindings(partitionKey);
 
             //Add aggregator value to bindings (a group with no value, like the seeded empty implicit group, projects an unbound value)
-            string aggregatorValue = Context.GetPartitionKeyExecutionResult<string>(partitionKey, null);
+            RDFPatternMember aggregatorValue = Context.GetPartitionKeyExecutionResult<RDFPatternMember>(partitionKey, null);
             bindings.Add(Metadata.ProjectionVariable.VariableName, aggregatorValue);
 
             //Add bindings to result's table

@@ -16,7 +16,6 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using RDFSharp.Model;
 
 namespace RDFSharp.Query
@@ -274,11 +273,11 @@ namespace RDFSharp.Query
             int augmentedWidth = augmentedTable.ColumnsCount;
             foreach (RDFTableRow row in table.Rows)
             {
-                string[] cells = new string[augmentedWidth];
+                RDFPatternMember[] cells = new RDFPatternMember[augmentedWidth];
                 for (int c = 0; c < baseWidth; c++)
                     cells[c] = row[c];
                 for (int k = 0; k < computedColumns.Count; k++)
-                    cells[baseWidth + k] = computedColumns[k].Expression.ApplyExpression(row)?.ToString();
+                    cells[baseWidth + k] = computedColumns[k].Expression.ApplyExpression(row);
                 augmentedTable.AddRow(cells);
             }
 
@@ -329,14 +328,16 @@ namespace RDFSharp.Query
         /// </summary>
         private void ExecutePartitionAlgorythm(RDFTable table)
         {
+            //Solutions belong to the same group when every partition variable has the same term in all of them (or is UNBOUND in all of them)
+            int[] partitionOrdinals = PartitionConditions.Select(condition => table.OrdinalOf(condition.Variable.VariableName)).ToArray();
             foreach (RDFTableRow tableRow in table.Rows)
             {
-                string partitionKey = GetPartitionKey(tableRow);
+                string partitionKey = tableRow.GetKey(partitionOrdinals);
                 Aggregators.ForEach(ag => ag.ExecutePartition(partitionKey, tableRow));
             }
 
             //The SPARQL implicit group (aggregates without GROUP BY) still yields one group over zero solutions, so each aggregator
-            //gets the empty partition key (the one GetPartitionKey builds without partition conditions) with no result accumulated.
+            //gets the empty partition key (the one a row has without partition conditions) with no result accumulated.
             //An explicit GROUP BY over zero solutions has no groups and must keep projecting no rows.
             if (PartitionConditions.Count == 0 && table.RowsCount == 0)
                 Aggregators.ForEach(ag => ag.Context.AddPartitionKey<object>(string.Empty, null));
@@ -386,7 +387,7 @@ namespace RDFSharp.Query
                 RDFPatternMember havingResult = HavingExpression.ApplyExpression(resultRow);
                 if (RDFModelUtilities.GetEffectiveBooleanValue(havingResult) == true)
                 {
-                    string[] cells = new string[width];
+                    RDFPatternMember[] cells = new RDFPatternMember[width];
                     for (int c = 0; c < width; c++)
                         cells[c] = resultRow[c];
                     filteredTable.AddRow(cells);
@@ -394,34 +395,6 @@ namespace RDFSharp.Query
             }
 
             return filteredTable;
-        }
-
-        /// <summary>
-        /// Calculates the partition key on the given table row. The key is built by appending, for every
-        /// partition variable, "name§PV§value" (just "name" when the value is UNBOUND, so that an unbound value
-        /// and the empty literal fall into different groups) and joining the pieces with "§PK§". The exact layout
-        /// MUST be preserved: the projection step splits the key back on these very placeholders to recover the
-        /// bindings (see RDFAggregator.GetProjectionBindings).
-        /// </summary>
-        private string GetPartitionKey(RDFTableRow tableRow)
-        {
-            StringBuilder partitionKey = new StringBuilder();
-            for (int i = 0; i < PartitionConditions.Count; i++)
-            {
-                RDFVariable partitionVariable = PartitionConditions[i].Variable;
-
-                //ProjectionKeyPlaceholder separates one variable's chunk from the next (between chunks only)
-                if (i > 0)
-                    partitionKey.Append(RDFAggregator.ProjectionKeyPlaceholder);
-
-                //"name" alone stands for the group where the variable is UNBOUND (SPARQL 1.1 11.2)
-                partitionKey.Append(partitionVariable.VariableName);
-                //"<PV>value" follows only a bound value, even when it is the empty literal
-                if (tableRow.IsBound(partitionVariable.VariableName))
-                    partitionKey.Append(RDFAggregator.ProjectionValuePlaceholder)
-                                .Append(tableRow[partitionVariable.VariableName]);
-            }
-            return partitionKey.ToString();
         }
         #endregion
     }

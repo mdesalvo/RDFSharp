@@ -19,6 +19,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using RDFSharp.Model;
 using RDFSharp.Query;
 
 namespace RDFSharp.Test.Query;
@@ -115,8 +116,8 @@ public class RDFTableTest
 
         Assert.AreEqual(1, table.RowsCount);
         RDFTableRow row = table.Rows[0];
-        Assert.AreEqual("ex:s", row["?S"]);
-        Assert.AreEqual("ex:p", row["?P"]);
+        Assert.AreEqual("ex:s", row["?S"]?.ToString());
+        Assert.AreEqual("ex:p", row["?P"]?.ToString());
     }
 
     [TestMethod]
@@ -129,7 +130,7 @@ public class RDFTableTest
 
         Assert.AreEqual(1, table.RowsCount);
         RDFTableRow row = table.Rows[0];
-        Assert.AreEqual("ex:s", row["?S"]);
+        Assert.AreEqual("ex:s", row["?S"]?.ToString());
         Assert.IsNull(row["?P"]);
     }
 
@@ -141,7 +142,7 @@ public class RDFTableTest
         table.AddRow(new Dictionary<string, string> { { "?S", "ex:s" }, { "?UNKNOWN", "ex:x" } });
 
         Assert.AreEqual(1, table.RowsCount);
-        Assert.AreEqual("ex:s", table.Rows[0]["?S"]);
+        Assert.AreEqual("ex:s", table.Rows[0]["?S"]?.ToString());
     }
 
     [TestMethod]
@@ -163,7 +164,7 @@ public class RDFTableTest
         table.AddRow(["ex:s", null]);
 
         Assert.AreEqual(1, table.RowsCount);
-        Assert.AreEqual("ex:s", table.Rows[0]["?S"]);
+        Assert.AreEqual("ex:s", table.Rows[0]["?S"]?.ToString());
         Assert.IsTrue(table.Rows[0].IsUnbound("?P"));
     }
 
@@ -191,7 +192,7 @@ public class RDFTableTest
 
         Assert.AreEqual(2, table.ColumnsCount);
         Assert.AreEqual(1, table.RowsCount);
-        Assert.AreEqual("ex:s", table.Rows[0]["?S"]);
+        Assert.AreEqual("ex:s", table.Rows[0]["?S"]?.ToString());
         Assert.IsTrue(table.Rows[0].IsUnbound("?P"));
     }
     #endregion
@@ -207,7 +208,7 @@ public class RDFTableTest
 
         List<string> subjects = [];
         foreach (RDFTableRow row in table.Rows)
-            subjects.Add(row["?S"]);
+            subjects.Add(row["?S"]?.ToString());
 
         CollectionAssert.AreEqual(new[] { "ex:s1", "ex:s2" }, subjects);
     }
@@ -221,7 +222,7 @@ public class RDFTableTest
         table.AddRow(["ex:s2"]);
 
         Assert.AreEqual(2, table.Rows.Count());
-        Assert.AreEqual("ex:s2", table.Rows.Last()["?S"]);
+        Assert.AreEqual("ex:s2", table.Rows.Last()["?S"]?.ToString());
     }
 
     [TestMethod]
@@ -234,12 +235,12 @@ public class RDFTableTest
 
         RDFTableRowCollection.Enumerator enumerator = table.Rows.GetEnumerator();
         Assert.IsTrue(enumerator.MoveNext());
-        Assert.AreEqual("ex:s1", enumerator.Current["?S"]);
+        Assert.AreEqual("ex:s1", enumerator.Current["?S"]?.ToString());
         enumerator.Reset();
         Assert.IsTrue(enumerator.MoveNext());
-        Assert.AreEqual("ex:s1", enumerator.Current["?S"]);
+        Assert.AreEqual("ex:s1", enumerator.Current["?S"]?.ToString());
         Assert.IsTrue(enumerator.MoveNext());
-        Assert.AreEqual("ex:s2", enumerator.Current["?S"]);
+        Assert.AreEqual("ex:s2", enumerator.Current["?S"]?.ToString());
         Assert.IsFalse(enumerator.MoveNext());
         enumerator.Dispose();
     }
@@ -263,59 +264,30 @@ public class RDFTableTest
         Assert.AreEqual(1, dataTable.Rows.Count);
         Assert.AreEqual("ex:s", dataTable.Rows[0]["?S"]);
         Assert.IsTrue(dataTable.Rows[0].IsNull("?P"));
+        Assert.AreEqual(string.Empty, dataTable.TableName);
     }
 
     [TestMethod]
-    public void ShouldImportFromDataTable()
+    public void ShouldExportToDataTableWithItsName()
     {
-        DataTable dataTable = new DataTable();
-        dataTable.Columns.Add("?s", typeof(string));
-        dataTable.Columns.Add("?p", typeof(string));
-        dataTable.Rows.Add("ex:s", DBNull.Value);
+        RDFTable table = new RDFTable { Name = "ex:graph" };
 
-        RDFTable table = RDFTable.FromDataTable(dataTable);
-
-        Assert.AreEqual(2, table.ColumnsCount);
-        Assert.AreEqual("?S", table.Columns[0].Name);
-        Assert.AreEqual("?P", table.Columns[1].Name);
-        Assert.AreEqual(1, table.RowsCount);
-        Assert.AreEqual("ex:s", table.Rows[0]["?S"]);
-        Assert.IsTrue(table.Rows[0].IsUnbound("?P"));
+        Assert.AreEqual("ex:graph", table.ToDataTable().TableName);
     }
 
     [TestMethod]
-    public void ShouldImportFromDataTableProjectingNonStringValues()
+    public void ShouldKeepTheTermsOfTheRows()
     {
-        DataTable dataTable = new DataTable();
-        dataTable.Columns.Add("?N", typeof(int));
-        dataTable.Rows.Add(42);
-
-        RDFTable table = RDFTable.FromDataTable(dataTable);
-
-        Assert.AreEqual("42", table.Rows[0]["?N"]);
-    }
-
-    [TestMethod]
-    public void ShouldThrowImportingNullDataTable()
-        => Assert.ThrowsExactly<RDFQueryException>(() => RDFTable.FromDataTable(null));
-
-    [TestMethod]
-    public void ShouldRoundTripThroughDataTable()
-    {
+        //These 2 literals read as an IRI and as a language-tagged literal when only their text is kept
+        RDFPlainLiteral pageLiteral = new RDFPlainLiteral("https://example.com/page");
+        RDFPlainLiteral mailLiteral = new RDFPlainLiteral("info@acme");
         RDFTable table = new RDFTable();
-        table.AddColumn("?S");
-        table.AddColumn("?P");
-        table.AddRow(["ex:s", "ex:p"]);
-        table.AddRow(["ex:s2", null]);
+        table.AddColumn("?PAGE");
+        table.AddColumn("?MAIL");
+        table.AddRow(new Dictionary<string, RDFPatternMember> { { "?PAGE", pageLiteral }, { "?MAIL", mailLiteral } });
 
-        RDFTable roundTripped = RDFTable.FromDataTable(table.ToDataTable());
-
-        Assert.AreEqual(table.ColumnsCount, roundTripped.ColumnsCount);
-        Assert.AreEqual(table.RowsCount, roundTripped.RowsCount);
-        Assert.AreEqual("ex:s", roundTripped.Rows[0]["?S"]);
-        Assert.AreEqual("ex:p", roundTripped.Rows[0]["?P"]);
-        Assert.AreEqual("ex:s2", roundTripped.Rows[1]["?S"]);
-        Assert.IsTrue(roundTripped.Rows[1].IsUnbound("?P"));
+        Assert.AreSame(pageLiteral, table.Rows[0]["?PAGE"]);
+        Assert.AreSame(mailLiteral, table.Rows[0]["?MAIL"]);
     }
 
     #endregion
@@ -351,10 +323,10 @@ public class RDFTableTest
 
         //Rows are shrunk, keeping the surviving cells aligned
         Assert.AreEqual(2, table.RowsCount);
-        Assert.AreEqual("a1", table.Rows[0]["?A"]);
-        Assert.AreEqual("c1", table.Rows[0]["?C"]);
-        Assert.AreEqual("a2", table.Rows[1]["?A"]);
-        Assert.AreEqual("c2", table.Rows[1]["?C"]);
+        Assert.AreEqual("a1", table.Rows[0]["?A"]?.ToString());
+        Assert.AreEqual("c1", table.Rows[0]["?C"]?.ToString());
+        Assert.AreEqual("a2", table.Rows[1]["?A"]?.ToString());
+        Assert.AreEqual("c2", table.Rows[1]["?C"]?.ToString());
     }
 
     [TestMethod]
@@ -369,7 +341,7 @@ public class RDFTableTest
 
         Assert.AreEqual(1, table.ColumnsCount);
         Assert.AreEqual(1, table.RowsCount);
-        Assert.AreEqual("a1", table.Rows[0]["?A"]);
+        Assert.AreEqual("a1", table.Rows[0]["?A"]?.ToString());
     }
     #endregion
 
@@ -398,13 +370,13 @@ public class RDFTableTest
         table.AddColumn("?B");
         table.AddRow(["a1", null]);
 
-        string[] cells = table.GetRowArray(0);
-        Assert.AreEqual("a1", cells[0]);
+        RDFPatternMember[] cells = table.GetRowArray(0);
+        Assert.AreEqual(new RDFPlainLiteral("a1"), cells[0]);
         Assert.IsNull(cells[1]);
 
         //Mutating the backing array is reflected by the row view (no defensive copy)
-        cells[1] = "b1";
-        Assert.AreEqual("b1", table.Rows[0]["?B"]);
+        cells[1] = new RDFPlainLiteral("b1");
+        Assert.AreEqual(new RDFPlainLiteral("b1"), table.Rows[0]["?B"]);
     }
 
     [TestMethod]

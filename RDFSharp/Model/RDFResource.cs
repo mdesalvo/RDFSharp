@@ -35,6 +35,11 @@ namespace RDFSharp.Model
         /// Flag indicating the resource is blank or not
         /// </summary>
         public bool IsBlank => string.Equals(URI.Scheme, "bnode");
+
+        /// <summary>
+        /// Kind of term represented by the resource
+        /// </summary>
+        internal override RDFQueryEnums.RDFTermKinds TermKind => RDFQueryEnums.RDFTermKinds.Resource;
         #endregion
 
         #region Ctors

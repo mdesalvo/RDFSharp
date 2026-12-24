@@ -763,7 +763,7 @@ public class RDFInsertWhereOperationTest
         operation.AddSubQuery(new RDFSelectQuery()
             .AddPatternGroup(new RDFPatternGroup()
                 .AddPattern(new RDFPattern(new RDFVariable("?X"), new RDFResource("ex:hasAge"), new RDFVariable("?A")))
-                .AddBind(new RDFBind(new RDFConcatExpression(new RDFStrExpression(new RDFVariable("?X")), new RDFConstantExpression(new RDFPlainLiteral("AA"))), new RDFVariable("?XAA"))))
+                .AddBind(new RDFBind(new RDFIriExpression(new RDFConcatExpression(new RDFStrExpression(new RDFVariable("?X")), new RDFConstantExpression(new RDFPlainLiteral("AA")))), new RDFVariable("?XAA"))))
             .Optional()
             .AddProjectionVariable(new RDFVariable("?X"))
             .AddProjectionVariable(new RDFVariable("?XAA"))
@@ -835,6 +835,24 @@ public class RDFInsertWhereOperationTest
         Assert.AreEqual(0, result.DeleteResults.Columns.Count);
         Assert.AreEqual(0, result.DeleteResultsCount);
         Assert.AreEqual(7, graph.TriplesCount);
+    }
+
+    [TestMethod]
+    public void ShouldInsertEveryQuadrupleIntoTheGraphOfItsSolution()
+    {
+        RDFMemoryStore store = new RDFMemoryStore(
+        [
+            new RDFQuadruple(new RDFContext("ex:g1"), new RDFResource("ex:a"), new RDFResource("ex:p"), new RDFPlainLiteral("1")),
+            new RDFQuadruple(new RDFContext("ex:g1"), new RDFResource("ex:b"), new RDFResource("ex:p"), new RDFPlainLiteral("2")),
+            new RDFQuadruple(new RDFContext("ex:g2"), new RDFResource("ex:c"), new RDFResource("ex:p"), new RDFPlainLiteral("3"))
+        ]);
+
+        RDFInsertWhereOperation.FromString("INSERT { GRAPH ?g { ?s <ex:copy> ?o } } WHERE { GRAPH ?g { ?s <ex:p> ?o } }").ApplyToStore(store);
+
+        //The solutions of a graph share its context, while those of another graph keep their own
+        Assert.AreEqual(6, store.QuadruplesCount);
+        Assert.AreEqual(2, store[new RDFContext("ex:g1"), null, new RDFResource("ex:copy"), null, null].QuadruplesCount);
+        Assert.AreEqual(1, store[new RDFContext("ex:g2"), new RDFResource("ex:c"), new RDFResource("ex:copy"), null, null].QuadruplesCount);
     }
 
     [TestMethod]

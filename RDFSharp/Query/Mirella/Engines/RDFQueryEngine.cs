@@ -16,7 +16,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Data;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -52,9 +51,14 @@ namespace RDFSharp.Query
         internal RDFQueryContext QueryContext { get; }
 
         /// <summary>
-        /// Attribute denoting an optional pattern/patternGroup/query
+        /// Pattern matching every triple of a graph
         /// </summary>
-        internal const string IsOptional = nameof(IsOptional);
+        internal static readonly RDFPattern AnyTriplePattern = new RDFPattern(new RDFVariable("?SUBJECT"), new RDFVariable("?PREDICATE"), new RDFVariable("?OBJECT"));
+
+        /// <summary>
+        /// Pattern matching every quadruple of a store
+        /// </summary>
+        internal static readonly RDFPattern AnyQuadruplePattern = new RDFPattern(new RDFVariable("?CONTEXT"), new RDFVariable("?SUBJECT"), new RDFVariable("?PREDICATE"), new RDFVariable("?OBJECT"));
         #endregion
 
         #region Ctors
@@ -76,24 +80,12 @@ namespace RDFSharp.Query
         /// Evaluates the given SPARQL SELECT query on the given RDF datasource
         /// </summary>
         internal RDFSelectQueryResult EvaluateSelectQuery(RDFSelectQuery selectQuery, RDFDataSource datasource)
-        {
-            //Evaluate the query down to its internal RDFTable (body + modifiers)
-            RDFTable finalTable = EvaluateSelectQueryToTable(selectQuery, datasource);
-
-            //Expose the result of the query
-            DataTable selectResults = finalTable.ToDataTable();
-            selectResults.ExtendedProperties[IsOptional] = finalTable.IsOptional;
-            return new RDFSelectQueryResult
-            {
-                SelectResults = selectResults
-            };
-        }
+            => new RDFSelectQueryResult(EvaluateSelectQueryToTable(selectQuery, datasource));
 
         /// <summary>
         /// Evaluates the given SPARQL SELECT query on the given RDF datasource down to its internal RDFTable
         /// (body + modifiers), carrying the OPTIONAL/UNION/MINUS join flags on the table itself. This is the
-        /// shared core of EvaluateSelectQuery and lets in-memory subqueries be consumed directly as RDFTable,
-        /// without the RDFTable -> DataTable -> RDFTable round-trip imposed by the public result type.
+        /// shared core of EvaluateSelectQuery and lets in-memory subqueries be consumed directly as RDFTable.
         /// </summary>
         internal RDFTable EvaluateSelectQueryToTable(RDFSelectQuery selectQuery, RDFDataSource datasource)
         {
@@ -142,12 +134,12 @@ namespace RDFSharp.Query
                     if (selectQuery.GraphContext is RDFVariable graphVariable)
                     {
                         //The graph name is written as the patterns carrying a graph variable write it in their tables
-                        string graphName = namedGraphQuadruples.First().Context.ToString();
+                        RDFResource graphName = new RDFResource(namedGraphQuadruples.First().Context.ToString());
 
                         //One solution binding the graph variable alone: its join with P is the binding of the variable
                         RDFTable graphNameTable = new RDFTable();
                         graphNameTable.AddColumn(graphVariable.ToString());
-                        graphNameTable.AddRow(new[] { graphName });
+                        graphNameTable.AddRow(new RDFPatternMember[] { graphName });
                         namedGraphTable = RDFTableEngine.CombineTables(new List<RDFTable> { namedGraphTable, graphNameTable });
                     }
 
@@ -212,10 +204,7 @@ namespace RDFSharp.Query
 
             //Expose the result of the query. A DESCRIBE result is an RDF graph (a SET of triples), so the filled
             //describe terms are de-duplicated: DISTINCT is not a CONSTRUCT/DESCRIBE modifier, the set semantics is inherent.
-            return new RDFDescribeQueryResult
-            {
-                DescribeResults = RDFTableEngine.DistinctTable(FillDescribeTerms(ApplyModifiers(describeQuery, queryResultTable, datasource))).ToDataTable()
-            };
+            return new RDFDescribeQueryResult(RDFTableEngine.DistinctTable(FillDescribeTerms(ApplyModifiers(describeQuery, queryResultTable, datasource))));
         }
 
         /// <summary>
@@ -228,10 +217,7 @@ namespace RDFSharp.Query
 
             //Expose the result of the query. A CONSTRUCT result is an RDF graph (a SET of triples), so the
             //instantiated templates are de-duplicated: DISTINCT is not a CONSTRUCT/DESCRIBE modifier, the set semantics is inherent.
-            return new RDFConstructQueryResult
-            {
-                ConstructResults = RDFTableEngine.DistinctTable(FillTemplates(constructQuery.Templates, ApplyModifiers(constructQuery, queryResultTable, datasource), false, true)).ToDataTable()
-            };
+            return new RDFConstructQueryResult(RDFTableEngine.DistinctTable(FillTemplates(constructQuery.Templates, ApplyModifiers(constructQuery, queryResultTable, datasource), false, true)));
         }
 
         /// <summary>
@@ -303,15 +289,13 @@ namespace RDFSharp.Query
                         RDFTable subQueryTable;
                         if (datasource.IsSPARQLEndpoint())
                         {
-                            //Remote subquery: results come back over the wire as a DataTable, so import them
-                            RDFSelectQueryResult subQueryResult = subQuery.ApplyToDataSource(datasource);
-                            subQueryTable = RDFTable.FromDataTable(subQueryResult.SelectResults);
-                            subQueryTable.IsOptional = subQuery.IsOptional || subQueryResult.SelectResults.ExtendedProperties[IsOptional] is true;
+                            //Remote subquery: its solutions come from the endpoint, which knows nothing about the OPTIONAL enclosing it here
+                            subQueryTable = subQuery.ApplyToDataSource(datasource).ResultTable;
+                            subQueryTable.IsOptional = subQuery.IsOptional;
                         }
                         else
                         {
-                            //In-memory subquery (graph/store/federation): evaluate straight to RDFTable on a
-                            //dedicated engine, skipping the RDFTable -> DataTable -> RDFTable round-trip
+                            //In-memory subquery (graph/store/federation): evaluate it on a dedicated engine
                             subQueryTable = new RDFQueryEngine(QueryContext).EvaluateSelectQueryToTable(subQuery, datasource);
                             subQueryTable.IsOptional = subQuery.IsOptional || subQueryTable.IsOptional;
                         }
@@ -501,7 +485,7 @@ namespace RDFSharp.Query
                 //If the row has passed all the filters, keep it in the filtered result table
                 if (keepRow)
                 {
-                    string[] cells = new string[columnsCount];
+                    RDFPatternMember[] cells = new RDFPatternMember[columnsCount];
                     for (int c = 0; c < columnsCount; c++)
                         cells[c] = currentRow[c];
                     filteredTable.AddRow(cells);
@@ -1006,7 +990,7 @@ namespace RDFSharp.Query
 
                 // Aggregate results from each SPARQL endpoint
                 foreach (Task<RDFSelectQueryResult> endpointTask in endpointTasks)
-                    RDFTableEngine.MergeTable(resultTable, RDFTable.FromDataTable(endpointTask.Result.SelectResults));
+                    RDFTableEngine.MergeTable(resultTable, endpointTask.Result.ResultTable);
             }
 
             return resultTable;
@@ -1165,7 +1149,7 @@ namespace RDFSharp.Query
             result.AddColumn("?OBJECT");
 
             //Initialize working variables
-            Dictionary<string, string> bindings = new Dictionary<string, string>();
+            Dictionary<string, RDFPatternMember> bindings = new Dictionary<string, RDFPatternMember>();
             if (needsContext)
                 bindings.Add("?CONTEXT", null);
             bindings.Add("?SUBJECT", null);
@@ -1177,14 +1161,12 @@ namespace RDFSharp.Query
             long blankNodeSeed = RDFModelUtilities.CreateBlankNodeSeed();
 
             //Iterate on the templates
-            string defaultContext = RDFNamespaceRegister.DefaultNamespace.ToString();
+            RDFResource defaultContext = new RDFResource(RDFNamespaceRegister.DefaultNamespace.ToString());
             foreach (RDFPattern template in templates.Where(tp => tp.Variables.Count == 0
                                                                    || tp.Variables.TrueForAll(v => resultTable.HasColumn(v.ToString()))))
             {
-                string templateCtx = template.Context?.ToString();
-                string templateSubj = template.Subject.ToString();
-                string templatePred = template.Predicate.ToString();
-                string templateObj = template.Object.ToString();
+                //A graph name written in the template enters the result table as a resource, like those coming from the solutions
+                RDFResource templateGraphName = template.Context is RDFContext ? new RDFResource(template.Context.ToString()) : defaultContext;
 
                 //Only subject and object can hold a blank node to replace, since RDF has no blank predicates and a context is always an IRI
                 bool subjectNeedsNewBlankNode = needsNewBlankNodes && template.Subject is RDFResource subjectResource && subjectResource.IsBlank;
@@ -1199,10 +1181,10 @@ namespace RDFSharp.Query
                         continue;
 
                     if (needsContext)
-                        bindings["?CONTEXT"] = templateCtx ?? defaultContext;
-                    bindings["?SUBJECT"] = templateSubj;
-                    bindings["?PREDICATE"] = templatePred;
-                    bindings["?OBJECT"] = templateObj;
+                        bindings["?CONTEXT"] = templateGraphName;
+                    bindings["?SUBJECT"] = template.Subject;
+                    bindings["?PREDICATE"] = template.Predicate;
+                    bindings["?OBJECT"] = template.Object;
                     result.AddRow(bindings);
                     continue;
                 }
@@ -1222,22 +1204,15 @@ namespace RDFSharp.Query
                         //Context of the template is a variable
                         if (template.Context is RDFVariable)
                         {
-                            //Check if the template must be skipped, in order to not produce illegal triples
-                            //Row contains an unbound value in position of the variable corresponding to the template context
-                            if (resultRow.IsUnbound(templateCtx))
+                            //Skip the template when the variable is unbound or is a literal, in order to not produce illegal quadruples
+                            if (!(resultRow[template.Context.ToString()] is RDFResource ctx))
                                 continue;
-
-                            RDFPatternMember ctx = ParseRDFPatternMember(resultRow[templateCtx]);
-                            //Row contains a literal in position of the variable corresponding to the template context
-                            if (ctx is RDFLiteral)
-                                continue;
-                            //Row contains a resource in position of the variable corresponding to the template context
-                            bindings["?CONTEXT"] = ctx.ToString();
+                            bindings["?CONTEXT"] = ctx;
                         }
                         //Context of the template is a resource
                         else
                         {
-                            bindings["?CONTEXT"] = templateCtx ?? defaultContext;
+                            bindings["?CONTEXT"] = templateGraphName;
                         }
                     }
                     #endregion
@@ -1246,22 +1221,15 @@ namespace RDFSharp.Query
                     //Subject of the template is a variable
                     if (template.Subject is RDFVariable)
                     {
-                        //Check if the template must be skipped, in order to not produce illegal triples
-                        //Row contains an unbound value in position of the variable corresponding to the template subject
-                        if (resultRow.IsUnbound(templateSubj))
+                        //Skip the template when the variable is unbound or is a literal, in order to not produce illegal triples
+                        if (!(resultRow[template.Subject.ToString()] is RDFResource subj))
                             continue;
-
-                        RDFPatternMember subj = ParseRDFPatternMember(resultRow[templateSubj]);
-                        //Row contains a literal in position of the variable corresponding to the template subject
-                        if (subj is RDFLiteral)
-                            continue;
-                        //Row contains a resource in position of the variable corresponding to the template subject
-                        bindings["?SUBJECT"] = subj.ToString();
+                        bindings["?SUBJECT"] = subj;
                     }
                     //Subject of the template is a resource
                     else
                     {
-                        bindings["?SUBJECT"] = subjectNeedsNewBlankNode ? RDFBNodeExpression.GetBlankNode(solutionBlankNodeSeed, templateSubj).ToString() : templateSubj;
+                        bindings["?SUBJECT"] = subjectNeedsNewBlankNode ? RDFBNodeExpression.GetBlankNode(solutionBlankNodeSeed, template.Subject.ToString()) : template.Subject;
                     }
                     #endregion
 
@@ -1269,22 +1237,15 @@ namespace RDFSharp.Query
                     //Predicate of the template is a variable
                     if (template.Predicate is RDFVariable)
                     {
-                        //Check if the template must be skipped, in order to not produce illegal triples
-                        //Row contains an unbound value in position of the variable corresponding to the template predicate
-                        if (resultRow.IsUnbound(templatePred))
+                        //Skip the template when the variable is unbound or is a literal or a blank node, in order to not produce illegal triples
+                        if (!(resultRow[template.Predicate.ToString()] is RDFResource pred) || pred.IsBlank)
                             continue;
-
-                        RDFPatternMember pred = ParseRDFPatternMember(resultRow[templatePred]);
-                        //Row contains a blank resource or a literal in position of the variable corresponding to the template predicate
-                        if ((pred is RDFResource predRes && predRes.IsBlank) || pred is RDFLiteral)
-                            continue;
-                        //Row contains a non-blank resource in position of the variable corresponding to the template predicate
-                        bindings["?PREDICATE"] = pred.ToString();
+                        bindings["?PREDICATE"] = pred;
                     }
                     //Predicate of the template is a resource
                     else
                     {
-                        bindings["?PREDICATE"] = templatePred;
+                        bindings["?PREDICATE"] = template.Predicate;
                     }
                     #endregion
 
@@ -1292,19 +1253,15 @@ namespace RDFSharp.Query
                     //Object of the template is a variable
                     if (template.Object is RDFVariable)
                     {
-                        //Check if the template must be skipped, in order to not produce illegal triples
-                        //Row contains an unbound value in position of the variable corresponding to the template object
-                        if (resultRow.IsUnbound(templateObj))
+                        //Skip the template when the variable is unbound, in order to not produce illegal triples
+                        if (resultRow.IsUnbound(template.Object.ToString()))
                             continue;
-
-                        RDFPatternMember obj = ParseRDFPatternMember(resultRow[templateObj]);
-                        //Row contains a resource or a literal in position of the variable corresponding to the template object
-                        bindings["?OBJECT"] = obj.ToString();
+                        bindings["?OBJECT"] = resultRow[template.Object.ToString()];
                     }
                     //Object of the template is a resource or a literal
                     else
                     {
-                        bindings["?OBJECT"] = objectNeedsNewBlankNode ? RDFBNodeExpression.GetBlankNode(solutionBlankNodeSeed, templateObj).ToString() : templateObj;
+                        bindings["?OBJECT"] = objectNeedsNewBlankNode ? RDFBNodeExpression.GetBlankNode(solutionBlankNodeSeed, template.Object.ToString()) : template.Object;
                     }
                     #endregion
 
@@ -1394,14 +1351,12 @@ namespace RDFSharp.Query
             {
                 //GRAPH
                 case RDFGraph dataSourceGraph:
-                    RDFGraph graph = QueryGraph(dataSourceGraph);
-                    RDFTableEngine.MergeTable(result, RDFTable.FromDataTable(graph.ToDataTable()));
+                    RDFTableEngine.MergeTable(result, ApplyPatternToGraph(AnyTriplePattern, QueryGraph(dataSourceGraph)));
                     break;
 
                 //STORE
                 case RDFStore dataSourceStore:
-                    RDFMemoryStore store = QueryStore(dataSourceStore);
-                    RDFTableEngine.MergeTable(result, RDFTable.FromDataTable(store.ToDataTable()));
+                    RDFTableEngine.MergeTable(result, ApplyPatternToStore(AnyQuadruplePattern, QueryStore(dataSourceStore)));
                     break;
 
                 //FEDERATION / SPARQL ENDPOINT
@@ -1409,7 +1364,7 @@ namespace RDFSharp.Query
                     RDFSelectQuery query = BuildFederationOrSPARQLEndpointQuery();
                     RDFSelectQueryResult queryResults = dataSource.IsSPARQLEndpoint() ? query.ApplyToSPARQLEndpoint((RDFSPARQLEndpoint)dataSource)
                                                                                       : query.ApplyToFederation((RDFFederation)dataSource);
-                    RDFTableEngine.MergeTable(result, RDFTable.FromDataTable(queryResults.SelectResults));
+                    RDFTableEngine.MergeTable(result, queryResults.ResultTable);
                     break;
             }
 
@@ -1440,14 +1395,12 @@ namespace RDFSharp.Query
             {
                 //GRAPH
                 case RDFGraph dataSourceGraph:
-                    RDFGraph graph = QueryGraph(dataSourceGraph);
-                    RDFTableEngine.MergeTable(result, RDFTable.FromDataTable(graph.ToDataTable()));
+                    RDFTableEngine.MergeTable(result, ApplyPatternToGraph(AnyTriplePattern, QueryGraph(dataSourceGraph)));
                     break;
 
                 //STORE
                 case RDFStore dataSourceStore:
-                    RDFMemoryStore store = QueryStore(dataSourceStore);
-                    RDFTableEngine.MergeTable(result, RDFTable.FromDataTable(store.ToDataTable()));
+                    RDFTableEngine.MergeTable(result, ApplyPatternToStore(AnyQuadruplePattern, QueryStore(dataSourceStore)));
                     break;
 
                 //FEDERATION / SPARQL ENDPOINT
@@ -1456,7 +1409,7 @@ namespace RDFSharp.Query
                     RDFSelectQueryResult queryResults =
                         dataSource.IsSPARQLEndpoint() ? query.ApplyToSPARQLEndpoint((RDFSPARQLEndpoint)dataSource)
                                                       : query.ApplyToFederation((RDFFederation)dataSource);
-                    RDFTableEngine.MergeTable(result, RDFTable.FromDataTable(queryResults.SelectResults));
+                    RDFTableEngine.MergeTable(result, queryResults.ResultTable);
                     break;
             }
 
@@ -1480,7 +1433,7 @@ namespace RDFSharp.Query
                       (from RDFTableRow resultRow
                        in resultTable.Rows
                        where !resultRow.IsUnbound(describeVariableName)
-                       select ParseRDFPatternMember(resultRow[describeVariableName])))
+                       select resultRow[describeVariableName]))
             {
                 //Execute most appropriate strategy, depending on the type of the variable value
                 switch (describeVariableValue)
@@ -1593,8 +1546,7 @@ namespace RDFSharp.Query
                     //Evaluate the subquery on a dedicated engine, just like the inline subquery path
                     if (datasource.IsSPARQLEndpoint())
                     {
-                        RDFSelectQueryResult subQueryResult = subQueryLeaf.ApplyToDataSource(datasource);
-                        return RDFTable.FromDataTable(subQueryResult.SelectResults);
+                        return subQueryLeaf.ApplyToDataSource(datasource).ResultTable;
                     }
                     return new RDFQueryEngine(QueryContext).EvaluateSelectQueryToTable(subQueryLeaf, datasource);
                 }

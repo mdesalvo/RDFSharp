@@ -14,6 +14,8 @@
    limitations under the License.
 */
 
+using RDFSharp.Query;
+
 namespace RDFSharp.Model
 {
     /// <summary>
@@ -45,6 +47,11 @@ namespace RDFSharp.Model
         /// Datatype of the literal's value
         /// </summary>
         public RDFDatatype Datatype { get; internal set; }
+
+        /// <summary>
+        /// Kind of term represented by the typed literal
+        /// </summary>
+        internal override RDFQueryEnums.RDFTermKinds TermKind => RDFQueryEnums.RDFTermKinds.TypedLiteral;
         #endregion
 
         #region Ctors

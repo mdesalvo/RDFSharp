@@ -15,6 +15,7 @@
 */
 
 using System;
+using RDFSharp.Query;
 
 namespace RDFSharp.Model
 {
@@ -35,6 +36,12 @@ namespace RDFSharp.Model
         /// Optional language of the literal
         /// </summary>
         public string Language { get; }
+
+        /// <summary>
+        /// Kind of term represented by the plain literal
+        /// </summary>
+        internal override RDFQueryEnums.RDFTermKinds TermKind
+            => HasLanguage() ? RDFQueryEnums.RDFTermKinds.LanguageLiteral : RDFQueryEnums.RDFTermKinds.PlainLiteral;
         #endregion
 
         #region Ctors

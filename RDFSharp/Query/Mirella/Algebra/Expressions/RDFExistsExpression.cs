@@ -48,10 +48,10 @@ namespace RDFSharp.Query
         private RDFTable IndexedTable { get; set; }
 
         /// <summary>
-        /// Per variable column: maps each value's PatternMemberID to the set of PatternResults row indexes
-        /// holding that value (columnName -> (valueMemberID -> resultRowIndexes)).
+        /// Per variable column: maps each term to the set of PatternResults row indexes
+        /// holding it (columnName -> (term -> resultRowIndexes)).
         /// </summary>
-        private Dictionary<string, Dictionary<long, HashSet<int>>> PatternResultsIndex { get; set; }
+        private Dictionary<string, Dictionary<RDFPatternMember, HashSet<int>>> PatternResultsIndex { get; set; }
         #endregion
 
         #region Ctors
@@ -100,7 +100,7 @@ namespace RDFSharp.Query
         /// Applies the EXISTS expression on the given datarow, returning the boolean typed literal <c>true</c> when the
         /// group graph pattern produced at least one result compatible with that row, <c>false</c> otherwise.
         /// "Compatible" means agreeing on every variable shared between the pattern results and the row. Instead of
-        /// rescanning (and reparsing) the whole pattern resultset for each candidate row, we consult a hash index built
+        /// rescanning the whole pattern resultset for each candidate row, we consult a hash index built
         /// once per resultset, turning each check into O(1) lookups.
         /// </summary>
         internal override RDFPatternMember ApplyExpression(RDFTableRow row)
@@ -142,10 +142,8 @@ namespace RDFSharp.Query
                             continue;
                         hasBoundSharedCell = true;
 
-                        //Resolve the row's value for this column to its canonical member identity, then fetch the
-                        //pattern-result rows holding the same identity. No bucket => no compatible result at all.
-                        long rowValueID = RDFQueryUtilities.ParseRDFPatternMember(row[sharedVariable] ?? string.Empty).PatternMemberID;
-                        if (!PatternResultsIndex[sharedVariable].TryGetValue(rowValueID, out HashSet<int> resultRowsWithSameValue))
+                        //Fetch the pattern-result rows holding the same term as the row. No bucket => no compatible result at all.
+                        if (!PatternResultsIndex[sharedVariable].TryGetValue(row[sharedVariable], out HashSet<int> resultRowsWithSameValue))
                         {
                             compatibleResultRowIndexes = null;
                             break;
@@ -194,8 +192,8 @@ namespace RDFSharp.Query
 
         /// <summary>
         /// Lazily builds (once per pattern resultset) the hash index used by ApplyExpression. For every variable
-        /// column of the pattern results, it maps each distinct value (by canonical member identity) to the set
-        /// of pattern-result row indexes carrying that value. The index is keyed by the resultset's reference
+        /// column of the pattern results, it maps each distinct term to the set
+        /// of pattern-result row indexes carrying that term. The index is keyed by the resultset's reference
         /// identity, so a fresh evaluation (which assigns a new PatternResults table) triggers a rebuild.
         /// </summary>
         private void BuildPatternResultsIndex()
@@ -205,28 +203,27 @@ namespace RDFSharp.Query
             if (ReferenceEquals(IndexedTable, PatternResults))
                 return;
 
-            PatternResultsIndex = new Dictionary<string, Dictionary<long, HashSet<int>>>();
+            PatternResultsIndex = new Dictionary<string, Dictionary<RDFPatternMember, HashSet<int>>>();
 
             //Index each variable column of the pattern results
             foreach (RDFTableColumn resultColumn in PatternResults.Columns)
             {
                 string columnName = resultColumn.Name;
 
-                //PatternMemberID (canonical value identity) -> indexes of the result rows holding that value
-                Dictionary<long, HashSet<int>> valueToResultRowIndexes = new Dictionary<long, HashSet<int>>();
+                //Term -> indexes of the result rows holding it
+                Dictionary<RDFPatternMember, HashSet<int>> termToResultRowIndexes = new Dictionary<RDFPatternMember, HashSet<int>>();
                 RDFTableRowCollection resultRows = PatternResults.Rows;
                 for (int resultRowIndex = 0; resultRowIndex < resultRows.Count; resultRowIndex++)
                 {
-                    string cellValue = resultRows[resultRowIndex][columnName];
+                    RDFPatternMember resultTerm = resultRows[resultRowIndex][columnName];
                     //An UNBOUND result cell can never be the target of an equality match, so we skip it
-                    if (cellValue == null)
+                    if (resultTerm == null)
                         continue;
-                    long valueID = RDFQueryUtilities.ParseRDFPatternMember(cellValue).PatternMemberID;
-                    if (!valueToResultRowIndexes.TryGetValue(valueID, out HashSet<int> resultRowIndexes))
-                        valueToResultRowIndexes[valueID] = resultRowIndexes = new HashSet<int>();
+                    if (!termToResultRowIndexes.TryGetValue(resultTerm, out HashSet<int> resultRowIndexes))
+                        termToResultRowIndexes[resultTerm] = resultRowIndexes = new HashSet<int>();
                     resultRowIndexes.Add(resultRowIndex);
                 }
-                PatternResultsIndex[columnName] = valueToResultRowIndexes;
+                PatternResultsIndex[columnName] = termToResultRowIndexes;
             }
 
             //Remember which resultset this index belongs to, so the next calls can safely reuse it

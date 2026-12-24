@@ -16,10 +16,12 @@
 
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RDFSharp.Model;
 using RDFSharp.Query;
@@ -138,6 +140,40 @@ public class SPARQL11Test
     }
 
     /// <summary>
+    /// Reads the solutions of an SRX file with their literals as the file writes them.
+    /// </summary>
+    private static DataTable ReadSolutionsAsWritten(string resultPath)
+    {
+        // The reader of RDFSharp normalizes typed literals ("2.0E0" becomes "2"), which would hide the values that RDFSharp writes differently from the suite
+        XDocument resultDocument = XDocument.Load(resultPath, LoadOptions.PreserveWhitespace);
+        XNamespace srx = "http://www.w3.org/2005/sparql-results#";
+
+        // The columns take the names that RDFSharp gives to the variables of its own results
+        DataTable solutions = new DataTable();
+        foreach (XElement variable in resultDocument.Descendants(srx + "variable"))
+            solutions.Columns.Add($"?{variable.Attribute("name").Value.ToUpperInvariant()}", typeof(string));
+
+        foreach (XElement result in resultDocument.Descendants(srx + "result"))
+        {
+            // A variable without a binding stays unbound in the row
+            DataRow solution = solutions.NewRow();
+            foreach (XElement binding in result.Elements(srx + "binding"))
+            {
+                XElement term = binding.Elements().Single();
+                string datatype = term.Attribute("datatype")?.Value;
+                string language = term.Attribute(XNamespace.Xml + "lang")?.Value;
+
+                // The text of a term follows the notation of RDFSharp, which marks blank nodes with a prefix and literals with a suffix
+                solution[$"?{binding.Attribute("name").Value.ToUpperInvariant()}"] =
+                    (term.Name.LocalName == "bnode" ? "bnode:" : string.Empty) + term.Value
+                    + (datatype != null ? $"^^{datatype}" : language != null ? $"@{language}" : string.Empty);
+            }
+            solutions.Rows.Add(solution);
+        }
+        return solutions;
+    }
+
+    /// <summary>
     /// Evaluates the query of the test case on its dataset and gives the difference with the expected answer or null when they agree.
     /// </summary>
     private static async Task<string> EvaluateQuery(W3CTestCase testCase)
@@ -194,7 +230,7 @@ public class SPARQL11Test
             // SELECT answers with a table of solutions: only an ORDER BY makes their order significant
             case RDFSelectQuery selectQuery when expectedSelect != null:
                 RDFSelectQueryResult actualSelect = graph != null ? await selectQuery.ApplyToGraphAsync(graph) : await selectQuery.ApplyToStoreAsync(store);
-                return W3CResultComparer.FindDifference(expectedSelect.SelectResults, actualSelect.SelectResults, selectQuery.GetModifiers().OfType<RDFOrderByModifier>().Any());
+                return W3CResultComparer.FindDifference(ReadSolutionsAsWritten(testCase.ResultPath), actualSelect.SelectResults, selectQuery.GetModifiers().OfType<RDFOrderByModifier>().Any());
             // CONSTRUCT answers with a graph
             case RDFConstructQuery constructQuery when expectedGraph != null:
                 RDFConstructQueryResult actualConstruct = graph != null ? await constructQuery.ApplyToGraphAsync(graph) : await constructQuery.ApplyToStoreAsync(store);

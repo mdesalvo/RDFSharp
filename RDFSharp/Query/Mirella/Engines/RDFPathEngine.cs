@@ -137,7 +137,7 @@ namespace RDFSharp.Query
 
                     // Aggregate results from SPARQL endpoints
                     foreach (Task<RDFSelectQueryResult> endpointTask in endpointTasks)
-                        RDFTableEngine.MergeTable(federationResultTable, RDFTable.FromDataTable(endpointTask.Result.SelectResults));
+                        RDFTableEngine.MergeTable(federationResultTable, endpointTask.Result.ResultTable);
 
                     //LIMITATION: a binding fully contained in one single source (the local bucket, or one single
                     //endpoint) is found correctly; a hop that would need to cross from one physical source to
@@ -178,17 +178,17 @@ namespace RDFSharp.Query
                 //At least one variable: populate the corresponding columns
                 if (startIsVar || endIsVar)
                 {
-                    Dictionary<string, string> row = new Dictionary<string, string>();
+                    Dictionary<string, RDFPatternMember> row = new Dictionary<string, RDFPatternMember>();
                     if (startIsVar)
-                        row[propertyPath.Start.ToString()] = s.ToString();
+                        row[propertyPath.Start.ToString()] = s;
                     if (endIsVar)
-                        row[propertyPath.End.ToString()]   = e.ToString();
+                        row[propertyPath.End.ToString()]   = e;
                     resultTable.AddRow(row);
                 } 
                 //Both terms are concrete: emit a blank existence row (pattern matched)
                 else
                 {
-                    resultTable.AddRow(new string[resultTable.ColumnsCount]);
+                    resultTable.AddRow(new RDFPatternMember[resultTable.ColumnsCount]);
                 }
             }
             #endregion

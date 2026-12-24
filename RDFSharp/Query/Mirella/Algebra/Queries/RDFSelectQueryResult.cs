@@ -33,21 +33,34 @@ namespace RDFSharp.Query
         /// <summary>
         /// Tabular response of the query
         /// </summary>
-        public DataTable SelectResults { get; internal set; }
+        public DataTable SelectResults
+            //Whoever only counts, serializes or converts the results never pays for their copy as strings
+            => _selectResults ?? (_selectResults = ResultTable.ToDataTable());
+        private DataTable _selectResults;
+
+        /// <summary>
+        /// Table holding the RDF terms of the results, of which the tabular response is a copy as strings
+        /// </summary>
+        internal RDFTable ResultTable { get; }
 
         /// <summary>
         /// Gets the number of results produced by the query
         /// </summary>
         public long SelectResultsCount
-            => SelectResults.Rows.Count;
+            => ResultTable.RowsCount;
         #endregion
 
         #region Ctors
         /// <summary>
         /// Builds an empty SELECT result
         /// </summary>
-        internal RDFSelectQueryResult()
-            => SelectResults = new DataTable();
+        internal RDFSelectQueryResult() : this(new RDFTable()) { }
+
+        /// <summary>
+        /// Builds a SELECT result on the given table
+        /// </summary>
+        internal RDFSelectQueryResult(RDFTable resultTable)
+            => ResultTable = resultTable;
         #endregion
 
         #region Methods
@@ -79,17 +92,17 @@ namespace RDFSharp.Query
                     sparqlRoot.Attributes.Append(sparqlRootNS);
 
                     //SRX names variables without the leading "?" that the library keeps in its column names
-                    string[] srxVariableNames = new string[SelectResults.Columns.Count];
-                    foreach (DataColumn resultColumn in SelectResults.Columns)
+                    string[] srxVariableNames = new string[ResultTable.ColumnsCount];
+                    foreach (RDFTableColumn resultColumn in ResultTable.Columns)
                     {
-                        srxVariableNames[resultColumn.Ordinal] = resultColumn.ColumnName.StartsWith("?", StringComparison.Ordinal)
-                            ? resultColumn.ColumnName.Substring(1)
-                            : resultColumn.ColumnName;
+                        srxVariableNames[resultColumn.Ordinal] = resultColumn.Name.StartsWith("?", StringComparison.Ordinal)
+                            ? resultColumn.Name.Substring(1)
+                            : resultColumn.Name;
                     }
 
                     #region sparqlHead
                     XmlNode sparqlHeadElement = sparqlDoc.CreateNode(XmlNodeType.Element, "head", null);
-                    foreach (DataColumn resultColumn in SelectResults.Columns)
+                    foreach (RDFTableColumn resultColumn in ResultTable.Columns)
                     {
                         XmlNode variableElement = sparqlDoc.CreateNode(XmlNodeType.Element, "variable", null);
                         XmlAttribute varElName = sparqlDoc.CreateAttribute("name");
@@ -103,13 +116,13 @@ namespace RDFSharp.Query
 
                     #region sparqlResults
                     XmlNode sparqlResultsElement = sparqlDoc.CreateNode(XmlNodeType.Element, "results", null);
-                    foreach (DataRow resultRow in SelectResults.Rows)
+                    foreach (RDFTableRow resultRow in ResultTable.Rows)
                     {
                         XmlNode resultElement = sparqlDoc.CreateNode(XmlNodeType.Element, "result", null);
-                        foreach (DataColumn resultColumn in SelectResults.Columns)
+                        foreach (RDFTableColumn resultColumn in ResultTable.Columns)
                         {
-                            string resultColumnString = resultColumn.ToString();
-                            if (!resultRow.IsNull(resultColumnString))
+                            RDFPatternMember rdfTerm = resultRow[resultColumn.Ordinal];
+                            if (rdfTerm != null)
                             {
                                 XmlNode bindingElement = sparqlDoc.CreateNode(XmlNodeType.Element, "binding", null);
                                 XmlAttribute bindElName = sparqlDoc.CreateAttribute("name");
@@ -118,7 +131,6 @@ namespace RDFSharp.Query
                                 bindingElement.Attributes.Append(bindElName);
 
                                 #region RDFTerm
-                                RDFPatternMember rdfTerm = RDFQueryUtilities.ParseRDFPatternMember(resultRow[resultColumnString].ToString());
                                 switch (rdfTerm)
                                 {
                                     case RDFResource _ when rdfTerm.ToString().StartsWith("bnode:", StringComparison.OrdinalIgnoreCase):
@@ -272,7 +284,7 @@ namespace RDFSharp.Query
                                         if (string.IsNullOrEmpty(varNode.Attributes["name"]?.Value))
                                             throw new Exception("one \"variable\" node was found without, or with empty, \"name\" attribute.");
 
-                                        RDFTableEngine.AddColumn(result.SelectResults, ToColumnName(varNode.Attributes["name"].Value));
+                                        result.ResultTable.AddColumn(ToColumnName(varNode.Attributes["name"].Value));
                                     }
                                     #endregion
                                 }
@@ -291,7 +303,7 @@ namespace RDFSharp.Query
                                     #region RESULT
                                     if (string.Equals(resNode.Name, "RESULT", StringComparison.OrdinalIgnoreCase))
                                     {
-                                        Dictionary<string, string> results = new Dictionary<string, string>();
+                                        Dictionary<string, RDFPatternMember> results = new Dictionary<string, RDFPatternMember>();
                                         foreach (XmlNode bindingNode in resNode.ChildNodes)
                                         {
                                             bool foundUri = false;
@@ -318,7 +330,7 @@ namespace RDFSharp.Query
                                                         throw new Exception("one \"uri\" node contained data not corresponding to a valid Uri.");
 
                                                     foundUri = true;
-                                                    results.Add(bindingColumnName, bindingNode.InnerText);
+                                                    results.Add(bindingColumnName, new RDFResource(bindingNode.InnerText));
                                                 }
                                                 #endregion
 
@@ -338,7 +350,7 @@ namespace RDFSharp.Query
                                                     //The binding carries a resource, so the row needs no "literal" child
                                                     foundUri = true;
                                                     //The row holds the blank node under its RDFSharp name, as every other reader gives it
-                                                    results.Add(bindingColumnName, blankNodeValue);
+                                                    results.Add(bindingColumnName, new RDFResource(blankNodeValue));
                                                 }
                                                 #endregion
 
@@ -347,11 +359,11 @@ namespace RDFSharp.Query
                                                 {
                                                     foundLit = true;
                                                     if (bindingNode.FirstChild.Attributes == null || bindingNode.FirstChild.Attributes.Count == 0)
-                                                        results.Add(bindingColumnName, bindingNode.InnerText);
+                                                        results.Add(bindingColumnName, new RDFPlainLiteral(bindingNode.InnerText));
                                                     else if (!string.IsNullOrEmpty(bindingNode.FirstChild.Attributes["datatype"]?.Value))
-                                                        results.Add(bindingColumnName, $"{bindingNode.FirstChild.InnerText}^^{bindingNode.FirstChild.Attributes["datatype"].Value}");
+                                                        results.Add(bindingColumnName, ToTypedLiteral(bindingNode.FirstChild.InnerText, bindingNode.FirstChild.Attributes["datatype"].Value));
                                                     else if (!string.IsNullOrEmpty(bindingNode.FirstChild.Attributes["xml:lang"]?.Value))
-                                                        results.Add(bindingColumnName, $"{bindingNode.FirstChild.InnerText}@{bindingNode.FirstChild.Attributes["xml:lang"].Value}");
+                                                        results.Add(bindingColumnName, new RDFPlainLiteral(bindingNode.FirstChild.InnerText, bindingNode.FirstChild.Attributes["xml:lang"].Value));
                                                     else
                                                         throw new Exception("one \"literal\" node was found with attribute different from \"datatype\" or \"xml:lang\".");
                                                 }
@@ -362,7 +374,7 @@ namespace RDFSharp.Query
                                             if (!foundUri && !foundLit)
                                                 throw new Exception("one \"binding\" node was found without mandatory child \"uri\" or \"literal\".");
                                         }
-                                        RDFTableEngine.AddRow(result.SelectResults, results);
+                                        result.ResultTable.AddRow(results);
                                     }
                                     #endregion
                                 }
@@ -390,6 +402,20 @@ namespace RDFSharp.Query
             //SRX names variables without "?" while the library columns require it: documents written with it are accepted as they are
             string ToColumnName(string srxVariableName)
                 => srxVariableName.StartsWith("?", StringComparison.Ordinal) ? srxVariableName : $"?{srxVariableName}";
+
+            RDFTypedLiteral ToTypedLiteral(string literalValue, string datatypeIri)
+            {
+                RDFDatatype literalDatatype = RDFDatatypeRegister.GetDatatype(datatypeIri);
+                if (literalDatatype != null)
+                {
+                    try { return new RDFTypedLiteral(literalValue, literalDatatype); }
+                    catch (RDFModelException) { /* The value is malformed: it is given below without being interpreted */ }
+                }
+
+                //An endpoint may answer with a datatype unknown to the library or with a malformed value like "abc"^^xsd:integer:
+                //one of them must not lose all the other results, so the literal keeps the value and the datatype it came with
+                return new RDFTypedLiteral(literalValue, new RDFDatatype(new Uri(datatypeIri), RDFModelEnums.RDFDatatypes.RDFS_LITERAL, null));
+            }
             #endregion
         }
 

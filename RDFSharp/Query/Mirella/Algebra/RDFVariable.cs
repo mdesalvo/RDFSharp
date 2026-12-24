@@ -26,6 +26,11 @@ namespace RDFSharp.Query
         /// Name of the variable
         /// </summary>
         public string VariableName { get; internal set; }
+
+        /// <summary>
+        /// Kind of term represented by the variable
+        /// </summary>
+        internal override RDFQueryEnums.RDFTermKinds TermKind => RDFQueryEnums.RDFTermKinds.Variable;
         #endregion
 
         #region Ctors

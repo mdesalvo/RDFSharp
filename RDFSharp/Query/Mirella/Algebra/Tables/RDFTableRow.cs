@@ -15,14 +15,15 @@
 */
 
 using System.Collections.Generic;
-using RDFSharp.Model;
+using System.Linq;
+using System.Text;
 
 namespace RDFSharp.Query
 {
     /// <summary>
     /// RDFTableRow is a lightweight, read-only view over a single row of an RDFTable.
     /// It carries no change-tracking, no versioning and no per-cell boxing: a cell is
-    /// either a bound string or null (UNBOUND).
+    /// either a bound RDF term or null (UNBOUND).
     /// The struct only references the backing storage of its owning table, so enumerating
     /// rows does not allocate one object per physical row.
     /// </summary>
@@ -32,7 +33,7 @@ namespace RDFSharp.Query
         /// <summary>
         /// Backing cells of the row (null entries represent UNBOUND variables)
         /// </summary>
-        private readonly string[] _cells;
+        private readonly RDFPatternMember[] _cells;
 
         /// <summary>
         /// Shared map (column name => ordinal) of the owning table
@@ -52,7 +53,7 @@ namespace RDFSharp.Query
         /// <summary>
         /// Builds a view over the given backing cells, using the owning table's ordinal map
         /// </summary>
-        internal RDFTableRow(string[] cells, Dictionary<string, int> ordinals)
+        internal RDFTableRow(RDFPatternMember[] cells, Dictionary<string, int> ordinals)
         {
             _cells = cells;
             _ordinals = ordinals;
@@ -75,10 +76,10 @@ namespace RDFSharp.Query
 
         #region Indexers
         /// <summary>
-        /// Gets the value bound to the given column, or null if the variable is UNBOUND
+        /// Gets the term bound to the given column (null if the variable is UNBOUND)
         /// </summary>
         /// <exception cref="RDFQueryException">the column is null or does not belong to the table</exception>
-        internal string this[string column]
+        internal RDFPatternMember this[string column]
         {
             get
             {
@@ -88,19 +89,30 @@ namespace RDFSharp.Query
         }
 
         /// <summary>
-        /// Gets the value at the given ordinal, or null if the variable is UNBOUND
+        /// Gets the term at the given ordinal (null if the variable is UNBOUND)
         /// </summary>
-        internal string this[int ordinal]
+        internal RDFPatternMember this[int ordinal]
             => _cells[ordinal];
         #endregion
 
         #region Methods
         /// <summary>
-        /// A stable signature of the whole row (all cells joined with a control separator), used to tell distinct
-        /// solutions apart (e.g. for COUNT(DISTINCT *)). UNBOUND cells contribute an empty chunk.
+        /// Gets the key which only the rows with the same terms in the given columns have
         /// </summary>
-        internal string Signature
-            => string.Join("§", _cells);
+        internal string GetKey(IEnumerable<int> ordinals)
+        {
+            StringBuilder keyBuilder = new StringBuilder();
+            foreach (int ordinal in ordinals)
+                //An UNBOUND cell gives an empty chunk, which no term has: it is equal only to another UNBOUND cell
+                keyBuilder.Append(_cells[ordinal]?.TermKey).Append(';');
+            return keyBuilder.ToString();
+        }
+
+        /// <summary>
+        /// Gets the key which only the rows with the same terms in every column have
+        /// </summary>
+        internal string GetKey()
+            => GetKey(Enumerable.Range(0, _cells.Length));
 
         /// <summary>
         /// Tells whether the row's table owns a column with the given (possibly non-normalized) name.
@@ -123,16 +135,11 @@ namespace RDFSharp.Query
             => _cells[ResolveOrdinal(column)] != null;
 
         /// <summary>
-        /// Gets the term bound to the given variable in this solution, or null when the variable is UNBOUND
+        /// Gets the term bound to the given variable in this solution (null when the variable is UNBOUND)
         /// </summary>
         /// <exception cref="RDFQueryException">the column is null or does not belong to the table</exception>
         internal RDFPatternMember GetPatternMember(string column)
-        {
-            string cell = _cells[ResolveOrdinal(column)];
-
-            //SPARQL makes an unbound variable an error inside a function: it must never be read as an empty literal
-            return cell == null ? null : RDFQueryUtilities.ParseRDFPatternMember(cell);
-        }
+            => this[column];
 
         /// <summary>
         /// Resolves the ordinal of the given (possibly non-normalized) column name,

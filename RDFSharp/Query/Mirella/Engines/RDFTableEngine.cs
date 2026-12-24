@@ -18,7 +18,6 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
-using System.Text;
 using RDFSharp.Model;
 using RDFSharp.Store;
 
@@ -30,16 +29,6 @@ namespace RDFSharp.Query
     internal static class RDFTableEngine
     {
         #region Methods
-        /// <summary>
-        /// Adds a new column to the given table, avoiding duplicates
-        /// </summary>
-        internal static void AddColumn(DataTable table, string columnName)
-        {
-            string colName = columnName.Trim().ToUpperInvariant();
-            if (!table.Columns.Contains(colName))
-                table.Columns.Add(colName, typeof(string));
-        }
-
         /// <summary>
         /// Adds a new row to the given table
         /// </summary>
@@ -81,13 +70,13 @@ namespace RDFSharp.Query
             //Iterate result graph's triples
             foreach (RDFTriple triple in triples)
             {
-                string[] cells = new string[width];
+                RDFPatternMember[] cells = new RDFPatternMember[width];
                 if (writeS)
-                    cells[colS] = triple.Subject.ToString();
+                    cells[colS] = triple.Subject;
                 if (writeP)
-                    cells[colP] = triple.Predicate.ToString();
+                    cells[colP] = triple.Predicate;
                 if (writeO)
-                    cells[colO] = triple.Object.ToString();
+                    cells[colO] = triple.Object;
                 resultTable.AddRow(cells);
             }
 
@@ -115,18 +104,26 @@ namespace RDFSharp.Query
             bool writeO = colO >= 0 && colO != colC && colO != colS && colO != colP;
             int width = resultTable.ColumnsCount;
 
+            //The expressions and the templates expect an IRI to be a resource, so the name of a graph enters the table as a resource.
+            //The quadruples of a graph share the resource of its name
+            Dictionary<RDFPatternMember, RDFResource> graphNames = new Dictionary<RDFPatternMember, RDFResource>();
+
             //Iterate result store's quadruples
             foreach (RDFQuadruple quadruple in quadruples)
             {
-                string[] cells = new string[width];
+                RDFPatternMember[] cells = new RDFPatternMember[width];
                 if (writeC)
-                    cells[colC] = quadruple.Context.ToString();
+                {
+                    if (!graphNames.TryGetValue(quadruple.Context, out RDFResource graphName))
+                        graphNames[quadruple.Context] = graphName = new RDFResource(quadruple.Context.ToString());
+                    cells[colC] = graphName;
+                }
                 if (writeS)
-                    cells[colS] = quadruple.Subject.ToString();
+                    cells[colS] = quadruple.Subject;
                 if (writeP)
-                    cells[colP] = quadruple.Predicate.ToString();
+                    cells[colP] = quadruple.Predicate;
                 if (writeO)
-                    cells[colO] = quadruple.Object.ToString();
+                    cells[colO] = quadruple.Object;
                 resultTable.AddRow(cells);
             }
 
@@ -141,30 +138,23 @@ namespace RDFSharp.Query
         /// </summary>
         private static string BuildJoinKey(RDFTableRow row, int[] commonOrdinals)
         {
-            StringBuilder keyBuilder = new StringBuilder();
             foreach (int ordinal in commonOrdinals)
-            {
-                string cell = row[ordinal];
-                if (cell == null)
+                if (row[ordinal] == null)
                     return null;
-                keyBuilder.Append(cell.Length)
-                          .Append(':')
-                          .Append(cell);
-            }
-            return keyBuilder.ToString();
+            return row.GetKey(commonOrdinals);
         }
 
         /// <summary>
-        /// Tells whether two rows are join-compatible on their common columns: for each of them either side
-        /// is UNBOUND, or both are bound to the same value (Ordinal).
+        /// Tells whether two rows are join-compatible on their common columns: each of them is UNBOUND
+        /// on either side or bound to the same term on both.
         /// </summary>
         private static bool AreJoinCompatible(RDFTableRow leftRow, int[] leftCommonOrdinals, RDFTableRow rightRow, int[] rightCommonOrdinals)
         {
             for (int i = 0; i < leftCommonOrdinals.Length; i++)
             {
-                string leftCell = leftRow[leftCommonOrdinals[i]];
-                string rightCell = rightRow[rightCommonOrdinals[i]];
-                if (leftCell != null && rightCell != null && !string.Equals(leftCell, rightCell, StringComparison.Ordinal))
+                RDFPatternMember leftCell = leftRow[leftCommonOrdinals[i]];
+                RDFPatternMember rightCell = rightRow[rightCommonOrdinals[i]];
+                if (leftCell != null && rightCell != null && !leftCell.Equals(rightCell))
                     return false;
             }
             return true;
@@ -206,7 +196,7 @@ namespace RDFSharp.Query
                 foreach (RDFTableRow leftRow in leftTable.Rows)
                     foreach (RDFTableRow rightRow in rightTable.Rows)
                     {
-                        string[] cells = new string[leftWidth + rightWidth];
+                        RDFPatternMember[] cells = new RDFPatternMember[leftWidth + rightWidth];
                         for (int i = 0; i < leftWidth; i++)
                             cells[i] = leftRow[i];
                         for (int i = 0; i < rightWidth; i++)
@@ -256,7 +246,7 @@ namespace RDFSharp.Query
                 foreach (int ri in matches)
                 {
                     RDFTableRow rightRow = rightRows[ri];
-                    string[] cells = new string[joinColumnsWidth];
+                    RDFPatternMember[] cells = new RDFPatternMember[joinColumnsWidth];
                     for (int i = 0; i < leftColumnsWidth; i++)
                         cells[i] = leftRow[i];
                     for (int k = 0; k < rightNonCommonOrdinals.Count; k++)
@@ -373,12 +363,12 @@ namespace RDFSharp.Query
                 bool sharesBoundVariable = false;
                 for (int i = 0; i < leftCommonOrdinals.Length && isCompatible; i++)
                 {
-                    string leftCell = leftRow[leftCommonOrdinals[i]];
-                    string rightCell = rightRow[rightCommonOrdinals[i]];
+                    RDFPatternMember leftCell = leftRow[leftCommonOrdinals[i]];
+                    RDFPatternMember rightCell = rightRow[rightCommonOrdinals[i]];
                     //A variable bound on both sides must agree, else the solutions are incompatible
                     if (leftCell != null && rightCell != null)
                     {
-                        isCompatible = string.Equals(leftCell, rightCell, StringComparison.Ordinal);
+                        isCompatible = leftCell.Equals(rightCell);
                         sharesBoundVariable = true;
                     }
                 }
@@ -432,7 +422,7 @@ namespace RDFSharp.Query
                 foreach (int rightRowIndex in compatibleRightRows)
                 {
                     RDFTableRow rightRow = rightRows[rightRowIndex];
-                    string[] cells = new string[joinColumnsWidth];
+                    RDFPatternMember[] cells = new RDFPatternMember[joinColumnsWidth];
                     //Left part (includes common columns, taken from left)
                     for (int i = 0; i < leftColumnsWidth; i++)
                         cells[i] = leftRow[i];
@@ -452,7 +442,7 @@ namespace RDFSharp.Query
                 //No related rows but right table is OPTIONAL => keep left row, right non-common stay UNBOUND
                 if (compatibleRightRows.Count == 0 && rightIsOptional)
                 {
-                    string[] cells = new string[joinColumnsWidth];
+                    RDFPatternMember[] cells = new RDFPatternMember[joinColumnsWidth];
                     for (int i = 0; i < leftColumnsWidth; i++)
                         cells[i] = leftRow[i];
                     joinTable.AddRow(cells);
@@ -479,7 +469,7 @@ namespace RDFSharp.Query
             {
                 foreach (RDFTableRow leftRow in leftTable.Rows)
                 {
-                    string[] cells = new string[width];
+                    RDFPatternMember[] cells = new RDFPatternMember[width];
                     for (int i = 0; i < width; i++)
                         cells[i] = leftRow[i];
                     diffTable.AddRow(cells);
@@ -502,7 +492,7 @@ namespace RDFSharp.Query
                 //Keep the left row only when no right row subtracts it
                 if (!HasCompatibleRightRow(leftRow, leftCommonOrdinals, rightRows, rightCommonOrdinals, boundRightRowsByKey, wildcardRightRows))
                 {
-                    string[] cells = new string[width];
+                    RDFPatternMember[] cells = new RDFPatternMember[width];
                     for (int i = 0; i < width; i++)
                         cells[i] = leftRow[i];
                     diffTable.AddRow(cells);
@@ -526,7 +516,7 @@ namespace RDFSharp.Query
 
             foreach (RDFTableRow sourceRow in sourceTable.Rows)
             {
-                string[] cells = new string[targetWidth];
+                RDFPatternMember[] cells = new RDFPatternMember[targetWidth];
                 for (int i = 0; i < sourceToTarget.Length; i++)
                     cells[sourceToTarget[i]] = sourceRow[i];
                 targetTable.AddRow(cells);
@@ -549,7 +539,7 @@ namespace RDFSharp.Query
                     //The join of nothing is the empty solution of SPARQL (an empty group has exactly one solution). It is built
                     //fresh because callers extend it in place (BIND) and it has no UNBOUND cell, so it stays eligible for the inner-join fast-path.
                     RDFTable emptySolutionTable = new RDFTable { IsFullyBound = true };
-                    emptySolutionTable.AddRow(Array.Empty<string>());
+                    emptySolutionTable.AddRow(Array.Empty<RDFPatternMember>());
                     return emptySolutionTable;
                 case 1: return dataTables[0];
             }
@@ -568,7 +558,7 @@ namespace RDFSharp.Query
         /// <summary>
         /// Compares two cells for sorting by SPARQL 1.1 order: UNBOUND first, then blank nodes, IRIs and literals, with terms of the same kind ordered by value.
         /// </summary>
-        private static int CompareCells(string leftCell, RDFPatternMember leftTerm, string rightCell, RDFPatternMember rightTerm)
+        private static int CompareCells(RDFPatternMember leftCell, RDFPatternMember rightCell)
         {
             //UNBOUND is the smallest value of all
             if (leftCell == null)
@@ -579,20 +569,20 @@ namespace RDFSharp.Query
                 return 1;
 
             //SPARQL 1.1 orders terms by kind first: blank node (0), IRI (1) then literal (2)
-            int leftKindRank = leftTerm is RDFResource leftResource ? (leftResource.IsBlank ? 0 : 1) : 2;
-            int rightKindRank = rightTerm is RDFResource rightResource ? (rightResource.IsBlank ? 0 : 1) : 2;
+            int leftKindRank = leftCell is RDFResource leftResource ? (leftResource.IsBlank ? 0 : 1) : 2;
+            int rightKindRank = rightCell is RDFResource rightResource ? (rightResource.IsBlank ? 0 : 1) : 2;
             //Terms of different kinds never reach the value comparison
             if (leftKindRank != rightKindRank)
                 return leftKindRank < rightKindRank ? -1 : 1;
 
             //Terms of the same kind are ordered by value (numerically for numbers and chronologically for dates)
-            int valueComparison = RDFQueryUtilities.CompareRDFPatternMembers(leftTerm, rightTerm);
+            int valueComparison = RDFQueryUtilities.CompareRDFPatternMembers(leftCell, rightCell);
             //A type error means the two values are incomparable and must be ordered by the fallback below
             if (valueComparison != RDFQueryUtilities.ComparisonTypeError)
                 return Math.Sign(valueComparison);
 
             //SPARQL leaves the relative order of incomparable terms undefined but the sort needs a fixed one
-            return Math.Sign(string.CompareOrdinal(leftCell, rightCell));
+            return Math.Sign(string.CompareOrdinal(leftCell.ToString(), rightCell.ToString()));
         }
 
         /// <summary>
@@ -618,10 +608,10 @@ namespace RDFSharp.Query
             int width = table.ColumnsCount;
             int rowCount = table.RowsCount;
             RDFTableRowCollection sourceRows = table.Rows;
-            string[][] rows = new string[rowCount][];
+            RDFPatternMember[][] rows = new RDFPatternMember[rowCount][];
             for (int i = 0; i < rowCount; i++)
             {
-                string[] cells = new string[width];
+                RDFPatternMember[] cells = new RDFPatternMember[width];
                 RDFTableRow sourceRow = sourceRows[i];
                 for (int c = 0; c < width; c++)
                     cells[c] = sourceRow[c];
@@ -630,39 +620,26 @@ namespace RDFSharp.Query
 
             if (keys.Count > 0)
             {
-                //Each sort-key column is parsed once up front, so that the comparisons never parse during the sort
-                Dictionary<int, RDFPatternMember[]> termsByOrdinal = new Dictionary<int, RDFPatternMember[]>();
-                foreach ((int ordinal, bool descending) key in keys)
-                {
-                    //Two keys on the same column share the terms already parsed for it
-                    if (!termsByOrdinal.ContainsKey(key.ordinal))
-                        //An UNBOUND cell has no term to parse
-                        termsByOrdinal[key.ordinal] = rows.Select(row => row[key.ordinal] == null ? null : RDFQueryUtilities.ParseRDFPatternMember(row[key.ordinal])).ToArray();
-                }
-
                 //Sort an index array; the original index is the final tie-break, making the sort stable
                 int[] order = Enumerable.Range(0, rowCount).ToArray();
                 Array.Sort(order, (x, y) =>
                 {
                     foreach ((int ordinal, bool descending) key in keys)
                     {
-                        //The terms of this key column are the ones parsed before the sort started
-                        RDFPatternMember[] keyTerms = termsByOrdinal[key.ordinal];
-                        //The comparison needs both the cell (for the fallback order) and its parsed term (for the value order)
-                        int comparison = CompareCells(rows[x][key.ordinal], keyTerms[x], rows[y][key.ordinal], keyTerms[y]);
+                        int comparison = CompareCells(rows[x][key.ordinal], rows[y][key.ordinal]);
                         if (comparison != 0)
                             return key.descending ? -comparison : comparison;
                     }
                     return x.CompareTo(y);
                 });
 
-                string[][] reordered = new string[rowCount][];
+                RDFPatternMember[][] reordered = new RDFPatternMember[rowCount][];
                 for (int i = 0; i < rowCount; i++)
                     reordered[i] = rows[order[i]];
                 rows = reordered;
             }
 
-            foreach (string[] cells in rows)
+            foreach (RDFPatternMember[] cells in rows)
                 sortedTable.AddRow(cells);
 
             //Sorting only reorders rows (same columns, same cells), so it preserves the fully-bound hint
@@ -672,7 +649,7 @@ namespace RDFSharp.Query
 
         /// <summary>
         /// Returns a new table with duplicate rows removed (preserving first-occurrence order). Two rows are
-        /// equal when every cell matches with Ordinal comparison and UNBOUND equals UNBOUND.
+        /// equal when every cell holds the same term and UNBOUND equals UNBOUND.
         /// </summary>
         internal static RDFTable DistinctTable(RDFTable table)
         {
@@ -684,21 +661,13 @@ namespace RDFSharp.Query
             HashSet<string> seenKeys = new HashSet<string>(StringComparer.Ordinal);
             foreach (RDFTableRow row in table.Rows)
             {
-                string[] cells = new string[width];
-                StringBuilder keyBuilder = new StringBuilder();
-                for (int c = 0; c < width; c++)
-                {
-                    string cell = row[c];
-                    cells[c] = cell;
-                    //UNBOUND gets a marker distinct from any bound value; bound values are length-prefixed
-                    if (cell == null)
-                        keyBuilder.Append(" ;");
-                    else
-                        keyBuilder.Append(cell.Length).Append(':').Append(cell).Append(';');
-                }
+                if (!seenKeys.Add(row.GetKey()))
+                    continue;
 
-                if (seenKeys.Add(keyBuilder.ToString()))
-                    distinctTable.AddRow(cells);
+                RDFPatternMember[] cells = new RDFPatternMember[width];
+                for (int c = 0; c < width; c++)
+                    cells[c] = row[c];
+                distinctTable.AddRow(cells);
             }
 
             //Dedup only drops duplicate rows (same columns, same cells), so it preserves the fully-bound hint
@@ -730,7 +699,7 @@ namespace RDFSharp.Query
 
                 foreach (RDFTableRow sourceRow in table.Rows)
                 {
-                    string[] cells = new string[projCount];
+                    RDFPatternMember[] cells = new RDFPatternMember[projCount];
                     for (int i = 0; i < projCount; i++)
                         cells[i] = sourceOrdinals[i] >= 0 ? sourceRow[sourceOrdinals[i]] : null;
                     projectedTable.AddRow(cells);
@@ -789,8 +758,8 @@ namespace RDFSharp.Query
                 {
                     //Row i has the same seed in every expression evaluated from the same start, so BNODE finds its nodes again
                     RDFTableRow solution = new RDFTableRow(rows[i], blankNodeSeed + i);
-                    string[] cells = table.GetRowArray(i);
-                    cells[bindOrdinal] = expression.ApplyExpression(solution)?.ToString();
+                    RDFPatternMember[] cells = table.GetRowArray(i);
+                    cells[bindOrdinal] = expression.ApplyExpression(solution);
                 }
             }
         }

@@ -12,7 +12,6 @@
 */
 
 using System.Collections.Generic;
-using System.Data;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -63,16 +62,16 @@ namespace RDFSharp.Model
 
                         //sh:SPARQLTarget
                         case RDFTargetSPARQL targetSPARQL:
-                            DataTable targetResults = targetSPARQL.SelectQuery.ApplyToGraph(dataGraph).SelectResults;
-                            if (targetResults.Columns.Contains("?THIS"))
-                                foreach (DataRow targetResult in targetResults.Rows)
+                            RDFTable targetResults = targetSPARQL.SelectQuery.ApplyToGraph(dataGraph).ResultTable;
+                            if (targetResults.HasColumn("?THIS"))
+                                foreach (RDFTableRow targetResult in targetResults.Rows)
                                 {
                                     //Skip rows where "?this" is unbound (UNDEF/null), since they cannot designate a focus node
-                                    if (targetResult.IsNull("?THIS"))
+                                    if (targetResult.IsUnbound("?THIS"))
                                         continue;
 
                                     //Any term bound to "?this" is a focus node, literals included (SHACL 2.1)
-                                    result.Add(RDFQueryUtilities.ParseRDFPatternMember(targetResult["?THIS"].ToString()));
+                                    result.Add(targetResult["?THIS"]);
                                 }
                             break;
                     }
@@ -130,9 +129,7 @@ namespace RDFSharp.Model
                                     RDFTable pathResult = new RDFQueryEngine().ApplyPropertyPath(contextualizedPath, dataGraph);
                                     result.AddRange(from RDFTableRow pathResultRow
                                             in pathResult.Rows
-                                        select pathResultRow["?END"]
-                                        into prValue where !string.IsNullOrEmpty(prValue)
-                                        select RDFQueryUtilities.ParseRDFPatternMember(prValue));
+                                        select pathResultRow["?END"]);
                                 }
                                 #endregion
 

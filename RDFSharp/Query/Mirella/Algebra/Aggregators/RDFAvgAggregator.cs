@@ -57,12 +57,11 @@ namespace RDFSharp.Query
             RDFTypedLiteral rowValue = GetRowValueAsTypedLiteral(tableRow);
             if (Metadata.IsDistinct)
             {
-                string distinctKey = rowValue?.ToString() ?? string.Empty;
                 //Cache-Hit: distinctness failed
-                if (Context.CheckPartitionKeyRowValueCache(partitionKey, distinctKey))
+                if (Context.CheckPartitionKeyRowValueCache(partitionKey, rowValue))
                     return;
                 //Cache-Miss: distinctness passed
-                Context.UpdatePartitionKeyRowValueCache(partitionKey, distinctKey);
+                Context.UpdatePartitionKeyRowValueCache(partitionKey, rowValue);
             }
             //An already-poisoned partition stays poisoned
             if (Context.IsPartitionKeyPoisoned(partitionKey))
@@ -135,13 +134,13 @@ namespace RDFSharp.Query
         internal override void UpdateProjectionTable(string partitionKey, RDFTable projFuncTable)
         {
             //Get bindings from context
-            Dictionary<string, string> bindings = GetProjectionBindings(partitionKey);
+            Dictionary<string, RDFPatternMember> bindings = GetProjectionBindings(partitionKey);
 
             //Add aggregator value to bindings (a poisoned partition projects an unbound value)
             bindings.Add(Metadata.ProjectionVariable.VariableName,
                 Context.IsPartitionKeyPoisoned(partitionKey)
                     ? null
-                    : Context.GetPartitionKeyExecutionResult(partitionKey, RDFTypedLiteral.Zero).ToString());
+                    : Context.GetPartitionKeyExecutionResult(partitionKey, RDFTypedLiteral.Zero));
 
             //Add bindings to result's table
             projFuncTable.AddRow(bindings);
