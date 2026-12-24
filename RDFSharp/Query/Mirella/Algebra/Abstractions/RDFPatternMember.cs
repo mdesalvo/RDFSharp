@@ -40,11 +40,6 @@ namespace RDFSharp.Query
         /// Kind of term represented by the pattern member
         /// </summary>
         internal abstract RDFQueryEnums.RDFTermKinds TermKind { get; }
-
-        /// <summary>
-        /// Key which only the same term has: the identifier alone is shared by the terms written with the same text
-        /// </summary>
-        internal string TermKey => $"{(int)TermKind}:{PatternMemberID}";
         #endregion
 
         #region Interfaces

@@ -1447,6 +1447,34 @@ public class RDFTableEngineTest
     }
 
     [TestMethod]
+    [DataRow(1)]
+    [DataRow(2)]
+    public void ShouldJoinOnlyTheSameTermsOnEveryNumberOfSharedVariables(int sharedVariables)
+    {
+        //The IRI and the literal of each side are written with the same text
+        RDFTable BuildTermsTable(string ownVariable)
+        {
+            RDFTable table = new RDFTable();
+            for (int i = 0; i < sharedVariables; i++)
+                table.AddColumn($"?X{i}");
+            table.AddColumn(ownVariable);
+            foreach (RDFPatternMember term in new RDFPatternMember[] { new RDFResource("ex:a"), new RDFPlainLiteral("ex:a") })
+                table.AddRow([.. Enumerable.Repeat(term, sharedVariables), new RDFPlainLiteral($"{ownVariable}{term.TermKind}")]);
+            return table;
+        }
+        RDFTable leftTable = BuildTermsTable("?L");
+        RDFTable rightTable = BuildTermsTable("?R");
+        RDFTable resourceTable = new RDFTable();
+        for (int i = 0; i < sharedVariables; i++)
+            resourceTable.AddColumn($"?X{i}");
+        resourceTable.AddRow([.. Enumerable.Repeat<RDFPatternMember>(new RDFResource("ex:a"), sharedVariables)]);
+
+        foreach (RDFTable joinTable in new[] { RDFTableEngine.InnerJoinTables(leftTable, rightTable), RDFTableEngine.OuterJoinTables(leftTable, rightTable) })
+            CollectionAssert.AreEqual(new[] { "?LResource ?RResource", "?LPlainLiteral ?RPlainLiteral" }, joinTable.Rows.Select(row => $"{row["?L"]} {row["?R"]}").ToArray());
+        Assert.AreEqual("?LPlainLiteral", RDFTableEngine.DiffJoinTables(leftTable, resourceTable).Rows.Single()["?L"].ToString());
+    }
+
+    [TestMethod]
     public void ShouldMatchBruteForceOuterAndDiffJoinsOnRandomTables()
     {
         //Differential test: the hash-based joins must be byte-for-byte equal to a nested-loop oracle across

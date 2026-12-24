@@ -43,7 +43,6 @@ public class RDFPatternMemberTest
             Assert.AreEqual(left.PatternMemberID, right.PatternMemberID);
             Assert.IsFalse(left.Equals(right));
             Assert.IsFalse(left.Equals((object)right));
-            Assert.AreNotEqual(left.TermKey, right.TermKey);
             Assert.HasCount(2, new HashSet<RDFPatternMember> { left, right });
         }
     }
@@ -66,7 +65,6 @@ public class RDFPatternMemberTest
             Assert.IsTrue(left.Equals(right));
             Assert.IsTrue(left.Equals((object)right));
             Assert.AreEqual(left.GetHashCode(), right.GetHashCode());
-            Assert.AreEqual(left.TermKey, right.TermKey);
         }
     }
 

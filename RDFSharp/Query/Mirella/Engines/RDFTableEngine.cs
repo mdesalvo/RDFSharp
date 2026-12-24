@@ -133,14 +133,20 @@ namespace RDFSharp.Query
         }
 
         /// <summary>
-        /// Builds a collision-free Ordinal key over the row's common columns, or null if any of them is UNBOUND
-        /// (an UNBOUND column can never take part in an equality match)
+        /// Gets the key which only the rows with the same terms in the common columns have (null if any of them is UNBOUND)
         /// </summary>
-        private static string BuildJoinKey(RDFTableRow row, int[] commonOrdinals)
+        private static object BuildJoinKey(RDFTableRow row, int[] commonOrdinals)
         {
+            //Most joins share 1 variable: its term already tells the rows apart, so no text has to be built for each of them
+            if (commonOrdinals.Length == 1)
+                return row[commonOrdinals[0]];
+
+            //An UNBOUND column can never take part in an equality match
             foreach (int ordinal in commonOrdinals)
+            {
                 if (row[ordinal] == null)
                     return null;
+            }
             return row.GetKey(commonOrdinals);
         }
 
@@ -225,10 +231,10 @@ namespace RDFSharp.Query
 
             //Hash the right table by its common-column key (rows with any UNBOUND common cell can never match)
             RDFTableRowCollection rightRows = rightTable.Rows;
-            Dictionary<string, List<int>> rightIndex = new Dictionary<string, List<int>>(StringComparer.Ordinal);
+            Dictionary<object, List<int>> rightIndex = new Dictionary<object, List<int>>();
             for (int ri = 0; ri < rightRows.Count; ri++)
             {
-                string key = BuildJoinKey(rightRows[ri], rightCommonOrdinals);
+                object key = BuildJoinKey(rightRows[ri], rightCommonOrdinals);
                 if (key != null)
                 {
                     if (!rightIndex.TryGetValue(key, out List<int> bucket))
@@ -240,7 +246,7 @@ namespace RDFSharp.Query
             //Probe with the left table, preserving left-major then right order
             foreach (RDFTableRow leftRow in leftTable.Rows)
             {
-                string key = BuildJoinKey(leftRow, leftCommonOrdinals);
+                object key = BuildJoinKey(leftRow, leftCommonOrdinals);
                 if (key == null || !rightIndex.TryGetValue(key, out List<int> matches))
                     continue;
                 foreach (int ri in matches)
@@ -267,16 +273,16 @@ namespace RDFSharp.Query
         private static void PartitionRightRowsForCompatibleJoin(
             RDFTableRowCollection rightRows,
             int[] rightCommonOrdinals,
-            out Dictionary<string, List<int>> boundRightRowsByKey,
+            out Dictionary<object, List<int>> boundRightRowsByKey,
             out List<int> wildcardRightRows)
         {
-            boundRightRowsByKey = new Dictionary<string, List<int>>(StringComparer.Ordinal);
+            boundRightRowsByKey = new Dictionary<object, List<int>>();
             wildcardRightRows = new List<int>();
 
             for (int rightRowIndex = 0; rightRowIndex < rightRows.Count; rightRowIndex++)
             {
                 //A null key means at least one common cell is UNBOUND => the row joins as a wildcard
-                string joinKey = BuildJoinKey(rightRows[rightRowIndex], rightCommonOrdinals);
+                object joinKey = BuildJoinKey(rightRows[rightRowIndex], rightCommonOrdinals);
                 if (joinKey == null)
                 {
                     wildcardRightRows.Add(rightRowIndex);
@@ -302,10 +308,10 @@ namespace RDFSharp.Query
             int[] leftCommonOrdinals,
             RDFTableRowCollection rightRows,
             int[] rightCommonOrdinals,
-            Dictionary<string, List<int>> boundRightRowsByKey,
+            Dictionary<object, List<int>> boundRightRowsByKey,
             List<int> wildcardRightRows)
         {
-            string leftKey = BuildJoinKey(leftRow, leftCommonOrdinals);
+            object leftKey = BuildJoinKey(leftRow, leftCommonOrdinals);
 
             //Left row is itself a wildcard (some common cell UNBOUND): it can match broadly => scan all right
             if (leftKey == null)
@@ -345,10 +351,10 @@ namespace RDFSharp.Query
             int[] leftCommonOrdinals,
             RDFTableRowCollection rightRows,
             int[] rightCommonOrdinals,
-            Dictionary<string, List<int>> boundRightRowsByKey,
+            Dictionary<object, List<int>> boundRightRowsByKey,
             List<int> wildcardRightRows)
         {
-            string leftKey = BuildJoinKey(leftRow, leftCommonOrdinals);
+            object leftKey = BuildJoinKey(leftRow, leftCommonOrdinals);
 
             //Fully-bound left: an exact-key right row binds every common variable to the same value, so it subtracts
             if (leftKey != null && boundRightRowsByKey.ContainsKey(leftKey))
@@ -411,7 +417,7 @@ namespace RDFSharp.Query
             PartitionRightRowsForCompatibleJoin(
                 rightRows,
                 rightCommonOrdinals,
-                out Dictionary<string, List<int>> boundRightRowsByKey,
+                out Dictionary<object, List<int>> boundRightRowsByKey,
                 out List<int> wildcardRightRows);
 
             foreach (RDFTableRow leftRow in leftTable.Rows)
@@ -485,7 +491,7 @@ namespace RDFSharp.Query
             PartitionRightRowsForCompatibleJoin(
                 rightRows,
                 rightCommonOrdinals,
-                out Dictionary<string, List<int>> boundRightRowsByKey,
+                out Dictionary<object, List<int>> boundRightRowsByKey,
                 out List<int> wildcardRightRows);
 
             foreach (RDFTableRow leftRow in leftTable.Rows)

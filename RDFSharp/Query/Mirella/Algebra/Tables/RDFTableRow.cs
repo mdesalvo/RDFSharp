@@ -15,7 +15,6 @@
 */
 
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
 
 namespace RDFSharp.Query
@@ -97,22 +96,26 @@ namespace RDFSharp.Query
 
         #region Methods
         /// <summary>
-        /// Gets the key which only the rows with the same terms in the given columns have
+        /// Gets the key which only the rows with the same terms in the given columns have (every column when none is given)
         /// </summary>
-        internal string GetKey(IEnumerable<int> ordinals)
+        internal string GetKey(int[] ordinals = null)
         {
-            StringBuilder keyBuilder = new StringBuilder();
-            foreach (int ordinal in ordinals)
-                //An UNBOUND cell gives an empty chunk, which no term has: it is equal only to another UNBOUND cell
-                keyBuilder.Append(_cells[ordinal]?.TermKey).Append(';');
+            int keyWidth = ordinals?.Length ?? _cells.Length;
+
+            //A term takes up to 23 characters: its kind, its identifier and the separators
+            StringBuilder keyBuilder = new StringBuilder(keyWidth * 23);
+            for (int i = 0; i < keyWidth; i++)
+            {
+                //The kind goes along with the identifier, which is shared by the terms written with the same text
+                RDFPatternMember cell = _cells[ordinals?[i] ?? i];
+                if (cell != null)
+                    keyBuilder.Append((int)cell.TermKind).Append(':').Append(cell.PatternMemberID);
+
+                //An UNBOUND cell leaves its place empty, as no term does: it is equal only to another UNBOUND cell
+                keyBuilder.Append(';');
+            }
             return keyBuilder.ToString();
         }
-
-        /// <summary>
-        /// Gets the key which only the rows with the same terms in every column have
-        /// </summary>
-        internal string GetKey()
-            => GetKey(Enumerable.Range(0, _cells.Length));
 
         /// <summary>
         /// Tells whether the row's table owns a column with the given (possibly non-normalized) name.
