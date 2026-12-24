@@ -1,11 +1,11 @@
 # RDFSharp conformance to the W3C test suites
 
-Run of December 3, 2026 on branch `v4.1` with `RDFSharp.Test.W3C`. A test is either passing or listed in the baseline of its suite (`Baselines/*.txt`) with the code of its cause. See [AtGlance.md](AtGlance.md) for the summary gauges.
+Run of December 24, 2026 on branch `main` with `RDFSharp.Test.W3C`. A test is either passing or listed in the baseline of its suite (`Baselines/*.txt`) with the code of its cause. See [AtGlance.md](AtGlance.md) for the summary gauges.
 
 | Suite | Tests | Pass | Baselined | Pass rate |
 | --- | --- | --- | --- | --- |
 | RDF 1.1 | 993 | 815 | 178 | 82.1% |
-| SPARQL 1.1 | 524 | 427 | 97 | 81.5% |
+| SPARQL 1.1 | 524 | 456 | 68 | 87.0% |
 | SHACL 1.0 | 120 | 99 | 21 | 82.5% |
 
 ## RDF 1.1
@@ -1058,28 +1058,28 @@ RDFSharp passes 815 of the 993 RDF 1.1 syntax tests (82.1%). Suites from w3c/rdf
 
 ## SPARQL 1.1
 
-RDFSharp passes 427 of the 524 SPARQL 1.1 tests in scope (81.5%). Suites from w3c/rdf-tests at commit c68f2340. Out of scope: `service`, `protocol`, `graph-store-protocol`, `service-description` and `entailment`, which test HTTP servers, remote endpoints or reasoners. Expected results are read only with RDFSharp's own readers; language tags compare without case and `xsd:string` equals a simple literal (RDF 1.1), numbers are not canonicalized.
+RDFSharp passes 456 of the 524 SPARQL 1.1 tests in scope (87.0%). Suites from w3c/rdf-tests at commit c68f2340. Out of scope: `service`, `protocol`, `graph-store-protocol`, `service-description` and `entailment`, which test HTTP servers, remote endpoints or reasoners. Expected results are read only with RDFSharp's own readers; language tags compare without case and `xsd:string` equals a simple literal (RDF 1.1), numbers are not canonicalized.
 
 | Folder | Kind | Tests | Pass | Baselined |
 | --- | --- | --- | --- | --- |
-| aggregates | Query | 47 | 31 | 16 |
+| aggregates | Query | 47 | 36 | 11 |
 | bind | Query | 10 | 10 | 0 |
 | bindings | Query | 30 | 25 | 5 |
 | cast | Query | 6 | 0 | 6 |
 | construct | Query | 7 | 5 | 2 |
 | csv-tsv-res | Query | 7 | 0 | 7 |
 | exists | Query | 6 | 5 | 1 |
-| functions | Query | 76 | 65 | 11 |
-| grouping | Query | 6 | 3 | 3 |
+| functions | Query | 76 | 69 | 7 |
+| grouping | Query | 6 | 5 | 1 |
 | json-res | Query | 4 | 0 | 4 |
 | negation | Query | 12 | 10 | 2 |
 | project-expression | Query | 7 | 7 | 0 |
 | property-path | Query | 33 | 33 | 0 |
 | subquery | Query | 16 | 15 | 1 |
 | syntax-fed | Query | 3 | 3 | 0 |
-| syntax-query | Query | 97 | 83 | 14 |
+| syntax-query | Query | 97 | 94 | 3 |
 | add | Update | 8 | 8 | 0 |
-| basic-update | Update | 13 | 8 | 5 |
+| basic-update | Update | 13 | 10 | 3 |
 | clear | Update | 4 | 4 | 0 |
 | copy | Update | 6 | 6 | 0 |
 | delete | Update | 19 | 7 | 12 |
@@ -1088,7 +1088,7 @@ RDFSharp passes 427 of the 524 SPARQL 1.1 tests in scope (81.5%). Suites from w3
 | delete-where | Update | 6 | 6 | 0 |
 | drop | Update | 4 | 4 | 0 |
 | move | Update | 6 | 6 | 0 |
-| syntax-update-1 | Update | 54 | 46 | 8 |
+| syntax-update-1 | Update | 54 | 51 | 3 |
 | syntax-update-2 | Update | 1 | 1 | 0 |
 | update-silent | Update | 13 | 13 | 0 |
 
@@ -1096,20 +1096,17 @@ RDFSharp passes 427 of the 524 SPARQL 1.1 tests in scope (81.5%). Suites from w3
 | --- | --- | --- |
 | Q1 | FROM and FROM NAMED are refused by design (the caller supplies the dataset) | 5 |
 | Q2 | WITH and USING are refused by design (the caller supplies the dataset) | 18 |
-| Q7 | other valid syntax is refused (path in a collection, + before a variable, empty request) | 5 |
-| Q8 | invalid queries and updates are accepted | 20 |
+| Q7 | a call to an extension function that RDFSharp does not know is refused by design | 1 |
+| Q8 | a string literal holding half of a surrogate pair is accepted | 1 |
 | R2 | the expected results are in a format RDFSharp cannot read (SRJ, TSV, result-set graph) | 12 |
 | R3 | no CSV or TSV results writer | 4 |
 | N1 | numeric results in a non-canonical lexical form (the value is right) | 16 |
 | N2 | typed literals are stored in normalized form by design ("0"^^xsd:boolean is kept as "false") | 2 |
 | D1 | dates and times lose their timezone | 4 |
-| U1 | string functions count UTF-16 code units instead of characters | 3 |
-| F2 | BNODE(str) gives the same blank node in every solution instead of one per solution | 1 |
 | A2 | GROUP BY (expression AS ?var) leaves the variable unbound | 1 |
 | G1 | MINUS inside GRAPH takes the graph variable as shared by both sides | 1 |
 | G2 | the default graph is a context of the store: GRAPH ?g lists it and patterns outside GRAPH read every graph | 2 |
-| C1 | CONSTRUCT templates with collections produce no triples | 1 |
-| B1 | blank nodes of two INSERT WHERE operations in one request are merged | 2 |
+| T6 | the expected graph is read with an extra rdf:type rdf:List on its collections | 1 |
 
 ### Query
 
@@ -1121,25 +1118,7 @@ RDFSharp passes 427 of the 524 SPARQL 1.1 tests in scope (81.5%). Suites from w3
 | constructwhere04 (constructwhere04 - CONSTRUCT WHERE) | construct | Baselined | Q1 |
 | test_42 (syntax-construct-where-02.rq) | syntax-query | Baselined | Q1 |
 | test_4 (syntax-select-expr-04.rq) | syntax-query | Baselined | Q7 |
-| test_pp_coll (syn-pp-in-collection) | syntax-query | Baselined | Q7 |
-| agg08 (COUNT 8) | aggregates | Baselined | Q8 |
-| agg09 (COUNT 9) | aggregates | Baselined | Q8 |
-| agg10 (COUNT 10) | aggregates | Baselined | Q8 |
-| agg11 (COUNT 11) | aggregates | Baselined | Q8 |
-| agg12 (COUNT 12) | aggregates | Baselined | Q8 |
-| group06 (Group-6) | grouping | Baselined | Q8 |
-| group07 (Group-7) | grouping | Baselined | Q8 |
-| test_43 (syn-bad-01.rq) | syntax-query | Baselined | Q8 |
-| test_44 (syn-bad-02.rq) | syntax-query | Baselined | Q8 |
-| test_45 (syn-bad-03.rq) | syntax-query | Baselined | Q8 |
-| test_49 (syn-bad-07.rq) | syntax-query | Baselined | Q8 |
-| test_50 (syn-bad-08.rq) | syntax-query | Baselined | Q8 |
-| test_51 (syntax-bindings-09.rq) | syntax-query | Baselined | Q8 |
-| test_65 (syntax-SELECTscope2) | syntax-query | Baselined | Q8 |
 | test_codepoint_invalid_escaped_bad_06 (\u unicode codepoint escaping in literal using partial surrogate pair) | syntax-query | Baselined | Q8 |
-| test_group_by_values_scope_03 (GROUP BY with trailing VALUES variable reassigned by SELECT expression) | syntax-query | Baselined | Q8 |
-| test_pn_bad_05 (syn-bad-pname-05) | syntax-query | Baselined | Q8 |
-| test_pn_bad_07 (syn-bad-pname-07) | syntax-query | Baselined | Q8 |
 | agg-empty-group-count-1 (COUNT: no match, with group) | aggregates | Baselined | R2 |
 | agg-empty-group-count-2 (COUNT: no match, no group) | aggregates | Baselined | R2 |
 | agg-empty-group-count-graph (COUNT: no GROUP BY inside of GRAPH) | aggregates | Baselined | R2 |
@@ -1178,15 +1157,11 @@ RDFSharp passes 427 of the 524 SPARQL 1.1 tests in scope (81.5%). Suites from w3
 | timezone (TIMEZONE()) | functions | Baselined | D1 |
 | tz (TZ()) | functions | Baselined | D1 |
 | temporal-proximity-by-exclusion-nex-1 (Medical, temporal proximity by exclusion (NOT EXISTS)) | negation | Baselined | D1 |
-| length01-non-bmp (STRLEN() on non-BMP unicode strings) | functions | Baselined | U1 |
-| substring01-non-bmp (SUBSTR() (3-argument) on non-BMP unicode strings) | functions | Baselined | U1 |
-| substring02-non-bmp (SUBSTR() (2-argument) on non-BMP unicode strings) | functions | Baselined | U1 |
-| bnode01 (BNODE(str)) | functions | Baselined | F2 |
 | group04 (Group-4) | grouping | Baselined | A2 |
 | graph-minus (outer GRAPH operator does not affect MINUS disjointness) | negation | Baselined | G1 |
 | exists-graph-variable (GRAPH variable inside of EXISTS is bound to external variable) | exists | Baselined | G2 |
 | subquery04 (sq04 - Subquery within graph pattern, default graph does not apply) | subquery | Baselined | G2 |
-| constructlist (CONSTRUCT list) | construct | Baselined | C1 |
+| constructlist (CONSTRUCT list) | construct | Baselined | T6 |
 | agg-avg-01 (AVG) | aggregates | Pass |  |
 | agg-avg-03 (AVG with empty group (value defined to be 0)) | aggregates | Pass |  |
 | agg-avg-distinct (AVG DISTINCT with GROUP BY) | aggregates | Pass |  |
@@ -1217,7 +1192,12 @@ RDFSharp passes 427 of the 524 SPARQL 1.1 tests in scope (81.5%). Suites from w3
 | agg05 (COUNT 5) | aggregates | Pass |  |
 | agg06 (COUNT 6) | aggregates | Pass |  |
 | agg07 (COUNT 7) | aggregates | Pass |  |
+| agg08 (COUNT 8) | aggregates | Pass |  |
 | agg08b (COUNT 8b) | aggregates | Pass |  |
+| agg09 (COUNT 9) | aggregates | Pass |  |
+| agg10 (COUNT 10) | aggregates | Pass |  |
+| agg11 (COUNT 11) | aggregates | Pass |  |
+| agg12 (COUNT 12) | aggregates | Pass |  |
 | bind01 (bind01 - BIND) | bind | Pass |  |
 | bind02 (bind02 - BIND) | bind | Pass |  |
 | bind03 (bind03 - BIND) | bind | Pass |  |
@@ -1264,6 +1244,7 @@ RDFSharp passes 427 of the 524 SPARQL 1.1 tests in scope (81.5%). Suites from w3
 | exists04 (Nested positive exists) | exists | Pass |  |
 | exists05 (Nested negative exists in positive exists) | exists | Pass |  |
 | abs01 (ABS()) | functions | Pass |  |
+| bnode01 (BNODE(str)) | functions | Pass |  |
 | bnode02 (BNODE()) | functions | Pass |  |
 | coalesce-empty (COALESCE() without arguments) | functions | Pass |  |
 | coalesce01 (COALESCE()) | functions | Pass |  |
@@ -1286,6 +1267,7 @@ RDFSharp passes 427 of the 524 SPARQL 1.1 tests in scope (81.5%). Suites from w3
 | lcase01 (LCASE()) | functions | Pass |  |
 | lcase01-non-bmp (LCASE() on non-BMP unicode strings) | functions | Pass |  |
 | length01 (STRLEN()) | functions | Pass |  |
+| length01-non-bmp (STRLEN() on non-BMP unicode strings) | functions | Pass |  |
 | md5-01 (MD5()) | functions | Pass |  |
 | md5-02 (MD5() over Unicode data) | functions | Pass |  |
 | minutes (MINUTES()) | functions | Pass |  |
@@ -1322,7 +1304,9 @@ RDFSharp passes 427 of the 524 SPARQL 1.1 tests in scope (81.5%). Suites from w3
 | strlang04 (STRLANG() with language tags differing in case) | functions | Pass |  |
 | struuid01 (STRUUID() pattern match) | functions | Pass |  |
 | substring01 (SUBSTR() (3-argument)) | functions | Pass |  |
+| substring01-non-bmp (SUBSTR() (3-argument) on non-BMP unicode strings) | functions | Pass |  |
 | substring02 (SUBSTR() (2-argument)) | functions | Pass |  |
+| substring02-non-bmp (SUBSTR() (2-argument) on non-BMP unicode strings) | functions | Pass |  |
 | ucase01 (UCASE()) | functions | Pass |  |
 | ucase01-non-bmp (UCASE() on non-BMP unicode strings) | functions | Pass |  |
 | uuid01 (UUID() pattern match) | functions | Pass |  |
@@ -1331,6 +1315,8 @@ RDFSharp passes 427 of the 524 SPARQL 1.1 tests in scope (81.5%). Suites from w3
 | group01 (Group-1) | grouping | Pass |  |
 | group03 (Group-3) | grouping | Pass |  |
 | group05 (Group-5) | grouping | Pass |  |
+| group06 (Group-6) | grouping | Pass |  |
+| group07 (Group-7) | grouping | Pass |  |
 | exists-01 (Positive EXISTS 1) | negation | Pass |  |
 | exists-02 (Positive EXISTS 2) | negation | Pass |  |
 | full-minuend (Subtraction with MINUS from a fully bound minuend) | negation | Pass |  |
@@ -1432,10 +1418,16 @@ RDFSharp passes 427 of the 524 SPARQL 1.1 tests in scope (81.5%). Suites from w3
 | test_38a (syntax-bindings-05a.rq with VALUES clause) | syntax-query | Pass |  |
 | test_40 (syntax-bind-02.rq) | syntax-query | Pass |  |
 | test_41 (syntax-construct-where-01.rq) | syntax-query | Pass |  |
+| test_43 (syn-bad-01.rq) | syntax-query | Pass |  |
+| test_44 (syn-bad-02.rq) | syntax-query | Pass |  |
+| test_45 (syn-bad-03.rq) | syntax-query | Pass |  |
 | test_46 (syn-bad-04.rq) | syntax-query | Pass |  |
 | test_47 (syn-bad-05.rq) | syntax-query | Pass |  |
 | test_48 (syn-bad-06.rq) | syntax-query | Pass |  |
+| test_49 (syn-bad-07.rq) | syntax-query | Pass |  |
 | test_5 (syntax-select-expr-05.rq) | syntax-query | Pass |  |
+| test_50 (syn-bad-08.rq) | syntax-query | Pass |  |
+| test_51 (syntax-bindings-09.rq) | syntax-query | Pass |  |
 | test_53 (PrefixName with hex-encoded colons) | syntax-query | Pass |  |
 | test_54 (PrefixName with unescaped colons) | syntax-query | Pass |  |
 | test_55 (syntax-BINDscope1.rq) | syntax-query | Pass |  |
@@ -1449,6 +1441,7 @@ RDFSharp passes 427 of the 524 SPARQL 1.1 tests in scope (81.5%). Suites from w3
 | test_62a (syntax-BINDscope8.rq) | syntax-query | Pass |  |
 | test_63 (syntax-propertyPaths-01.rq) | syntax-query | Pass |  |
 | test_64 (syntax-SELECTscope1.rq) | syntax-query | Pass |  |
+| test_65 (syntax-SELECTscope2) | syntax-query | Pass |  |
 | test_66 (syntax-SELECTscope3.rq) | syntax-query | Pass |  |
 | test_7 (syntax-aggregate-02.rq) | syntax-query | Pass |  |
 | test_8 (syntax-aggregate-03.rq) | syntax-query | Pass |  |
@@ -1462,6 +1455,7 @@ RDFSharp passes 427 of the 524 SPARQL 1.1 tests in scope (81.5%). Suites from w3
 | test_codepoint_escape_bad_03 (Invalid multi-pass codepoint escaping (\U then \u)) | syntax-query | Pass |  |
 | test_group_by_values_scope_01 (GROUP BY with trailing VALUES variable in projection) | syntax-query | Pass |  |
 | test_group_by_values_scope_02 (GROUP BY with trailing VALUES variable in SELECT expression) | syntax-query | Pass |  |
+| test_group_by_values_scope_03 (GROUP BY with trailing VALUES variable reassigned by SELECT expression) | syntax-query | Pass |  |
 | test_pn_01 (syn-pname-01) | syntax-query | Pass |  |
 | test_pn_02 (syn-pname-02) | syntax-query | Pass |  |
 | test_pn_03 (syn-pname-03) | syntax-query | Pass |  |
@@ -1475,13 +1469,16 @@ RDFSharp passes 427 of the 524 SPARQL 1.1 tests in scope (81.5%). Suites from w3
 | test_pn_bad_02 (syn-bad-pname-02) | syntax-query | Pass |  |
 | test_pn_bad_03 (syn-bad-pname-03) | syntax-query | Pass |  |
 | test_pn_bad_04 (syn-bad-pname-04) | syntax-query | Pass |  |
+| test_pn_bad_05 (syn-bad-pname-05) | syntax-query | Pass |  |
 | test_pn_bad_06 (syn-bad-pname-06) | syntax-query | Pass |  |
+| test_pn_bad_07 (syn-bad-pname-07) | syntax-query | Pass |  |
 | test_pn_bad_08 (syn-bad-pname-08) | syntax-query | Pass |  |
 | test_pn_bad_09 (syn-bad-pname-09) | syntax-query | Pass |  |
 | test_pn_bad_10 (syn-bad-pname-10) | syntax-query | Pass |  |
 | test_pn_bad_11 (syn-bad-pname-11) | syntax-query | Pass |  |
 | test_pn_bad_12 (syn-bad-pname-12) | syntax-query | Pass |  |
 | test_pn_bad_13 (syn-bad-pname-13) | syntax-query | Pass |  |
+| test_pp_coll (syn-pp-in-collection) | syntax-query | Pass |  |
 
 ### Update
 
@@ -1505,13 +1502,6 @@ RDFSharp passes 427 of the 524 SPARQL 1.1 tests in scope (81.5%). Suites from w3
 | test_32 (syntax-update-32.ru) | syntax-update-1 | Baselined | Q2 |
 | test_33 (syntax-update-33.ru) | syntax-update-1 | Baselined | Q2 |
 | test_34 (syntax-update-34.ru) | syntax-update-1 | Baselined | Q2 |
-| test_38 (syntax-update-38.ru) | syntax-update-1 | Baselined | Q7 |
-| test_39 (syntax-update-39.ru) | syntax-update-1 | Baselined | Q7 |
-| test_40 (syntax-update-40.ru) | syntax-update-1 | Baselined | Q7 |
-| test_50 (syntax-update-bad-10.ru) | syntax-update-1 | Baselined | Q8 |
-| test_51 (syntax-update-bad-11.ru) | syntax-update-1 | Baselined | Q8 |
-| insert-where-same-bnode (INSERTing the same bnode with two INSERT WHERE statement within one request is NOT the same bnode) | basic-update | Baselined | B1 |
-| insert-where-same-bnode2 (INSERTing the same bnode with two INSERT WHERE statement within one request is NOT the same bnode even if both WHERE clauses have the empty solution mapping as the only solution.) | basic-update | Baselined | B1 |
 | add01 (ADD 1) | add | Pass |  |
 | add02 (ADD 2) | add | Pass |  |
 | add03 (ADD 3) | add | Pass |  |
@@ -1528,6 +1518,8 @@ RDFSharp passes 427 of the 524 SPARQL 1.1 tests in scope (81.5%). Suites from w3
 | insert-data-spo1 (Simple insert data 1) | basic-update | Pass |  |
 | insert-where-01 (INSERT 01) | basic-update | Pass |  |
 | insert-where-02 (INSERT 02) | basic-update | Pass |  |
+| insert-where-same-bnode (INSERTing the same bnode with two INSERT WHERE statement within one request is NOT the same bnode) | basic-update | Pass |  |
+| insert-where-same-bnode2 (INSERTing the same bnode with two INSERT WHERE statement within one request is NOT the same bnode even if both WHERE clauses have the empty solution mapping as the only solution.) | basic-update | Pass |  |
 | dawg-clear-all-01 (CLEAR ALL) | clear | Pass |  |
 | dawg-clear-default-01 (CLEAR DEFAULT) | clear | Pass |  |
 | dawg-clear-graph-01 (CLEAR GRAPH) | clear | Pass |  |
@@ -1612,7 +1604,10 @@ RDFSharp passes 427 of the 524 SPARQL 1.1 tests in scope (81.5%). Suites from w3
 | test_35 (syntax-update-35.ru) | syntax-update-1 | Pass |  |
 | test_36 (syntax-update-36.ru) | syntax-update-1 | Pass |  |
 | test_37 (syntax-update-37.ru) | syntax-update-1 | Pass |  |
+| test_38 (syntax-update-38.ru) | syntax-update-1 | Pass |  |
+| test_39 (syntax-update-39.ru) | syntax-update-1 | Pass |  |
 | test_4 (syntax-update-04.ru) | syntax-update-1 | Pass |  |
+| test_40 (syntax-update-40.ru) | syntax-update-1 | Pass |  |
 | test_41 (syntax-update-bad-01.ru) | syntax-update-1 | Pass |  |
 | test_42 (syntax-update-bad-02.ru) | syntax-update-1 | Pass |  |
 | test_43 (syntax-update-bad-03.ru) | syntax-update-1 | Pass |  |
@@ -1623,6 +1618,8 @@ RDFSharp passes 427 of the 524 SPARQL 1.1 tests in scope (81.5%). Suites from w3
 | test_48 (syntax-update-bad-08.ru) | syntax-update-1 | Pass |  |
 | test_49 (syntax-update-bad-09.ru) | syntax-update-1 | Pass |  |
 | test_5 (syntax-update-05.ru) | syntax-update-1 | Pass |  |
+| test_50 (syntax-update-bad-10.ru) | syntax-update-1 | Pass |  |
+| test_51 (syntax-update-bad-11.ru) | syntax-update-1 | Pass |  |
 | test_52 (syntax-update-bad-12.ru) | syntax-update-1 | Pass |  |
 | test_53 (syntax-update-53.ru) | syntax-update-1 | Pass |  |
 | test_54 (syntax-update-54.ru) | syntax-update-1 | Pass |  |
