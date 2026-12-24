@@ -65,9 +65,6 @@ http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#hours 
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#timezone D1 dates and times lose their timezone
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#tz D1 dates and times lose their timezone
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/negation/manifest#temporal-proximity-by-exclusion-nex-1 D1 dates and times lose their timezone
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#length01-non-bmp U1 string functions count UTF-16 code units instead of characters
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#substring01-non-bmp U1 string functions count UTF-16 code units instead of characters
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/functions/manifest#substring02-non-bmp U1 string functions count UTF-16 code units instead of characters
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/grouping/manifest#group04 A2 GROUP BY (expression AS ?var) leaves the variable unbound
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/negation/manifest#graph-minus G1 MINUS inside GRAPH takes the graph variable as shared by both sides
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/exists/manifest#exists-graph-variable G2 the default graph is a context of the store: GRAPH ?g lists it and patterns outside GRAPH read every graph

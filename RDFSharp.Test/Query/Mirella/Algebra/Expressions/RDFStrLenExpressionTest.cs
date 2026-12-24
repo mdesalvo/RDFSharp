@@ -304,5 +304,23 @@ public class RDFStrLenExpressionTest
 
         Assert.IsNull(expressionResult);
     }
+
+    [TestMethod]
+    [DataRow("", "0")]
+    [DataRow("hello", "5")]
+    [DataRow("\U0001F46A", "1")]
+    [DataRow("a\U0001F46Ab\U00020000", "4")]
+    //A combining accent is a character of its own
+    [DataRow("e\u0301", "2")]
+    public void ShouldCountCharactersInsteadOfUtf16Units(string text, string expectedLength)
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddRow(new Dictionary<string, string> { { "?A", new RDFPlainLiteral(text).ToString() } });
+
+        RDFPatternMember expressionResult = new RDFStrLenExpression(new RDFVariable("?A")).ApplyExpression(table.Rows[0]);
+
+        Assert.IsTrue(expressionResult.Equals(new RDFTypedLiteral(expectedLength, RDFModelEnums.RDFDatatypes.XSD_INTEGER)));
+    }
     #endregion
 }

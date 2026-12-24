@@ -14,6 +14,7 @@
    limitations under the License.
 */
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
@@ -174,22 +175,23 @@ namespace RDFSharp.Query
 
                 //Calculate substring on the working plain literal
                 RDFPlainLiteral workingPLit = (RDFPlainLiteral)leftArgumentPMember;
-                int startIndex = start <= 1 ? 0 : start-1;
-                if (hasLength)
+
+                //The first character has position 1. The end may lie beyond the last character: the substring then stops with the string
+                int startPosition = Math.Max(start, 1);
+                long endPosition = hasLength ? (long)startPosition + Math.Max(length, 0) : long.MaxValue;
+
+                StringBuilder substring = new StringBuilder();
+                int characterPosition = 0;
+                foreach (char utf16Unit in workingPLit.Value)
                 {
-                    int effectiveLength = length < 0 ? 0 : length;
-                    if (effectiveLength == 0 || startIndex >= workingPLit.Value.Length)
-                        expressionResult = new RDFPlainLiteral(string.Empty, workingPLit.Language);
-                    else if (effectiveLength >= workingPLit.Value.Length)
-                        expressionResult = workingPLit;
-                    else
-                        expressionResult = new RDFPlainLiteral(workingPLit.Value.Substring(startIndex, effectiveLength), workingPLit.Language);
+                    //An emoji or a rare ideogram is 1 character written with 2 UTF-16 units: the second one keeps the position of the first, so they are never split
+                    if (!char.IsLowSurrogate(utf16Unit))
+                        characterPosition++;
+
+                    if (characterPosition >= startPosition && characterPosition < endPosition)
+                        substring.Append(utf16Unit);
                 }
-                else
-                {
-                    expressionResult = startIndex >= workingPLit.Value.Length ? new RDFPlainLiteral(string.Empty, workingPLit.Language)
-                                                                              : new RDFPlainLiteral(workingPLit.Value.Substring(startIndex), workingPLit.Language);
-                }
+                expressionResult = new RDFPlainLiteral(substring.ToString(), workingPLit.Language);
                 #endregion
             }
             catch { /* Just a no-op, since type errors are normal when trying to face variable's bindings */ }

@@ -21,6 +21,7 @@ using System.Globalization;
 using System.Linq;
 using System.Net;
 using System.Numerics;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml;
 using NetTopologySuite.Geometries;
@@ -430,14 +431,20 @@ namespace RDFSharp.Query
 
             #region Ctors
             internal RDFWebClient(int timeoutMilliseconds)
-                => TimeOut = timeoutMilliseconds < -1 ? -1 : timeoutMilliseconds;
+            {
+                TimeOut = timeoutMilliseconds < -1 ? -1 : timeoutMilliseconds;
+
+                //SPARQL endpoints exchange UTF-8 text: .NET Framework would write it in the ANSI code page of the machine, losing the characters outside it
+                Encoding = Encoding.UTF8;
+            }
             #endregion
 
             #region Methods
             protected override WebRequest GetWebRequest(Uri address)
             {
                 WebRequest webRequest = base.GetWebRequest(address);
-                webRequest.Timeout = TimeOut;
+                if (webRequest != null)
+                    webRequest.Timeout = TimeOut;
                 return webRequest;
             }
             #endregion

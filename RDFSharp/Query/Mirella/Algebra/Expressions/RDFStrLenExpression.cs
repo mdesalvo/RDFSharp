@@ -15,6 +15,7 @@
 */
 
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using RDFSharp.Model;
 
@@ -84,17 +85,26 @@ namespace RDFSharp.Query
                 #endregion
 
                 #region Calculate Result
+                //Only a term with a textual form has a length: a number or a date leaves the result unbound
+                string measuredText = null;
                 switch (leftArgumentPMember)
                 {
                     case RDFResource _:
-                        expressionResult = new RDFTypedLiteral($"{leftArgumentPMember.ToString().Length}", RDFModelEnums.RDFDatatypes.XSD_INTEGER);
+                        measuredText = leftArgumentPMember.ToString();
                         break;
                     case RDFPlainLiteral leftArgumentPMemberPLiteral:
-                        expressionResult = new RDFTypedLiteral($"{leftArgumentPMemberPLiteral.Value.Length}", RDFModelEnums.RDFDatatypes.XSD_INTEGER);
+                        measuredText = leftArgumentPMemberPLiteral.Value;
                         break;
                     case RDFTypedLiteral leftArgumentPMemberTLiteral when leftArgumentPMemberTLiteral.HasStringDatatype():
-                        expressionResult = new RDFTypedLiteral($"{leftArgumentPMemberTLiteral.Value.Length}", RDFModelEnums.RDFDatatypes.XSD_INTEGER);
+                        measuredText = leftArgumentPMemberTLiteral.Value;
                         break;
+                }
+
+                //An emoji or a rare ideogram is 1 character written with 2 UTF-16 units: leaving out the second unit counts it once
+                if (measuredText != null)
+                {
+                    int charactersCount = measuredText.Count(utf16Unit => !char.IsLowSurrogate(utf16Unit));
+                    expressionResult = new RDFTypedLiteral($"{charactersCount}", RDFModelEnums.RDFDatatypes.XSD_INTEGER);
                 }
                 #endregion
             }

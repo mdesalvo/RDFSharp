@@ -148,19 +148,22 @@ namespace RDFSharp.Query
                                                 XmlAttribute xmlLang = sparqlDoc.CreateAttribute($"{RDFVocabulary.XML.PREFIX}:lang", RDFVocabulary.XML.BASE_URI);
                                                 XmlText xmlLangText = sparqlDoc.CreateTextNode(rdfTermPLit.Language);
                                                 xmlLang.AppendChild(xmlLangText);
-                                                litElement.Attributes.Append(xmlLang);
+                                                litElement.Attributes?.Append(xmlLang);
                                             }
-                                            XmlText plainLiteralText = sparqlDoc.CreateTextNode(RDFModelUtilities.EscapeControlCharsForXML(rdfTermLit.Value));
-                                            litElement.AppendChild(plainLiteralText);
                                         }
                                         else
                                         {
                                             XmlAttribute datatype = sparqlDoc.CreateAttribute("datatype");
                                             XmlText datatypeText = sparqlDoc.CreateTextNode(((RDFTypedLiteral)rdfTermLit).Datatype.URI.OriginalString);
                                             datatype.AppendChild(datatypeText);
-                                            litElement.Attributes.Append(datatype);
-                                            XmlText typedLiteralText = sparqlDoc.CreateTextNode(RDFModelUtilities.EscapeControlCharsForXML(rdfTermLit.Value));
-                                            litElement.AppendChild(typedLiteralText);
+                                            litElement.Attributes?.Append(datatype);
+                                        }
+
+                                        //An empty literal stays without a text: the indentation of the document would fill it with a newline and spaces
+                                        if (rdfTermLit.Value.Length > 0)
+                                        {
+                                            XmlText literalText = sparqlDoc.CreateTextNode(RDFModelUtilities.EscapeControlCharsForXML(rdfTermLit.Value));
+                                            litElement.AppendChild(literalText);
                                         }
                                         bindingElement.AppendChild(litElement);
                                         break;

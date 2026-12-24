@@ -1884,5 +1884,30 @@ public class RDFSubstringExpressionTest
 
         Assert.IsNull(expressionResult);
     }
+
+    [TestMethod]
+    [DataRow("hello", 3, 3, "llo")]
+    //The length goes beyond the end of the string
+    [DataRow("hello", 3, 4, "llo")]
+    [DataRow("hello", 3, 10, "llo")]
+    [DataRow("hello", 3, int.MaxValue, "llo")]
+    [DataRow("hello", 1, 5, "hello")]
+    [DataRow("hello", 5, 1, "o")]
+    [DataRow("hello", 6, 1, "")]
+    //A character made of 2 UTF-16 units counts as 1 and is never split
+    [DataRow("\U0001F46Aab", 1, 1, "\U0001F46A")]
+    [DataRow("\U0001F46Aab", 2, 1, "a")]
+    [DataRow("a\U0001F46Ab", 2, 2, "\U0001F46Ab")]
+    [DataRow("a\U0001F46Ab", 3, null, "b")]
+    public void ShouldTakeSubstringByCharacters(string text, int start, int? length, string expectedSubstring)
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?A");
+        table.AddRow(new Dictionary<string, string> { { "?A", new RDFPlainLiteral(text, "en").ToString() } });
+
+        RDFPatternMember expressionResult = new RDFSubstringExpression(new RDFVariable("?A"), start, length).ApplyExpression(table.Rows[0]);
+
+        Assert.IsTrue(expressionResult.Equals(new RDFPlainLiteral(expectedSubstring, "en")));
+    }
     #endregion
 }

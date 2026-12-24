@@ -40,6 +40,25 @@ public class RDFSelectQueryResultTest
   }
 
   [TestMethod]
+  [DataRow("", "<literal />")]
+  [DataRow("@EN", "<literal xml:lang=\"EN\" />")]
+  [DataRow("^^http://www.w3.org/2001/XMLSchema#string", "<literal datatype=\"http://www.w3.org/2001/XMLSchema#string\" />")]
+  public void ShouldSerializeEmptyLiteralWithoutWhitespace(string emptyLiteral, string expectedElement)
+  {
+    RDFSelectQueryResult selectResult = new RDFSelectQueryResult();
+    selectResult.SelectResults.Columns.Add(new DataColumn("?T", typeof(string)));
+    selectResult.SelectResults.Rows.Add(emptyLiteral);
+    selectResult.SelectResults.AcceptChanges();
+
+    MemoryStream stream = new MemoryStream();
+    selectResult.ToSparqlXmlResult(stream);
+    byte[] streamData = stream.ToArray();
+
+    Assert.Contains(expectedElement, Encoding.UTF8.GetString(streamData));
+    Assert.AreEqual(emptyLiteral, RDFSelectQueryResult.FromSparqlXmlResult(new MemoryStream(streamData)).SelectResults.Rows[0]["?T"].ToString());
+  }
+
+  [TestMethod]
   public void ShouldSerializeSelectQueryResultToStream()
   {
     RDFSelectQueryResult selectResult = new RDFSelectQueryResult();
