@@ -246,6 +246,67 @@ public partial class RDFQueryParserTest
     }
 
     [TestMethod]
+    [DataRow("SELECT * WHERE { ?s ?p ?o } GROUP BY ?s")]
+    [DataRow("SELECT ?s ?o WHERE { ?s ?p ?o } GROUP BY ?s")]
+    [DataRow("SELECT ?p (COUNT(?o) AS ?c) WHERE { ?s ?p ?o } GROUP BY ?s")]
+    //Without GROUP BY an aggregate puts all the solutions into 1 group
+    [DataRow("SELECT ?p (COUNT(?o) AS ?c) WHERE { ?s ?p ?o }")]
+    [DataRow("SELECT (?o + 1 AS ?x) WHERE { ?s ?p ?o } GROUP BY ?s")]
+    [DataRow("SELECT (?o + COUNT(?p) AS ?x) WHERE { ?s ?p ?o } GROUP BY ?s")]
+    //Grouping by an expression gives a value to the expression, not to the variables inside it
+    [DataRow("SELECT ?o WHERE { ?s ?p ?o } GROUP BY (?o + 1)")]
+    public void ShouldThrowOnProjectingUngroupedVariable(string query)
+        => Assert.ThrowsExactly<RDFQueryException>(() => RDFSelectQuery.FromString(query));
+
+    [TestMethod]
+    [DataRow("SELECT ?s WHERE { ?s ?p ?o } GROUP BY ?s")]
+    [DataRow("SELECT (STR(?s) AS ?x) WHERE { ?s ?p ?o } GROUP BY ?s")]
+    [DataRow("SELECT ?g (COUNT(?o) AS ?c) WHERE { ?s ?p ?o } GROUP BY (STR(?s) AS ?g)")]
+    [DataRow("SELECT (MAX(?o) - MIN(?o) AS ?range) WHERE { ?s ?p ?o } GROUP BY ?s")]
+    [DataRow("SELECT (COUNT(?o) AS ?c) (?c + 1 AS ?next) WHERE { ?s ?p ?o } GROUP BY ?s")]
+    //The trailing VALUES is joined to the groups, so its variables need no grouping
+    [DataRow("SELECT ?s ?v WHERE { ?s ?p ?o } GROUP BY ?s VALUES ?v { 1 2 }")]
+    //The variables of EXISTS belong to its own pattern
+    [DataRow("SELECT (EXISTS { ?s ?q ?v FILTER(?v > 1) } AS ?x) WHERE { ?s ?p ?o } GROUP BY ?s")]
+    public void ShouldParseProjectionOfGroupedVariables(string query)
+        => Assert.IsNotNull(RDFSelectQuery.FromString(query));
+
+    [TestMethod]
+    //An aggregate opens the expression
+    [DataRow("(MAX(?o) - MIN(?o) AS ?x)", "4")]
+    [DataRow("(COUNT(?o) * 10 AS ?x)", "30")]
+    [DataRow("(MAX(?o + 1) - MIN(?o + 1) AS ?x)", "4")]
+    //Every expression holds its own aggregates, next to one that is projected alone
+    [DataRow("(1 + MAX(?o) AS ?a) (COUNT(?o) AS ?b) (1 + MIN(?o) AS ?x)", "2")]
+    [DataRow("(1 + MAX(?o) AS ?x) (COUNT(?o) AS ?b) (1 + MIN(?o) AS ?a)", "6")]
+    [DataRow("(1 + MAX(?o) AS ?a) (COUNT(?o) AS ?x) (1 + MIN(?o) AS ?b)", "3")]
+    //Brackets around an aggregate alone change nothing
+    [DataRow("((COUNT(?o)) AS ?x)", "3")]
+    public void ShouldCombineAggregatesInProjection(string projection, string expectedValue)
+    {
+        RDFGraph graph = new RDFGraph();
+        foreach (string value in new[] { "1", "2", "5" })
+            graph.AddTriple(new RDFTriple(new RDFResource("http://example.org/s"), new RDFResource("http://example.org/p"), new RDFTypedLiteral(value, RDFModelEnums.RDFDatatypes.XSD_INTEGER)));
+
+        RDFSelectQuery query = RDFSelectQuery.FromString($"SELECT ?s {projection} WHERE {{ ?s ?p ?o }} GROUP BY ?s");
+        AssertSelectQueryRoundTrips(query);
+        DataTable results = query.ApplyToGraph(graph).SelectResults;
+
+        Assert.AreEqual(1, results.Rows.Count);
+        Assert.AreEqual($"{expectedValue}^^http://www.w3.org/2001/XMLSchema#integer", results.Rows[0]["?X"].ToString());
+        Assert.IsFalse(results.Columns.Cast<DataColumn>().Any(resultColumn => resultColumn.ColumnName.Contains("__PROJAGG")));
+    }
+
+    [TestMethod]
+    [DataRow("(COUNT(?o) ?x)")]
+    [DataRow("(SUM(COUNT(?o)) AS ?x)")]
+    [DataRow("(1 + SUM(1 + COUNT(?o)) AS ?x)")]
+    [DataRow("(MAX(?o) - AS ?x)")]
+    [DataRow("(COUNT(?o) AS ?x) (MAX(?o) AS ?x)")]
+    public void ShouldThrowOnMalformedAggregateProjection(string projection)
+        => Assert.ThrowsExactly<RDFQueryException>(() => RDFSelectQuery.FromString($"SELECT {projection} WHERE {{ ?s ?p ?o }}"));
+
+    [TestMethod]
     public void ShouldThrowOnHavingWithoutGroupBy()
         //No GROUP BY and no projected aggregate: there is no group to filter, so HAVING stays non-representable
         => Assert.ThrowsExactly<RDFQueryException>(() =>

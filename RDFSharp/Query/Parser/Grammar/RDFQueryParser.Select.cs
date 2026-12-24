@@ -15,6 +15,7 @@
 */
 
 using System.Collections.Generic;
+using System.Linq;
 using static RDFSharp.Query.RDFQueryLexer;
 
 namespace RDFSharp.Query
@@ -33,7 +34,7 @@ namespace RDFSharp.Query
         /// clause, and the trailing solution modifiers (ORDER BY / LIMIT / OFFSET). The PREFIX declarations
         /// accumulated by the prologue are re-attached to the query so it re-serializes its prologue identically.
         /// </summary>
-        /// <exception cref="RDFQueryException">When any of the SELECT sub-clauses is malformed.</exception>
+        /// <exception cref="RDFQueryException">When a SELECT sub-clause is malformed or when the projection reads an ungrouped variable or assigns a bound one.</exception>
         private static RDFSelectQuery ParseSelectQuery(RDFQueryParserContext parserContext)
         {
             RDFSelectQuery selectQuery = new RDFSelectQuery();
@@ -53,8 +54,10 @@ namespace RDFSharp.Query
             //nested subqueries — which reuse the same context — from mixing each other's aggregates.
             List<RDFAggregator> pendingAggregators = new List<RDFAggregator>();
 
-            //Projection: either the '*' wildcard (empty ProjectionVars means "all variables") or a list of variables
-            ParseSelectProjection(parserContext, selectQuery, pendingAggregators);
+            //Projection: either the '*' wildcard (empty ProjectionVars means "all variables") or a list of variables.
+            //The variables it reads are kept aside, since only the GROUP BY parsed later tells which of them have a value
+            List<RDFVariable> projectionReadVariables = new List<RDFVariable>();
+            ParseSelectProjection(parserContext, selectQuery, pendingAggregators, projectionReadVariables);
 
             //DatasetClause* (FROM / FROM NAMED): spec-legal between projection and WHERE, but the flat model has
             //no dataset to bind them to (same non-representable limit as ASK) → reject explicitly
@@ -81,6 +84,45 @@ namespace RDFSharp.Query
             if (TryConsumeKeyword(parserContext, "VALUES"))
                 selectQuery.SetValues(ParseDataBlock(parserContext));
 
+            //The variables that the SELECT assigns with 'AS' come from its computed projections and from its aggregates
+            RDFGroupByModifier groupByModifier = selectQuery.GetModifiers().OfType<RDFGroupByModifier>().FirstOrDefault();
+            List<RDFVariable> assignedVariables = selectQuery.ProjectionVars.Where(projectionVar => projectionVar.Value.Item2 != null)
+                                                                            .Select(projectionVar => projectionVar.Key)
+                                                                            .ToList();
+            if (groupByModifier != null)
+                assignedVariables.AddRange(groupByModifier.ProjectableAggregators.Select(aggregator => aggregator.Metadata.ProjectionVariable));
+
+            //Grouping merges many solutions into 1, which keeps only the grouped variables: without it the projection sees those of the whole WHERE clause
+            List<RDFVariable> inScopeVariables = new List<RDFVariable>();
+            if (groupByModifier != null)
+                inScopeVariables.AddRange(groupByModifier.PartitionConditions.Select(condition => condition.Variable));
+            else
+                foreach (RDFQueryMember queryMember in selectQuery.QueryMembers)
+                    CollectInScopeVariables(queryMember, inScopeVariables);
+
+            //The trailing VALUES is joined after the grouping, so its variables reach the projection in both cases
+            if (selectQuery.QueryValues != null)
+                inScopeVariables.AddRange(selectQuery.QueryValues.Bindings.Keys.Select(valuesVariable => new RDFVariable(valuesVariable)));
+
+            //A variable already in scope has its own value, which the one assigned by 'AS' would contradict
+            RDFVariable reassignedVariable = assignedVariables.Find(assignedVariable => inScopeVariables.Any(inScopeVariable => inScopeVariable.Equals(assignedVariable)));
+            if (reassignedVariable != null)
+                throw new RDFQueryException("Cannot parse SPARQL SELECT projection: variable '" + reassignedVariable + "' assigned by 'AS' is already bound by the query " + GetCoordinates(parserContext));
+
+            if (groupByModifier != null)
+            {
+                //With neither variables nor aggregates the projection is the wildcard, which asks also for the variables lost by the grouping
+                if (selectQuery.ProjectionVars.Count == 0 && assignedVariables.Count == 0)
+                    throw new RDFQueryException("Cannot parse SPARQL SELECT projection: '*' is not allowed with GROUP BY, list the grouped variables instead " + GetCoordinates(parserContext));
+
+                //A variable read by the projection must be in scope or assigned by the SELECT itself, otherwise its column would silently disappear
+                RDFVariable ungroupedVariable = projectionReadVariables.Find(readVariable =>
+                    !inScopeVariables.Any(inScopeVariable => inScopeVariable.Equals(readVariable))
+                     && !assignedVariables.Any(assignedVariable => assignedVariable.Equals(readVariable)));
+                if (ungroupedVariable != null)
+                    throw new RDFQueryException("Cannot parse SPARQL SELECT projection: variable '" + ungroupedVariable + "' is neither grouped nor used inside an aggregate " + GetCoordinates(parserContext));
+            }
+
             return selectQuery;
         }
 
@@ -91,7 +133,7 @@ namespace RDFSharp.Query
         /// <c>SelectClause ::= 'SELECT' ('DISTINCT'|'REDUCED')? ( ( Var | '(' Expression 'AS' Var ')' )+ | '*' )</c> allows.
         /// </summary>
         /// <exception cref="RDFQueryException">When the projection is empty, or an '(expr AS ?var)' item is malformed.</exception>
-        private static void ParseSelectProjection(RDFQueryParserContext parserContext, RDFSelectQuery selectQuery, List<RDFAggregator> pendingAggregators)
+        private static void ParseSelectProjection(RDFQueryParserContext parserContext, RDFSelectQuery selectQuery, List<RDFAggregator> pendingAggregators, List<RDFVariable> projectionReadVariables)
         {
             //The '*' wildcard projects every in-scope variable: it is modeled by leaving ProjectionVars empty
             if (TryConsumeChar(parserContext, '*'))
@@ -106,7 +148,9 @@ namespace RDFSharp.Query
                 //A '?' or '$' sigil starts a bare projection variable
                 if (nextCodePoint == '?' || nextCodePoint == '$')
                 {
-                    selectQuery.AddProjectionVariable(ParseVariable(parserContext));
+                    RDFVariable projectionVariable = ParseVariable(parserContext);
+                    selectQuery.AddProjectionVariable(projectionVariable);
+                    projectionReadVariables.Add(projectionVariable);
                     foundAtLeastOneProjectionVariable = true;
                     continue;
                 }
@@ -115,7 +159,7 @@ namespace RDFSharp.Query
                 //projection expression: parse and attach it (aggregates are parked, not added as projection vars)
                 if (nextCodePoint == '(')
                 {
-                    ParseProjectionExpression(parserContext, selectQuery, pendingAggregators);
+                    ParseProjectionExpression(parserContext, selectQuery, pendingAggregators, projectionReadVariables);
                     foundAtLeastOneProjectionVariable = true;
                     continue;
                 }
@@ -136,34 +180,32 @@ namespace RDFSharp.Query
         /// arithmetic / built-ins / GeoSPARQL) is reused verbatim via <see cref="ParseExpression"/>.
         /// </summary>
         /// <exception cref="RDFQueryException">When the parentheses, the mandatory 'AS' keyword, or the result variable are missing/malformed.</exception>
-        private static void ParseProjectionExpression(RDFQueryParserContext parserContext, RDFSelectQuery selectQuery, List<RDFAggregator> pendingAggregators)
+        private static void ParseProjectionExpression(RDFQueryParserContext parserContext, RDFSelectQuery selectQuery, List<RDFAggregator> pendingAggregators, List<RDFVariable> projectionReadVariables)
         {
             //Opening parenthesis of the projection item
             ExpectChar(parserContext, '(', "SELECT projection expression");
 
-            //Peek the first token: an aggregate function name routes to the aggregate path, anything else to the
-            //ordinary computed-projection (expression) path. The peek restores the reader either way.
-            RDFParsedAggregator parsedAggregator = TryPeekAggregatorKeyword(parserContext).Length > 0
-                ? ParseAggregator(parserContext)
-                : null;
+            //The value-expression to compute: the same expression grammar used by FILTER and BIND. An aggregate inside it
+            //(e.g. 'MAX(?x) - MIN(?x)') is resolved to a reference over a hidden aggregator column, parked like any other
+            //aggregate so GROUP BY (explicit or implicit) absorbs it.
+            RDFExpression projectionExpression;
 
-            //The value-expression to compute (only on the non-aggregate path): the same expression grammar used by
-            //FILTER and BIND. A NESTED aggregate inside it (e.g. '?x + COUNT(?y)') is resolved to a reference over a
-            //hidden aggregator column, parked like any other aggregate so GROUP BY (explicit or implicit) absorbs it.
-            RDFExpression projectionExpression = null;
-            if (parsedAggregator == null)
+            //An aggregate that turns out to be the whole item is built again under the name chosen by the author, known only after 'AS'
+            RDFParsedAggregator lastParsedAggregate = null;
+            parserContext.AggregateExpressionSink = parsedAggregate =>
             {
-                int hiddenProjectionAggregatorCounter = 0;
-                parserContext.AggregateExpressionSink = parsedNestedAggregate =>
-                    ResolveProjectionAggregateReference(pendingAggregators, parsedNestedAggregate, ref hiddenProjectionAggregatorCounter);
-                try
-                {
-                    projectionExpression = ParseExpression(parserContext);
-                }
-                finally
-                {
-                    parserContext.AggregateExpressionSink = null;
-                }
+                lastParsedAggregate = parsedAggregate;
+                return ResolveProjectionAggregateReference(pendingAggregators, parsedAggregate);
+            };
+            parserContext.ProjectionReadVariables = projectionReadVariables;
+            try
+            {
+                projectionExpression = ParseExpression(parserContext);
+            }
+            finally
+            {
+                parserContext.AggregateExpressionSink = null;
+                parserContext.ProjectionReadVariables = null;
             }
 
             //The mandatory 'AS' keyword separating the expression/aggregate from the variable it binds
@@ -176,13 +218,26 @@ namespace RDFSharp.Query
                 throw new RDFQueryException("Cannot parse SPARQL SELECT projection: expected a variable after 'AS' inside '(expr AS ?var)' " + GetCoordinates(parserContext));
             RDFVariable projectionVariable = ParseVariable(parserContext);
 
+            //The SELECT can give a variable only 1 value: another item with the same name would be lost
+            bool isAlreadyProjected = selectQuery.ProjectionVars.Any(projectionVar => projectionVar.Key.Equals(projectionVariable))
+                                       || pendingAggregators.Any(pendingAggregator => pendingAggregator.Metadata.ProjectionVariable.Equals(projectionVariable));
+            if (isAlreadyProjected)
+                throw new RDFQueryException("Cannot parse SPARQL SELECT projection: variable '" + projectionVariable + "' is projected more than once " + GetCoordinates(parserContext));
+
             //Closing parenthesis of the projection item
             ExpectChar(parserContext, ')', "SELECT projection expression");
 
-            if (parsedAggregator != null)
-                //Aggregate projection: park the built aggregator (projVar now known); GROUP BY will absorb it.
-                //It is NOT added as a projection variable — the GroupBy modifier owns the projected columns.
-                pendingAggregators.Add(BuildAggregator(parsedAggregator, projectionVariable));
+            //An expression that only reads a hidden aggregate is an aggregate alone, as in '(COUNT(?x) AS ?c)': nothing is left to compute over it
+            RDFAggregator loneAggregator = projectionExpression is RDFVariableExpression variableExpression
+                ? pendingAggregators.Find(pendingAggregator => pendingAggregator.Metadata.IsHidden && pendingAggregator.Metadata.ProjectionVariable.Equals(variableExpression.LeftArgument))
+                : null;
+            if (loneAggregator != null)
+            {
+                //The aggregate becomes visible under the name chosen by the author. It is NOT added as a projection variable:
+                //the GroupBy modifier owns the projected columns
+                pendingAggregators.Remove(loneAggregator);
+                pendingAggregators.Add(BuildAggregator(lastParsedAggregate, projectionVariable));
+            }
             else
                 //Computed projection: the variable carries its expression so the engine evaluates it per-solution
                 selectQuery.AddProjectionVariable(projectionVariable, projectionExpression);
@@ -196,9 +251,10 @@ namespace RDFSharp.Query
         /// expression reads it. The returned <see cref="RDFExpression"/> re-prints the original
         /// aggregate call instead of the synthetic column name.
         /// </summary>
-        private static RDFExpression ResolveProjectionAggregateReference(List<RDFAggregator> pendingAggregators, RDFParsedAggregator parsedAggregate, ref int hiddenProjectionAggregatorCounter)
+        private static RDFExpression ResolveProjectionAggregateReference(List<RDFAggregator> pendingAggregators, RDFParsedAggregator parsedAggregate)
         {
-            RDFAggregator hiddenAggregator = BuildAggregator(parsedAggregate, MakeHiddenProjectionVariable(hiddenProjectionAggregatorCounter++));
+            //The aggregates parked so far by the whole SELECT number the hidden column, so 2 of its expressions never claim the same one
+            RDFAggregator hiddenAggregator = BuildAggregator(parsedAggregate, MakeHiddenProjectionVariable(pendingAggregators.Count));
             hiddenAggregator.Metadata.IsHidden = true;
             pendingAggregators.Add(hiddenAggregator);
             //Reference the synthetic column it produces; the printer re-prints that column as the original aggregate call

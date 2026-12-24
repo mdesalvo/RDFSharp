@@ -154,7 +154,8 @@ namespace RDFSharp.Query
             bool startIsVar = propertyPath.Start is RDFVariable;
             bool endIsVar   = propertyPath.End   is RDFVariable;
             RDFResource startResource = propertyPath.Start as RDFResource;
-            RDFResource endResource   = propertyPath.End   as RDFResource;
+            //The last hop can reach a literal, so the end of the path is any concrete term
+            RDFPatternMember endTerm  = endIsVar ? null : propertyPath.End;
 
             //Add output columns only for the terms that are variables
             if (startIsVar)
@@ -171,7 +172,7 @@ namespace RDFSharp.Query
                 if (!startIsVar && !s.Equals(startResource))
                     return;
                 //Skip if concrete end does not match the reached node
-                if (!endIsVar && !e.Equals(endResource))
+                if (!endIsVar && !e.Equals(endTerm))
                     return;
 
                 //At least one variable: populate the corresponding columns
@@ -205,16 +206,16 @@ namespace RDFSharp.Query
                  && rootStep.Cardinality == RDFQueryEnums.RDFPropertyPathStepCardinalities.OneOrMore)
             {
                 foreach (RDFPatternMember startNode in evaluationCache.GetClosureIndex(rootStep.Property, !rootStep.IsInverse)
-                                                                      .EnumerateReachableNodes(endResource))
+                                                                      .EnumerateReachableNodes(endTerm))
                 {
-                    AddBindingRow(startNode, endResource);
+                    AddBindingRow(startNode, endTerm);
                 }
                 return resultTable;
             }
 
             //Determine the seed set: a concrete start yields a single seed; a variable start is pruned to the
             //domain of a single non-zero-length Link, otherwise every node is a candidate seed
-            foreach (RDFPatternMember seed in GetSeeds(rootStep, startIsVar, startResource, endResource, evaluationCache))
+            foreach (RDFPatternMember seed in GetSeeds(rootStep, startIsVar, startResource, endTerm, evaluationCache))
             {
                 foreach (RDFPatternMember reached in EvaluateStepFromNode(seed, rootStep, evaluationCache))
                     AddBindingRow(seed, reached);
@@ -229,7 +230,7 @@ namespace RDFSharp.Query
         /// actually having an outgoing edge on the step property (its domain). In every other case a zero-length
         /// match may be possible, so all nodes in the datasource remain candidate seeds, plus the concrete end.
         /// </summary>
-        private static IEnumerable<RDFPatternMember> GetSeeds(RDFPropertyPathStep rootStep, bool startIsVar, RDFResource startResource, RDFResource endResource, RDFPathEvaluationCache evaluationCache)
+        private static IEnumerable<RDFPatternMember> GetSeeds(RDFPropertyPathStep rootStep, bool startIsVar, RDFResource startResource, RDFPatternMember endTerm, RDFPathEvaluationCache evaluationCache)
         {
             //Concrete start: the single resource is the only seed
             if (!startIsVar)
@@ -250,8 +251,8 @@ namespace RDFSharp.Query
 
             //A zero-length path binds the start to the concrete end even when the data never mention it (SPARQL 1.1 18.4,
             //"?s :p* :o" on the empty dataset answers :o), so the end is a seed of its own when no triple brings it
-            if (endResource != null && seeds.TrueForAll(seed => seed.PatternMemberID != endResource.PatternMemberID))
-                seeds.Add(endResource);
+            if (endTerm != null && seeds.TrueForAll(seed => seed.PatternMemberID != endTerm.PatternMemberID))
+                seeds.Add(endTerm);
             return seeds;
         }
 

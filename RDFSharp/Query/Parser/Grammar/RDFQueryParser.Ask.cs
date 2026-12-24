@@ -45,7 +45,7 @@ namespace RDFSharp.Query
         /// (GROUP BY / HAVING / ORDER BY / LIMIT / OFFSET) and the trailing query-level VALUES. The prologue's
         /// declared prefixes are re-attached so the query re-serializes its prologue identically.
         /// </summary>
-        /// <exception cref="RDFQueryException">When a DatasetClause is present, the WHERE clause is malformed, or unexpected content trails the query.</exception>
+        /// <exception cref="RDFQueryException">When a DatasetClause is present or the WHERE clause is malformed.</exception>
         private static RDFAskQuery ParseAskQuery(RDFQueryParserContext parserContext)
         {
             RDFAskQuery askQuery = new RDFAskQuery();
@@ -69,10 +69,6 @@ namespace RDFSharp.Query
             if (TryConsumeKeyword(parserContext, "VALUES"))
                 askQuery.SetValues(ParseDataBlock(parserContext));
 
-            //Require end-of-input: anything left over (after modifiers and VALUES were consumed) is genuinely
-            //unexpected, and ParseQuery does not enforce end-of-input itself, so reject it rather than drop it silently
-            RejectTrailingContent(parserContext);
-
             return askQuery;
         }
 
@@ -92,18 +88,6 @@ namespace RDFSharp.Query
 
             if (upcomingKeyword.Equals("FROM", StringComparison.OrdinalIgnoreCase))
                 throw new RDFQueryException("Cannot parse SPARQL query: a dataset clause (FROM / FROM NAMED) is not supported. These clauses tell a SPARQL endpoint to procure its dataset on-the-fly, whereas RDFSharp evaluates queries over the data source you provide (graph/store/federation); use GRAPH patterns over a store to scope named graphs instead " + GetCoordinates(parserContext));
-        }
-
-        /// <summary>
-        /// Requires end-of-input after an ASK query's WHERE clause, solution modifiers and trailing VALUES have all
-        /// been consumed. Anything still left is genuinely unexpected; rejecting it (rather than relying on a fixed
-        /// keyword list) avoids silently dropping it, since <see cref="ParseQuery"/> does not enforce end-of-input itself.
-        /// </summary>
-        /// <exception cref="RDFQueryException">When any significant content remains at the end of the ASK query.</exception>
-        private static void RejectTrailingContent(RDFQueryParserContext parserContext)
-        {
-            if (SkipWhitespace(parserContext) != -1)
-                throw new RDFQueryException("Cannot parse SPARQL ASK query: unexpected trailing content at the end of the query " + GetCoordinates(parserContext));
         }
         #endregion
     }

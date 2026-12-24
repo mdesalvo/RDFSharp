@@ -14,6 +14,7 @@
    limitations under the License.
 */
 
+using System;
 using System.Collections.Generic;
 using RDFSharp.Model;
 using static RDFSharp.Query.RDFQueryLexer;
@@ -91,8 +92,12 @@ namespace RDFSharp.Query
         private static RDFExpression ParseExistsExpression(RDFQueryParserContext parserContext)
         {
             //The operand is a GroupGraphPattern: parse it with the existing group machinery so it shares the very
-            //same triple/blank-node/collection/UNION/OPTIONAL handling as ordinary group graph patterns
+            //same triple/blank-node/collection/UNION/OPTIONAL handling as ordinary group graph patterns.
+            //Its filters read the variables that its own patterns bind, so a projection holding it does not need them grouped
+            List<RDFVariable> projectionReadVariables = parserContext.ProjectionReadVariables;
+            parserContext.ProjectionReadVariables = null;
             RDFQueryMember existsGroupMember = ParseGroupGraphPattern(parserContext);
+            parserContext.ProjectionReadVariables = projectionReadVariables;
 
             //Map the parsed member onto the expression's two GroupGraphPattern alternatives. A binary algebra tree
             //(UNION/OPTIONAL/MINUS in head position) becomes a SELECT * subquery: the SubSelect alternative.
@@ -286,7 +291,13 @@ namespace RDFSharp.Query
 
             //Var: a '?'/'$' sigil
             if (nextSignificantCodePoint == '?' || nextSignificantCodePoint == '$')
-                return new RDFVariableExpression(ParseVariable(parserContext));
+            {
+                RDFVariable expressionVariable = ParseVariable(parserContext);
+
+                //In a projection the variable must have a value in every group: the SELECT parser checks it once it knows the GROUP BY
+                parserContext.ProjectionReadVariables?.Add(expressionVariable);
+                return new RDFVariableExpression(expressionVariable);
+            }
 
             //An ASCII-letter run may be a built-in call (BOUND, STR, …), a boolean literal (true/false), or the
             //prefix label of a prefixed-name term/function (e.g. 'geof:distance(...)' or 'ex:thing').
@@ -331,8 +342,20 @@ namespace RDFSharp.Query
                     if (parserContext.AggregateExpressionSink != null && AggregatorKeywords.Contains(letterRun))
                     {
                         UnreadString(parserContext, letterRun);
+
+                        //An aggregate reads the solutions of the group before they are merged, so its variables need not be grouped
+                        List<RDFVariable> projectionReadVariables = parserContext.ProjectionReadVariables;
+                        parserContext.ProjectionReadVariables = null;
+
+                        //Those solutions have no aggregates yet, so an aggregate cannot hold another one: 'SUM(COUNT(?x))' must be refused
+                        Func<RDFParsedAggregator, RDFExpression> aggregateExpressionSink = parserContext.AggregateExpressionSink;
+                        parserContext.AggregateExpressionSink = null;
                         RDFParsedAggregator nestedAggregate = ParseAggregator(parserContext);
-                        return parserContext.AggregateExpressionSink(nestedAggregate);
+
+                        //The rest of the expression may read other variables and hold other aggregates
+                        parserContext.ProjectionReadVariables = projectionReadVariables;
+                        parserContext.AggregateExpressionSink = aggregateExpressionSink;
+                        return aggregateExpressionSink(nestedAggregate);
                     }
 
                     return ParseBuiltInCall(parserContext, letterRun.ToUpperInvariant());

@@ -27,6 +27,25 @@ public partial class RDFQueryParserTest
 {
     #region Prologue
     [TestMethod]
+    [DataRow("1")]
+    [DataRow("1ex")]
+    [DataRow("_ex")]
+    [DataRow("-ex")]
+    [DataRow("ex.")]
+    [DataRow("e$x")]
+    public void ShouldThrowOnInvalidPrefixLabel(string prefixLabel)
+        => Assert.ThrowsExactly<RDFQueryException>(() => RDFQueryParserFactory.ParseQuery($"PREFIX {prefixLabel}: <http://example.org/> ASK {{}}"));
+
+    [TestMethod]
+    [DataRow("")]
+    [DataRow("e")]
+    [DataRow("ex-1_a.b")]
+    [DataRow("\u00E9t\u00E9")]
+    [DataRow("\U00010400x")]
+    public void ShouldParseValidPrefixLabel(string prefixLabel)
+        => Assert.IsNotNull(RDFQueryParserFactory.ParseQuery($"PREFIX {prefixLabel}: <http://example.org/> ASK {{}}"));
+
+    [TestMethod]
     public void ShouldParseEmptyPrologueAndLeaveQueryFormUntouched()
     {
         RDFQueryParser.RDFQueryParserContext parserContext = RDFQueryParser.CreateContext("SELECT * WHERE { ?s ?p ?o }");

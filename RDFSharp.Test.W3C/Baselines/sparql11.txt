@@ -32,31 +32,8 @@ http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-double
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-float N1 numeric results in a non-canonical lexical form (the value is right)
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-int N2 typed literals are stored in normalized form by design ("0"^^xsd:boolean is kept as "false")
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/cast/manifest#cast-string N1 numeric results in a non-canonical lexical form (the value is right)
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_4 Q7 other valid syntax is refused (path in a collection, + before a variable, empty request)
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_pp_coll Q7 other valid syntax is refused (path in a collection, + before a variable, empty request)
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-update-1/manifest#test_38 Q7 other valid syntax is refused (path in a collection, + before a variable, empty request)
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-update-1/manifest#test_39 Q7 other valid syntax is refused (path in a collection, + before a variable, empty request)
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-update-1/manifest#test_40 Q7 other valid syntax is refused (path in a collection, + before a variable, empty request)
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg08 Q8 invalid queries and updates are accepted
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg09 Q8 invalid queries and updates are accepted
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg10 Q8 invalid queries and updates are accepted
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg11 Q8 invalid queries and updates are accepted
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg12 Q8 invalid queries and updates are accepted
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/grouping/manifest#group06 Q8 invalid queries and updates are accepted
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/grouping/manifest#group07 Q8 invalid queries and updates are accepted
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_43 Q8 invalid queries and updates are accepted
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_44 Q8 invalid queries and updates are accepted
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_45 Q8 invalid queries and updates are accepted
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_49 Q8 invalid queries and updates are accepted
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_50 Q8 invalid queries and updates are accepted
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_51 Q8 invalid queries and updates are accepted
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_65 Q8 invalid queries and updates are accepted
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_codepoint_invalid_escaped_bad_06 Q8 invalid queries and updates are accepted
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_group_by_values_scope_03 Q8 invalid queries and updates are accepted
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_pn_bad_05 Q8 invalid queries and updates are accepted
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_pn_bad_07 Q8 invalid queries and updates are accepted
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-update-1/manifest#test_50 Q8 invalid queries and updates are accepted
-http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-update-1/manifest#test_51 Q8 invalid queries and updates are accepted
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_4 Q7 a call to an extension function that RDFSharp does not know is refused by design
+http://www.w3.org/2009/sparql/docs/tests/data-sparql11/syntax-query/manifest#test_codepoint_invalid_escaped_bad_06 Q8 a string literal holding half of a surrogate pair is accepted
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-empty-group-count-1 R2 the expected results are in a format RDFSharp cannot read (SRJ, TSV, result-set graph)
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-empty-group-count-2 R2 the expected results are in a format RDFSharp cannot read (SRJ, TSV, result-set graph)
 http://www.w3.org/2009/sparql/docs/tests/data-sparql11/aggregates/manifest#agg-empty-group-count-graph R2 the expected results are in a format RDFSharp cannot read (SRJ, TSV, result-set graph)

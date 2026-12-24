@@ -50,6 +50,35 @@ public partial class RDFQueryParserTest
 
     #region Parsing (W3C grammar)
     [TestMethod]
+    //Sequence, repetition from a literal end and zero-length path: each one reaches the end of the path in its own way
+    [DataRow("?s <http://example.org/p>/<http://example.org/q> 5", "http://example.org/a")]
+    [DataRow("?s <http://example.org/q>+ 5", "http://example.org/b")]
+    [DataRow("?s <http://example.org/none>* 5", "5^^http://www.w3.org/2001/XMLSchema#integer")]
+    public void ShouldEvaluatePathEndingWithLiteral(string path, string expectedStart)
+    {
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(new RDFResource("http://example.org/a"), new RDFResource("http://example.org/p"), new RDFResource("http://example.org/b")));
+        graph.AddTriple(new RDFTriple(new RDFResource("http://example.org/b"), new RDFResource("http://example.org/q"), new RDFTypedLiteral("5", RDFModelEnums.RDFDatatypes.XSD_INTEGER)));
+        graph.AddTriple(new RDFTriple(new RDFResource("http://example.org/b"), new RDFResource("http://example.org/q"), new RDFTypedLiteral("6", RDFModelEnums.RDFDatatypes.XSD_INTEGER)));
+
+        RDFSelectQuery query = RDFSelectQuery.FromString($"SELECT * WHERE {{ {path} }}");
+        AssertSelectQueryRoundTrips(query);
+        RDFSelectQueryResult result = query.ApplyToGraph(graph);
+
+        Assert.AreEqual(1, result.SelectResults.Rows.Count);
+        Assert.AreEqual(expectedStart, result.SelectResults.Rows[0]["?S"].ToString());
+    }
+
+    [TestMethod]
+    public void ShouldParsePathsInsideCollection()
+    {
+        RDFPatternGroup patternGroup = RDFSelectQuery.FromString(
+            "PREFIX ex: <http://example.org/> SELECT * WHERE { ?s ?p ( [ ex:p*/ex:q 123 ] [ ^ex:r \"hello\" ] ) }").GetPatternGroups().Single();
+
+        Assert.AreEqual(2, patternGroup.GetPropertyPaths().Count());
+    }
+
+    [TestMethod]
     public void ShouldKeepPlainPredicateAsTriple()
     {
         RDFSelectQuery query = RDFSelectQuery.FromString("SELECT * WHERE { ?s <http://example.org/p> ?o }");

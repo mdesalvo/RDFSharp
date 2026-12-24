@@ -29,6 +29,18 @@ public partial class RDFQueryParserTest
 {
     #region SubQuery
     [TestMethod]
+    [DataRow("SELECT * WHERE { { ?s ?p ?o } SELECT * WHERE { ?s ?q ?o } }")]
+    [DataRow("SELECT * WHERE { FILTER(?o > 1) SELECT * WHERE { ?s ?q ?o } }")]
+    [DataRow("SELECT * WHERE { SELECT * WHERE { ?s ?q ?o } { ?s ?p ?o } }")]
+    [DataRow("SELECT * WHERE { SELECT * WHERE { ?s ?q ?o } FILTER(?o > 1) }")]
+    public void ShouldThrowOnSubQueryWithoutItsOwnBraces(string query)
+        => Assert.ThrowsExactly<RDFQueryException>(() => RDFSelectQuery.FromString(query));
+
+    [TestMethod]
+    public void ShouldParseSubQueryAsWholeWhereClause()
+        => Assert.AreEqual(1, RDFSelectQuery.FromString("SELECT * WHERE { SELECT ?s WHERE { ?s ?p ?o } LIMIT 1 }").GetSubQueries().Count());
+
+    [TestMethod]
     public void ShouldRoundTripSubQuery()
     {
         RDFSelectQuery query = new RDFSelectQuery()

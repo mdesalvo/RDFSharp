@@ -409,9 +409,13 @@ namespace RDFSharp.Query
         /// the original label.
         /// </para>
         /// </summary>
-        /// <exception cref="RDFQueryException">When the <c>_:x</c> token is malformed.</exception>
+        /// <exception cref="RDFQueryException">When the <c>_:x</c> token is malformed or stands in the triples to delete.</exception>
         private static RDFPatternMember ParseLabeledBlankNode(RDFQueryParserContext parserContext)
         {
+            //As a variable the label would delete the triples of every node instead of those of one
+            if (parserContext.TemplateForbidsBlankNodes)
+                throw new RDFQueryException("Cannot parse SPARQL DELETE: blank nodes are not allowed in the triples to delete, use a variable instead " + GetCoordinates(parserContext));
+
             try
             {
                 //Reuse the Turtle node-id reader: it returns an RDFResource whose URI is "bnode:<label>"
@@ -459,8 +463,13 @@ namespace RDFSharp.Query
         /// Synthesises a fresh node for an anonymous blank node (the <c>[]</c> / <c>[ … ]</c> node, or an internal
         /// collection list node): a variable named <c>_BNODE0</c>, <c>_BNODE1</c>, … in a pattern, a blank node in INSERT DATA and in the CONSTRUCT and INSERT templates.
         /// </summary>
+        /// <exception cref="RDFQueryException">When the node stands in the triples to delete.</exception>
         private static RDFPatternMember NewAnonymousBlankNode(RDFQueryParserContext parserContext)
         {
+            //'[]' and the nodes of a collection have no label at all, so they cannot say which triples to delete
+            if (parserContext.TemplateForbidsBlankNodes)
+                throw new RDFQueryException("Cannot parse SPARQL DELETE: blank nodes are not allowed in the triples to delete, use a variable instead " + GetCoordinates(parserContext));
+
             //INSERT DATA and the CONSTRUCT and INSERT templates create triples: each anonymous blank node is a distinct node of theirs
             if (parserContext.InsertDataBlankNodes != null || parserContext.TemplateNeedsNewBlankNodes)
                 return new RDFResource();

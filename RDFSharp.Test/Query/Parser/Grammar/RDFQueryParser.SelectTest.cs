@@ -269,6 +269,38 @@ public partial class RDFQueryParserTest
         => Assert.ThrowsExactly<RDFQueryException>(() => RDFSelectQuery.FromString("SELECT * WHERE { ?s ?p ?o "));
 
     [TestMethod]
+    [DataRow("SELECT * WHERE { ?s ?p ?o } LIMTI 10")]
+    [DataRow("SELECT * WHERE { ?s ?p ?o } }")]
+    [DataRow("SELECT * WHERE { ?s ?p ?o } BINDINGS ?s { <http://example.org/s> }")]
+    [DataRow("CONSTRUCT { ?s ?p ?o } WHERE { ?s ?p ?o } LIMTI 10")]
+    [DataRow("DESCRIBE ?s WHERE { ?s ?p ?o } LIMTI 10")]
+    public void ShouldThrowOnTrailingContent(string query)
+        => Assert.ThrowsExactly<RDFQueryException>(() => RDFQueryParserFactory.ParseQuery(query));
+
+    [TestMethod]
+    [DataRow("SELECT (1 AS ?x) (2 AS ?x) WHERE { ?s ?p ?o }")]
+    [DataRow("SELECT ?s (1 AS ?s) WHERE { ?o ?p ?q }")]
+    [DataRow("SELECT (COUNT(?s) AS ?x) (1 AS ?x) WHERE { ?s ?p ?o }")]
+    [DataRow("SELECT (1 AS ?o) WHERE { ?s ?p ?o }")]
+    [DataRow("SELECT (1 AS ?x) WHERE { SELECT (2 AS ?x) WHERE { ?s ?p ?o } }")]
+    [DataRow("SELECT (?n + 1 AS ?x) WHERE { { SELECT (COUNT(?s) AS ?n) (COUNT(?o) AS ?x) WHERE { ?s ?p ?o } } }")]
+    [DataRow("SELECT (COUNT(*) AS ?s) WHERE { ?s ?p ?o } GROUP BY ?s")]
+    [DataRow("SELECT ?s (COUNT(*) AS ?c) WHERE { ?s ?p ?o } GROUP BY ?s VALUES ?c { 0 1 2 }")]
+    public void ShouldThrowOnAssigningBoundVariable(string query)
+        => Assert.ThrowsExactly<RDFQueryException>(() => RDFSelectQuery.FromString(query));
+
+    [TestMethod]
+    [DataRow("SELECT (1 AS ?x) (?x + 1 AS ?y) WHERE { ?s ?p ?o }")]
+    //?x lives only inside the nested query, which shows just its aggregate to the outer one
+    [DataRow("SELECT (?n + 1 AS ?x) WHERE { { SELECT (COUNT(?x) AS ?n) WHERE { ?x ?p ?o } } }")]
+    //The solutions counted into ?o are merged into 1, where the ?o of the WHERE clause is gone
+    [DataRow("SELECT (COUNT(?o) AS ?o) WHERE { ?s ?p ?o }")]
+    //The right side of MINUS binds nothing
+    [DataRow("SELECT (1 AS ?x) WHERE { { ?s ?p ?o } MINUS { ?s ?p ?x } }")]
+    public void ShouldParseAssignmentOfNewVariable(string query)
+        => AssertSelectQueryRoundTrips(RDFSelectQuery.FromString(query));
+
+    [TestMethod]
     public void ShouldThrowOnMissingByAfterOrder()
         => Assert.ThrowsExactly<RDFQueryException>(() => RDFSelectQuery.FromString("SELECT * WHERE { ?s ?p ?o } ORDER ?s"));
 

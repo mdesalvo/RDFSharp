@@ -162,6 +162,24 @@ public partial class RDFOperationParserTest
     #region Failures
 
     [TestMethod]
+    [DataRow("DELETE WHERE { _:a ?p ?o }")]
+    [DataRow("DELETE WHERE { ?s ?p [] }")]
+    [DataRow("DELETE WHERE { GRAPH ?g { ?s ?p [] } }")]
+    [DataRow("DELETE { ?s ?p _:a } WHERE { ?s ?p ?o }")]
+    [DataRow("DELETE { ?s ?p [ ?q ?o ] } WHERE { ?s ?p ?o }")]
+    [DataRow("DELETE { ?s ?p ( 1 2 ) } WHERE { ?s ?p ?o }")]
+    [DataRow("DELETE { ?s ?p [] } INSERT { ?s ?p 1 } WHERE { ?s ?p ?o }")]
+    public void ShouldThrowOnBlankNodeInDeleteTemplate(string operation)
+        => Assert.ThrowsExactly<RDFQueryException>(() => RDFOperationParserFactory.ParseOperation(operation));
+
+    [TestMethod]
+    [DataRow("DELETE { ?s ?p ?o } WHERE { ?s ?p ?o . ?o ?q [] }")]
+    [DataRow("DELETE { ?s ?p ?o } INSERT { ?s ?p [] } WHERE { ?s ?p ?o }")]
+    [DataRow("DELETE WHERE { ?s ?p () }")]
+    public void ShouldParseBlankNodeOutsideDeleteTemplate(string operation)
+        => Assert.IsNotNull(RDFOperationParserFactory.ParseOperation(operation));
+
+    [TestMethod]
     public void ShouldThrowOnModifyWithWithClause()
         => Assert.ThrowsExactly<RDFQueryException>(() =>
             RDFDeleteWhereOperation.FromString("WITH <http://example.org/g> DELETE { ?s ?p ?o } WHERE { ?s ?p ?o }"));

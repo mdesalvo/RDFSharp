@@ -183,12 +183,17 @@ public partial class RDFOperationParserTest
         => Assert.ThrowsExactly<RDFQueryException>(() => RDFOperationParserFactory.ParseOperationSet("CLEAR ALL ; DELETE { ?s ?p ?o } USING <http://example.org/g> WHERE { ?s ?p ?o }"));
 
     [TestMethod]
-    public void ShouldThrowOnParsingOperationSetWithOnlyPrologue()
-        => Assert.ThrowsExactly<RDFQueryException>(() => RDFOperationParserFactory.ParseOperationSet("PREFIX ex: <http://example.org/>"));
+    [DataRow("")]
+    [DataRow("   ")]
+    [DataRow("# Nothing to do")]
+    [DataRow("BASE <http://example.org/>")]
+    [DataRow("PREFIX ex: <http://example.org/>")]
+    public void ShouldParseOperationSetWithoutOperations(string operationSet)
+        => Assert.IsEmpty(RDFOperationParserFactory.ParseOperationSet(operationSet).Operations);
 
     [TestMethod]
-    public void ShouldThrowOnEmptyOperationSet()
-        => Assert.ThrowsExactly<RDFQueryException>(() => RDFOperationParserFactory.ParseOperationSet("   "));
+    public void ShouldThrowOnNullOperationSet()
+        => Assert.ThrowsExactly<RDFQueryException>(() => RDFOperationParserFactory.ParseOperationSet(null));
 
     #endregion
 }

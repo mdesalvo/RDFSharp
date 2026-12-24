@@ -69,8 +69,8 @@ namespace RDFSharp.Query
                 throw new RDFQueryException("Cannot create RDFPropertyPath because given \"start\" parameter is neither a resource or a variable.");
             if (end == null)
                 throw new RDFQueryException("Cannot create RDFPropertyPath because given \"end\" parameter is null.");
-            if (!(end is RDFResource || end is RDFVariable))
-                throw new RDFQueryException("Cannot create RDFPropertyPath because given \"end\" parameter is neither a resource or a variable.");
+            if (!(end is RDFResource || end is RDFLiteral || end is RDFVariable))
+                throw new RDFQueryException("Cannot create RDFPropertyPath because given \"end\" parameter is neither a resource, a literal or a variable.");
             #endregion
 
             Start = start;

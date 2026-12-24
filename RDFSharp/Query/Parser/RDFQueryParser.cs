@@ -169,6 +169,12 @@ namespace RDFSharp.Query
             internal bool TemplateNeedsNewBlankNodes { get; set; }
 
             /// <summary>
+            /// Tells that the template being parsed deletes triples, so it cannot hold blank nodes.
+            /// </summary>
+            /// <remarks>A blank node of a DELETE names no node of the data: read as a variable it would delete the triples of every node.</remarks>
+            internal bool TemplateForbidsBlankNodes { get; set; }
+
+            /// <summary>
             /// Blank node labels written by the INSERT DATA operations already parsed in the request, which no later operation may reuse.
             /// </summary>
             internal HashSet<string> RequestInsertDataBlankNodeLabels { get; }
@@ -213,6 +219,12 @@ namespace RDFSharp.Query
             /// </para>
             /// </summary>
             internal Func<RDFParsedAggregator, RDFExpression> AggregateExpressionSink { get; set; }
+
+            /// <summary>
+            /// Collects the variables that the projection expression being parsed reads outside its aggregates, null elsewhere.
+            /// </summary>
+            /// <remarks>GROUP BY is parsed after the projection, so only then the SELECT parser can tell which of them have no value in a group.</remarks>
+            internal List<RDFVariable> ProjectionReadVariables { get; set; }
             #endregion
 
             #region Ctors
@@ -299,19 +311,24 @@ namespace RDFSharp.Query
             //honour SPARQL's case-insensitive keywords. An empty result means the reader is not on a keyword at all.
             SkipWhitespace(parserContext);
             string queryForm = ReadKeyword(parserContext);
+            RDFQuery parsedQuery;
             switch (queryForm.ToUpperInvariant())
             {
                 case "SELECT":
-                    return ParseSelectQuery(parserContext);
+                    parsedQuery = ParseSelectQuery(parserContext);
+                    break;
 
                 case "ASK":
-                    return ParseAskQuery(parserContext);
+                    parsedQuery = ParseAskQuery(parserContext);
+                    break;
 
                 case "CONSTRUCT":
-                    return ParseConstructQuery(parserContext);
+                    parsedQuery = ParseConstructQuery(parserContext);
+                    break;
 
                 case "DESCRIBE":
-                    return ParseDescribeQuery(parserContext);
+                    parsedQuery = ParseDescribeQuery(parserContext);
+                    break;
 
                 //Empty keyword: the input ended (or hit non-letter punctuation) right after the prologue, so no form
                 //keyword was present at all. Typically a prologue-only string, or a query that opens with a stray brace.
@@ -323,6 +340,13 @@ namespace RDFSharp.Query
                 default:
                     throw new RDFQueryException("Cannot parse SPARQL query: unexpected token '" + queryForm + "' where a query form keyword was expected " + GetCoordinates(parserContext));
             }
+
+            //STEP 3 - End of input. Text left over is a clause that no form-parser recognized, such as a misspelled LIMIT:
+            //ignoring it would answer a different query from the one the author wrote
+            if (SkipWhitespace(parserContext) != -1)
+                throw new RDFQueryException("Cannot parse SPARQL query: unexpected trailing content at the end of the query " + GetCoordinates(parserContext));
+
+            return parsedQuery;
         }
         #endregion
 

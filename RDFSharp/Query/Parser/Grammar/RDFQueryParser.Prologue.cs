@@ -119,7 +119,7 @@ namespace RDFSharp.Query
         /// Reads a prefix label (the part before the ':' of a PNAME_NS) and consumes the trailing ':'.
         /// Returns the label, which is the empty string for the default namespace declaration <c>PREFIX :</c>.
         /// </summary>
-        /// <exception cref="RDFQueryException">When the ':' terminator is missing.</exception>
+        /// <exception cref="RDFQueryException">When the ':' terminator is missing or the label is not a valid prefix.</exception>
         private static string ReadPrefixLabel(RDFQueryParserContext parserContext)
         {
             RDFTurtle.RDFTurtleContext termContext = parserContext.TermParsingContext;
@@ -136,7 +136,15 @@ namespace RDFSharp.Query
                 codePoint = RDFTurtle.ReadCodePoint(termContext);
             }
             //codePoint is the ':' here, already consumed
-            return prefixLabel.ToString();
+
+            //A label opening with a digit, '_' or '-' could be declared but never used: its names would be read as numbers or blank nodes
+            string label = prefixLabel.ToString();
+            bool followsSparqlGrammar = label.Length == 0
+                                         || (RDFModelUtilities.FollowsPrefixGrammar(label) && RDFTurtle.IsPN_CHARS_BASE(char.ConvertToUtf32(label, 0)));
+            if (!followsSparqlGrammar)
+                throw new RDFQueryException("Cannot parse SPARQL PREFIX declaration: '" + label + "' is not a valid prefix label " + GetCoordinates(parserContext));
+
+            return label;
         }
 
         /// <summary>

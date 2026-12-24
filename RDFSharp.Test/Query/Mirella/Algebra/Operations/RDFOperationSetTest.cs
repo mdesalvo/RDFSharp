@@ -168,11 +168,8 @@ public class RDFOperationSetTest
     }
 
     [TestMethod]
-    public void ShouldThrowExceptionOnParsingNullOrEmptyOperationSet()
-    {
-        Assert.ThrowsExactly<RDFQueryException>(() => _ = RDFOperationSet.FromString(null));
-        Assert.ThrowsExactly<RDFQueryException>(() => _ = RDFOperationSet.FromString("   "));
-    }
+    public void ShouldThrowExceptionOnParsingNullOperationSet()
+        => Assert.ThrowsExactly<RDFQueryException>(() => _ = RDFOperationSet.FromString(null));
 
     [TestMethod]
     public void ShouldThrowExceptionOnParsingOperationSetWithMissingSeparator()
@@ -183,8 +180,13 @@ public class RDFOperationSetTest
         => Assert.ThrowsExactly<RDFQueryException>(() => _ = RDFOperationSet.FromString("INSERT DATA { <ex:s1> <ex:p1> <ex:o1> } ; ; DELETE DATA { <ex:s2> <ex:p2> <ex:o2> }"));
 
     [TestMethod]
-    public void ShouldThrowExceptionOnParsingOperationSetWithOnlyPrologue()
-        => Assert.ThrowsExactly<RDFQueryException>(() => _ = RDFOperationSet.FromString("PREFIX ex: <http://example.org/>"));
+    public void ShouldLeaveGraphUntouchedOnApplyingOperationSetWithoutOperations()
+    {
+        RDFGraph graph = new RDFGraph().AddTriple(new RDFTriple(new RDFResource("ex:s"), new RDFResource("ex:p"), new RDFResource("ex:o")));
+
+        Assert.IsEmpty(RDFOperationSet.FromString("PREFIX ex: <http://example.org/>").ApplyToGraph(graph));
+        Assert.AreEqual(1, graph.TriplesCount);
+    }
 
     [TestMethod]
     public void ShouldParseOperationSetWithGraphManagementOperation()

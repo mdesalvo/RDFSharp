@@ -277,15 +277,27 @@ public partial class RDFQueryParserTest
     }
 
     [TestMethod]
-    public void ShouldDropStrayUnionResiliently()
-    {
-        //A stray UNION at the top level (no left GroupGraphPattern): it is dropped and parsing continues
-        RDFSelectQuery query = RDFSelectQuery.FromString(
-            "SELECT * WHERE { UNION { ?s <http://example.org/p> ?o } }");
+    [DataRow("SELECT * WHERE { UNION { ?s ?p ?o } }")]
+    [DataRow("SELECT * WHERE { ?s ?p ?o UNION ?s ?q ?o }")]
+    [DataRow("SELECT * WHERE { ?s ?p ?o UNION { ?s ?q ?o } }")]
+    [DataRow("SELECT * WHERE { { ?s ?p ?o } UNION ?s ?q ?o }")]
+    public void ShouldThrowOnUnionWithoutBraces(string query)
+        => Assert.ThrowsExactly<RDFQueryException>(() => RDFSelectQuery.FromString(query));
 
-        List<RDFQueryMember> evaluable = query.GetEvaluableQueryMembers().ToList();
-        Assert.AreEqual(1, evaluable.Count);
-        Assert.IsInstanceOfType<RDFPatternGroup>(evaluable[0]);
+    [TestMethod]
+    public async Task ShouldBindOverAggregateOfNestedQuery()
+    {
+        RDFGraph graph = new RDFGraph();
+        graph.AddTriple(new RDFTriple(new RDFResource("http://example.org/s"), new RDFResource("http://example.org/p"), new RDFPlainLiteral("o")));
+
+        //The BIND reads the count, which the nested query shows although its GROUP BY holds it
+        RDFSelectQuery query = RDFSelectQuery.FromString(
+            "SELECT ?n ?next WHERE { { SELECT (COUNT(?s) AS ?n) WHERE { ?s ?p ?o } } BIND(?n + 1 AS ?next) }");
+        RDFSelectQueryResult result = await query.ApplyToGraphAsync(graph);
+
+        Assert.AreEqual(1, result.SelectResults.Rows.Count);
+        Assert.AreEqual("1^^http://www.w3.org/2001/XMLSchema#integer", result.SelectResults.Rows[0]["?N"].ToString());
+        Assert.AreEqual("2^^http://www.w3.org/2001/XMLSchema#integer", result.SelectResults.Rows[0]["?NEXT"].ToString());
     }
 
     [TestMethod]

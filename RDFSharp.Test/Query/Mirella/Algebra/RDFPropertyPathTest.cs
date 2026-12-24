@@ -60,7 +60,11 @@ public class RDFPropertyPathTest
 
     [TestMethod]
     public void ShouldThrowExceptionOnCreatingPropertyPathBecauseUnsupportedEnd()
-        => Assert.ThrowsExactly<RDFQueryException>(() => _ = new RDFPropertyPath(new RDFVariable("?START"), new RDFPlainLiteral("end")));
+        => Assert.ThrowsExactly<RDFQueryException>(() => _ = new RDFPropertyPath(new RDFVariable("?START"), new RDFContext("http://example.org/end")));
+
+    [TestMethod]
+    public void ShouldCreatePropertyPathEndingWithLiteral()
+        => Assert.IsTrue(new RDFPropertyPath(new RDFVariable("?START"), new RDFPlainLiteral("end")).End.Equals(new RDFPlainLiteral("end")));
 
     [TestMethod]
     public void ShouldThrowExceptionOnCreatingPropertyPathBecauseNullSequenceStep()

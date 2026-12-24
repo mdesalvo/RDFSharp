@@ -108,7 +108,7 @@ namespace RDFSharp.Query
         /// </para>
         /// </summary>
         /// <returns>The template patterns read from the block, in document order.</returns>
-        /// <exception cref="RDFQueryException">When the block is malformed or contains a property path.</exception>
+        /// <exception cref="RDFQueryException">When the block is malformed, contains a property path or deletes a blank node.</exception>
         private static List<RDFPattern> ParseQuadsTemplate(RDFQueryParserContext parserContext, string operationName)
         {
             //Opening brace of the QuadData
@@ -120,6 +120,8 @@ namespace RDFSharp.Query
             parserContext.TemplatePatternSink = templatePatterns;
             //The blank nodes of the template of INSERT ... WHERE are nodes to create in every solution
             parserContext.TemplateNeedsNewBlankNodes = operationName == "INSERT";
+            //The triples to delete are already in the data, where a blank node of the request names no node
+            parserContext.TemplateForbidsBlankNodes = operationName.StartsWith("DELETE", System.StringComparison.Ordinal);
             try
             {
                 while (true)
@@ -167,6 +169,7 @@ namespace RDFSharp.Query
                 parserContext.TemplatePatternSink = null;
                 //The blank nodes of the WHERE clause, parsed right after, match any term of the data instead
                 parserContext.TemplateNeedsNewBlankNodes = false;
+                parserContext.TemplateForbidsBlankNodes = false;
             }
 
             //Closing brace of the QuadData

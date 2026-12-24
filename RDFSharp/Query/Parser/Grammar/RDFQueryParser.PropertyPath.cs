@@ -99,7 +99,7 @@ namespace RDFSharp.Query
                 RDFPatternMember pathEnd = ParseVariableOrTerm(parserContext, targetPatternGroup);
 
                 //Build the property path between start and end, carrying the parsed expression as its single unit.
-                //The RDFPropertyPath constructor enforces that both endpoints are an IRI or a variable.
+                //The RDFPropertyPath constructor enforces that the start is an IRI or a variable, while the end may also be a literal.
                 RDFPropertyPath propertyPath = new RDFPropertyPath(pathStart, pathEnd);
                 propertyPath.AddStep(pathStep);
                 targetPatternGroup.AddPropertyPath(propertyPath);

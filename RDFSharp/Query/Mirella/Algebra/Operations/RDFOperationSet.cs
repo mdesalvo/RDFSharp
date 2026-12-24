@@ -70,7 +70,7 @@ namespace RDFSharp.Query
         /// Parses the given SPARQL UPDATE string, possibly carrying a chain of ';'-separated operations, into an
         /// RDFOperationSet preserving the source order of its operations.
         /// </summary>
-        /// <exception cref="RDFQueryException">When the string is null/empty or not a syntactically valid SPARQL UPDATE chain.</exception>
+        /// <exception cref="RDFQueryException">When the string is null or not a syntactically valid SPARQL UPDATE chain.</exception>
         public static RDFOperationSet FromString(string operationSet, RDFQueryOptions queryOptions = null)
             => RDFOperationParserFactory.ParseOperationSet(operationSet, queryOptions);
 

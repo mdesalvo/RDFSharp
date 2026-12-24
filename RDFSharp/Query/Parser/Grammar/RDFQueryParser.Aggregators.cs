@@ -48,9 +48,7 @@ namespace RDFSharp.Query
     {
         #region Aggregators
         /// <summary>
-        /// The seven SPARQL aggregate function names (case-insensitive). Membership of this set is what
-        /// distinguishes an aggregate projection <c>(COUNT(?x) AS ?c)</c> from an ordinary computed
-        /// projection <c>(STRLEN(?x) AS ?c)</c> at the SELECT-projection dispatch point.
+        /// The 7 SPARQL aggregate function names (case-insensitive): the names that an expression reads as aggregates instead of built-in functions.
         /// </summary>
         private static readonly HashSet<string> AggregatorKeywords = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             { "COUNT", "SUM", "MIN", "MAX", "AVG", "SAMPLE", "GROUP_CONCAT" };
@@ -212,20 +210,6 @@ namespace RDFSharp.Query
                 case "MAX": return aggregator is RDFMaxAggregator;
                 default: return aggregator is RDFGroupConcatAggregator;
             }
-        }
-
-        /// <summary>
-        /// Peeks at the upcoming token and returns the recognized aggregate keyword (uppercased) when it is one of
-        /// the seven aggregate function names, restoring the reader to its prior position; returns the empty string
-        /// otherwise. Used at the SELECT-projection '(' to choose between the aggregate path and the ordinary
-        /// computed-projection (expression) path.
-        /// </summary>
-        private static string TryPeekAggregatorKeyword(RDFQueryParserContext parserContext)
-        {
-            SkipWhitespace(parserContext);
-            string candidateKeyword = ReadAggregatorKeyword(parserContext);
-            UnreadString(parserContext, candidateKeyword);
-            return AggregatorKeywords.Contains(candidateKeyword) ? candidateKeyword.ToUpperInvariant() : string.Empty;
         }
 
         /// <summary>

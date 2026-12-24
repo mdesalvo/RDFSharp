@@ -84,12 +84,12 @@ namespace RDFSharp.Query
         /// specification mandates for an operation chain. A single trailing <c>;</c> is tolerated.
         /// </para>
         /// </summary>
-        /// <exception cref="RDFQueryException">When the text is empty, an operation keyword is missing/unknown/non-representable, a body is malformed, or two operations are not separated by ';'.</exception>
+        /// <exception cref="RDFQueryException">When the text is null, an operation keyword is unknown/non-representable, a body is malformed or 2 operations are not separated by ';'.</exception>
         internal static RDFOperationSet ParseOperationSet(string sparqlOperationSetText, RDFQueryOptions queryOptions = null)
         {
-            //Fail fast on a missing/blank command: there is nothing to parse
-            if (string.IsNullOrWhiteSpace(sparqlOperationSetText))
-                throw new RDFQueryException("Cannot parse SPARQL UPDATE operation set because the given command text is null or empty");
+            //An empty text is a lawful request that changes nothing, while a null one is a missing argument
+            if (sparqlOperationSetText == null)
+                throw new RDFQueryException("Cannot parse SPARQL UPDATE operation set because the given command text is null");
 
             //Build the per-parse state ONCE and reuse it for the whole chain, so the resolver's PREFIX/BASE
             //declarations accumulate across the ';'-separated operations (cumulative prologue scoping per spec)
@@ -101,15 +101,10 @@ namespace RDFSharp.Query
                 //Prologue (shared with the query path): consume any BASE/PREFIX declarations preceding this operation
                 RDFQueryParser.ParsePrologue(parserContext);
 
-                //End-of-input after the prologue closes the chain. With at least one operation already collected
-                //this is the legal end (possibly reached right after a tolerated trailing ';'); with none it means
-                //the command carried no operation at all
+                //End-of-input after the prologue closes the chain, possibly right after a trailing ';'. A request holding
+                //only its prologue is lawful too: it gives a set without operations
                 if (SkipWhitespace(parserContext) == -1)
-                {
-                    if (operationSet.Operations.Count == 0)
-                        throw new RDFQueryException("Cannot parse SPARQL UPDATE operation set: expected an operation keyword (LOAD, CLEAR, INSERT or DELETE) " + GetCoordinates(parserContext));
                     break;
-                }
 
                 //Parse one operation off the shared dispatcher and append it preserving the source order
                 operationSet.AddOperation(ParseSingleOperation(parserContext));
@@ -265,9 +260,9 @@ namespace RDFSharp.Query
 
         /// <summary>
         /// Parses the given SPARQL 1.1 UPDATE command string, which may carry a chain of ';'-separated operations,
-        /// into its <see cref="RDFOperationSet"/> object-model representation.
+        /// into its <see cref="RDFOperationSet"/> object-model representation (empty when the string holds no operation).
         /// </summary>
-        /// <exception cref="RDFQueryException">When the command string is null/empty or syntactically invalid.</exception>
+        /// <exception cref="RDFQueryException">When the command string is null or syntactically invalid.</exception>
         public static RDFOperationSet ParseOperationSet(string operationSetString, RDFQueryOptions queryOptions = null)
             => RDFOperationParser.ParseOperationSet(operationSetString, queryOptions);
         #endregion

@@ -100,9 +100,8 @@ namespace RDFSharp.Query
         /// </para>
         /// <para>
         /// Algebra accumulation rules. The grouping/binding of well-formed input is strictly SPARQL-compliant
-        /// (e.g. MINUS binds the whole accumulated left side); on top of that the parser applies two RATIFIED
-        /// leniencies for malformed input — a stray UNION and a leading MINUS are recovered from rather than
-        /// rejected (see the corresponding items below):
+        /// (e.g. MINUS binds the whole accumulated left side); on top of that the parser applies a RATIFIED
+        /// leniency: a leading MINUS is recovered from rather than rejected (see the corresponding item below):
         /// <list type="bullet">
         /// <item>
         ///   <b>BGP (bare triples)</b> — a triple run is read by <see cref="ParseBasicGraphPatternMember"/>
@@ -128,8 +127,7 @@ namespace RDFSharp.Query
         /// </item>
         /// <item>
         ///   <b>Stray UNION</b> — UNION appearing at this level (rather than inside a
-        ///   <c>GroupOrUnionGraphPattern</c>) has no valid left operand. It is silently discarded and parsing
-        ///   continues, so that the parser is lenient toward malformed queries.
+        ///   <c>GroupOrUnionGraphPattern</c>) has no braced group on its left and is rejected.
         /// </item>
         /// <item>
         ///   <b>GRAPH</b> — delegated to <see cref="ParseGraphGraphPattern"/>: the following group is parsed
@@ -262,13 +260,9 @@ namespace RDFSharp.Query
                 //ParseGroupOrUnionGraphPattern) has no valid left operand to combine with.
                 //Per the SPARQL grammar, UNION only makes sense as part of GroupOrUnionGraphPattern:
                 //    GroupOrUnionGraphPattern ::= GroupGraphPattern ('UNION' GroupGraphPattern)*
-                //A UNION that appears here is therefore malformed. We drop it silently and continue so that
-                //the parser remains lenient and can still extract the right operand as a plain element.
+                //Dropping it would join the 2 sides that the author wanted as alternatives, giving wrong results
                 if (upcomingKeyword == "UNION")
-                {
-                    ConsumeKeyword(parserContext);
-                    continue;
-                }
+                    throw new RDFQueryException("Cannot parse SPARQL query: UNION must join groups enclosed in braces, as in '{ … } UNION { … }' " + GetCoordinates(parserContext));
 
                 //GraphGraphPattern ::= 'GRAPH' VarOrIri GroupGraphPattern
                 //GRAPH is NOT an algebra tree node: it is a per-pattern context DECORATION. The dispatcher
@@ -316,7 +310,12 @@ namespace RDFSharp.Query
                 //ParseSubSelectQuery (RDFQueryParser.SubQuery.cs) consumes the keyword and parses the nested query.
                 if (upcomingKeyword == "SELECT")
                 {
+                    bool followsOtherElements = accumulatedMembers.Count > 0 || accumulatedFilters.Count > 0;
                     accumulatedMembers.Add(ParseSubSelectQuery(parserContext));
+
+                    //Next to other elements the nested query needs braces of its own, which tell where it begins and ends
+                    if (followsOtherElements || SkipWhitespace(parserContext) != '}')
+                        throw new RDFQueryException("Cannot parse SPARQL query: a nested SELECT must be enclosed in its own braces when its group holds other elements " + GetCoordinates(parserContext));
                     continue;
                 }
 
@@ -823,10 +822,17 @@ namespace RDFSharp.Query
                 if (subQuery.GraphContext is RDFVariable graphVariable)
                     memberVariables.Add(graphVariable);
 
-                if (subQuery.ProjectionVars.Count > 0)
+                //The aggregates projected by the subquery are columns of its results, although its GROUP BY holds them instead of its projection
+                List<RDFVariable> aggregateVariables = subQuery.GetModifiers().OfType<RDFGroupByModifier>()
+                                                                              .SelectMany(groupByModifier => groupByModifier.ProjectableAggregators)
+                                                                              .Select(aggregator => aggregator.Metadata.ProjectionVariable)
+                                                                              .ToList();
+
+                if (subQuery.ProjectionVars.Count > 0 || aggregateVariables.Count > 0)
                 {
                     //An explicit projection hides every other variable of the subquery
                     memberVariables.AddRange(subQuery.ProjectionVars.OrderBy(projectionVar => projectionVar.Value.Item1).Select(projectionVar => projectionVar.Key));
+                    memberVariables.AddRange(aggregateVariables);
                 }
                 else
                 {
