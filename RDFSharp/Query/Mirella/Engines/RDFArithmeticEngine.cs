@@ -42,7 +42,10 @@ namespace RDFSharp.Query
         internal static decimal ComputeOWLRationalValue(RDFTypedLiteral typedLiteral)
         {
             string[] owlRationalParts = typedLiteral.Value.Split('/');
-            return decimal.Parse(owlRationalParts[0]) / decimal.Parse(owlRationalParts[1]);
+            decimal numerator = decimal.Parse(owlRationalParts[0], CultureInfo.InvariantCulture);
+
+            //A rational without a denominator, like "5", is the integer it writes
+            return owlRationalParts.Length == 1 ? numerator : numerator / decimal.Parse(owlRationalParts[1], CultureInfo.InvariantCulture);
         }
 
         /// <summary>

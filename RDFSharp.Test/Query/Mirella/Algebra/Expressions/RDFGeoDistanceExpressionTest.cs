@@ -491,5 +491,27 @@ public class RDFGeoDistanceExpressionTest
                             + System.Math.Cos(firstLatitudeRadians) * System.Math.Cos(secondLatitudeRadians) * System.Math.Pow(System.Math.Sin(deltaLongitudeRadians / 2d), 2d);
         return 2d * 6371008.8 * System.Math.Asin(System.Math.Sqrt(haversine));
     }
+
+    [TestMethod]
+    [DataRow("POINT(11.33 43.34)", "0")]
+    [DataRow("<http://www.opengis.net/def/crs/OGC/1.3/CRS84> POINT(11.33 43.34)", "0")]
+    //EPSG:4326 writes the latitude first
+    [DataRow("<http://www.opengis.net/def/crs/EPSG/0/4326> POINT(43.34 11.33)", "0")]
+    //The coordinates of a projected system are not longitude and latitude
+    [DataRow("<http://www.opengis.net/def/crs/EPSG/0/3857> POINT(1261250 5363100)", null)]
+    public void ShouldReadCoordinateReferenceSystemOfWKT(string wktValue, string expectedDistance)
+    {
+        RDFTable table = new RDFTable();
+        table.AddColumn("?PLACE");
+        table.AddRow(new Dictionary<string, string> { { "?PLACE", new RDFTypedLiteral(wktValue, RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT).ToString() } });
+        RDFTypedLiteral cellar = new RDFTypedLiteral("POINT(11.33 43.34)", RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT);
+
+        //The reference system counts on both sides of the function
+        RDFPatternMember distanceToCellar = new RDFGeoDistanceExpression(new RDFVariable("?PLACE"), cellar).ApplyExpression(table.Rows[0]);
+        RDFPatternMember distanceFromCellar = new RDFGeoDistanceExpression(new RDFConstantExpression(cellar), new RDFVariable("?PLACE")).ApplyExpression(table.Rows[0]);
+
+        Assert.AreEqual(expectedDistance, (distanceToCellar as RDFTypedLiteral)?.Value);
+        Assert.AreEqual(expectedDistance, (distanceFromCellar as RDFTypedLiteral)?.Value);
+    }
     #endregion
 }

@@ -100,18 +100,18 @@ namespace RDFSharp.Model
         }
 
         /// <summary>
-        /// Validates the given literal against the datatype
+        /// Validates the given literal against the facets of the datatype
         /// </summary>
-        internal (bool,string) Validate(string literalValue)
+        internal bool Validate(RDFTypedLiteral literal)
         {
-            //It should validate the target datatype
-            (bool,string) validatesTargetDatatype = RDFModelUtilities.ValidateTypedLiteral(literalValue, TargetDatatype);
+            foreach (RDFFacet facet in Facets)
+            {
+                if (!facet.Validate(literal))
+                    return false;
+            }
 
-            //Then the eventual constraining facets
-            if (validatesTargetDatatype.Item1 && Facets.Count > 0)
-                return (Facets.TrueForAll(facet => facet.Validate(literalValue)), literalValue);
-
-            return validatesTargetDatatype;
+            //A datatype without facets restricts nothing
+            return true;
         }
         #endregion
     }

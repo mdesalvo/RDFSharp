@@ -187,12 +187,17 @@ public class RDFArithmeticEngineTest
         Assert.IsNull(RDFArithmeticEngine.ComputeNumericOperation(null, null, '+'));
     }
 
-    //owl:rational "p/q" evaluates to the exact decimal p/q
+    //owl:rational "p/q" evaluates to the exact decimal p/q and "p" to the integer p
     [TestMethod]
     [DataRow("10/2", 5.0)]
     [DataRow("7/2", 3.5)]
     [DataRow("1/4", 0.25)]
     [DataRow("-9/4", -2.25)]
+    [DataRow("5", 5.0)]
+    [DataRow("-5", -5.0)]
+    [DataRow("+7/2", 3.5)]
+    [DataRow("007/02", 3.5)]
+    [DataRow("-0/5", 0.0)]
     public void ShouldComputeOWLRationalValue(string lexical, double expected)
         => Assert.AreEqual((decimal)expected, RDFArithmeticEngine.ComputeOWLRationalValue(new RDFTypedLiteral(lexical, RDFModelEnums.RDFDatatypes.OWL_RATIONAL)));
     #endregion

@@ -41,15 +41,15 @@ public class RDFPatternFacetTest
     {
         RDFPatternFacet facet = new RDFPatternFacet("^ex");
 
-        Assert.IsTrue(facet.Validate("example"));
-        Assert.IsFalse(facet.Validate(null));
-        Assert.IsFalse(facet.Validate(string.Empty));
-        Assert.IsFalse(facet.Validate("a"));
+        Assert.IsTrue(facet.Validate(new RDFTypedLiteral("example", RDFModelEnums.RDFDatatypes.XSD_STRING)));
+        Assert.IsFalse(facet.Validate(new RDFTypedLiteral(null, RDFModelEnums.RDFDatatypes.XSD_STRING)));
+        Assert.IsFalse(facet.Validate(new RDFTypedLiteral(string.Empty, RDFModelEnums.RDFDatatypes.XSD_STRING)));
+        Assert.IsFalse(facet.Validate(new RDFTypedLiteral("a", RDFModelEnums.RDFDatatypes.XSD_STRING)));
 
         RDFPatternFacet facet0 = new RDFPatternFacet(null);
-        Assert.IsTrue(facet0.Validate("abcdef"));
-        Assert.IsTrue(facet0.Validate(null));
-        Assert.IsTrue(facet0.Validate(string.Empty));
+        Assert.IsTrue(facet0.Validate(new RDFTypedLiteral("abcdef", RDFModelEnums.RDFDatatypes.XSD_STRING)));
+        Assert.IsTrue(facet0.Validate(new RDFTypedLiteral(null, RDFModelEnums.RDFDatatypes.XSD_STRING)));
+        Assert.IsTrue(facet0.Validate(new RDFTypedLiteral(string.Empty, RDFModelEnums.RDFDatatypes.XSD_STRING)));
     }
 
     [TestMethod]
@@ -63,6 +63,16 @@ public class RDFPatternFacetTest
         Assert.AreEqual(1, graph.TriplesCount);
         Assert.IsTrue(graph.Single().Predicate.Equals(RDFVocabulary.XSD.PATTERN));
         Assert.IsTrue(graph.Single().Object.Equals(new RDFTypedLiteral("^ex", RDFDatatypeRegister.GetDatatype(RDFVocabulary.XSD.STRING.ToString()))));
+    }
+
+    [TestMethod]
+    public void ShouldMatchPatternAgainstWrittenValue()
+    {
+        RDFDatatype agentCode = new RDFDatatype(new System.Uri("ex:agentCode"), RDFModelEnums.RDFDatatypes.XSD_INTEGER, [ new RDFPatternFacet("^[0-9]{3}$") ]);
+
+        //Both write the integer 7 but only the first one has 3 digits
+        Assert.AreEqual("007", new RDFTypedLiteral("007", agentCode).Value);
+        Assert.ThrowsExactly<RDFModelException>(() => _ = new RDFTypedLiteral("7", agentCode));
     }
     #endregion
 }

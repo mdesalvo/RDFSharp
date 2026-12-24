@@ -41,18 +41,18 @@ public class RDFMinExclusiveFacetTest
     {
         RDFMinExclusiveFacet facet = new RDFMinExclusiveFacet(6);
 
-        Assert.IsFalse(facet.Validate("-2.0089"));
-        Assert.IsFalse(facet.Validate("2.047"));
-        Assert.IsFalse(facet.Validate(null));
-        Assert.IsFalse(facet.Validate(string.Empty));
-        Assert.IsTrue(facet.Validate("14.5773"));
-        Assert.IsFalse(facet.Validate("6"));
-        Assert.IsFalse(facet.Validate("abcdefgh"));
+        Assert.IsFalse(facet.Validate(new RDFTypedLiteral("-2.0089", RDFModelEnums.RDFDatatypes.XSD_DOUBLE)));
+        Assert.IsFalse(facet.Validate(new RDFTypedLiteral("2.047", RDFModelEnums.RDFDatatypes.XSD_DOUBLE)));
+        Assert.IsFalse(facet.Validate(new RDFTypedLiteral(null, RDFModelEnums.RDFDatatypes.XSD_STRING)));
+        Assert.IsFalse(facet.Validate(new RDFTypedLiteral(string.Empty, RDFModelEnums.RDFDatatypes.XSD_STRING)));
+        Assert.IsTrue(facet.Validate(new RDFTypedLiteral("14.5773", RDFModelEnums.RDFDatatypes.XSD_DOUBLE)));
+        Assert.IsFalse(facet.Validate(new RDFTypedLiteral("6", RDFModelEnums.RDFDatatypes.XSD_DOUBLE)));
+        Assert.IsFalse(facet.Validate(new RDFTypedLiteral("abcdefgh", RDFModelEnums.RDFDatatypes.XSD_STRING)));
 
         RDFMinExclusiveFacet facet0 = new RDFMinExclusiveFacet(-12.45);
-        Assert.IsFalse(facet0.Validate("-16.2442"));
-        Assert.IsFalse(facet0.Validate("-12.45"));
-        Assert.IsTrue(facet0.Validate("-12"));
+        Assert.IsFalse(facet0.Validate(new RDFTypedLiteral("-16.2442", RDFModelEnums.RDFDatatypes.XSD_DOUBLE)));
+        Assert.IsFalse(facet0.Validate(new RDFTypedLiteral("-12.45", RDFModelEnums.RDFDatatypes.XSD_DOUBLE)));
+        Assert.IsTrue(facet0.Validate(new RDFTypedLiteral("-12", RDFModelEnums.RDFDatatypes.XSD_DOUBLE)));
     }
 
     [TestMethod]

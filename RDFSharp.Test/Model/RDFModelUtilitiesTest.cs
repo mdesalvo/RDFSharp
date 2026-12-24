@@ -1286,6 +1286,9 @@ public class RDFModelUtilitiesTest
     [DataRow("0.0", RDFModelEnums.RDFDatatypes.OWL_REAL, false)]
     [DataRow("0", RDFModelEnums.RDFDatatypes.OWL_RATIONAL, false)]
     [DataRow("0/5", RDFModelEnums.RDFDatatypes.OWL_RATIONAL, false)]
+    [DataRow("-0", RDFModelEnums.RDFDatatypes.OWL_RATIONAL, false)]
+    [DataRow("+00/05", RDFModelEnums.RDFDatatypes.OWL_RATIONAL, false)]
+    [DataRow("+5", RDFModelEnums.RDFDatatypes.OWL_RATIONAL, true)]
     [DataRow("-3/4", RDFModelEnums.RDFDatatypes.OWL_RATIONAL, true)]
     [DataRow("10/3", RDFModelEnums.RDFDatatypes.OWL_RATIONAL, true)]
     public void ShouldGetEffectiveBooleanValueOfTypedLiteral(string value, RDFModelEnums.RDFDatatypes datatype, bool expectedValue)

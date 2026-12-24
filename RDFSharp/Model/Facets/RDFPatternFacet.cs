@@ -53,10 +53,10 @@ namespace RDFSharp.Model
                 new RDFTriple(URI, RDFVocabulary.XSD.PATTERN, new RDFTypedLiteral(Pattern, RDFModelEnums.RDFDatatypes.XSD_STRING)) });
 
         /// <summary>
-        /// Validates the given literal value against the pattern facet
+        /// Validates the given literal against the pattern facet
         /// </summary>
-        public override bool Validate(string literalValue)
-            => RegEx.Value.IsMatch(literalValue ?? string.Empty);
+        public override bool Validate(RDFTypedLiteral literal)
+            => RegEx.Value.IsMatch(literal.Value);
         #endregion
     }
 }

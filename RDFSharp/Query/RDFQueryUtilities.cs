@@ -225,14 +225,13 @@ namespace RDFSharp.Query
                     {
                         if (((RDFTypedLiteral)right).HasGeographicDatatype())
                         {
-                            Geometry leftGeometry = ((RDFTypedLiteral)left).Datatype.ToString().Equals(RDFVocabulary.GEOSPARQL.WKT_LITERAL.ToString())
-                                ? RDFGeoExpression.WKTReader.Read(((RDFTypedLiteral)left).Value)
-                                : RDFGeoExpression.GMLReader.Read(((RDFTypedLiteral)left).Value);
-                            leftGeometry.SRID = 4326;
-                            Geometry rightGeometry = ((RDFTypedLiteral)right).Datatype.ToString().Equals(RDFVocabulary.GEOSPARQL.WKT_LITERAL.ToString())
-                                ? RDFGeoExpression.WKTReader.Read(((RDFTypedLiteral)right).Value)
-                                : RDFGeoExpression.GMLReader.Read(((RDFTypedLiteral)right).Value);
-                            rightGeometry.SRID = 4326;
+                            Geometry leftGeometry = RDFGeoExpression.ReadGeometry((RDFTypedLiteral)left);
+                            Geometry rightGeometry = RDFGeoExpression.ReadGeometry((RDFTypedLiteral)right);
+
+                            //A geometry of an unknown coordinate reference system has no position to be ordered by
+                            if (leftGeometry == null || rightGeometry == null)
+                                return ComparisonTypeError;
+
                             return leftGeometry.CompareTo(rightGeometry);
                         }
                         //A geographic value cannot be compared with a value of another datatype family

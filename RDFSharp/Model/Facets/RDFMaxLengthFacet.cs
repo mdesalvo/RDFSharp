@@ -49,10 +49,10 @@ namespace RDFSharp.Model
               new RDFTriple(URI, RDFVocabulary.XSD.MAX_LENGTH, new RDFTypedLiteral(Convert.ToString(Length, CultureInfo.InvariantCulture), RDFModelEnums.RDFDatatypes.XSD_NONNEGATIVEINTEGER)) });
 
         /// <summary>
-        /// Validates the given literal value against the maxlength facet
+        /// Validates the given literal against the maxlength facet
         /// </summary>
-        public override bool Validate(string literalValue)
-          => string.IsNullOrEmpty(literalValue) || literalValue.Length <= Length;
+        public override bool Validate(RDFTypedLiteral literal)
+          => RDFModelUtilities.GetValueLength(literal.Value, literal.Datatype.TargetDatatype) <= Length;
         #endregion
     }
 }

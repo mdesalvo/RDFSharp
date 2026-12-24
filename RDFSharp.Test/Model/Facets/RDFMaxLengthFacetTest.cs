@@ -41,18 +41,18 @@ public class RDFMaxLengthFacetTest
     {
         RDFMaxLengthFacet facet = new RDFMaxLengthFacet(6);
 
-        Assert.IsTrue(facet.Validate("abcdef"));
-        Assert.IsTrue(facet.Validate(null));
-        Assert.IsTrue(facet.Validate(string.Empty));
-        Assert.IsTrue(facet.Validate("a"));
-        Assert.IsFalse(facet.Validate("abcdefgh"));
+        Assert.IsTrue(facet.Validate(new RDFTypedLiteral("abcdef", RDFModelEnums.RDFDatatypes.XSD_STRING)));
+        Assert.IsTrue(facet.Validate(new RDFTypedLiteral(null, RDFModelEnums.RDFDatatypes.XSD_STRING)));
+        Assert.IsTrue(facet.Validate(new RDFTypedLiteral(string.Empty, RDFModelEnums.RDFDatatypes.XSD_STRING)));
+        Assert.IsTrue(facet.Validate(new RDFTypedLiteral("a", RDFModelEnums.RDFDatatypes.XSD_STRING)));
+        Assert.IsFalse(facet.Validate(new RDFTypedLiteral("abcdefgh", RDFModelEnums.RDFDatatypes.XSD_STRING)));
 
         RDFMaxLengthFacet facet0 = new RDFMaxLengthFacet(0);
-        Assert.IsFalse(facet0.Validate("abcdef"));
-        Assert.IsTrue(facet0.Validate(null));
-        Assert.IsTrue(facet0.Validate(string.Empty));
-        Assert.IsFalse(facet0.Validate("a"));
-        Assert.IsFalse(facet0.Validate("abcdefgh"));
+        Assert.IsFalse(facet0.Validate(new RDFTypedLiteral("abcdef", RDFModelEnums.RDFDatatypes.XSD_STRING)));
+        Assert.IsTrue(facet0.Validate(new RDFTypedLiteral(null, RDFModelEnums.RDFDatatypes.XSD_STRING)));
+        Assert.IsTrue(facet0.Validate(new RDFTypedLiteral(string.Empty, RDFModelEnums.RDFDatatypes.XSD_STRING)));
+        Assert.IsFalse(facet0.Validate(new RDFTypedLiteral("a", RDFModelEnums.RDFDatatypes.XSD_STRING)));
+        Assert.IsFalse(facet0.Validate(new RDFTypedLiteral("abcdefgh", RDFModelEnums.RDFDatatypes.XSD_STRING)));
     }
 
     [TestMethod]

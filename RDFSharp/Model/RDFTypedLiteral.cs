@@ -61,14 +61,29 @@ namespace RDFSharp.Model
         /// <exception cref="RDFModelException"></exception>
         public RDFTypedLiteral(string value, RDFDatatype datatype)
         {
+            //Fallback to rdfs:Literal if no datatype is given
             Datatype = datatype ?? RDFDatatypeRegister.RDFSLiteral;
 
-            //Validation against semantic of given datatype
-            (bool,string) validationResult = Datatype.Validate(value ?? string.Empty);
-            if (!validationResult.Item1)
+            //Validate against semantic of target datatype
+            (bool isWellFormed, string normalizedValue) = RDFModelUtilities.ValidateTypedLiteral(value ?? string.Empty, Datatype.TargetDatatype);
+            if (!isWellFormed)
                 throw new RDFModelException($"Cannot create RDFTypedLiteral because given \"value\" parameter ({value}) is not well-formed against given \"datatype\" parameter ({Datatype}) which is based on \"{Datatype.TargetDatatype}\" standard datatype");
 
-            Value = validationResult.Item2;
+            //Validate against semantic of (eventual) facets over the target datatype
+            switch (Datatype.Facets.Count)
+            {
+                //Standard datatype: already validated
+                case 0:
+                    Value = normalizedValue;
+                    break;
+
+                //Faceted datatype: check its facets
+                default:
+                    Value = value ?? string.Empty;
+                    if (!Datatype.Validate(this))
+                        throw new RDFModelException($"Cannot create RDFTypedLiteral because given \"value\" parameter ({value}) does not respect the facets of given \"datatype\" parameter ({Datatype})");
+                    break;
+            }
         }
         #endregion
 

@@ -458,6 +458,43 @@ namespace RDFSharp.Model
         }
 
         /// <summary>
+        /// Gets the length of the given value: octets for a binary datatype and characters for any other
+        /// </summary>
+        internal static int GetValueLength(string value, RDFModelEnums.RDFDatatypes datatype)
+        {
+            //The length of an empty or null string is zero
+            if (string.IsNullOrEmpty(value))
+                return 0;
+
+            switch (datatype)
+            {
+                //Each octet is written with 2 hexadecimal digits
+                case RDFModelEnums.RDFDatatypes.XSD_HEXBINARY:
+                    return value.Length / 2;
+
+                //Every 4 digits write 3 octets: padding and spaces are not digits
+                case RDFModelEnums.RDFDatatypes.XSD_BASE64BINARY:
+                    long base64DigitsCount = 0;
+                    foreach (char base64Char in value)
+                    {
+                        if (base64Char != '=' && !char.IsWhiteSpace(base64Char))
+                            base64DigitsCount++;
+                    }
+                    return (int)(base64DigitsCount * 3 / 4);
+
+                //An emoji or a rare ideogram is 1 character written with 2 UTF-16 units: leaving out the second unit counts it once
+                default:
+                    int charactersCount = 0;
+                    foreach (char utf16Unit in value)
+                    {
+                        if (!char.IsLowSurrogate(utf16Unit))
+                            charactersCount++;
+                    }
+                    return charactersCount;
+            }
+        }
+
+        /// <summary>
         /// Gets the short representation of the given Uri
         /// </summary>
         internal static string GetShortUri(this Uri uri)
@@ -512,23 +549,17 @@ namespace RDFSharp.Model
                         }
                         //xsd:maxExclusive
                         if (graph.SelectTriples(s: facet, p: RDFVocabulary.XSD.MAX_EXCLUSIVE).FirstOrDefault()?.Object is RDFTypedLiteral facetMaxExclusive
-                             && facetMaxExclusive.HasDecimalDatatype())
+                             && RDFBoundFacet.HasOrderedDatatype(facetMaxExclusive))
                         {
-                            if (double.TryParse(facetMaxExclusive.Value, NumberStyles.Integer | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out double facetMaxExclusiveValue))
-                            {
-                                targetFacets.Add(new RDFMaxExclusiveFacet(facetMaxExclusiveValue));
-                                continue;
-                            }
+                            targetFacets.Add(new RDFMaxExclusiveFacet(facetMaxExclusive));
+                            continue;
                         }
                         //xsd:maxInclusive
                         if (graph.SelectTriples(s: facet, p: RDFVocabulary.XSD.MAX_INCLUSIVE).FirstOrDefault()?.Object is RDFTypedLiteral facetMaxInclusive
-                             && facetMaxInclusive.HasDecimalDatatype())
+                             && RDFBoundFacet.HasOrderedDatatype(facetMaxInclusive))
                         {
-                            if (double.TryParse(facetMaxInclusive.Value, NumberStyles.Integer | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out double facetMaxInclusiveValue))
-                            {
-                                targetFacets.Add(new RDFMaxInclusiveFacet(facetMaxInclusiveValue));
-                                continue;
-                            }
+                            targetFacets.Add(new RDFMaxInclusiveFacet(facetMaxInclusive));
+                            continue;
                         }
                         //xsd:maxLength
                         if (graph.SelectTriples(s: facet, p: RDFVocabulary.XSD.MAX_LENGTH).FirstOrDefault()?.Object is RDFTypedLiteral facetMaxLength
@@ -539,23 +570,17 @@ namespace RDFSharp.Model
                         }
                         //xsd:minExclusive
                         if (graph.SelectTriples(s: facet, p: RDFVocabulary.XSD.MIN_EXCLUSIVE).FirstOrDefault()?.Object is RDFTypedLiteral facetMinExclusive
-                             && facetMinExclusive.HasDecimalDatatype())
+                             && RDFBoundFacet.HasOrderedDatatype(facetMinExclusive))
                         {
-                            if (double.TryParse(facetMinExclusive.Value, NumberStyles.Integer | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out double facetMinExclusiveValue))
-                            {
-                                targetFacets.Add(new RDFMinExclusiveFacet(facetMinExclusiveValue));
-                                continue;
-                            }
+                            targetFacets.Add(new RDFMinExclusiveFacet(facetMinExclusive));
+                            continue;
                         }
                         //xsd:minInclusive
                         if (graph.SelectTriples(s: facet, p: RDFVocabulary.XSD.MIN_INCLUSIVE).FirstOrDefault()?.Object is RDFTypedLiteral facetMinInclusive
-                             && facetMinInclusive.HasDecimalDatatype())
+                             && RDFBoundFacet.HasOrderedDatatype(facetMinInclusive))
                         {
-                            if (double.TryParse(facetMinInclusive.Value, NumberStyles.Integer | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out double facetMinInclusiveValue))
-                            {
-                                targetFacets.Add(new RDFMinInclusiveFacet(facetMinInclusiveValue));
-                                continue;
-                            }
+                            targetFacets.Add(new RDFMinInclusiveFacet(facetMinInclusive));
+                            continue;
                         }
                         //xsd:minLength
                         if (graph.SelectTriples(s: facet, p: RDFVocabulary.XSD.MIN_LENGTH).FirstOrDefault()?.Object is RDFTypedLiteral facetMinLength
@@ -1086,7 +1111,7 @@ namespace RDFSharp.Model
                 case RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT:
                     try
                     {
-                        _ = RDFGeoExpression.WKTReader.Read(literalValue);
+                        _ = RDFGeoExpression.ReadWKT(literalValue, out _);
                         return (true, literalValue);
                     }
                     catch { return (false, literalValue); }
@@ -1173,7 +1198,10 @@ namespace RDFSharp.Model
                         : (false, literalValue);
 
                 case RDFModelEnums.RDFDatatypes.OWL_RATIONAL:
-                    return (RDFShims.OWLRationalRegex.Value.IsMatch(literalValue), literalValue);
+                    //Numerator and denominator have the same limits as xsd:integer: a greater number would be accepted here and then break every comparison
+                    bool isValidRational = RDFShims.OWLRationalRegex.Value.IsMatch(literalValue)
+                                            && literalValue.Split('/').All(rationalPart => decimal.TryParse(rationalPart, NumberStyles.Integer, CultureInfo.InvariantCulture, out _));
+                    return (isValidRational, literalValue);
 
                 case RDFModelEnums.RDFDatatypes.XSD_DOUBLE:
                 case RDFModelEnums.RDFDatatypes.XSD_FLOAT:

@@ -14,22 +14,21 @@
    limitations under the License.
 */
 
-using System;
 using System.Collections.Generic;
-using System.Globalization;
+using RDFSharp.Query;
 
 namespace RDFSharp.Model
 {
     /// <summary>
-    /// RDFMaxExclusiveFacet represents a constraint requiring the values of a literal to have a maximum numeric upper bound (excluded)
+    /// RDFMaxExclusiveFacet represents a constraint requiring the values of a literal to have a maximum upper bound (excluded)
     /// </summary>
-    public sealed class RDFMaxExclusiveFacet : RDFFacet
+    public sealed class RDFMaxExclusiveFacet : RDFBoundFacet
     {
         #region Properties
         /// <summary>
-        /// Maximum numeric upper bound (excluded) required by the facet
+        /// Maximum numeric upper bound (excluded) required by the facet (NaN when the bound cannot be read as a double)
         /// </summary>
-        public double ExclusiveUpperBound { get; internal set; }
+        public double ExclusiveUpperBound => NumericBound;
         #endregion
 
         #region Ctors
@@ -37,7 +36,14 @@ namespace RDFSharp.Model
         /// Builds a facet requiring the given exclusive upper bound
         /// </summary>
         public RDFMaxExclusiveFacet(double exclusiveUpperBound)
-          => ExclusiveUpperBound = exclusiveUpperBound;
+            : base(exclusiveUpperBound) { }
+
+        /// <summary>
+        /// Builds a facet requiring the given exclusive upper bound, which can be a number, a date, a time or a duration
+        /// </summary>
+        /// <exception cref="RDFModelException"></exception>
+        public RDFMaxExclusiveFacet(RDFTypedLiteral exclusiveUpperBound)
+            : base(exclusiveUpperBound) { }
         #endregion
 
         #region Methods
@@ -45,18 +51,18 @@ namespace RDFSharp.Model
         /// Gives a graph representation of the MaxExclusive facet
         /// </summary>
         public override RDFGraph ToRDFGraph()
-          => new RDFGraph(new List<RDFTriple>(1) {
-              new RDFTriple(URI, RDFVocabulary.XSD.MAX_EXCLUSIVE, new RDFTypedLiteral(Convert.ToString(ExclusiveUpperBound, CultureInfo.InvariantCulture), RDFModelEnums.RDFDatatypes.XSD_DOUBLE)) });
+            => new RDFGraph(new List<RDFTriple>(1) {
+                new RDFTriple(URI, RDFVocabulary.XSD.MAX_EXCLUSIVE, Bound) });
 
         /// <summary>
-        /// Validates the given literal value against the MaxExclusive facet
+        /// Validates the given literal against the MaxExclusive facet
         /// </summary>
-        public override bool Validate(string literalValue)
+        public override bool Validate(RDFTypedLiteral literal)
         {
-            if (double.TryParse(literalValue, NumberStyles.Integer | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out double parseLiteralValue))
-                return parseLiteralValue < ExclusiveUpperBound;
+            int comparison = CompareWithBound(literal);
 
-            return false;
+            //A value without an order against the bound is refused: its marker is negative and would pass for a value below the bound
+            return comparison != RDFQueryUtilities.ComparisonTypeError && comparison < 0;
         }
         #endregion
     }

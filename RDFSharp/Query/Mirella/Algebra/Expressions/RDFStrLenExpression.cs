@@ -15,7 +15,6 @@
 */
 
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
 using RDFSharp.Model;
 
@@ -100,12 +99,8 @@ namespace RDFSharp.Query
                         break;
                 }
 
-                //An emoji or a rare ideogram is 1 character written with 2 UTF-16 units: leaving out the second unit counts it once
                 if (measuredText != null)
-                {
-                    int charactersCount = measuredText.Count(utf16Unit => !char.IsLowSurrogate(utf16Unit));
-                    expressionResult = new RDFTypedLiteral($"{charactersCount}", RDFModelEnums.RDFDatatypes.XSD_INTEGER);
-                }
+                    expressionResult = new RDFTypedLiteral($"{RDFModelUtilities.GetValueLength(measuredText, RDFModelEnums.RDFDatatypes.XSD_STRING)}", RDFModelEnums.RDFDatatypes.XSD_INTEGER);
                 #endregion
             }
             catch { /* Just a no-op, since type errors are normal when trying to face variable's bindings */ }

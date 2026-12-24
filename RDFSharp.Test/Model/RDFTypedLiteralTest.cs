@@ -104,6 +104,8 @@ public class RDFTypedLiteralTest
 
     [TestMethod]
     [DataRow("POINT(12.496365 41.902782)", RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT)]
+    [DataRow("<http://www.opengis.net/def/crs/OGC/1.3/CRS84> POINT(11.33 43.34)", RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT)]
+    [DataRow("<http://www.opengis.net/def/crs/EPSG/0/3857> POINT(1261250 5363100)", RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT)]
     [DataRow("<gml:Point xmlns:gml=\"http://www.opengis.net/gml/3.2\"><gml:pos>12.496365 41.902782</gml:pos></gml:Point>", RDFModelEnums.RDFDatatypes.GEOSPARQL_GML)]
     public void ShouldCreateTypedLiteralOfGeographicCategory(string value, RDFModelEnums.RDFDatatypes datatype)
     {
@@ -320,6 +322,14 @@ public class RDFTypedLiteralTest
     [DataRow("4/9", RDFModelEnums.RDFDatatypes.OWL_RATIONAL)]
     [DataRow("-4", RDFModelEnums.RDFDatatypes.OWL_RATIONAL)]
     [DataRow("-4/9", RDFModelEnums.RDFDatatypes.OWL_RATIONAL)]
+    [DataRow("+4", RDFModelEnums.RDFDatatypes.OWL_RATIONAL)]
+    [DataRow("+4/9", RDFModelEnums.RDFDatatypes.OWL_RATIONAL)]
+    [DataRow("004", RDFModelEnums.RDFDatatypes.OWL_RATIONAL)]
+    [DataRow("04/9", RDFModelEnums.RDFDatatypes.OWL_RATIONAL)]
+    [DataRow("4/02", RDFModelEnums.RDFDatatypes.OWL_RATIONAL)]
+    [DataRow("-0", RDFModelEnums.RDFDatatypes.OWL_RATIONAL)]
+    [DataRow("-0/5", RDFModelEnums.RDFDatatypes.OWL_RATIONAL)]
+    [DataRow("00/1", RDFModelEnums.RDFDatatypes.OWL_RATIONAL)]
     public void ShouldCreateTypedLiteralOfDecimalCategory(string value, RDFModelEnums.RDFDatatypes datatype)
     {
         RDFTypedLiteral tl = new RDFTypedLiteral(value, datatype);
@@ -440,6 +450,9 @@ public class RDFTypedLiteralTest
 
     [TestMethod]
     [DataRow("POINT(12.496365)", RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT)]
+    [DataRow("<http://www.opengis.net/def/crs/OGC/1.3/CRS84>POINT(11.33 43.34)", RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT)]
+    [DataRow("<CRS84> POINT(11.33 43.34)", RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT)]
+    [DataRow("<http://www.opengis.net/def/crs/OGC/1.3/CRS84> POINT(11.33)", RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT)]
     [DataRow("<gml:Point xmlns:gml=\"http://www.opengis.net/gml/3.2\"><gml:pos>12.496365</gml:pos></gml:Point>", RDFModelEnums.RDFDatatypes.GEOSPARQL_GML)]
     public void ShouldNotCreateTypedLiteralOfGeographicCategory(string value, RDFModelEnums.RDFDatatypes datatype)
         => Assert.ThrowsExactly<RDFModelException>(() => _ = new RDFTypedLiteral(value, datatype));
@@ -677,7 +690,14 @@ public class RDFTypedLiteralTest
     [DataRow("/-", RDFModelEnums.RDFDatatypes.OWL_RATIONAL)]
     [DataRow("/9", RDFModelEnums.RDFDatatypes.OWL_RATIONAL)]
     [DataRow("/-9", RDFModelEnums.RDFDatatypes.OWL_RATIONAL)]
-    [DataRow("4/02", RDFModelEnums.RDFDatatypes.OWL_RATIONAL)]
+    [DataRow("4/00", RDFModelEnums.RDFDatatypes.OWL_RATIONAL)]
+    [DataRow("4/+9", RDFModelEnums.RDFDatatypes.OWL_RATIONAL)]
+    [DataRow("4 / 9", RDFModelEnums.RDFDatatypes.OWL_RATIONAL)]
+    [DataRow("4.5/9", RDFModelEnums.RDFDatatypes.OWL_RATIONAL)]
+    [DataRow("+-4", RDFModelEnums.RDFDatatypes.OWL_RATIONAL)]
+    [DataRow("4/9/2", RDFModelEnums.RDFDatatypes.OWL_RATIONAL)]
+    [DataRow("999999999999999999999999999999999999999999", RDFModelEnums.RDFDatatypes.OWL_RATIONAL)]
+    [DataRow("1/999999999999999999999999999999999999999999", RDFModelEnums.RDFDatatypes.OWL_RATIONAL)]
     public void ShouldNotCreateTypedLiteralOfDecimalCategory(string value, RDFModelEnums.RDFDatatypes datatype)
         => Assert.ThrowsExactly<RDFModelException>(() => _ = new RDFTypedLiteral(value, datatype));
 
@@ -782,5 +802,47 @@ public class RDFTypedLiteralTest
         //Calendar periods keep the calendar fields they were written with while instants move to the same moment in UTC
         Assert.AreEqual(expectedValue, typedLiteral.Value);
     }
+
+    [TestMethod]
+    public void ShouldNormalizeValueOnlyWithoutFacets()
+    {
+        RDFDatatype plainCode = new RDFDatatype(new Uri("ex:plainCode"), RDFModelEnums.RDFDatatypes.XSD_INTEGER, null);
+        RDFDatatype positiveCode = new RDFDatatype(new Uri("ex:positiveCode"), RDFModelEnums.RDFDatatypes.XSD_INTEGER, [ new RDFMinInclusiveFacet(1) ]);
+
+        Assert.AreEqual("7", new RDFTypedLiteral("007", RDFModelEnums.RDFDatatypes.XSD_INTEGER).Value);
+        //A custom datatype normalizes too, as long as it has no facets
+        Assert.AreEqual("7", new RDFTypedLiteral("007", plainCode).Value);
+        Assert.AreEqual("007", new RDFTypedLiteral("007", positiveCode).Value);
+    }
+
+    [TestMethod]
+    public void ShouldJudgeNullValueAsEmptyStringAgainstFacets()
+    {
+        RDFDatatype shortText = new RDFDatatype(new Uri("ex:shortText"), RDFModelEnums.RDFDatatypes.XSD_STRING, [ new RDFMaxLengthFacet(6) ]);
+        RDFDatatype requiredText = new RDFDatatype(new Uri("ex:requiredText"), RDFModelEnums.RDFDatatypes.XSD_STRING, [ new RDFMinLengthFacet(1) ]);
+
+        Assert.AreEqual(string.Empty, new RDFTypedLiteral(null, shortText).Value);
+        Assert.ThrowsExactly<RDFModelException>(() => _ = new RDFTypedLiteral(null, requiredText));
+    }
+
+    [TestMethod]
+    public void ShouldTellMalformedValueFromValueRefusedByFacets()
+    {
+        RDFDatatype percentage = new RDFDatatype(new Uri("ex:percentage"), RDFModelEnums.RDFDatatypes.XSD_INTEGER, [ new RDFMinInclusiveFacet(0), new RDFMaxInclusiveFacet(100) ]);
+
+        RDFModelException malformedValueException = Assert.ThrowsExactly<RDFModelException>(() => _ = new RDFTypedLiteral("many", percentage));
+        Assert.Contains("is not well-formed against", malformedValueException.Message);
+
+        //Each value violates a different facet of the datatype
+        foreach (string refusedValue in new[] { "-1", "101" })
+        {
+            RDFModelException refusedValueException = Assert.ThrowsExactly<RDFModelException>(() => _ = new RDFTypedLiteral(refusedValue, percentage));
+            Assert.Contains("does not respect the facets of", refusedValueException.Message);
+        }
+    }
+
+    [TestMethod]
+    public void ShouldCreateTypedLiteralOfRDFSLiteralBecauseNullDatatype()
+        => Assert.AreEqual(RDFModelEnums.RDFDatatypes.RDFS_LITERAL, new RDFTypedLiteral("value", null).Datatype.TargetDatatype);
     #endregion
 }

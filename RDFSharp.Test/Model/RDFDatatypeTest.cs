@@ -60,8 +60,8 @@ public class RDFDatatypeTest
         RDFDatatype length6 = new RDFDatatype(new Uri("ex:length6"), RDFModelEnums.RDFDatatypes.XSD_STRING, [
             new RDFLengthFacet(6) ]);
 
-        Assert.IsTrue(length6.Validate("123456").Item1);
-        Assert.IsFalse(length6.Validate("1234567").Item1);
+        Assert.AreEqual("123456", new RDFTypedLiteral("123456", length6).Value);
+        Assert.ThrowsExactly<RDFModelException>(() => _ = new RDFTypedLiteral("1234567", length6));
     }
 
     [TestMethod]
@@ -92,7 +92,7 @@ public class RDFDatatypeTest
     {
         RDFDatatype exString = new RDFDatatype(new Uri("ex:string"), RDFModelEnums.RDFDatatypes.XSD_STRING, []);
 
-        Assert.IsTrue(exString.Validate("hello").Item1);
+        Assert.AreEqual("hello", new RDFTypedLiteral("hello", exString).Value);
     }
 
     [TestMethod]
@@ -102,5 +102,9 @@ public class RDFDatatypeTest
     [DataRow("http://ex/g}h")]
     public void ShouldThrowExceptionOnCreatingDatatypeBecauseIriLeavingItsDelimiters(string datatypeIri)
         => Assert.ThrowsExactly<RDFModelException>(() => new RDFDatatype(new Uri(datatypeIri), RDFModelEnums.RDFDatatypes.XSD_STRING, null));
+
+    [TestMethod]
+    public void ShouldThrowExceptionOnCreatingDatatypeBecauseNullURI()
+        => Assert.ThrowsExactly<RDFModelException>(() => _ = new RDFDatatype(null, RDFModelEnums.RDFDatatypes.XSD_STRING, null));
     #endregion
 }

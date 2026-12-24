@@ -163,7 +163,7 @@ Console.WriteLine((await delivery.SelectTriplesAsync(s: nero2024))[0].Object);
 <div class="result" markdown="1">
 
 ```
-Cannot create RDFTypedLiteral because given "value" parameter (135) is not well-formed against given "datatype" parameter (https://vallerosa.example/vocab#abv) which is based on "XSD_DECIMAL" standard datatype
+Cannot create RDFTypedLiteral because given "value" parameter (135) does not respect the facets of given "datatype" parameter (https://vallerosa.example/vocab#abv)
 0
 1
 13.5^^https://vallerosa.example/vocab#abv
@@ -182,16 +182,16 @@ RDFSharp has 8 facets, all following the XML Schema ones. Each is an `RDFFacet` 
 
 | Facet | Requires the value to |
 |---|---|
-| `RDFMinInclusiveFacet(double)` | be a number greater than or equal to the bound |
-| `RDFMinExclusiveFacet(double)` | be a number greater than the bound |
-| `RDFMaxInclusiveFacet(double)` | be a number less than or equal to the bound |
-| `RDFMaxExclusiveFacet(double)` | be a number less than the bound |
+| `RDFMinInclusiveFacet(double)` or `(RDFTypedLiteral)` | be greater than or equal to the bound |
+| `RDFMinExclusiveFacet(double)` or `(RDFTypedLiteral)` | be greater than the bound |
+| `RDFMaxInclusiveFacet(double)` or `(RDFTypedLiteral)` | be less than or equal to the bound |
+| `RDFMaxExclusiveFacet(double)` or `(RDFTypedLiteral)` | be less than the bound |
 | `RDFLengthFacet(uint)` | have exactly the given number of characters |
 | `RDFMinLengthFacet(uint)` | have at least the given number of characters |
 | `RDFMaxLengthFacet(uint)` | have at most the given number of characters |
 | `RDFPatternFacet(string)` | match the given regular expression |
 
-The 4 numeric bounds read the value as a number, so they suit the numeric datatypes. The length facets count the characters of the written value and the pattern is a .NET regular expression. Several facets in 1 list all have to hold.
+The 4 bounds suit the numeric datatypes, the dates, the times and the durations. A bound that is not a number, like a date, is given as a typed literal, which also keeps every digit of a large integer. The length facets count the characters of the value: for `xsd:hexBinary` and `xsd:base64Binary` they count its octets. The pattern is a .NET regular expression. Several facets in 1 list all have to hold.
 
 ## A datatype as RDF
 

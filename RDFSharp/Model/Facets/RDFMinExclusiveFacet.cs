@@ -14,22 +14,20 @@
    limitations under the License.
 */
 
-using System;
 using System.Collections.Generic;
-using System.Globalization;
 
 namespace RDFSharp.Model
 {
     /// <summary>
-    /// RDFMinExclusiveFacet represents a constraint requiring the values of a literal to have a minimum numeric lower bound (excluded)
+    /// RDFMinExclusiveFacet represents a constraint requiring the values of a literal to have a minimum lower bound (excluded)
     /// </summary>
-    public sealed class RDFMinExclusiveFacet : RDFFacet
+    public sealed class RDFMinExclusiveFacet : RDFBoundFacet
     {
         #region Properties
         /// <summary>
-        /// Minimum numeric lower bound (excluded) required by the facet
+        /// Minimum numeric lower bound (excluded) required by the facet (NaN when the bound cannot be read as a double)
         /// </summary>
-        public double ExclusiveLowerBound { get; internal set; }
+        public double ExclusiveLowerBound => NumericBound;
         #endregion
 
         #region Ctors
@@ -37,7 +35,14 @@ namespace RDFSharp.Model
         /// Builds a facet requiring the given exclusive lower bound
         /// </summary>
         public RDFMinExclusiveFacet(double exclusiveLowerBound)
-          => ExclusiveLowerBound = exclusiveLowerBound;
+            : base(exclusiveLowerBound) { }
+
+        /// <summary>
+        /// Builds a facet requiring the given exclusive lower bound, which can be a number, a date, a time or a duration
+        /// </summary>
+        /// <exception cref="RDFModelException"></exception>
+        public RDFMinExclusiveFacet(RDFTypedLiteral exclusiveLowerBound)
+            : base(exclusiveLowerBound) { }
         #endregion
 
         #region Methods
@@ -45,19 +50,14 @@ namespace RDFSharp.Model
         /// Gives a graph representation of the MinExclusive facet
         /// </summary>
         public override RDFGraph ToRDFGraph()
-          => new RDFGraph(new List<RDFTriple>(1) {
-              new RDFTriple(URI, RDFVocabulary.XSD.MIN_EXCLUSIVE, new RDFTypedLiteral(Convert.ToString(ExclusiveLowerBound, CultureInfo.InvariantCulture), RDFModelEnums.RDFDatatypes.XSD_DOUBLE)) });
+            => new RDFGraph(new List<RDFTriple>(1) {
+                new RDFTriple(URI, RDFVocabulary.XSD.MIN_EXCLUSIVE, Bound) });
 
         /// <summary>
-        /// Validates the given literal value against the MinExclusive facet
+        /// Validates the given literal against the MinExclusive facet
         /// </summary>
-        public override bool Validate(string literalValue)
-        {
-            if (double.TryParse(literalValue, NumberStyles.Integer | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out double parseLiteralValue))
-                return parseLiteralValue > ExclusiveLowerBound;
-
-            return false;
-        }
+        public override bool Validate(RDFTypedLiteral literal)
+            => CompareWithBound(literal) > 0;
         #endregion
     }
 }

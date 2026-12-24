@@ -47,7 +47,8 @@ namespace RDFSharp
         internal const string FourBytesUnicodePattern = @"\\u([0-9A-Fa-f]{4})";
         /*Datatypes*/
         internal const string HexBinaryPattern = "^([0-9a-fA-F]{2})*$";
-        internal const string OWLRationalPattern = "^(0|(-)?([1-9])+([0-9])*)(/([1-9])+([0-9])*)?$";
+        internal const string WKTReferenceSystemPattern = @"^<([a-zA-Z][a-zA-Z0-9+.-]*:[^\s<>]*)>\s+";
+        internal const string OWLRationalPattern = "^[+-]?[0-9]+(/0*[1-9][0-9]*)?$";
         internal const string TimeGeneralDayPattern = "^---(0[1-9]|[1-9][0-9])(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00))?$";
         internal const string TimeGeneralMonthPattern = "^--(0[1-9]|1[0-9]|20)(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00))?$";
         internal const string TimeGeneralYearPattern = "^-?([1-9][0-9]{3,}|0[0-9]{3})(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00))?$";
@@ -146,6 +147,13 @@ namespace RDFSharp
         internal static readonly Lazy<Regex> HexBinaryRegex = new Lazy<Regex>(GeneratedHexBinaryRegex);
         [GeneratedRegex(HexBinaryPattern)]
         private static partial Regex GeneratedHexBinaryRegex();
+
+        /// <summary>
+        /// Regex to catch the IRI of the coordinate reference system at the beginning of geosparql:wktLiteral typed literals
+        /// </summary>
+        internal static readonly Lazy<Regex> WKTReferenceSystemRegex = new Lazy<Regex>(GeneratedWKTReferenceSystemRegex);
+        [GeneratedRegex(WKTReferenceSystemPattern)]
+        private static partial Regex GeneratedWKTReferenceSystemRegex();
 
         /// <summary>
         /// Regex to catch owl:rational typed literals
@@ -401,6 +409,11 @@ namespace RDFSharp
         /// Regex to catch xsd:hexBinary typed literals
         /// </summary>
         internal static readonly Lazy<Regex> HexBinaryRegex = new Lazy<Regex>(() => new Regex(HexBinaryPattern, RegexOptions.Compiled));
+
+        /// <summary>
+        /// Regex to catch the IRI of the coordinate reference system at the beginning of geosparql:wktLiteral typed literals
+        /// </summary>
+        internal static readonly Lazy<Regex> WKTReferenceSystemRegex = new Lazy<Regex>(() => new Regex(WKTReferenceSystemPattern, RegexOptions.Compiled));
 
         /// <summary>
         /// Regex to catch owl:rational typed literals

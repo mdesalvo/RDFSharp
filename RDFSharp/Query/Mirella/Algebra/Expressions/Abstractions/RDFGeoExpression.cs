@@ -17,6 +17,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Text.RegularExpressions;
 using NetTopologySuite.Geometries;
 using NetTopologySuite.IO;
 using NetTopologySuite.IO.GML2;
@@ -68,6 +69,52 @@ namespace RDFSharp.Query
 
         #region Methods
         /// <summary>
+        /// Reads the geometry of the given WKT/GML literal in WGS84 Lon/Lat (null when its coordinate reference system is another one)
+        /// </summary>
+        internal static Geometry ReadGeometry(RDFTypedLiteral geographicLiteral)
+        {
+            Geometry geometry;
+            if (geographicLiteral.Datatype.TargetDatatype == RDFModelEnums.RDFDatatypes.GEOSPARQL_WKT)
+            {
+                geometry = ReadWKT(geographicLiteral.Value, out string referenceSystemIRI);
+                switch (referenceSystemIRI)
+                {
+                    //CRS84 is WGS84 with the longitude first and is also the system of a literal that names none
+                    case null:
+                    case "http://www.opengis.net/def/crs/OGC/1.3/CRS84":
+                        break;
+
+                    //EPSG:4326 is WGS84 with the latitude first
+                    case "http://www.opengis.net/def/crs/EPSG/0/4326":
+                        geometry.Apply(new RDFGeoConverter.AxisSwapFilter());
+                        break;
+
+                    //Coordinates of any other system would be placed in the wrong point of the globe
+                    default: return null;
+                }
+            }
+            else
+            {
+                geometry = GMLReader.Read(geographicLiteral.Value);
+            }
+
+            geometry.SRID = 4326;
+            return geometry;
+        }
+
+        /// <summary>
+        /// Reads the geometry of the given WKT value and the IRI of the coordinate reference system written before it (null when missing)
+        /// </summary>
+        internal static Geometry ReadWKT(string wktValue, out string referenceSystemIRI)
+        {
+            Match referenceSystem = RDFShims.WKTReferenceSystemRegex.Value.Match(wktValue);
+            referenceSystemIRI = referenceSystem.Success ? referenceSystem.Groups[1].Value : null;
+
+            //The IRI belongs to GeoSPARQL and not to WKT, so the reader gets only the text after it
+            return WKTReader.Read(wktValue.Substring(referenceSystem.Length));
+        }
+
+        /// <summary>
         /// Applies the geographic expression on the given datarow
         /// </summary>
         internal override RDFPatternMember ApplyExpression(RDFTableRow row)
@@ -113,9 +160,10 @@ namespace RDFSharp.Query
                      && leftArgumentTypedLiteral.HasGeographicDatatype())
                 {
                     //Parse WGS84 WKT/GML left geometry
-                    Geometry leftGeometry = leftArgumentTypedLiteral.Datatype.ToString().Equals(RDFVocabulary.GEOSPARQL.WKT_LITERAL.ToString()) ?
-                        WKTReader.Read(leftArgumentTypedLiteral.Value) : GMLReader.Read(leftArgumentTypedLiteral.Value);
-                    leftGeometry.SRID = 4326;
+                    Geometry leftGeometry = ReadGeometry(leftArgumentTypedLiteral);
+                    //Coordinates that are not Lon/Lat give no geographic result
+                    if (leftGeometry == null)
+                        return null;
 
                     //Short-circuit empty geometry evaluation
                     if (this is RDFGeoIsEmptyExpression)
@@ -130,9 +178,9 @@ namespace RDFSharp.Query
                              && rightArgumentTypedLiteral.HasGeographicDatatype())
                         {
                             //Parse WGS84 WKT/GML right geometry
-                            rightGeometry = rightArgumentTypedLiteral.Datatype.ToString().Equals(RDFVocabulary.GEOSPARQL.WKT_LITERAL.ToString()) ?
-                                WKTReader.Read(rightArgumentTypedLiteral.Value) : GMLReader.Read(rightArgumentTypedLiteral.Value);
-                            rightGeometry.SRID = 4326;
+                            rightGeometry = ReadGeometry(rightArgumentTypedLiteral);
+                            if (rightGeometry == null)
+                                return null;
                         }
 
                         //Otherwise, return null to signal binding error
@@ -409,6 +457,22 @@ namespace RDFSharp.Query
         #endregion
 
         #region Utilities
+        /// <summary>
+        /// AxisSwapFilter turns coordinates written with the latitude first into Lon/Lat
+        /// </summary>
+        internal sealed class AxisSwapFilter : ICoordinateSequenceFilter
+        {
+            public bool Done => false;
+            public bool GeometryChanged => true;
+
+            public void Filter(CoordinateSequence coordinateSequence, int index)
+            {
+                double latitude = coordinateSequence.GetX(index);
+                coordinateSequence.SetX(index, coordinateSequence.GetY(index));
+                coordinateSequence.SetY(index, latitude);
+            }
+        }
+
         private sealed class MathTransformFilter : ICoordinateSequenceFilter
         {
             private readonly MathTransform _mathTransform;
