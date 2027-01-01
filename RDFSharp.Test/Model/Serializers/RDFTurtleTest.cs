@@ -2128,7 +2128,7 @@ public class RDFTurtleTest
     }
 
     [TestMethod]
-    public void ShouldDeserializeGraphWithSPOTripleGettingNameFromEmptyPrefixDeclaration()
+    public void ShouldDeserializeGraphWithSPOTripleKeepingItsNameOnEmptyPrefixDeclaration()
     {
         MemoryStream stream = new MemoryStream();
         using (StreamWriter writer = new StreamWriter(stream))
@@ -2136,9 +2136,57 @@ public class RDFTurtleTest
         RDFGraph graph = RDFTurtle.Deserialize(new MemoryStream(stream.ToArray()), null);
 
         Assert.IsNotNull(graph);
-        Assert.IsTrue(graph.Context.Equals(new Uri("http://example.org/")));
+        Assert.IsTrue(graph.Context.Equals(RDFNamespaceRegister.DefaultNamespace.NamespaceUri));
         Assert.AreEqual(1, graph.TriplesCount);
         Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://subj/"), new RDFResource("http://pred/"), new RDFResource("http://obj/"))));
+    }
+
+    [TestMethod]
+    [DataRow("@prefix : <http://ex.org/ns#> .")]
+    [DataRow("PREFIX : <http://ex.org/ns#>")]
+    [DataRow("@prefix : <http://other.org/> . @prefix : <http://ex.org/ns#> .")]
+    public void ShouldResolveRelativeIrisAgainstTheDocumentAfterEmptyPrefixDeclaration(string prologue)
+    {
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"{prologue}{Environment.NewLine}<> a :Ontology ; :part <#first>, <other.ttl> .");
+        RDFGraph graph = RDFTurtle.Deserialize(new MemoryStream(stream.ToArray()), new Uri("http://ex.org/onto.ttl"));
+
+        RDFResource ontology = new RDFResource("http://ex.org/onto.ttl");
+        Assert.AreEqual("http://ex.org/onto.ttl", graph.Context.ToString());
+        Assert.AreEqual(3, graph.TriplesCount);
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(ontology, RDFVocabulary.RDF.TYPE, new RDFResource("http://ex.org/ns#Ontology"))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(ontology, new RDFResource("http://ex.org/ns#part"), new RDFResource("http://ex.org/onto.ttl#first"))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(ontology, new RDFResource("http://ex.org/ns#part"), new RDFResource("http://ex.org/other.ttl"))));
+    }
+
+    [TestMethod]
+    [DataRow("@base <http://ex.org/onto> . @prefix : <ns#> .")]
+    [DataRow("@base <http://ex.org/old> . @prefix : <ns#> . @base <http://ex.org/onto> .")]
+    public void ShouldKeepBaseAndEmptyPrefixApart(string prologue)
+    {
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"{prologue}{Environment.NewLine}<> :p :o .");
+        RDFGraph graph = RDFTurtle.Deserialize(new MemoryStream(stream.ToArray()), null);
+
+        Assert.AreEqual("http://ex.org/onto", graph.Context.ToString());
+        Assert.AreEqual(1, graph.TriplesCount);
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://ex.org/onto"), new RDFResource("http://ex.org/ns#p"), new RDFResource("http://ex.org/ns#o"))));
+    }
+
+    [TestMethod]
+    [DataRow(":s <http://ex.org/p> <http://ex.org/o> .")]
+    [DataRow("@base <http://ex.org/> . <s> :p <o> .")]
+    [DataRow("@prefix ex: <http://ex.org/> . ex:s ex:p : .")]
+    [DataRow(":s <http://ex.org/p> <http://ex.org/o> . @prefix : <http://ex.org/> .")]
+    public void ShouldThrowOnDeserializingGraphWithUndeclaredEmptyPrefix(string turtle)
+    {
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine(turtle);
+
+        Assert.ThrowsExactly<RDFModelException>(() => RDFTurtle.Deserialize(new MemoryStream(stream.ToArray()), new Uri("http://ex.org/doc")));
     }
 
     [TestMethod]
@@ -8898,7 +8946,7 @@ public class RDFTurtleTest
     {
         MemoryStream stream = new MemoryStream();
         using (StreamWriter writer = new StreamWriter(stream))
-            writer.WriteLine($"@base <{RDFNamespaceRegister.DefaultNamespace}>.{Environment.NewLine}:alice :age 30.");
+            writer.WriteLine($"@prefix : <{RDFNamespaceRegister.DefaultNamespace}>.{Environment.NewLine}:alice :age 30.");
         RDFGraph graph = RDFTurtle.Deserialize(new MemoryStream(stream.ToArray()), null);
 
         Assert.IsNotNull(graph);
@@ -8910,7 +8958,7 @@ public class RDFTurtleTest
     {
         MemoryStream stream = new MemoryStream();
         using (StreamWriter writer = new StreamWriter(stream))
-            writer.WriteLine($"@base <{RDFNamespaceRegister.DefaultNamespace}>.{Environment.NewLine}:alice :age \"a\".");
+            writer.WriteLine($"@prefix : <{RDFNamespaceRegister.DefaultNamespace}>.{Environment.NewLine}:alice :age \"a\".");
         RDFGraph graph = RDFTurtle.Deserialize(new MemoryStream(stream.ToArray()), null);
 
         Assert.IsNotNull(graph);

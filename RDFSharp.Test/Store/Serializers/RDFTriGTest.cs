@@ -323,7 +323,7 @@ public class RDFTriGTest
 
         Assert.IsNotNull(store);
         Assert.AreEqual(1, store.QuadruplesCount);
-        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("ex:org"), new RDFResource("http://subj/"), new RDFResource("http://pred/"), new RDFResource("http://obj/"))));
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext(), new RDFResource("http://subj/"), new RDFResource("http://pred/"), new RDFResource("http://obj/"))));
     }
 
     [TestMethod]
@@ -336,9 +336,84 @@ public class RDFTriGTest
 
         Assert.IsNotNull(store);
         Assert.AreEqual(3, store.QuadruplesCount);
-        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("ex:org"), new RDFResource("http://subj/"), new RDFResource("http://pred/"), new RDFResource("http://obj/"))));
-        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("ex:org"), new RDFResource("http://subj/"), new RDFResource("http://pred2/"), new RDFResource("http://obj2/"))));
-        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("ex:org"), new RDFResource("http://subj/"), new RDFResource("http://pred2/"), new RDFResource("http://obj3/"))));
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext(), new RDFResource("http://subj/"), new RDFResource("http://pred/"), new RDFResource("http://obj/"))));
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext(), new RDFResource("http://subj/"), new RDFResource("http://pred2/"), new RDFResource("http://obj2/"))));
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext(), new RDFResource("http://subj/"), new RDFResource("http://pred2/"), new RDFResource("http://obj3/"))));
+    }
+
+    [TestMethod]
+    [DataRow("<s> <p> <o> .")]
+    [DataRow("{ <s> <p> <o> . }")]
+    public void ShouldKeepDefaultGraphApartFromGraphNamedAsTheBase(string defaultGraph)
+    {
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"BASE <http://a.example/>{Environment.NewLine}{defaultGraph}{Environment.NewLine}<> {{ <s2> <p> <o> . }}{Environment.NewLine}GRAPH <graph> {{ <s> <p> <o> . }}{Environment.NewLine}<s3> <p> <o> .");
+        RDFMemoryStore store = RDFTriG.Deserialize(new MemoryStream(stream.ToArray()));
+
+        //The base resolves the relative IRIs of every graph, the ones after a named graph included, without naming any of them
+        RDFResource predicate = new RDFResource("http://a.example/p");
+        RDFResource obj = new RDFResource("http://a.example/o");
+        Assert.AreEqual(4, store.QuadruplesCount);
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext(), new RDFResource("http://a.example/s"), predicate, obj)));
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("http://a.example/"), new RDFResource("http://a.example/s2"), predicate, obj)));
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("http://a.example/graph"), new RDFResource("http://a.example/s"), predicate, obj)));
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext(), new RDFResource("http://a.example/s3"), predicate, obj)));
+    }
+
+    [TestMethod]
+    public void ShouldDeserializeDefaultGraphAfterEmptyPrefixDeclaration()
+    {
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine($"@prefix : <http://ex.org/ns#> .{Environment.NewLine}:s :p :o .{Environment.NewLine}:g {{ :s :p :o . }}");
+        RDFMemoryStore store = RDFTriG.Deserialize(new MemoryStream(stream.ToArray()));
+
+        RDFResource subject = new RDFResource("http://ex.org/ns#s");
+        RDFResource predicate = new RDFResource("http://ex.org/ns#p");
+        RDFResource obj = new RDFResource("http://ex.org/ns#o");
+        Assert.AreEqual(2, store.QuadruplesCount);
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext(), subject, predicate, obj)));
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("http://ex.org/ns#g"), subject, predicate, obj)));
+    }
+
+    [TestMethod]
+    [DataRow(":s <http://ex.org/p> <http://ex.org/o> .")]
+    [DataRow("@base <http://ex.org/> . { <s> :p <o> . }")]
+    [DataRow("@base <http://ex.org/> . :g { <s> <p> <o> . }")]
+    public void ShouldThrowExceptionOnDeserializingBecauseUndeclaredEmptyPrefix(string trig)
+    {
+        MemoryStream stream = new MemoryStream();
+        using (StreamWriter writer = new StreamWriter(stream))
+            writer.WriteLine(trig);
+
+        Assert.ThrowsExactly<RDFStoreException>(() => RDFTriG.Deserialize(new MemoryStream(stream.ToArray())));
+    }
+
+    [TestMethod]
+    [DataRow("<http://ex/s> <http://ex/p> <http://ex/o>")]
+    [DataRow("@prefix : <http://ex/> . :s :p :o  ")]
+    [DataRow("<http://ex/s> <http://ex/p> <http://ex/o> . <http://ex/s2> <http://ex/p> \"cut\"")]
+    [DataRow("[ <http://ex/p> <http://ex/o> ]")]
+    [DataRow("[] <http://ex/p> <http://ex/o>")]
+    [DataRow("<http://ex/s> <http://ex/p> <http://ex/o> }")]
+    [DataRow("<http://ex/s> <http://ex/p> <http://ex/o> { <http://ex/s> <http://ex/p> <http://ex/o> }")]
+    [DataRow("<http://ex/s> <http://ex/p> <http://ex/o> <http://ex/g> { <http://ex/s> <http://ex/p> <http://ex/o> }")]
+    public void ShouldThrowExceptionOnDeserializingBecauseTriplesWithoutFinalDot(string trig)
+    {
+        Assert.ThrowsExactly<RDFStoreException>(() => RDFTriG.Deserialize(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(trig))));
+    }
+
+    [TestMethod]
+    [DataRow("<http://ex/s> <http://ex/p> <http://ex/o>.", 1)]
+    [DataRow("<http://ex/s> <http://ex/p> <http://ex/o> # comment\n .", 1)]
+    [DataRow("[ <http://ex/p> <http://ex/o> ] . <http://ex/s> <http://ex/p> <http://ex/o> ; .", 2)]
+    [DataRow("{ <http://ex/s> <http://ex/p> <http://ex/o> } <http://ex/g> { <http://ex/s> <http://ex/p> <http://ex/o> }", 2)]
+    public void ShouldDeserializeTriplesWithFinalDotAndGraphsWithoutIt(string trig, int expectedQuadruples)
+    {
+        RDFMemoryStore store = RDFTriG.Deserialize(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(trig)));
+
+        Assert.AreEqual(expectedQuadruples, store.QuadruplesCount);
     }
 
     [TestMethod]
@@ -389,7 +464,7 @@ public class RDFTriGTest
     {
         MemoryStream stream = new MemoryStream();
         using (StreamWriter writer = new StreamWriter(stream))
-            writer.WriteLine($"@base <http://example.org/>.{Environment.NewLine}GRAPH :example{{<http://subj/> <http://pred/> <http://obj/>; <http://pred2/> <http://obj2/>, <http://obj3/>.}}");
+            writer.WriteLine($"@prefix : <http://example.org/>.{Environment.NewLine}GRAPH :example{{<http://subj/> <http://pred/> <http://obj/>; <http://pred2/> <http://obj2/>, <http://obj3/>.}}");
         RDFMemoryStore store = RDFTriG.Deserialize(new MemoryStream(stream.ToArray()));
 
         Assert.IsNotNull(store);
@@ -404,7 +479,7 @@ public class RDFTriGTest
     {
         MemoryStream stream = new MemoryStream();
         using (StreamWriter writer = new StreamWriter(stream))
-            writer.WriteLine($"@base <http://example.org/>.{Environment.NewLine}:example{{<http://subj/> <http://pred/> <http://obj/>; <http://pred2/> <http://obj2/>, <http://obj3/>.}}");
+            writer.WriteLine($"@prefix : <http://example.org/>.{Environment.NewLine}:example{{<http://subj/> <http://pred/> <http://obj/>; <http://pred2/> <http://obj2/>, <http://obj3/>.}}");
         RDFMemoryStore store = RDFTriG.Deserialize(new MemoryStream(stream.ToArray()));
 
         Assert.IsNotNull(store);
@@ -452,8 +527,8 @@ public class RDFTriGTest
 
         Assert.IsNotNull(store);
         Assert.AreEqual(2, store.QuadruplesCount);
-        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("ex:org"), new RDFResource("http://subj/"), RDFVocabulary.RDF.TYPE, new RDFResource("http://obj/"))));
-        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("ex:org"), new RDFResource("http://subj"), new RDFResource("http://pred"), new RDFResource("http://obj"))));
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext(), new RDFResource("http://subj/"), RDFVocabulary.RDF.TYPE, new RDFResource("http://obj/"))));
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext(), new RDFResource("http://subj"), new RDFResource("http://pred"), new RDFResource("http://obj"))));
     }
 
     [TestMethod]
@@ -461,7 +536,7 @@ public class RDFTriGTest
     {
         MemoryStream stream = new MemoryStream();
         using (StreamWriter writer = new StreamWriter(stream))
-            writer.WriteLine($"@prefix rdf: <{RDFVocabulary.RDF.BASE_URI}>.{Environment.NewLine}GRAPH :{{<http://subj/> a <http://obj/>.}}{Environment.NewLine}GRAPH :{{<http://subj> <http://pred> <http://obj>.}}");
+            writer.WriteLine($"@prefix : <{RDFNamespaceRegister.DefaultNamespace}>.{Environment.NewLine}@prefix rdf: <{RDFVocabulary.RDF.BASE_URI}>.{Environment.NewLine}GRAPH :{{<http://subj/> a <http://obj/>.}}{Environment.NewLine}GRAPH :{{<http://subj> <http://pred> <http://obj>.}}");
         RDFMemoryStore store = RDFTriG.Deserialize(new MemoryStream(stream.ToArray()));
 
         Assert.IsNotNull(store);
@@ -475,7 +550,7 @@ public class RDFTriGTest
     {
         MemoryStream stream = new MemoryStream();
         using (StreamWriter writer = new StreamWriter(stream))
-            writer.WriteLine($"@base <ex:org>.{Environment.NewLine}@prefix rdf: <{RDFVocabulary.RDF.BASE_URI}>.{Environment.NewLine}GRAPH :{{<http://subj/> a <http://obj/>.}}{Environment.NewLine}GRAPH :{{<http://subj> <http://pred> <http://obj>.}}");
+            writer.WriteLine($"@prefix : <ex:org>.{Environment.NewLine}@prefix rdf: <{RDFVocabulary.RDF.BASE_URI}>.{Environment.NewLine}GRAPH :{{<http://subj/> a <http://obj/>.}}{Environment.NewLine}GRAPH :{{<http://subj> <http://pred> <http://obj>.}}");
         RDFMemoryStore store = RDFTriG.Deserialize(new MemoryStream(stream.ToArray()));
 
         Assert.IsNotNull(store);
@@ -489,7 +564,7 @@ public class RDFTriGTest
     {
         MemoryStream stream = new MemoryStream();
         using (StreamWriter writer = new StreamWriter(stream))
-            writer.WriteLine($"@base <http://example.org/>.{Environment.NewLine}:graph1{{<http://subj/> <http://pred/> <http://obj/>; <http://pred2/> <http://obj2/>, <http://obj3/>.}}{Environment.NewLine}GRAPH :graph2{{<http://subj> <http://pred> <http://obj>.}}{Environment.NewLine}GRAPH <http://ctx3/>{{_:12345 <http://pred/> \"hello\"@EN-US--LTR.}}{Environment.NewLine}GRAPH <http://ctx3/>{{<http://subj/> <http://pred/> <http://obj/>.}}{Environment.NewLine}<http://subjAlone/> <http://predAlone/> <http://objAlone/>.");
+            writer.WriteLine($"@base <http://example.org/>.{Environment.NewLine}@prefix : <http://example.org/>.{Environment.NewLine}:graph1{{<http://subj/> <http://pred/> <http://obj/>; <http://pred2/> <http://obj2/>, <http://obj3/>.}}{Environment.NewLine}GRAPH :graph2{{<http://subj> <http://pred> <http://obj>.}}{Environment.NewLine}GRAPH <http://ctx3/>{{_:12345 <http://pred/> \"hello\"@EN-US--LTR.}}{Environment.NewLine}GRAPH <http://ctx3/>{{<http://subj/> <http://pred/> <http://obj/>.}}{Environment.NewLine}<http://subjAlone/> <http://predAlone/> <http://objAlone/>.");
         RDFMemoryStore store = RDFTriG.Deserialize(new MemoryStream(stream.ToArray()));
 
         Assert.IsNotNull(store);
@@ -500,7 +575,7 @@ public class RDFTriGTest
         Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("http://example.org/graph2"), new RDFResource("http://subj"), new RDFResource("http://pred"), new RDFResource("http://obj"))));
         Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("http://ctx3/"), new RDFResource("bnode:12345"), new RDFResource("http://pred/"), new RDFPlainLiteral("hello","EN-US--LTR"))));
         Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("http://ctx3/"), new RDFResource("http://subj/"), new RDFResource("http://pred/"), new RDFResource("http://obj/"))));
-        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("http://example.org/"), new RDFResource("http://subjAlone/"), new RDFResource("http://predAlone/"), new RDFResource("http://objAlone/"))));
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext(), new RDFResource("http://subjAlone/"), new RDFResource("http://predAlone/"), new RDFResource("http://objAlone/"))));
     }
 
     [TestMethod]
@@ -508,12 +583,12 @@ public class RDFTriGTest
     {
         MemoryStream stream = new MemoryStream();
         using (StreamWriter writer = new StreamWriter(stream))
-            writer.WriteLine($"@base <http://example.org/>.{Environment.NewLine}<http://subj/> <http://pred/> <http://obj/>.{Environment.NewLine}GRAPH :graph2{{<http://subj> <http://pred> <http://obj>.}}{Environment.NewLine}GRAPH <http://ctx3/>{{_:12345 <http://pred/> \"hello\"@EN-US.}}{Environment.NewLine}GRAPH <http://ctx3/>{{<http://subj/> <http://pred/> <http://obj/>.}}{Environment.NewLine}GRAPH :{{<http://subjAlone/> <http://predAlone/> <http://objAlone/>.}}");
+            writer.WriteLine($"@base <http://example.org/>.{Environment.NewLine}@prefix : <http://example.org/>.{Environment.NewLine}<http://subj/> <http://pred/> <http://obj/>.{Environment.NewLine}GRAPH :graph2{{<http://subj> <http://pred> <http://obj>.}}{Environment.NewLine}GRAPH <http://ctx3/>{{_:12345 <http://pred/> \"hello\"@EN-US.}}{Environment.NewLine}GRAPH <http://ctx3/>{{<http://subj/> <http://pred/> <http://obj/>.}}{Environment.NewLine}GRAPH :{{<http://subjAlone/> <http://predAlone/> <http://objAlone/>.}}");
         RDFMemoryStore store = RDFTriG.Deserialize(new MemoryStream(stream.ToArray()));
 
         Assert.IsNotNull(store);
         Assert.AreEqual(5, store.QuadruplesCount);
-        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("http://example.org/"), new RDFResource("http://subj/"), new RDFResource("http://pred/"), new RDFResource("http://obj/"))));
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext(), new RDFResource("http://subj/"), new RDFResource("http://pred/"), new RDFResource("http://obj/"))));
         Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("http://example.org/graph2"), new RDFResource("http://subj"), new RDFResource("http://pred"), new RDFResource("http://obj"))));
         Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("http://ctx3/"), new RDFResource("bnode:12345"), new RDFResource("http://pred/"), new RDFPlainLiteral("hello", "EN-US"))));
         Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("http://ctx3/"), new RDFResource("http://subj/"), new RDFResource("http://pred/"), new RDFResource("http://obj/"))));

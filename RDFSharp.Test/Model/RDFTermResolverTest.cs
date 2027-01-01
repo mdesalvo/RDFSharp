@@ -52,24 +52,46 @@ public class RDFTermResolverTest
     }
 
     [TestMethod]
-    public void ShouldResolveDefaultNamespaceForEmptyPrefix()
+    public void ShouldResolveDeclaredEmptyPrefix()
     {
-        //An empty prefix label denotes the default namespace, which for the graph-backed resolver
-        //is the graph context (matching how the ":" prefix used "graph.Context.ToString()")
-        RDFGraph graph = new RDFGraph().SetContext(new Uri("http://example.org/default#"));
+        //The ":" prefix has the namespace its declaration gives it, which has nothing to do with the base of the document
+        RDFGraph graph = new RDFGraph().SetContext(new Uri("http://example.org/document"));
         RDFGraphTermResolver resolver = new RDFGraphTermResolver(graph);
+        resolver.RegisterDeclaredPrefix(string.Empty, "http://example.org/default#");
 
-        Assert.AreEqual(graph.Context.ToString(), resolver.ResolveNamespace(string.Empty));
+        Assert.AreEqual("http://example.org/default#", resolver.ResolveNamespace(string.Empty));
+        Assert.AreEqual("http://example.org/document", resolver.BaseUri);
     }
 
     [TestMethod]
-    public void ShouldResolveDefaultNamespaceForNullPrefix()
+    public void ShouldResolveDeclaredEmptyPrefixForNullPrefix()
     {
-        //A null prefix label is treated the same as an empty one (the default namespace)
-        RDFGraph graph = new RDFGraph().SetContext(new Uri("http://example.org/default#"));
-        RDFGraphTermResolver resolver = new RDFGraphTermResolver(graph);
+        //A null prefix label is treated the same as an empty one
+        RDFGraphTermResolver resolver = new RDFGraphTermResolver(new RDFGraph());
+        resolver.RegisterDeclaredPrefix(null, "http://example.org/default#");
 
-        Assert.AreEqual(graph.Context.ToString(), resolver.ResolveNamespace(null));
+        Assert.AreEqual("http://example.org/default#", resolver.ResolveNamespace(null));
+        Assert.AreEqual("http://example.org/default#", resolver.ResolveNamespace(string.Empty));
+    }
+
+    [TestMethod]
+    public void ShouldReturnNullForUndeclaredEmptyPrefix()
+    {
+        //The base of the document never stands in for a missing declaration of the ":" prefix
+        RDFGraphTermResolver resolver = new RDFGraphTermResolver(new RDFGraph().SetContext(new Uri("http://example.org/document")));
+
+        Assert.IsNull(resolver.ResolveNamespace(string.Empty));
+        Assert.IsNull(resolver.ResolveNamespace(null));
+    }
+
+    [TestMethod]
+    public void ShouldPreferDeclaredPrefixOverRegisteredOne()
+    {
+        //A document is free to give a well-known prefix its own namespace
+        RDFGraphTermResolver resolver = new RDFGraphTermResolver(new RDFGraph());
+        resolver.RegisterDeclaredPrefix(RDFVocabulary.RDF.PREFIX, "http://example.org/custom-rdf#");
+
+        Assert.AreEqual("http://example.org/custom-rdf#", resolver.ResolveNamespace(RDFVocabulary.RDF.PREFIX));
     }
 
     [TestMethod]
@@ -87,7 +109,6 @@ public class RDFTermResolverTest
     public void ShouldReturnNullForUnregisteredPrefix()
     {
         //An unregistered prefix cannot be resolved, so the resolver must return null
-        //(this is what historically let ParseQNameOrBoolean fall back to the default namespace)
         RDFGraph graph = new RDFGraph();
         RDFGraphTermResolver resolver = new RDFGraphTermResolver(graph);
 

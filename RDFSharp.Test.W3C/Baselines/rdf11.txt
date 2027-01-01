@@ -50,51 +50,23 @@ https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-numeric-escape-08 T1 Turtle/TriG accept lone surrogate escapes
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-numeric-escape-09 T1 Turtle/TriG accept lone surrogate escapes
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-numeric-escape-10 T1 Turtle/TriG accept lone surrogate escapes
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-prefix-01 T3 Turtle/TriG accept undeclared prefixes (resolved to the default namespace)
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-turtle/manifest.ttl#turtle-syntax-bad-prefix-02 T3 Turtle/TriG accept undeclared prefixes (resolved to the default namespace)
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#IRI-resolution-01 T8 an IRI with a one-letter scheme like <g:h> is refused
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#IRI-resolution-02 T8 an IRI with a one-letter scheme like <g:h> is refused
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#IRI-resolution-07 T8 an IRI with a one-letter scheme like <g:h> is refused
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#IRI-resolution-08 S2 TriG puts default graph triples in a named graph
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#LITERAL_LONG2_with_REVERSE_SOLIDUS S2 TriG puts default graph triples in a named graph
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#SPARQL_style_base S2 TriG puts default graph triples in a named graph
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#alternating_bnode_graphs S1 blank node graph names are refused
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#alternating_iri_graphs S2 TriG puts default graph triples in a named graph
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#anonymous_blank_node_graph S1 blank node graph names are refused
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#blankNodePropertyList_containing_collection T6 collections get extra rdf:type rdf:List triples
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#collection_object T6 collections get extra rdf:type rdf:List triples
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#collection_subject T6 collections get extra rdf:type rdf:List triples
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#default_namespace_IRI S2 TriG puts default graph triples in a named graph
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#first T6 collections get extra rdf:type rdf:List triples
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#labeled_blank_node_graph S1 blank node graph names are refused
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#langtagged_LONG_with_subtag S2 TriG puts default graph triples in a named graph
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#last T6 collections get extra rdf:type rdf:List triples
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#localName_with_non_leading_extras S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#localName_with_non_leading_extras N3 N-Triples/N-Quads lose the characters outside ASCII (the expected result is read wrong, the TriG one is right)
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#nested_collection T6 collections get extra rdf:type rdf:List triples
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#old_style_base S2 TriG puts default graph triples in a named graph
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-kw-graph-06 S1 blank node graph names are refused
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-01 S2 TriG puts default graph triples in a named graph
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-02 S2 TriG puts default graph triples in a named graph
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-03 S2 TriG puts default graph triples in a named graph
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-04 S2 TriG puts default graph triples in a named graph
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-05 S2 TriG puts default graph triples in a named graph
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-06 S2 TriG puts default graph triples in a named graph
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-07 S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-01 S3 the TriG reader takes no base IRI from the caller
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-08 T6 collections get extra rdf:type rdf:List triples
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-09 S2 TriG puts default graph triples in a named graph
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-13 S2 TriG puts default graph triples in a named graph
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-14 S2 TriG puts default graph triples in a named graph
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-15 S2 TriG puts default graph triples in a named graph
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-16 S2 TriG puts default graph triples in a named graph
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-17 S2 TriG puts default graph triples in a named graph
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-18 S2 TriG puts default graph triples in a named graph
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-19 S2 TriG puts default graph triples in a named graph
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-20 S2 TriG puts default graph triples in a named graph
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-21 S2 TriG puts default graph triples in a named graph
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-22 S2 TriG puts default graph triples in a named graph
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-23 S2 TriG puts default graph triples in a named graph
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-24 S2 TriG puts default graph triples in a named graph
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-27 S2 TriG puts default graph triples in a named graph
+https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-27 S3 the TriG reader takes no base IRI from the caller
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-base-02 T4 Turtle/TriG accept @BASE in upper case
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-numeric-escape-01 T1 Turtle/TriG accept lone surrogate escapes
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-numeric-escape-02 T1 Turtle/TriG accept lone surrogate escapes
@@ -106,11 +78,7 @@ https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-numeric-escape-08 T1 Turtle/TriG accept lone surrogate escapes
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-numeric-escape-09 T1 Turtle/TriG accept lone surrogate escapes
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-numeric-escape-10 T1 Turtle/TriG accept lone surrogate escapes
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-prefix-01 T3 Turtle/TriG accept undeclared prefixes (resolved to the default namespace)
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-prefix-02 T3 Turtle/TriG accept undeclared prefixes (resolved to the default namespace)
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-minimal-whitespace-01 T9 TriG refuses statements without whitespace between terms
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-turtle-bad-01 T5 TriG accepts other invalid documents
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#two_LITERAL_LONG2s S2 TriG puts default graph triples in a named graph
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#datatypes-test002 X4 RDF/XML refuses ill-typed literals (legal in RDF)
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdf-charmod-literals-test001 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdf-containers-syntax-vs-schema-error001 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse

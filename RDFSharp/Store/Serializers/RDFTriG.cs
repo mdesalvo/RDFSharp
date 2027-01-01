@@ -327,13 +327,20 @@ namespace RDFSharp.Store
                     UnreadCodePoint(trigContext, c);
                     ParseTriples(trigContext);
                 }
+
+                //Triples outside a graph block must close with a dot: without it the document is cut short or malformed
+                VerifyCharacterOrFail(trigContext, SkipWhitespace(trigContext), ".");
             }
 
-            //Finalize collection of the current graph into the TriG store
-            Uri backupGraphContext = trigContext.Graph.Context;
-            trigContext.Graph.SetContext(trigContext.Context?.URI);
+            //The context of the working graph is the base of the document: it is kept aside while it gives the graph name to the store
+            Uri documentBase = trigContext.Graph.Context;
+
+            //Triples without a graph name belong to the default graph, whatever the base of the document is
+            trigContext.Graph.SetContext(trigContext.Context?.URI ?? RDFNamespaceRegister.DefaultNamespace.NamespaceUri);
             trigContext.Store.MergeGraph(trigContext.Graph);
-            trigContext.Graph.SetContext(backupGraphContext);
+
+            //The next statements resolve their relative IRIs against the base again
+            trigContext.Graph.SetContext(documentBase);
             trigContext.Graph.ClearTriples();
 
             ReadCodePoint(trigContext);

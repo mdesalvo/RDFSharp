@@ -384,7 +384,7 @@ namespace RDFSharp.Model
             {
                 case "@prefix":
                 case "prefix":
-                    ParsePrefixID(turtleContext, result);
+                    ParsePrefixID(turtleContext);
                     break;
 
                 case "@base":
@@ -700,7 +700,7 @@ namespace RDFSharp.Model
         /// <summary>
         /// Parses the Turtle data in order to detect a valid namespace prefix
         /// </summary>
-        internal static void ParsePrefixID(RDFTurtleContext turtleContext, RDFGraph result)
+        internal static void ParsePrefixID(RDFTurtleContext turtleContext)
         {
             SkipWhitespace(turtleContext);
 
@@ -737,12 +737,10 @@ namespace RDFSharp.Model
             // Record the declaration on the resolver so this prefix always resolves while parsing THIS document,
             // even if AddNamespace below cannot store it (e.g. its IRI collides with an already-registered namespace)
             (turtleContext.Resolver as RDFGraphTermResolver)?.RegisterDeclaredPrefix(prefixStr, namespaceStr);
-            // If prefix is empty it must be considered default context of the graph
-            if (string.IsNullOrEmpty(prefixStr))
-            {
-                prefixStr = $"AutoNS{DateTime.UtcNow.Minute}{DateTime.UtcNow.Second}";
-                result.SetContext(new Uri(namespaceStr));
-            }
+            // The empty prefix has no name to be registered under: it lives only in this document and, like any other prefix,
+            // it leaves the base alone, so <> and the relative IRIs after it still resolve against the document
+            if (prefixStr.Length == 0)
+                return;
 
             //Support eventual redefinement of temporary namespaces
             RDFNamespace registerNSpace = RDFNamespaceRegister.GetByPrefix(prefixStr);
@@ -1815,7 +1813,7 @@ namespace RDFSharp.Model
     {
         #region Properties
         /// <summary>
-        /// The graph being populated during deserialization, queried live for base/default-namespace.
+        /// The graph being populated during deserialization, whose context is the base of the document.
         /// </summary>
         private readonly RDFGraph graph;
 
@@ -1852,18 +1850,18 @@ namespace RDFSharp.Model
             => declaredPrefixes[prefixLabel ?? string.Empty] = namespaceUri;
 
         /// <summary>
-        /// Resolves a prefix label. An empty prefix maps to the graph's default context (base). A non-empty prefix
-        /// is resolved first against THIS document's own declarations (so a declared prefix always wins), then
-        /// against the global namespace register's well-known prefixes; it returns null when the label was neither
-        /// declared in the document nor registered — the caller then raises an explicit parse error.
+        /// Gives the namespace of a prefix label: null when the label is neither declared in the document nor registered.
         /// </summary>
         internal override string ResolveNamespace(string prefixLabel)
         {
             string label = prefixLabel ?? string.Empty;
-            if (label.Length == 0)
-                return graph.Context.OriginalString;
+
+            //The declarations of the document win over the register, which may know the same prefix under another namespace
             if (declaredPrefixes.TryGetValue(label, out string declaredNamespace))
                 return declaredNamespace;
+
+            //The register knows the prefixes of the common vocabularies, never the empty one: an undeclared ":name" has no
+            //namespace, so the caller refuses it instead of giving it an IRI that nobody wrote
             return RDFNamespaceRegister.GetByPrefix(label)?.ToString();
         }
         #endregion
