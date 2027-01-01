@@ -2188,5 +2188,65 @@ public class RDFXmlTest
         Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://subj/"), new RDFResource("http://pred/idtyped"), new RDFTypedLiteral("&lt;", RDFModelEnums.RDFDatatypes.XSD_STRING))));
         Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://subj/"), new RDFResource("http://pred/idxml"), new RDFTypedLiteral("<b>1 &lt; 2</b>", RDFModelEnums.RDFDatatypes.RDF_XMLLITERAL))));
     }
+
+    private static RDFGraph DeserializePropertyElement(string propertyElement)
+        => RDFXml.Deserialize(new MemoryStream(Encoding.UTF8.GetBytes(
+            $"<rdf:RDF xmlns:rdf='{RDFVocabulary.RDF.BASE_URI}' xmlns:ex='http://ex/' xml:base='http://ex/doc'><rdf:Description rdf:about='http://ex/s'>{propertyElement}</rdf:Description></rdf:RDF>")), null);
+
+    [TestMethod]
+    [DataRow("<ex:p rdf:ID='st'/>", 5)]
+    [DataRow("<ex:p rdf:ID='st'></ex:p>", 5)]
+    [DataRow("<ex:p rdf:ID='st' xml:lang='en'/>", 5)]
+    [DataRow("<ex:p rdf:ID='st'><rdf:Description rdf:about='http://ex/b'/></ex:p>", 5)]
+    [DataRow("<ex:p rdf:ID='st'>\n  <!-- comment -->\n  <rdf:Description rdf:about='http://ex/b'/>\n</ex:p>", 5)]
+    [DataRow("<ex:p rdf:ID='st'><ex:Type rdf:about='http://ex/b'/></ex:p>", 6)]
+    [DataRow("<ex:p rdf:ID='st'><rdf:Description ex:q='v'/></ex:p>", 6)]
+    [DataRow("<ex:p rdf:ID='st' rdf:parseType='Resource'/>", 5)]
+    [DataRow("<ex:p rdf:ID='st' rdf:parseType='Resource'><ex:q>v</ex:q></ex:p>", 6)]
+    [DataRow("<ex:p rdf:ID='st' ex:q='v'/>", 6)]
+    [DataRow("<ex:p rdf:ID='st' ex:q='v' ex:r='w' rdf:type='http://ex/Type'/>", 8)]
+    [DataRow("<ex:p rdf:ID='st' rdf:resource='http://ex/b'/>", 5)]
+    [DataRow("<ex:p rdf:ID='st'>text</ex:p>", 5)]
+    public void ShouldDeserializeGraphReifyingThePropertyElementWithID(string propertyElement, int expectedTriples)
+    {
+        RDFGraph graph = DeserializePropertyElement(propertyElement);
+
+        //The statement describes the very triple of the property element
+        RDFResource statement = new RDFResource("http://ex/doc#st");
+        RDFTriple triple = graph[s: new RDFResource("http://ex/s"), p: new RDFResource("http://ex/p")].Single();
+        Assert.AreEqual(expectedTriples, graph.TriplesCount);
+        Assert.AreEqual(4, graph[s: statement].TriplesCount);
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(statement, RDFVocabulary.RDF.TYPE, RDFVocabulary.RDF.STATEMENT)));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(statement, RDFVocabulary.RDF.SUBJECT, new RDFResource("http://ex/s"))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(statement, RDFVocabulary.RDF.PREDICATE, new RDFResource("http://ex/p"))));
+        Assert.IsTrue(graph[s: statement, p: RDFVocabulary.RDF.OBJECT].Single().Object.Equals(triple.Object));
+    }
+
+    [TestMethod]
+    public void ShouldDeserializeGraphWithEmptyPropertyElementWithIDAsEmptyLiteral()
+    {
+        RDFTriple plainTriple = DeserializePropertyElement("<ex:p rdf:ID='st'/>")[p: new RDFResource("http://ex/p")].Single();
+        RDFTriple languageTriple = DeserializePropertyElement("<ex:p rdf:ID='st' xml:lang='en'/>")[p: new RDFResource("http://ex/p")].Single();
+
+        Assert.IsTrue(plainTriple.Object.Equals(new RDFPlainLiteral(string.Empty)));
+        Assert.IsTrue(languageTriple.Object.Equals(new RDFPlainLiteral(string.Empty, "en")));
+    }
+
+    [TestMethod]
+    public void ShouldDeserializeGraphWithNestedPropertyElementsWithID()
+    {
+        RDFGraph graph = DeserializePropertyElement("<ex:p rdf:ID='outer' xml:base='http://ex/sub/'><rdf:Description rdf:about='b'><ex:q rdf:ID='inner' ex:r='v'/></rdf:Description></ex:p>");
+
+        Assert.AreEqual(11, graph.TriplesCount);
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://ex/sub/#outer"), RDFVocabulary.RDF.OBJECT, new RDFResource("http://ex/sub/b"))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://ex/sub/#inner"), RDFVocabulary.RDF.SUBJECT, new RDFResource("http://ex/sub/b"))));
+    }
+
+    [TestMethod]
+    [DataRow("<ex:p rdf:ID='st'><rdf:Description rdf:about='http://ex/b'/><rdf:Description rdf:about='http://ex/c'/></ex:p>")]
+    [DataRow("<ex:p rdf:ID='st' rdf:about='http://ex/b'/>")]
+    [DataRow("<ex:p rdf:ID='st' rdf:parseType='Unknown'/>")]
+    public void ShouldThrowExceptionOnDeserializingGraphWithPropertyElementWithIDNotDescribingOneObject(string propertyElement)
+        => Assert.ThrowsExactly<RDFModelException>(() => DeserializePropertyElement(propertyElement));
     #endregion
 }

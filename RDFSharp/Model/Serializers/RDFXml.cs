@@ -619,7 +619,7 @@ namespace RDFSharp.Model
                                 {
                                     //"rdf:ID" at predicate level appends the parsed triple and also its reification statements;
                                     //The subject of reification is the value of "rdf:ID" attribute resolved against the base of the property element
-                                    RDFTriple rdfIdTriple = GetRdfIdTriple(predNode, subj, pred, predBase, xmlLangPred, hashContext);
+                                    RDFTriple rdfIdTriple = GetRdfIdTriple(predNode, subj, pred, subjBase, predBase, xmlLangPred, result, hashContext);
                                     if (rdfIdTriple != null)
                                     {
                                         result.AddTriple(rdfIdTriple);
@@ -967,8 +967,8 @@ namespace RDFSharp.Model
         /// <summary>
         /// Given an element, return the triple corresponding to the RDF ID
         /// </summary>
-        private static RDFTriple GetRdfIdTriple(XmlNode predNode, RDFResource subject, RDFResource predicate, Uri xmlBase,
-            XmlAttribute xmlLangPred, Dictionary<string, long> hashContext)
+        private static RDFTriple GetRdfIdTriple(XmlNode predNode, RDFResource subject, RDFResource predicate, Uri subjBase, Uri xmlBase,
+            XmlAttribute xmlLangPred, RDFGraph result, Dictionary<string, long> hashContext)
         {
             //Try to resolve SPO triple by "rdf:Resource" or "rdf:nodeID" attributes
             XmlAttribute resOrNodeIdAttr = GetRdfResourceAttribute(predNode);
@@ -1000,7 +1000,28 @@ namespace RDFSharp.Model
                 return new RDFTriple(subject, predicate, pLit);
             }
 
-            return null;
+            //Try to resolve SPL triple by an empty element having no other attribute than "rdf:ID"
+            if (!predNode.HasChildNodes && predNode.Attributes.OfType<XmlAttribute>()
+                                                              .All(predAttr => GetAttributeUri(predAttr) == null || predAttr == GetRdfIdAttribute(predNode)))
+            {
+                return new RDFTriple(subject, predicate, new RDFPlainLiteral(string.Empty, xmlLangPred?.Value));
+            }
+
+            //Try to resolve SPO triple by "rdf:parseType=Resource" or by the property attributes of an empty element, which describe a blank node
+            bool hasParseTypeResource = GetParseTypeResourceAttribute(predNode) != null;
+            bool hasPropertyAttributes = !predNode.HasChildNodes
+                                           && predNode.Attributes["rdf:about"] == null
+                                           && predNode.Attributes["rdf:parseType"] == null;
+            if (hasParseTypeResource || hasPropertyAttributes)
+            {
+                RDFResource describedResource = new RDFResource();
+                ParseNodeList(predNode.SelectNodes("."), result, subjBase, xmlLangPred, hashContext, describedResource);
+                return new RDFTriple(subject, predicate, describedResource);
+            }
+
+            //Try to resolve SPO triple by the nested description, which must be the only one
+            List<RDFResource> nestedResources = ParseNodeList(predNode.ChildNodes, result, xmlBase, xmlLangPred, hashContext);
+            return nestedResources.Count == 1 ? new RDFTriple(subject, predicate, nestedResources[0]) : null;
         }
 
         /// <summary>
