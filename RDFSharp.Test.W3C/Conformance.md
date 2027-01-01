@@ -1,42 +1,37 @@
 # RDFSharp conformance to the W3C test suites
 
-Run of December 24, 2026 on branch `main` with `RDFSharp.Test.W3C`. A test is either passing or listed in the baseline of its suite (`Baselines/*.txt`) with the code of its cause. See [AtGlance.md](AtGlance.md) for the summary gauges.
+Run of January 1, 2027 on branch `main` with `RDFSharp.Test.W3C`. A test is either passing or listed in the baseline of its suite (`Baselines/*.txt`) with the code of its cause. See [AtGlance.md](AtGlance.md) for the summary gauges.
 
 | Suite | Tests | Pass | Baselined | Pass rate |
 | --- | --- | --- | --- | --- |
-| RDF 1.1 | 993 | 815 | 178 | 82.1% |
+| RDF 1.1 | 993 | 869 | 124 | 87.5% |
 | SPARQL 1.1 | 524 | 456 | 68 | 87.0% |
 | SHACL 1.0 | 120 | 99 | 21 | 82.5% |
 
 ## RDF 1.1
 
-RDFSharp passes 815 of the 993 RDF 1.1 syntax tests (82.1%). Suites from w3c/rdf-tests at commit c68f2340; `rdf-mt` is left out because RDFSharp has no entailment.
+RDFSharp passes 869 of the 993 RDF 1.1 syntax tests (87.5%). Suites from w3c/rdf-tests at commit c68f2340; `rdf-mt` is left out because RDFSharp has no entailment.
 
 | Suite | Tests | Pass | Baselined |
 | --- | --- | --- | --- |
-| N-Triples | 70 | 62 | 8 |
-| N-Quads | 87 | 73 | 14 |
-| Turtle | 313 | 285 | 28 |
-| TriG | 357 | 298 | 59 |
-| RDF/XML | 166 | 97 | 69 |
+| N-Triples | 70 | 63 | 7 |
+| N-Quads | 87 | 74 | 13 |
+| Turtle | 313 | 287 | 26 |
+| TriG | 357 | 329 | 28 |
+| RDF/XML | 166 | 116 | 50 |
 
 | Code | Cause | Tests |
 | --- | --- | --- |
 | N1 | N-Triples/N-Quads accept malformed escapes, labels and IRIs | 14 |
-| N2 | a comment right after a statement is refused | 2 |
 | T1 | Turtle/TriG accept lone surrogate escapes | 20 |
-| T3 | Turtle/TriG accept undeclared prefixes (resolved to the default namespace) | 4 |
 | T4 | Turtle/TriG accept @BASE in upper case | 2 |
-| T5 | TriG accepts other invalid documents | 1 |
 | T6 | collections get extra rdf:type rdf:List triples | 19 |
 | T8 | an IRI with a one-letter scheme like <g:h> is refused | 6 |
-| T9 | TriG refuses statements without whitespace between terms | 1 |
-| S1 | blank node graph names are refused | 10 |
-| S2 | TriG puts default graph triples in a named graph | 30 |
-| X1 | RDF/XML accepts forbidden rdf: names and rdf:ID misuse | 39 |
-| X3 | RDF/XML rdf:ID on property elements (reification) unsupported | 6 |
-| X4 | RDF/XML refuses ill-typed literals (legal in RDF) | 2 |
-| X5 | RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification) | 22 |
+| S1 | blank node graph names are refused | 11 |
+| S3 | the TriG reader takes no base IRI from the caller | 2 |
+| X1 | RDF/XML accepts forbidden rdf: names and rdf:ID misuse | 40 |
+| X4 | RDF/XML refuses ill-typed literals (legal in RDF) | 1 |
+| X5 | RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification) | 9 |
 
 ### N-Triples
 
@@ -49,7 +44,7 @@ RDFSharp passes 815 of the 993 RDF 1.1 syntax tests (82.1%). Suites from w3c/rdf
 | nt-syntax-bad-esc-03 | Baselined | N1 |
 | nt-syntax-bad-string-05 | Baselined | N1 |
 | nt-syntax-bad-uri-09 | Baselined | N1 |
-| comment_following_triple | Baselined | N2 |
+| comment_following_triple | Pass |  |
 | langtagged_string | Pass |  |
 | lantag_with_subtag | Pass |  |
 | literal | Pass |  |
@@ -124,13 +119,13 @@ RDFSharp passes 815 of the 993 RDF 1.1 syntax tests (82.1%). Suites from w3c/rdf
 | nt-syntax-bad-esc-03 | Baselined | N1 |
 | nt-syntax-bad-string-05 | Baselined | N1 |
 | nt-syntax-bad-uri-09 | Baselined | N1 |
-| comment_following_triple | Baselined | N2 |
 | nq-syntax-bnode-01 | Baselined | S1 |
 | nq-syntax-bnode-02 | Baselined | S1 |
 | nq-syntax-bnode-03 | Baselined | S1 |
 | nq-syntax-bnode-04 | Baselined | S1 |
 | nq-syntax-bnode-05 | Baselined | S1 |
 | nq-syntax-bnode-06 | Baselined | S1 |
+| comment_following_triple | Pass |  |
 | langtagged_string | Pass |  |
 | lantag_with_subtag | Pass |  |
 | literal | Pass |  |
@@ -219,8 +214,6 @@ RDFSharp passes 815 of the 993 RDF 1.1 syntax tests (82.1%). Suites from w3c/rdf
 | turtle-syntax-bad-numeric-escape-08 | Baselined | T1 |
 | turtle-syntax-bad-numeric-escape-09 | Baselined | T1 |
 | turtle-syntax-bad-numeric-escape-10 | Baselined | T1 |
-| turtle-syntax-bad-prefix-01 | Baselined | T3 |
-| turtle-syntax-bad-prefix-02 | Baselined | T3 |
 | turtle-syntax-bad-base-02 | Baselined | T4 |
 | blankNodePropertyList_containing_collection | Baselined | T6 |
 | collection_object | Baselined | T6 |
@@ -410,6 +403,8 @@ RDFSharp passes 815 of the 993 RDF 1.1 syntax tests (82.1%). Suites from w3c/rdf
 | turtle-syntax-bad-pname-01 | Pass |  |
 | turtle-syntax-bad-pname-02 | Pass |  |
 | turtle-syntax-bad-pname-03 | Pass |  |
+| turtle-syntax-bad-prefix-01 | Pass |  |
+| turtle-syntax-bad-prefix-02 | Pass |  |
 | turtle-syntax-bad-prefix-03 | Pass |  |
 | turtle-syntax-bad-prefix-04 | Pass |  |
 | turtle-syntax-bad-prefix-05 | Pass |  |
@@ -531,36 +526,9 @@ RDFSharp passes 815 of the 993 RDF 1.1 syntax tests (82.1%). Suites from w3c/rdf
 | anonymous_blank_node_graph | Baselined | S1 |
 | labeled_blank_node_graph | Baselined | S1 |
 | trig-kw-graph-06 | Baselined | S1 |
-| alternating_iri_graphs | Baselined | S2 |
-| default_namespace_IRI | Baselined | S2 |
-| IRI-resolution-08 | Baselined | S2 |
-| langtagged_LONG_with_subtag | Baselined | S2 |
-| LITERAL_LONG2_with_REVERSE_SOLIDUS | Baselined | S2 |
-| localName_with_non_leading_extras | Baselined | S2 |
-| old_style_base | Baselined | S2 |
-| SPARQL_style_base | Baselined | S2 |
-| trig-subm-01 | Baselined | S2 |
-| trig-subm-02 | Baselined | S2 |
-| trig-subm-03 | Baselined | S2 |
-| trig-subm-04 | Baselined | S2 |
-| trig-subm-05 | Baselined | S2 |
-| trig-subm-06 | Baselined | S2 |
-| trig-subm-07 | Baselined | S2 |
-| trig-subm-09 | Baselined | S2 |
-| trig-subm-13 | Baselined | S2 |
-| trig-subm-14 | Baselined | S2 |
-| trig-subm-15 | Baselined | S2 |
-| trig-subm-16 | Baselined | S2 |
-| trig-subm-17 | Baselined | S2 |
-| trig-subm-18 | Baselined | S2 |
-| trig-subm-19 | Baselined | S2 |
-| trig-subm-20 | Baselined | S2 |
-| trig-subm-21 | Baselined | S2 |
-| trig-subm-22 | Baselined | S2 |
-| trig-subm-23 | Baselined | S2 |
-| trig-subm-24 | Baselined | S2 |
-| trig-subm-27 | Baselined | S2 |
-| two_LITERAL_LONG2s | Baselined | S2 |
+| trig-syntax-minimal-whitespace-01 | Baselined | S1 |
+| trig-subm-01 | Baselined | S3 |
+| trig-subm-27 | Baselined | S3 |
 | trig-syntax-bad-numeric-escape-01 | Baselined | T1 |
 | trig-syntax-bad-numeric-escape-02 | Baselined | T1 |
 | trig-syntax-bad-numeric-escape-03 | Baselined | T1 |
@@ -571,10 +539,7 @@ RDFSharp passes 815 of the 993 RDF 1.1 syntax tests (82.1%). Suites from w3c/rdf
 | trig-syntax-bad-numeric-escape-08 | Baselined | T1 |
 | trig-syntax-bad-numeric-escape-09 | Baselined | T1 |
 | trig-syntax-bad-numeric-escape-10 | Baselined | T1 |
-| trig-syntax-bad-prefix-01 | Baselined | T3 |
-| trig-syntax-bad-prefix-02 | Baselined | T3 |
 | trig-syntax-bad-base-02 | Baselined | T4 |
-| trig-turtle-bad-01 | Baselined | T5 |
 | blankNodePropertyList_containing_collection | Baselined | T6 |
 | collection_object | Baselined | T6 |
 | collection_subject | Baselined | T6 |
@@ -585,7 +550,7 @@ RDFSharp passes 815 of the 993 RDF 1.1 syntax tests (82.1%). Suites from w3c/rdf
 | IRI-resolution-01 | Baselined | T8 |
 | IRI-resolution-02 | Baselined | T8 |
 | IRI-resolution-07 | Baselined | T8 |
-| trig-syntax-minimal-whitespace-01 | Baselined | T9 |
+| alternating_iri_graphs | Pass |  |
 | anonymous_blank_node_object | Pass |  |
 | anonymous_blank_node_subject | Pass |  |
 | bareword_a_predicate | Pass |  |
@@ -599,9 +564,11 @@ RDFSharp passes 815 of the 993 RDF 1.1 syntax tests (82.1%). Suites from w3c/rdf
 | blankNodePropertyList_with_multiple_triples | Pass |  |
 | comment_following_localName | Pass |  |
 | comment_following_PNAME_NS | Pass |  |
+| default_namespace_IRI | Pass |  |
 | double_lower_case_e | Pass |  |
 | empty_collection | Pass |  |
 | HYPHEN_MINUS_in_localName | Pass |  |
+| IRI-resolution-08 | Pass |  |
 | IRI_subject | Pass |  |
 | IRI_with_all_punctuation | Pass |  |
 | IRI_with_eight_digit_numeric_escape | Pass |  |
@@ -614,6 +581,7 @@ RDFSharp passes 815 of the 993 RDF 1.1 syntax tests (82.1%). Suites from w3c/rdf
 | labeled_blank_node_with_non_leading_extras | Pass |  |
 | labeled_blank_node_with_PN_CHARS_BASE_character_boundaries | Pass |  |
 | langtagged_LONG | Pass |  |
+| langtagged_LONG_with_subtag | Pass |  |
 | langtagged_non_LONG | Pass |  |
 | lantag_with_subtag | Pass |  |
 | LITERAL1 | Pass |  |
@@ -634,6 +602,7 @@ RDFSharp passes 815 of the 993 RDF 1.1 syntax tests (82.1%). Suites from w3c/rdf
 | LITERAL_LONG2_ascii_boundaries | Pass |  |
 | LITERAL_LONG2_with_1_squote | Pass |  |
 | LITERAL_LONG2_with_2_squotes | Pass |  |
+| LITERAL_LONG2_with_REVERSE_SOLIDUS | Pass |  |
 | LITERAL_LONG2_with_UTF8_boundaries | Pass |  |
 | literal_true | Pass |  |
 | literal_with_BACKSPACE | Pass |  |
@@ -655,12 +624,14 @@ RDFSharp passes 815 of the 993 RDF 1.1 syntax tests (82.1%). Suites from w3c/rdf
 | localName_with_leading_digit | Pass |  |
 | localName_with_leading_underscore | Pass |  |
 | localName_with_nfc_PN_CHARS_BASE_character_boundaries | Pass |  |
+| localName_with_non_leading_extras | Pass |  |
 | negative_numeric | Pass |  |
 | nested_blankNodePropertyLists | Pass |  |
 | number_sign_following_localName | Pass |  |
 | number_sign_following_PNAME_NS | Pass |  |
 | numeric_with_leading_0 | Pass |  |
 | objectList_with_two_objects | Pass |  |
+| old_style_base | Pass |  |
 | old_style_prefix | Pass |  |
 | percent_escaped_localName | Pass |  |
 | positive_numeric | Pass |  |
@@ -677,6 +648,7 @@ RDFSharp passes 815 of the 993 RDF 1.1 syntax tests (82.1%). Suites from w3c/rdf
 | repeated_semis_not_at_end | Pass |  |
 | reserved_escaped_localName | Pass |  |
 | sole_blankNodePropertyList | Pass |  |
+| SPARQL_style_base | Pass |  |
 | SPARQL_style_prefix | Pass |  |
 | trig-bnodeplist-graph-01 (trig-bnodeplist-graph-bad-01) | Pass |  |
 | trig-collection-graph-01 (trig-collection-graph-bad-01) | Pass |  |
@@ -704,9 +676,28 @@ RDFSharp passes 815 of the 993 RDF 1.1 syntax tests (82.1%). Suites from w3c/rdf
 | trig-kw-graph-09 | Pass |  |
 | trig-kw-graph-10 | Pass |  |
 | trig-kw-graph-11 | Pass |  |
+| trig-subm-02 | Pass |  |
+| trig-subm-03 | Pass |  |
+| trig-subm-04 | Pass |  |
+| trig-subm-05 | Pass |  |
+| trig-subm-06 | Pass |  |
+| trig-subm-07 | Pass |  |
+| trig-subm-09 | Pass |  |
 | trig-subm-10 | Pass |  |
 | trig-subm-11 | Pass |  |
 | trig-subm-12 | Pass |  |
+| trig-subm-13 | Pass |  |
+| trig-subm-14 | Pass |  |
+| trig-subm-15 | Pass |  |
+| trig-subm-16 | Pass |  |
+| trig-subm-17 | Pass |  |
+| trig-subm-18 | Pass |  |
+| trig-subm-19 | Pass |  |
+| trig-subm-20 | Pass |  |
+| trig-subm-21 | Pass |  |
+| trig-subm-22 | Pass |  |
+| trig-subm-23 | Pass |  |
+| trig-subm-24 | Pass |  |
 | trig-subm-25 | Pass |  |
 | trig-subm-26 | Pass |  |
 | trig-syntax-bad-base-01 | Pass |  |
@@ -760,6 +751,8 @@ RDFSharp passes 815 of the 993 RDF 1.1 syntax tests (82.1%). Suites from w3c/rdf
 | trig-syntax-bad-pname-01 | Pass |  |
 | trig-syntax-bad-pname-02 | Pass |  |
 | trig-syntax-bad-pname-03 | Pass |  |
+| trig-syntax-bad-prefix-01 | Pass |  |
+| trig-syntax-bad-prefix-02 | Pass |  |
 | trig-syntax-bad-prefix-03 | Pass |  |
 | trig-syntax-bad-prefix-04 | Pass |  |
 | trig-syntax-bad-prefix-05 | Pass |  |
@@ -882,7 +875,9 @@ RDFSharp passes 815 of the 993 RDF 1.1 syntax tests (82.1%). Suites from w3c/rdf
 | trig-turtle-04 | Pass |  |
 | trig-turtle-05 | Pass |  |
 | trig-turtle-06 | Pass |  |
+| trig-turtle-bad-01 | Pass |  |
 | trig-turtle-bad-02 | Pass |  |
+| two_LITERAL_LONG2s | Pass |  |
 | underscore_in_localName | Pass |  |
 
 ### RDF/XML
@@ -898,6 +893,7 @@ RDFSharp passes 815 of the 993 RDF 1.1 syntax tests (82.1%). Suites from w3c/rdf
 | rdfms-empty-property-elements-error002 | Baselined | X1 |
 | rdfms-rdf-id-error001 | Baselined | X1 |
 | rdfms-rdf-id-error002 | Baselined | X1 |
+| rdfms-rdf-id-error003 | Baselined | X1 |
 | rdfms-rdf-id-error004 | Baselined | X1 |
 | rdfms-rdf-id-error005 | Baselined | X1 |
 | rdfms-rdf-id-error006 | Baselined | X1 |
@@ -928,41 +924,28 @@ RDFSharp passes 815 of the 993 RDF 1.1 syntax tests (82.1%). Suites from w3c/rdf
 | rdfms-syntax-incomplete-error004 | Baselined | X1 |
 | rdfms-syntax-incomplete-error005 | Baselined | X1 |
 | rdfms-syntax-incomplete-error006 | Baselined | X1 |
-| rdfms-empty-property-elements-test005 | Baselined | X3 |
-| rdfms-empty-property-elements-test006 | Baselined | X3 |
-| rdfms-empty-property-elements-test011 | Baselined | X3 |
-| rdfms-empty-property-elements-test012 | Baselined | X3 |
-| rdfms-not-id-and-resource-attr-test001 | Baselined | X3 |
-| rdfms-reification-required-test002 | Baselined | X3 |
 | datatypes-test002 | Baselined | X4 |
-| rdf-containers-syntax-vs-schema-test004 | Baselined | X4 |
-| rdf-charmod-literals-test001 | Baselined | X5 |
-| rdf-containers-syntax-vs-schema-test001 | Baselined | X5 |
-| rdf-containers-syntax-vs-schema-test002 | Baselined | X5 |
-| rdf-containers-syntax-vs-schema-test003 | Baselined | X5 |
-| rdf-containers-syntax-vs-schema-test007 | Baselined | X5 |
-| rdf-containers-syntax-vs-schema-test008 | Baselined | X5 |
 | rdf-element-not-mandatory-test001 | Baselined | X5 |
 | rdf-ns-prefix-confusion-test0011 | Baselined | X5 |
 | rdf-ns-prefix-confusion-test0012 | Baselined | X5 |
 | rdf-ns-prefix-confusion-test0013 | Baselined | X5 |
 | rdf-ns-prefix-confusion-test0014 | Baselined | X5 |
-| rdfms-empty-property-elements-test013 | Baselined | X5 |
-| rdfms-empty-property-elements-test014 | Baselined | X5 |
-| rdfms-empty-property-elements-test015 | Baselined | X5 |
-| rdfms-identity-anon-resources-test004 | Baselined | X5 |
-| rdfms-not-id-and-resource-attr-test002 | Baselined | X5 |
-| rdfms-not-id-and-resource-attr-test005 | Baselined | X5 |
-| rdfms-rdf-names-use-test-031 | Baselined | X5 |
 | rdfms-seq-representation-test001 | Baselined | X5 |
 | rdfms-seq-representation-test002 | Baselined | X5 |
 | xml-canon-test001 | Baselined | X5 |
 | xml-canon-test002 | Baselined | X5 |
 | amp-in-url-test001 | Pass |  |
 | datatypes-test001 | Pass |  |
+| rdf-charmod-literals-test001 | Pass |  |
 | rdf-charmod-uris-test001 | Pass |  |
 | rdf-charmod-uris-test002 | Pass |  |
+| rdf-containers-syntax-vs-schema-test001 | Pass |  |
+| rdf-containers-syntax-vs-schema-test002 | Pass |  |
+| rdf-containers-syntax-vs-schema-test003 | Pass |  |
+| rdf-containers-syntax-vs-schema-test004 | Pass |  |
 | rdf-containers-syntax-vs-schema-test006 | Pass |  |
+| rdf-containers-syntax-vs-schema-test007 | Pass |  |
+| rdf-containers-syntax-vs-schema-test008 | Pass |  |
 | rdf-node-element-test001 | Pass |  |
 | rdf-ns-prefix-confusion-test0001 | Pass |  |
 | rdf-ns-prefix-confusion-test0003 | Pass |  |
@@ -978,18 +961,28 @@ RDFSharp passes 815 of the 993 RDF 1.1 syntax tests (82.1%). Suites from w3c/rdf
 | rdfms-empty-property-elements-test001 | Pass |  |
 | rdfms-empty-property-elements-test002 | Pass |  |
 | rdfms-empty-property-elements-test004 | Pass |  |
+| rdfms-empty-property-elements-test005 | Pass |  |
+| rdfms-empty-property-elements-test006 | Pass |  |
 | rdfms-empty-property-elements-test007 | Pass |  |
 | rdfms-empty-property-elements-test008 | Pass |  |
 | rdfms-empty-property-elements-test010 | Pass |  |
+| rdfms-empty-property-elements-test011 | Pass |  |
+| rdfms-empty-property-elements-test012 | Pass |  |
+| rdfms-empty-property-elements-test013 | Pass |  |
+| rdfms-empty-property-elements-test014 | Pass |  |
+| rdfms-empty-property-elements-test015 | Pass |  |
 | rdfms-empty-property-elements-test016 | Pass |  |
 | rdfms-empty-property-elements-test017 | Pass |  |
 | rdfms-identity-anon-resources-test001 | Pass |  |
 | rdfms-identity-anon-resources-test002 | Pass |  |
 | rdfms-identity-anon-resources-test003 | Pass |  |
+| rdfms-identity-anon-resources-test004 | Pass |  |
 | rdfms-identity-anon-resources-test005 | Pass |  |
+| rdfms-not-id-and-resource-attr-test001 | Pass |  |
+| rdfms-not-id-and-resource-attr-test002 | Pass |  |
 | rdfms-not-id-and-resource-attr-test004 | Pass |  |
+| rdfms-not-id-and-resource-attr-test005 | Pass |  |
 | rdfms-para196-test001 | Pass |  |
-| rdfms-rdf-id-error003 | Pass |  |
 | rdfms-rdf-names-use-test-001 | Pass |  |
 | rdfms-rdf-names-use-test-002 | Pass |  |
 | rdfms-rdf-names-use-test-003 | Pass |  |
@@ -1020,6 +1013,7 @@ RDFSharp passes 815 of the 993 RDF 1.1 syntax tests (82.1%). Suites from w3c/rdf
 | rdfms-rdf-names-use-test-028 | Pass |  |
 | rdfms-rdf-names-use-test-029 | Pass |  |
 | rdfms-rdf-names-use-test-030 | Pass |  |
+| rdfms-rdf-names-use-test-031 | Pass |  |
 | rdfms-rdf-names-use-test-032 | Pass |  |
 | rdfms-rdf-names-use-test-033 | Pass |  |
 | rdfms-rdf-names-use-test-034 | Pass |  |
@@ -1030,6 +1024,7 @@ RDFSharp passes 815 of the 993 RDF 1.1 syntax tests (82.1%). Suites from w3c/rdf
 | rdfms-rdf-names-use-warn-002 | Pass |  |
 | rdfms-rdf-names-use-warn-003 | Pass |  |
 | rdfms-reification-required-test001 | Pass |  |
+| rdfms-reification-required-test002 | Pass |  |
 | rdfms-syntax-incomplete-test001 | Pass |  |
 | rdfms-syntax-incomplete-test002 | Pass |  |
 | rdfms-syntax-incomplete-test003 | Pass |  |
