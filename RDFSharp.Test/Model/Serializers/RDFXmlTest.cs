@@ -2070,6 +2070,38 @@ public class RDFXmlTest
     }
 
     [TestMethod]
+    [DataRow("<![CDATA[Roma]]>", "Roma")]
+    [DataRow("<![CDATA[<b>Roma</b> & Siena]]>", "<b>Roma</b> & Siena")]
+    [DataRow("Ro<![CDATA[ma]]>", "Roma")]
+    [DataRow("<![CDATA[Ro]]><![CDATA[ma]]>", "Roma")]
+    [DataRow("Ro<!-- note -->ma", "Roma")]
+    [DataRow("<!-- note -->Roma", "Roma")]
+    [DataRow("Ro<?note here?>ma", "Roma")]
+    [DataRow("<!-- note -->", "")]
+    public void ShouldDeserializeGraphWithTextSplitInMorePieces(string content, string expectedText)
+    {
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(Encoding.UTF8.GetBytes($"<rdf:RDF {XmlNsRDF} xmlns:ex=\"http://ex/\" xml:base=\"http://ex/doc\"><rdf:Description rdf:about=\"http://ex/roma\"><ex:name xml:lang=\"it\">{content}</ex:name><ex:label rdf:ID=\"stmt\">{content}</ex:label></rdf:Description></rdf:RDF>")), null);
+
+        //1 triple for the name, then 1 triple for the label with the 4 ones of its reification
+        Assert.AreEqual(6, graph.TriplesCount);
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://ex/roma"), new RDFResource("http://ex/name"), new RDFPlainLiteral(expectedText, "it"))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://ex/roma"), new RDFResource("http://ex/label"), new RDFPlainLiteral(expectedText))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://ex/doc#stmt"), RDFVocabulary.RDF.OBJECT, new RDFPlainLiteral(expectedText))));
+    }
+
+    [TestMethod]
+    [DataRow("<ex:city><!-- note --><rdf:Description rdf:about=\"http://ex/roma\"/></ex:city>")]
+    [DataRow("<ex:city rdf:ID=\"stmt\"><!-- note --><rdf:Description rdf:about=\"http://ex/roma\"/></ex:city>")]
+    [DataRow("<ex:city rdf:parseType=\"Resource\"><!-- note --></ex:city>")]
+    [DataRow("<ex:city rdf:ID=\"stmt\" rdf:parseType=\"Resource\"><!-- note --></ex:city>")]
+    public void ShouldDeserializeGraphWithCommentNextToResource(string property)
+    {
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(Encoding.UTF8.GetBytes($"<rdf:RDF {XmlNsRDF} xmlns:ex=\"http://ex/\" xml:base=\"http://ex/doc\"><rdf:Description rdf:about=\"http://ex/trip\">{property}</rdf:Description></rdf:RDF>")), null);
+
+        Assert.IsInstanceOfType<RDFResource>(graph.SelectTriples(p: new RDFResource("http://ex/city")).Single().Object);
+    }
+
+    [TestMethod]
     public void ShouldDeserializeGraphWithEmptyPropertyElementAsEmptyLiteral()
     {
         //An empty property element, also with xml:lang or with an entity expanding to nothing, stands for the empty literal

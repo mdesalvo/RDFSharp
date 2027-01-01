@@ -686,10 +686,10 @@ namespace RDFSharp.Model
 
                         #region plain literal
 
-                        //Check if predicate has a unique textual child: entities are already expanded by the reader, so text
-                        //written with entity references reaches here as a single piece of text
-                        bool hasOneChildNode = predNode.HasChildNodes && predNode.ChildNodes.Count == 1;
-                        if (hasOneChildNode && predNode.ChildNodes[0].NodeType == XmlNodeType.Text)
+                        //Content without elements is the text of a literal, even when CDATA sections or comments split it in more pieces:
+                        //<ex:name>Ro<!-- note --><![CDATA[ma]]></ex:name> means "Roma"
+                        bool hasOnlyText = predNode.HasChildNodes && !predNode.ChildNodes.OfType<XmlElement>().Any();
+                        if (hasOnlyText)
                         {
                             RDFPlainLiteral pLit = new RDFPlainLiteral(RDFModelUtilities.ASCII_To_Unicode(predNode.InnerText), xmlLangPred?.Value);
                             result.AddTriple(new RDFTriple(subj, pred, pLit));
@@ -1020,9 +1020,9 @@ namespace RDFSharp.Model
             }
 
             //Try to resolve SPL triple (SPLL by "xml:lang")
-            bool hasOneChildNode = predNode.HasChildNodes && predNode.ChildNodes.Count == 1;
-            if (hasOneChildNode &&
-                    (predNode.ChildNodes[0].NodeType == XmlNodeType.Text || predNode.ChildNodes[0].NodeType == XmlNodeType.EntityReference))
+            //Content without elements is the text of a literal, unless rdf:parseType="Resource" declares a blank node having just a comment inside
+            bool hasOnlyText = predNode.HasChildNodes && !predNode.ChildNodes.OfType<XmlElement>().Any();
+            if (hasOnlyText && GetParseTypeResourceAttribute(predNode) == null)
             {
                 RDFPlainLiteral pLit = new RDFPlainLiteral(RDFModelUtilities.ASCII_To_Unicode(predNode.InnerText), xmlLangPred?.Value);
                 return new RDFTriple(subject, predicate, pLit);
