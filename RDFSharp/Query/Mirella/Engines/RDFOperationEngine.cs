@@ -543,12 +543,12 @@ namespace RDFSharp.Query
             bool isGraph = datasource.IsGraph();
             bool isStore = datasource.IsStore();
             if (isStore)
-                resultTable.Columns.Add("?CONTEXT", typeof(string));
-            resultTable.Columns.Add("?SUBJECT", typeof(string));
-            resultTable.Columns.Add("?PREDICATE", typeof(string));
-            resultTable.Columns.Add("?OBJECT", typeof(string));
+                resultTable.Columns.Add("?CONTEXT", typeof(RDFPatternMember));
+            resultTable.Columns.Add("?SUBJECT", typeof(RDFPatternMember));
+            resultTable.Columns.Add("?PREDICATE", typeof(RDFPatternMember));
+            resultTable.Columns.Add("?OBJECT", typeof(RDFPatternMember));
 
-            Dictionary<string, string> bindings = new Dictionary<string, string>();
+            Dictionary<string, RDFPatternMember> bindings = new Dictionary<string, RDFPatternMember>();
             insertDataTemplates.ForEach(insertTemplate =>
             {
                 //GRAPH
@@ -560,9 +560,9 @@ namespace RDFSharp.Query
                     if (!((RDFGraph)datasource).ContainsTriple(insertTriple))
                     {
                         //Add the bindings to the operation result
-                        bindings.Add("?SUBJECT", insertTriple.Subject.ToString());
-                        bindings.Add("?PREDICATE", insertTriple.Predicate.ToString());
-                        bindings.Add("?OBJECT", insertTriple.Object.ToString());
+                        bindings.Add("?SUBJECT", insertTriple.Subject);
+                        bindings.Add("?PREDICATE", insertTriple.Predicate);
+                        bindings.Add("?OBJECT", insertTriple.Object);
                         RDFTableEngine.AddRow(resultTable, bindings);
                         bindings.Clear();
 
@@ -581,10 +581,10 @@ namespace RDFSharp.Query
                     if (!((RDFStore)datasource).ContainsQuadruple(insertQuadruple))
                     {
                         //Add the bindings to the operation result
-                        bindings.Add("?CONTEXT", insertContext.ToString());
-                        bindings.Add("?SUBJECT", insertQuadruple.Subject.ToString());
-                        bindings.Add("?PREDICATE", insertQuadruple.Predicate.ToString());
-                        bindings.Add("?OBJECT", insertQuadruple.Object.ToString());
+                        bindings.Add("?CONTEXT", insertContext);
+                        bindings.Add("?SUBJECT", insertQuadruple.Subject);
+                        bindings.Add("?PREDICATE", insertQuadruple.Predicate);
+                        bindings.Add("?OBJECT", insertQuadruple.Object);
                         RDFTableEngine.AddRow(resultTable, bindings);
                         bindings.Clear();
 
@@ -606,12 +606,12 @@ namespace RDFSharp.Query
             bool isGraph = datasource.IsGraph();
             bool isStore = datasource.IsStore();
             if (isStore)
-                resultTable.Columns.Add("?CONTEXT", typeof(string));
-            resultTable.Columns.Add("?SUBJECT", typeof(string));
-            resultTable.Columns.Add("?PREDICATE", typeof(string));
-            resultTable.Columns.Add("?OBJECT", typeof(string));
+                resultTable.Columns.Add("?CONTEXT", typeof(RDFPatternMember));
+            resultTable.Columns.Add("?SUBJECT", typeof(RDFPatternMember));
+            resultTable.Columns.Add("?PREDICATE", typeof(RDFPatternMember));
+            resultTable.Columns.Add("?OBJECT", typeof(RDFPatternMember));
 
-            Dictionary<string, string> bindings = new Dictionary<string, string>();
+            Dictionary<string, RDFPatternMember> bindings = new Dictionary<string, RDFPatternMember>();
             deleteDataTemplates.ForEach(deleteTemplate =>
             {
                 //GRAPH
@@ -623,9 +623,9 @@ namespace RDFSharp.Query
                     if (((RDFGraph)datasource).ContainsTriple(deleteTriple))
                     {
                         //Add the bindings to the operation result
-                        bindings.Add("?SUBJECT", deleteTriple.Subject.ToString());
-                        bindings.Add("?PREDICATE", deleteTriple.Predicate.ToString());
-                        bindings.Add("?OBJECT", deleteTriple.Object.ToString());
+                        bindings.Add("?SUBJECT", deleteTriple.Subject);
+                        bindings.Add("?PREDICATE", deleteTriple.Predicate);
+                        bindings.Add("?OBJECT", deleteTriple.Object);
                         RDFTableEngine.AddRow(resultTable, bindings);
                         bindings.Clear();
 
@@ -644,10 +644,10 @@ namespace RDFSharp.Query
                     if (((RDFStore)datasource).ContainsQuadruple(deleteQuadruple))
                     {
                         //Add the bindings to the operation result
-                        bindings.Add("?CONTEXT", deleteContext.ToString());
-                        bindings.Add("?SUBJECT", deleteQuadruple.Subject.ToString());
-                        bindings.Add("?PREDICATE", deleteQuadruple.Predicate.ToString());
-                        bindings.Add("?OBJECT", deleteQuadruple.Object.ToString());
+                        bindings.Add("?CONTEXT", deleteContext);
+                        bindings.Add("?SUBJECT", deleteQuadruple.Subject);
+                        bindings.Add("?PREDICATE", deleteQuadruple.Predicate);
+                        bindings.Add("?OBJECT", deleteQuadruple.Object);
                         RDFTableEngine.AddRow(resultTable, bindings);
                         bindings.Clear();
 

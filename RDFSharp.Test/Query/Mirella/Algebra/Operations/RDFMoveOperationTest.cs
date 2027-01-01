@@ -95,6 +95,22 @@ public class RDFMoveOperationTest
     }
 
     [TestMethod]
+    public void ShouldGiveTheTermsOfTheMovedQuadruples()
+    {
+        RDFPlainLiteral literal = new RDFPlainLiteral("hello @marco");
+        RDFMemoryStore store = new RDFMemoryStore();
+        store.AddQuadruple(new RDFQuadruple(new RDFContext("ex:g1"), new RDFResource("ex:s1"), new RDFResource("ex:p1"), literal));
+        RDFOperationResult result = new RDFMoveOperation().SetFromContext(new Uri("ex:g1")).SetToContext(new Uri("ex:g2")).ApplyToStore(store);
+
+        Assert.AreEqual(new RDFContext("ex:g1"), result.DeleteResults.Rows[0]["?CONTEXT"]);
+        Assert.AreEqual(new RDFResource("ex:s1"), result.DeleteResults.Rows[0]["?SUBJECT"]);
+        Assert.AreEqual(literal, result.DeleteResults.Rows[0]["?OBJECT"]);
+        Assert.AreEqual(new RDFContext("ex:g2"), result.InsertResults.Rows[0]["?CONTEXT"]);
+        Assert.AreEqual(new RDFResource("ex:p1"), result.InsertResults.Rows[0]["?PREDICATE"]);
+        Assert.AreEqual(literal, result.InsertResults.Rows[0]["?OBJECT"]);
+    }
+
+    [TestMethod]
     public void ShouldApplyToStoreAsNoOpWhenSourceEqualsDestination()
     {
         RDFMemoryStore store = new RDFMemoryStore();

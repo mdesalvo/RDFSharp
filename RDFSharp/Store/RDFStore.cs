@@ -21,6 +21,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using RDFSharp.Model;
+using RDFSharp.Query;
 
 namespace RDFSharp.Store
 {
@@ -259,20 +260,20 @@ namespace RDFSharp.Store
         {
             //Create the structure of the result datatable
             DataTable result = new DataTable(ToString());
-            result.Columns.Add("?CONTEXT", typeof(string));
-            result.Columns.Add("?SUBJECT", typeof(string));
-            result.Columns.Add("?PREDICATE", typeof(string));
-            result.Columns.Add("?OBJECT", typeof(string));
+            result.Columns.Add("?CONTEXT", typeof(RDFPatternMember));
+            result.Columns.Add("?SUBJECT", typeof(RDFPatternMember));
+            result.Columns.Add("?PREDICATE", typeof(RDFPatternMember));
+            result.Columns.Add("?OBJECT", typeof(RDFPatternMember));
 
             //Iterate the quadruples of the store to populate the result datatable
             result.BeginLoadData();
             foreach (RDFQuadruple q in SelectQuadruples())
             {
                 DataRow newRow = result.NewRow();
-                newRow["?CONTEXT"] = q.Context.ToString();
-                newRow["?SUBJECT"] = q.Subject.ToString();
-                newRow["?PREDICATE"] = q.Predicate.ToString();
-                newRow["?OBJECT"] = q.Object.ToString();
+                newRow["?CONTEXT"] = q.Context;
+                newRow["?SUBJECT"] = q.Subject;
+                newRow["?PREDICATE"] = q.Predicate;
+                newRow["?OBJECT"] = q.Object;
                 result.Rows.Add(newRow);
             }
             result.EndLoadData();

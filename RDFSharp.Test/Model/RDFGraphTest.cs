@@ -1528,6 +1528,65 @@ public class RDFGraphTest
     }
 
     [TestMethod]
+    public void ShouldKeepTheTermsThroughDataTable()
+    {
+        //The text of these literals could be read as another term
+        RDFLiteral[] literals = [new RDFPlainLiteral("hello @marco"), new RDFPlainLiteral("hello ", "marco"), new RDFPlainLiteral("http://ex/page"), new RDFPlainLiteral("x^^http://ex/dt"), new RDFPlainLiteral(""), new RDFTypedLiteral("hello @marco", RDFModelEnums.RDFDatatypes.XSD_STRING)];
+        RDFGraph graph = new RDFGraph();
+        foreach (RDFLiteral literal in literals)
+            graph.AddTriple(new RDFTriple(new RDFResource("bnode:subj"), new RDFResource("http://ex/pred"), literal));
+        DataTable table = graph.ToDataTable();
+        RDFGraph reloadedGraph = RDFGraph.FromDataTable(table);
+
+        foreach (DataColumn column in table.Columns)
+            Assert.AreEqual(typeof(RDFPatternMember), column.DataType);
+        Assert.AreEqual(literals.Length, reloadedGraph.TriplesCount);
+        foreach (RDFLiteral literal in literals)
+            Assert.AreEqual(1, reloadedGraph.Count(triple => triple.Object.GetType() == literal.GetType() && triple.Object.Equals(literal) && ((RDFLiteral)triple.Object).Value == literal.Value));
+    }
+
+    [TestMethod]
+    public void ShouldImportFromDataTableOfSelectResults()
+    {
+        RDFGraph graph = new RDFGraph([new RDFTriple(new RDFResource("http://ex/subj"), new RDFResource("http://ex/pred"), new RDFPlainLiteral("hello @marco"))]);
+        RDFSelectQueryResult result = RDFSelectQuery.FromString("SELECT ?SUBJECT ?PREDICATE ?OBJECT WHERE { ?SUBJECT ?PREDICATE ?OBJECT }").ApplyToGraph(graph);
+
+        Assert.IsTrue(RDFGraph.FromDataTable(result.SelectResults).Equals(graph));
+    }
+
+    [TestMethod]
+    public void ShouldImportFromDataTableOfStrings()
+    {
+        DataTable table = new DataTable();
+        table.Columns.Add("?SUBJECT", typeof(string));
+        table.Columns.Add("?PREDICATE", typeof(string));
+        table.Columns.Add("?OBJECT", typeof(string));
+        table.Rows.Add("http://ex/subj", "http://ex/pred", "lit@en-US");
+        table.Rows.Add("http://ex/subj", "http://ex/pred", "25^^http://www.w3.org/2001/XMLSchema#integer");
+        table.Rows.Add("bnode:subj", "http://ex/pred", "http://ex/obj");
+        RDFGraph graph = RDFGraph.FromDataTable(table);
+
+        Assert.AreEqual(3, graph.TriplesCount);
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://ex/subj"), new RDFResource("http://ex/pred"), new RDFPlainLiteral("lit", "en-US"))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://ex/subj"), new RDFResource("http://ex/pred"), new RDFTypedLiteral("25", RDFModelEnums.RDFDatatypes.XSD_INTEGER))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("bnode:subj"), new RDFResource("http://ex/pred"), new RDFResource("http://ex/obj"))));
+    }
+
+    [TestMethod]
+    public void ShouldRaiseExceptionOnImportingFromDataTableHavingTermsInWrongColumn()
+    {
+        RDFResource resource = new RDFResource("http://ex/res");
+        RDFPlainLiteral iriLiteral = new RDFPlainLiteral("http://ex/res");
+        foreach (RDFPatternMember[] terms in new RDFPatternMember[][] { [iriLiteral, resource, resource], [resource, iriLiteral, resource], [resource, resource, new RDFVariable("?X")] })
+        {
+            DataTable table = new RDFGraph().ToDataTable();
+            table.Rows.Add(terms);
+
+            Assert.ThrowsExactly<RDFModelException>(() => RDFGraph.FromDataTable(table));
+        }
+    }
+
+    [TestMethod]
     public void ShouldImportFromDataTableWithEnabledDatatypeDiscovery()
     {
         RDFGraph graph1 = new RDFGraph();

@@ -7301,7 +7301,7 @@ public class RDFQueryEngineTest
 
         DataTable results = RDFSelectQuery.FromString("SELECT ?x WHERE { ?x <ex:p> ?x }").ApplyToGraph(graph).SelectResults;
 
-        Assert.AreEqual("ex:a", results.AsEnumerable().Single()["?X"]);
+        Assert.AreEqual("ex:a", results.AsEnumerable().Single()["?X"].ToString());
     }
 
     [TestMethod]
@@ -7333,7 +7333,7 @@ public class RDFQueryEngineTest
 
         DataTable results = RDFSelectQuery.FromString("SELECT ?g WHERE { GRAPH ?g { ?g <ex:p> ?o } FILTER(isIRI(?g)) }").ApplyToStore(store).SelectResults;
 
-        Assert.AreEqual("ex:g1", results.AsEnumerable().Single()["?G"]);
+        Assert.AreEqual("ex:g1", results.AsEnumerable().Single()["?G"].ToString());
     }
     #endregion
 

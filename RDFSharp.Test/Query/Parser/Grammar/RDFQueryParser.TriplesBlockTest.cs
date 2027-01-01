@@ -186,8 +186,8 @@ public partial class RDFQueryParserTest
             .ApplyToGraph(dataset).SelectResults;
 
         Assert.AreEqual(1, results.Rows.Count);
-        Assert.AreEqual("http://ex/alice", results.Rows[0].Field<string>("?p"));
-        Assert.AreEqual("Bob", results.Rows[0].Field<string>("?name"));
+        Assert.AreEqual("http://ex/alice", results.Rows[0]["?p"].ToString());
+        Assert.AreEqual("Bob", results.Rows[0]["?name"].ToString());
     }
 
     [TestMethod]
@@ -210,8 +210,8 @@ public partial class RDFQueryParserTest
             .ApplyToGraph(dataset).SelectResults;
 
         Assert.AreEqual(1, results.Rows.Count);
-        Assert.AreEqual("a", results.Rows[0].Field<string>("?x"));
-        Assert.AreEqual("b", results.Rows[0].Field<string>("?y"));
+        Assert.AreEqual("a", results.Rows[0]["?x"].ToString());
+        Assert.AreEqual("b", results.Rows[0]["?y"].ToString());
     }
     #endregion
 }

@@ -322,15 +322,15 @@ public partial class RDFQueryParserTest
         RDFSelectQueryResult result = await query.ApplyToGraphAsync(new RDFGraph());
 
         Assert.AreEqual(1, result.SelectResultsCount);
-        Assert.AreEqual("http://example.org/uri", result.SelectResults.Rows[0]["?uri"]);
-        Assert.AreEqual("http://example.org/iri", result.SelectResults.Rows[0]["?iri"]);
-        Assert.AreEqual("~/~/bB~/C", result.SelectResults.Rows[0]["?new"]);
+        Assert.AreEqual("http://example.org/uri", result.SelectResults.Rows[0]["?uri"].ToString());
+        Assert.AreEqual("http://example.org/iri", result.SelectResults.Rows[0]["?iri"].ToString());
+        Assert.AreEqual("~/~/bB~/C", result.SelectResults.Rows[0]["?new"].ToString());
 
         RDFSelectQuery queryWithoutBase = RDFSelectQuery.FromString("SELECT (IRI(\"iri\") AS ?iri) WHERE {}");
         RDFSelectQueryResult resultWithoutBase = await queryWithoutBase.ApplyToGraphAsync(new RDFGraph());
 
         Assert.AreEqual(1, resultWithoutBase.SelectResultsCount);
-        Assert.AreEqual(string.Concat(RDFNamespaceRegister.DefaultNamespace.NamespaceUri.OriginalString, "iri"), resultWithoutBase.SelectResults.Rows[0]["?iri"]);
+        Assert.AreEqual(string.Concat(RDFNamespaceRegister.DefaultNamespace.NamespaceUri.OriginalString, "iri"), resultWithoutBase.SelectResults.Rows[0]["?iri"].ToString());
     }
 
     /// <summary>

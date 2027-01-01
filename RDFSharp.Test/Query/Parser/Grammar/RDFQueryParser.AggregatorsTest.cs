@@ -191,8 +191,8 @@ public partial class RDFQueryParserTest
         RDFSelectQueryResult result = await query.ApplyToGraphAsync(graph);
 
         Assert.AreEqual(1, result.SelectResults.Rows.Count);
-        Assert.AreEqual($"0^^{RDFVocabulary.XSD.INTEGER}", result.SelectResults.Rows[0]["?n"]);
-        Assert.AreEqual($"0^^{RDFVocabulary.XSD.INTEGER}", result.SelectResults.Rows[0]["?avg"]);
+        Assert.AreEqual($"0^^{RDFVocabulary.XSD.INTEGER}", result.SelectResults.Rows[0]["?n"].ToString());
+        Assert.AreEqual($"0^^{RDFVocabulary.XSD.INTEGER}", result.SelectResults.Rows[0]["?avg"].ToString());
         Assert.AreEqual(DBNull.Value, result.SelectResults.Rows[0]["?max"]);
     }
 
@@ -220,14 +220,14 @@ public partial class RDFQueryParserTest
         RDFSelectQueryResult result = await query.ApplyToGraphAsync(graph);
 
         Assert.AreEqual(3, result.SelectResults.Rows.Count);
-        Assert.AreEqual(string.Empty, result.SelectResults.Rows[0]["?c"]);
-        Assert.AreEqual($"true^^{RDFVocabulary.XSD.BOOLEAN}", result.SelectResults.Rows[0]["?b"]);
-        Assert.AreEqual($"1^^{RDFVocabulary.XSD.INTEGER}", result.SelectResults.Rows[0]["?n"]);
-        Assert.AreEqual("furniture", result.SelectResults.Rows[1]["?c"]);
-        Assert.AreEqual($"1^^{RDFVocabulary.XSD.INTEGER}", result.SelectResults.Rows[1]["?n"]);
-        Assert.AreEqual("uncategorized", result.SelectResults.Rows[2]["?c"]);
-        Assert.AreEqual($"false^^{RDFVocabulary.XSD.BOOLEAN}", result.SelectResults.Rows[2]["?b"]);
-        Assert.AreEqual($"2^^{RDFVocabulary.XSD.INTEGER}", result.SelectResults.Rows[2]["?n"]);
+        Assert.AreEqual(string.Empty, result.SelectResults.Rows[0]["?c"].ToString());
+        Assert.AreEqual($"true^^{RDFVocabulary.XSD.BOOLEAN}", result.SelectResults.Rows[0]["?b"].ToString());
+        Assert.AreEqual($"1^^{RDFVocabulary.XSD.INTEGER}", result.SelectResults.Rows[0]["?n"].ToString());
+        Assert.AreEqual("furniture", result.SelectResults.Rows[1]["?c"].ToString());
+        Assert.AreEqual($"1^^{RDFVocabulary.XSD.INTEGER}", result.SelectResults.Rows[1]["?n"].ToString());
+        Assert.AreEqual("uncategorized", result.SelectResults.Rows[2]["?c"].ToString());
+        Assert.AreEqual($"false^^{RDFVocabulary.XSD.BOOLEAN}", result.SelectResults.Rows[2]["?b"].ToString());
+        Assert.AreEqual($"2^^{RDFVocabulary.XSD.INTEGER}", result.SelectResults.Rows[2]["?n"].ToString());
     }
 
     [TestMethod]
@@ -244,7 +244,7 @@ public partial class RDFQueryParserTest
 
         Assert.AreEqual(1, result.SelectResults.Rows.Count);
         Assert.AreEqual(DBNull.Value, result.SelectResults.Rows[0]["?a"]);
-        Assert.AreEqual("fallback", result.SelectResults.Rows[0]["?c"]);
+        Assert.AreEqual("fallback", result.SelectResults.Rows[0]["?c"].ToString());
     }
 
     [TestMethod]
@@ -276,7 +276,7 @@ public partial class RDFQueryParserTest
         RDFSelectQueryResult result = await query.ApplyToGraphAsync(graph);
 
         Assert.AreEqual(1, result.SelectResults.Rows.Count);
-        Assert.AreEqual($"false^^{RDFVocabulary.XSD.BOOLEAN}", result.SelectResults.Rows[0]["?b"]);
+        Assert.AreEqual($"false^^{RDFVocabulary.XSD.BOOLEAN}", result.SelectResults.Rows[0]["?b"].ToString());
     }
 
     [TestMethod]

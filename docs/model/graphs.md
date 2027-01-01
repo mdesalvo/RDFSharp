@@ -418,7 +418,7 @@ True
 
 </div>
 
-The cells are the text of each term, so the table is a good bridge to a grid control or to a spreadsheet export. The text of a literal keeps its language tag or its datatype, which is what lets `FromDataTableAsync` rebuild the same triples.
+The cells hold the RDF terms themselves, as `RDFPatternMember`, which is what lets `FromDataTableAsync` rebuild the same triples. The `ToString()` of a cell gives the text of its term, so the table is a good bridge to a grid control or to a spreadsheet export. `FromDataTableAsync` also reads tables whose cells are strings, for example filled from a database: there the kind of each term is understood from its text.
 
 ## Synchronous forms
 

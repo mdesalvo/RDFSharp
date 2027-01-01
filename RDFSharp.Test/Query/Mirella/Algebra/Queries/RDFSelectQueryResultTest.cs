@@ -95,12 +95,12 @@ public class RDFSelectQueryResultTest
     Assert.AreEqual(2, selectResult2.SelectResults.Columns.Count);
     Assert.IsTrue(selectResult2.SelectResults.Columns.Contains("?S"));
     Assert.IsTrue(selectResult2.SelectResults.Columns.Contains("?T"));
-    Assert.IsTrue(selectResult2.SelectResults.Rows[0]["?S"].Equals("ex:org"));
-    Assert.IsTrue(selectResult2.SelectResults.Rows[0]["?T"].Equals("hello@EN-US"));
-    Assert.IsTrue(selectResult2.SelectResults.Rows[1]["?S"].Equals("bnode:12345"));
-    Assert.IsTrue(selectResult2.SelectResults.Rows[1]["?T"].Equals($"hello^^{RDFVocabulary.XSD.STRING}"));
-    Assert.IsTrue(selectResult2.SelectResults.Rows[2]["?S"].Equals("ex:org"));
-    Assert.IsTrue(selectResult2.SelectResults.Rows[2]["?T"].Equals("hello"));
+    Assert.IsTrue(selectResult2.SelectResults.Rows[0]["?S"].ToString().Equals("ex:org"));
+    Assert.IsTrue(selectResult2.SelectResults.Rows[0]["?T"].ToString().Equals("hello@EN-US"));
+    Assert.IsTrue(selectResult2.SelectResults.Rows[1]["?S"].ToString().Equals("bnode:12345"));
+    Assert.IsTrue(selectResult2.SelectResults.Rows[1]["?T"].ToString().Equals($"hello^^{RDFVocabulary.XSD.STRING}"));
+    Assert.IsTrue(selectResult2.SelectResults.Rows[2]["?S"].ToString().Equals("ex:org"));
+    Assert.IsTrue(selectResult2.SelectResults.Rows[2]["?T"].ToString().Equals("hello"));
   }
 
   [TestMethod]
@@ -128,8 +128,8 @@ public class RDFSelectQueryResultTest
     Assert.AreEqual(2, selectResult2.SelectResults.Columns.Count);
     Assert.IsTrue(selectResult2.SelectResults.Columns.Contains("?S"));
     Assert.IsTrue(selectResult2.SelectResults.Columns.Contains("?T"));
-    Assert.IsTrue(selectResult2.SelectResults.Rows[0]["?S"].Equals("ex:org"));
-    Assert.IsTrue(selectResult2.SelectResults.Rows[0]["?T"].Equals("hello@EN-US"));
+    Assert.IsTrue(selectResult2.SelectResults.Rows[0]["?S"].ToString().Equals("ex:org"));
+    Assert.IsTrue(selectResult2.SelectResults.Rows[0]["?T"].ToString().Equals("hello@EN-US"));
   }
 
   [TestMethod]
@@ -155,8 +155,8 @@ public class RDFSelectQueryResultTest
     Assert.AreEqual(2, selectResult2.SelectResults.Columns.Count);
     Assert.IsTrue(selectResult2.SelectResults.Columns.Contains("?S"));
     Assert.IsTrue(selectResult2.SelectResults.Columns.Contains("?T"));
-    Assert.IsTrue(selectResult2.SelectResults.Rows[0]["?S"].Equals("ex:org"));
-    Assert.IsTrue(selectResult2.SelectResults.Rows[0]["?T"].Equals("hello@EN-US"));
+    Assert.IsTrue(selectResult2.SelectResults.Rows[0]["?S"].ToString().Equals("ex:org"));
+    Assert.IsTrue(selectResult2.SelectResults.Rows[0]["?T"].ToString().Equals("hello@EN-US"));
   }
 
   [TestMethod]
@@ -182,8 +182,8 @@ public class RDFSelectQueryResultTest
     Assert.AreEqual(2, selectResult2.SelectResults.Columns.Count);
     Assert.IsTrue(selectResult2.SelectResults.Columns.Contains("?S"));
     Assert.IsTrue(selectResult2.SelectResults.Columns.Contains("?T"));
-    Assert.IsTrue(selectResult2.SelectResults.Rows[0]["?S"].Equals("ex:org"));
-    Assert.IsTrue(selectResult2.SelectResults.Rows[0]["?T"].Equals("hello@EN-US"));
+    Assert.IsTrue(selectResult2.SelectResults.Rows[0]["?S"].ToString().Equals("ex:org"));
+    Assert.IsTrue(selectResult2.SelectResults.Rows[0]["?T"].ToString().Equals("hello@EN-US"));
   }
 
   [TestMethod]
@@ -524,7 +524,7 @@ public class RDFSelectQueryResultTest
 
     Assert.IsNotNull(selectResult);
     Assert.AreEqual(1, selectResult.SelectResultsCount);
-    Assert.IsTrue(selectResult.SelectResults.Rows[0]["?S"].Equals("bnode:hello"));
+    Assert.IsTrue(selectResult.SelectResults.Rows[0]["?S"].ToString().Equals("bnode:hello"));
   }
 
   [TestMethod]
@@ -553,7 +553,7 @@ public class RDFSelectQueryResultTest
 
     Assert.IsNotNull(selectResult);
     Assert.AreEqual(1, selectResult.SelectResultsCount);
-    Assert.IsTrue(selectResult.SelectResults.Rows[0]["?S"].Equals("bnode:12345"));
+    Assert.IsTrue(selectResult.SelectResults.Rows[0]["?S"].ToString().Equals("bnode:12345"));
   }
 
   [TestMethod]
@@ -582,7 +582,7 @@ public class RDFSelectQueryResultTest
 
     Assert.IsNotNull(selectResult);
     Assert.AreEqual(1, selectResult.SelectResultsCount);
-    Assert.IsTrue(selectResult.SelectResults.Rows[0]["?S"].Equals("bnode:nodeID://b10"));
+    Assert.IsTrue(selectResult.SelectResults.Rows[0]["?S"].ToString().Equals("bnode:nodeID://b10"));
   }
 
   [TestMethod]
@@ -771,10 +771,10 @@ public class RDFSelectQueryResultTest
     Assert.AreEqual("?S", result.SelectResults.Columns[0].ColumnName);
     Assert.AreEqual("?T", result.SelectResults.Columns[1].ColumnName);
     Assert.AreEqual(2, result.SelectResultsCount);
-    Assert.AreEqual("ex:org", result.SelectResults.Rows[0]["?S"]);
-    Assert.AreEqual("hello@EN", result.SelectResults.Rows[0]["?T"]);
-    Assert.AreEqual("ex:other", result.SelectResults.Rows[1]["?S"]);
-    Assert.AreEqual($"world^^{RDFVocabulary.XSD.STRING}", result.SelectResults.Rows[1]["?T"]);
+    Assert.AreEqual("ex:org", result.SelectResults.Rows[0]["?S"].ToString());
+    Assert.AreEqual("hello@EN", result.SelectResults.Rows[0]["?T"].ToString());
+    Assert.AreEqual("ex:other", result.SelectResults.Rows[1]["?S"].ToString());
+    Assert.AreEqual($"world^^{RDFVocabulary.XSD.STRING}", result.SelectResults.Rows[1]["?T"].ToString());
   }
 
   [TestMethod]
@@ -810,8 +810,8 @@ public class RDFSelectQueryResultTest
     Assert.AreEqual("?S", result.SelectResults.Columns[0].ColumnName);
     Assert.AreEqual("?T", result.SelectResults.Columns[1].ColumnName);
     Assert.AreEqual(1, result.SelectResultsCount);
-    Assert.AreEqual("ex:org", result.SelectResults.Rows[0]["?S"]);
-    Assert.AreEqual("ex:other", result.SelectResults.Rows[0]["?T"]);
+    Assert.AreEqual("ex:org", result.SelectResults.Rows[0]["?S"].ToString());
+    Assert.AreEqual("ex:other", result.SelectResults.Rows[0]["?T"].ToString());
   }
 
   [TestCleanup]
@@ -838,7 +838,7 @@ public class RDFSelectQueryResultTest
 
     Assert.AreEqual(1, reloadedResult.SelectResultsCount);
     Assert.AreEqual(1, reloadedResult.SelectResults.Columns.Count);
-    Assert.AreEqual(hostileValue, reloadedResult.SelectResults.Rows[0]["?S"]);
+    Assert.AreEqual(hostileValue, reloadedResult.SelectResults.Rows[0]["?S"].ToString());
   }
 
   [TestMethod]
@@ -860,8 +860,8 @@ public class RDFSelectQueryResultTest
     selectResult.ToSparqlXmlResult(stream);
     RDFSelectQueryResult reloadedResult = RDFSelectQueryResult.FromSparqlXmlResult(new MemoryStream(stream.ToArray()));
 
-    Assert.AreEqual(value, reloadedResult.SelectResults.Rows[0]["?P"]);
-    Assert.AreEqual($"{value}^^{RDFVocabulary.XSD.STRING}", reloadedResult.SelectResults.Rows[0]["?T"]);
+    Assert.AreEqual(value, reloadedResult.SelectResults.Rows[0]["?P"].ToString());
+    Assert.AreEqual($"{value}^^{RDFVocabulary.XSD.STRING}", reloadedResult.SelectResults.Rows[0]["?T"].ToString());
   }
 
   /// <summary>
@@ -928,6 +928,23 @@ public class RDFSelectQueryResultTest
     Assert.AreEqual(terms.Length, reloadedTable.RowsCount);
     for (int i = 0; i < terms.Length; i++)
       Assert.AreEqual(terms[i], reloadedTable.Rows[i]["?X"]);
+  }
+
+  [TestMethod]
+  public void ShouldGiveTheTermsOfTheResults()
+  {
+    RDFGraph graph = new RDFGraph([new RDFTriple(new RDFResource("ex:s"), new RDFResource("ex:p"), new RDFPlainLiteral("hello @marco"))]);
+
+    DataTable selectResults = RDFSelectQuery.FromString("SELECT ?S ?O ?X WHERE { ?S ?P ?O OPTIONAL { ?S <ex:q> ?X } }").ApplyToGraph(graph).SelectResults;
+    Assert.AreEqual(new RDFResource("ex:s"), selectResults.Rows[0]["?S"]);
+    Assert.AreEqual(new RDFPlainLiteral("hello @marco"), selectResults.Rows[0]["?O"]);
+    Assert.AreEqual(DBNull.Value, selectResults.Rows[0]["?X"]);
+
+    DataTable constructResults = RDFConstructQuery.FromString("CONSTRUCT { ?S ?P ?O } WHERE { ?S ?P ?O }").ApplyToGraph(graph).ConstructResults;
+    Assert.AreEqual(new RDFPlainLiteral("hello @marco"), constructResults.Rows[0]["?OBJECT"]);
+
+    DataTable describeResults = RDFDescribeQuery.FromString("DESCRIBE <ex:s>").ApplyToGraph(graph).DescribeResults;
+    Assert.AreEqual(new RDFPlainLiteral("hello @marco"), describeResults.Rows[0]["?OBJECT"]);
   }
 
   [TestMethod]

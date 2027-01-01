@@ -348,7 +348,7 @@ public partial class RDFQueryParserTest
     {
         DataTable results = RDFSelectQuery.FromString(sparqlQuery).ApplyToGraph(dataset).SelectResults;
         return results.AsEnumerable()
-                      .Select(row => row.Field<string>("?s"))
+                      .Select(row => row["?s"].ToString())
                       .OrderBy(subjectValue => subjectValue, System.StringComparer.Ordinal)
                       .ToArray();
     }
@@ -397,12 +397,12 @@ public partial class RDFQueryParserTest
 
         //All three A-subjects survive the left join
         string[] subjects = results.AsEnumerable()
-            .Select(row => row.Field<string>("?s"))
+            .Select(row => row["?s"].ToString())
             .OrderBy(subjectValue => subjectValue, System.StringComparer.Ordinal).ToArray();
         CollectionAssert.AreEqual(new[] { "http://ex/x1", "http://ex/x2", "http://ex/x5" }, subjects);
 
         //x5 has ?c bound (it is in C); x1 and x2 have ?c UNBOUND (left-join padding)
-        int boundOptionalCount = results.AsEnumerable().Count(row => row.Field<string>("?c") != null);
+        int boundOptionalCount = results.AsEnumerable().Count(row => !row.IsNull("?c"));
         Assert.AreEqual(1, boundOptionalCount, "Only x5 should carry a bound ?c value");
     }
     #endregion
@@ -644,7 +644,7 @@ public partial class RDFQueryParserTest
             .ApplyToStore(store).SelectResults;
 
         string[] subjects = results.AsEnumerable()
-            .Select(row => row.Field<string>("?s"))
+            .Select(row => row["?s"].ToString())
             .OrderBy(s => s, System.StringComparer.Ordinal).ToArray();
         CollectionAssert.AreEqual(new[] { "http://ex/s1", "http://ex/s2" }, subjects);
     }
@@ -659,7 +659,7 @@ public partial class RDFQueryParserTest
             .ApplyToStore(store).SelectResults;
 
         string[] graphs = results.AsEnumerable()
-            .Select(row => row.Field<string>("?G"))
+            .Select(row => row["?G"].ToString())
             .OrderBy(g => g, System.StringComparer.Ordinal).ToArray();
         CollectionAssert.AreEqual(
             new[] { "http://ex/g1", "http://ex/g1", "http://ex/g2" }, graphs,
@@ -679,7 +679,7 @@ public partial class RDFQueryParserTest
         //g1 contributes the 2x2 cross of {s1,s2}, g2 the 1x1 of {s3}: 5 rows total, all within a single graph
         Assert.AreEqual(5, results.Rows.Count);
         Assert.IsTrue(results.AsEnumerable().All(row =>
-            (row.Field<string>("?G") == "http://ex/g1") || (row.Field<string>("?G") == "http://ex/g2")));
+            (row["?G"].ToString() == "http://ex/g1") || (row["?G"].ToString() == "http://ex/g2")));
     }
 
     //Sorted "graph|value" pairs of the given columns, for order-independent comparison of the solutions
@@ -694,7 +694,7 @@ public partial class RDFQueryParserTest
         DataTable results = (await RDFSelectQuery.FromString("SELECT DISTINCT ?g WHERE { GRAPH ?g { } }")
                                                  .ApplyToStoreAsync(BuildNamedGraphsStore())).SelectResults;
 
-        string[] graphs = results.AsEnumerable().Select(row => row.Field<string>("?G")).OrderBy(g => g, System.StringComparer.Ordinal).ToArray();
+        string[] graphs = results.AsEnumerable().Select(row => row["?G"].ToString()).OrderBy(g => g, System.StringComparer.Ordinal).ToArray();
         CollectionAssert.AreEqual(new[] { "http://ex/g1", "http://ex/g2" }, graphs);
     }
 
@@ -741,8 +741,8 @@ public partial class RDFQueryParserTest
                                                  .ApplyToStoreAsync(BuildNamedGraphsStore())).SelectResults;
 
         Assert.AreEqual(5, results.Rows.Count);
-        Assert.IsTrue(results.AsEnumerable().All(row => (row.Field<string>("?S") == "http://ex/s3") == (row.Field<string>("?T") == "http://ex/s3")));
-        Assert.IsTrue(results.AsEnumerable().All(row => (row.Field<string>("?S") == "http://ex/s3") == (row.Field<string>("?G") == "http://ex/g2")));
+        Assert.IsTrue(results.AsEnumerable().All(row => (row["?S"].ToString() == "http://ex/s3") == (row["?T"].ToString() == "http://ex/s3")));
+        Assert.IsTrue(results.AsEnumerable().All(row => (row["?S"].ToString() == "http://ex/s3") == (row["?G"].ToString() == "http://ex/g2")));
     }
 
     [TestMethod]

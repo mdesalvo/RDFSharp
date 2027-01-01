@@ -267,14 +267,14 @@ namespace RDFSharp.Query
 
         #region Interop
         /// <summary>
-        /// Exports the table to an equivalent System.Data.DataTable made of string columns,
+        /// Exports the table to an equivalent System.Data.DataTable made of RDF terms,
         /// mapping UNBOUND cells to DBNull.Value. Column names and order are preserved.
         /// </summary>
         internal DataTable ToDataTable()
         {
             DataTable dataTable = new DataTable(Name);
             foreach (RDFTableColumn column in _columns)
-                dataTable.Columns.Add(column.Name, typeof(string));
+                dataTable.Columns.Add(column.Name, typeof(RDFPatternMember));
 
             dataTable.BeginLoadData();
             int width = _columns.Count;
@@ -282,7 +282,7 @@ namespace RDFSharp.Query
             {
                 object[] items = new object[width];
                 for (int i = 0; i < width; i++)
-                    items[i] = cells[i]?.ToString() ?? (object)DBNull.Value;
+                    items[i] = cells[i] ?? (object)DBNull.Value;
                 dataTable.LoadDataRow(items, true);
             }
             dataTable.EndLoadData();

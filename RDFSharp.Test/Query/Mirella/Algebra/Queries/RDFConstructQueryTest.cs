@@ -224,9 +224,9 @@ public class RDFConstructQueryTest
         Assert.IsNotNull(result.ConstructResults);
         Assert.AreEqual(3, result.ConstructResults.Columns.Count);
         Assert.AreEqual(1, result.ConstructResultsCount);
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
     }
 
     [TestMethod]
@@ -247,9 +247,9 @@ public class RDFConstructQueryTest
         Assert.IsNotNull(result.ConstructResults);
         Assert.AreEqual(3, result.ConstructResults.Columns.Count);
         Assert.AreEqual(1, result.ConstructResultsCount);
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
     }
 
     [TestMethod]
@@ -268,9 +268,9 @@ public class RDFConstructQueryTest
         Assert.IsNotNull(result.ConstructResults);
         Assert.AreEqual(3, result.ConstructResults.Columns.Count);
         Assert.AreEqual(1, result.ConstructResultsCount);
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
     }
 
     [TestMethod]
@@ -289,9 +289,9 @@ public class RDFConstructQueryTest
         Assert.IsNotNull(result.ConstructResults);
         Assert.AreEqual(3, result.ConstructResults.Columns.Count);
         Assert.AreEqual(1, result.ConstructResultsCount);
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
     }
 
     [TestMethod]
@@ -310,9 +310,9 @@ public class RDFConstructQueryTest
         Assert.IsNotNull(result.ConstructResults);
         Assert.AreEqual(3, result.ConstructResults.Columns.Count);
         Assert.AreEqual(1, result.ConstructResultsCount);
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
     }
 
     [TestMethod]
@@ -331,9 +331,9 @@ public class RDFConstructQueryTest
         Assert.IsNotNull(result.ConstructResults);
         Assert.AreEqual(3, result.ConstructResults.Columns.Count);
         Assert.AreEqual(1, result.ConstructResultsCount);
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDFS.SUB_CLASS_OF}"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].Equals($"{new RDFResource("ex:plant")}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDFS.SUB_CLASS_OF}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].ToString().Equals($"{new RDFResource("ex:plant")}"));
     }
 
     [TestMethod]
@@ -577,9 +577,9 @@ public class RDFConstructQueryTest
         Assert.IsNotNull(result.ConstructResults);
         Assert.AreEqual(3, result.ConstructResults.Columns.Count);
         Assert.AreEqual(1, result.ConstructResultsCount);
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
     }
 
     [TestMethod]
@@ -598,9 +598,9 @@ public class RDFConstructQueryTest
         Assert.IsNotNull(result.ConstructResults);
         Assert.AreEqual(3, result.ConstructResults.Columns.Count);
         Assert.AreEqual(1, result.ConstructResultsCount);
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
     }
 
     [TestMethod]
@@ -619,9 +619,9 @@ public class RDFConstructQueryTest
         Assert.IsNotNull(result.ConstructResults);
         Assert.AreEqual(3, result.ConstructResults.Columns.Count);
         Assert.AreEqual(1, result.ConstructResultsCount);
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
     }
 
     [TestMethod]
@@ -640,9 +640,9 @@ public class RDFConstructQueryTest
         Assert.IsNotNull(result.ConstructResults);
         Assert.AreEqual(3, result.ConstructResults.Columns.Count);
         Assert.AreEqual(1, result.ConstructResultsCount);
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
     }
 
     [TestMethod]
@@ -661,9 +661,9 @@ public class RDFConstructQueryTest
         Assert.IsNotNull(result.ConstructResults);
         Assert.AreEqual(3, result.ConstructResults.Columns.Count);
         Assert.AreEqual(1, result.ConstructResultsCount);
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDFS.SUB_CLASS_OF}"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].Equals($"{new RDFResource("ex:plant")}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDFS.SUB_CLASS_OF}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].ToString().Equals($"{new RDFResource("ex:plant")}"));
     }
 
     [TestMethod]
@@ -888,9 +888,9 @@ public class RDFConstructQueryTest
         Assert.IsNotNull(result.ConstructResults);
         Assert.AreEqual(3, result.ConstructResults.Columns.Count);
         Assert.AreEqual(1, result.ConstructResultsCount);
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
     }
 
     [TestMethod]
@@ -911,9 +911,9 @@ public class RDFConstructQueryTest
         Assert.IsNotNull(result.ConstructResults);
         Assert.AreEqual(3, result.ConstructResults.Columns.Count);
         Assert.AreEqual(1, result.ConstructResultsCount);
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
     }
 
     [TestMethod]
@@ -934,9 +934,9 @@ public class RDFConstructQueryTest
         Assert.IsNotNull(result.ConstructResults);
         Assert.AreEqual(3, result.ConstructResults.Columns.Count);
         Assert.AreEqual(1, result.ConstructResultsCount);
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
     }
 
     [TestMethod]
@@ -957,9 +957,9 @@ public class RDFConstructQueryTest
         Assert.IsNotNull(result.ConstructResults);
         Assert.AreEqual(3, result.ConstructResults.Columns.Count);
         Assert.AreEqual(1, result.ConstructResultsCount);
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
     }
 
     [TestMethod]
@@ -980,9 +980,9 @@ public class RDFConstructQueryTest
         Assert.IsNotNull(result.ConstructResults);
         Assert.AreEqual(3, result.ConstructResults.Columns.Count);
         Assert.AreEqual(1, result.ConstructResultsCount);
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDFS.SUB_CLASS_OF}"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].Equals($"{new RDFResource("ex:plant")}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDFS.SUB_CLASS_OF}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].ToString().Equals($"{new RDFResource("ex:plant")}"));
     }
 
     [TestMethod]
@@ -1238,9 +1238,9 @@ public class RDFConstructQueryTest
         Assert.IsNotNull(result.ConstructResults);
         Assert.AreEqual(1, result.ConstructResultsCount);
         Assert.AreEqual(3, result.ConstructResults.Columns.Count);
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].Equals("ex:plant"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].ToString().Equals("ex:plant"));
     }
 
     [TestMethod]
@@ -1270,9 +1270,9 @@ public class RDFConstructQueryTest
         Assert.IsNotNull(result.ConstructResults);
         Assert.AreEqual(1, result.ConstructResultsCount);
         Assert.AreEqual(3, result.ConstructResults.Columns.Count);
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].Equals("ex:plant"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].ToString().Equals("ex:plant"));
     }
 
     [TestMethod]
@@ -1360,9 +1360,9 @@ public class RDFConstructQueryTest
         Assert.IsNotNull(result.ConstructResults);
         Assert.AreEqual(1, result.ConstructResultsCount);
         Assert.AreEqual(3, result.ConstructResults.Columns.Count);
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].Equals("ex:plant"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].ToString().Equals("ex:plant"));
     }
 
     [TestMethod]
@@ -1392,9 +1392,9 @@ public class RDFConstructQueryTest
         Assert.IsNotNull(result.ConstructResults);
         Assert.AreEqual(1, result.ConstructResultsCount);
         Assert.AreEqual(3, result.ConstructResults.Columns.Count);
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].Equals("ex:plant"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].ToString().Equals("ex:plant"));
     }
 
     [TestMethod]
@@ -1647,9 +1647,9 @@ public class RDFConstructQueryTest
         Assert.IsNotNull(result.ConstructResults);
         Assert.AreEqual(3, result.ConstructResults.Columns.Count);
         Assert.AreEqual(1, result.ConstructResultsCount);
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
     }
 
     [TestMethod]
@@ -1700,9 +1700,9 @@ public class RDFConstructQueryTest
         Assert.IsNotNull(result.ConstructResults);
         Assert.AreEqual(3, result.ConstructResults.Columns.Count);
         Assert.AreEqual(1, result.ConstructResultsCount);
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
     }
 
     [TestMethod]
@@ -1755,9 +1755,9 @@ public class RDFConstructQueryTest
         Assert.IsNotNull(result.ConstructResults);
         Assert.AreEqual(3, result.ConstructResults.Columns.Count);
         Assert.AreEqual(1, result.ConstructResultsCount);
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
     }
 
     [TestMethod]
@@ -1821,9 +1821,9 @@ public class RDFConstructQueryTest
         Assert.IsNotNull(result.ConstructResults);
         Assert.AreEqual(1, result.ConstructResultsCount);
         Assert.AreEqual(3, result.ConstructResults.Columns.Count);
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].Equals("ex:plant"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].ToString().Equals("ex:plant"));
     }
 
     [TestMethod]
@@ -1882,9 +1882,9 @@ public class RDFConstructQueryTest
         Assert.IsNotNull(result.ConstructResults);
         Assert.AreEqual(1, result.ConstructResultsCount);
         Assert.AreEqual(3, result.ConstructResults.Columns.Count);
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].Equals("ex:plant"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.ConstructResults.Rows[0]["?OBJECT"].ToString().Equals("ex:plant"));
     }
 
     [TestMethod]

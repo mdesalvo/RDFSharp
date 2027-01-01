@@ -32,12 +32,12 @@ namespace RDFSharp.Query
         /// Tabular response of the query
         /// </summary>
         public DataTable DescribeResults
-            //Whoever only counts, serializes or converts the results never pays for their copy as strings
+            //Whoever only counts, serializes or converts the results never pays for their copy
             => _describeResults ?? (_describeResults = ResultTable.ToDataTable());
         private DataTable _describeResults;
 
         /// <summary>
-        /// Table holding the RDF terms of the results, of which the tabular response is a copy as strings
+        /// Table holding the RDF terms of the results, of which the tabular response is a copy
         /// </summary>
         internal RDFTable ResultTable { get; }
 

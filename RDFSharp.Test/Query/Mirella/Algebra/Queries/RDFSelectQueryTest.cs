@@ -351,7 +351,7 @@ public class RDFSelectQueryTest
         Assert.AreEqual(1, result.SelectResultsCount);
         Assert.AreEqual(1, result.SelectResults.Columns.Count);
         Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?S", StringComparison.Ordinal));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:flower"));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:flower"));
     }
 
     [TestMethod]
@@ -375,11 +375,11 @@ public class RDFSelectQueryTest
         Assert.AreEqual(1, result.SelectResultsCount);
         Assert.AreEqual(3, result.SelectResults.Columns.Count);
         Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?V", StringComparison.Ordinal));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?V"].Equals("ex:flower"));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?V"].ToString().Equals("ex:flower"));
         Assert.IsTrue(result.SelectResults.Columns[1].ColumnName.Equals("?VLENGTH", StringComparison.Ordinal));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?VLENGTH"].Equals($"9^^{RDFVocabulary.XSD.INTEGER}"));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?VLENGTH"].ToString().Equals($"9^^{RDFVocabulary.XSD.INTEGER}"));
         Assert.IsTrue(result.SelectResults.Columns[2].ColumnName.Equals("?VLENGTHISMORETHAN7", StringComparison.Ordinal));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?VLENGTHISMORETHAN7"].Equals(RDFTypedLiteral.True.ToString()));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?VLENGTHISMORETHAN7"].ToString().Equals(RDFTypedLiteral.True.ToString()));
     }
 
     [TestMethod]
@@ -406,7 +406,7 @@ public class RDFSelectQueryTest
         Assert.IsTrue(result.SelectResults.Columns[1].ColumnName.Equals("?VLENGTH", StringComparison.Ordinal));
         Assert.IsTrue(result.SelectResults.Columns[2].ColumnName.Equals("?VLENGTHISMORETHAN7", StringComparison.Ordinal));
         //The BIND runs before ?V is bound: its error leaves ?VLENGTH and the expression over it unbound
-        Assert.IsTrue(result.SelectResults.Rows[0]["?V"].Equals("ex:flower"));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?V"].ToString().Equals("ex:flower"));
         Assert.IsTrue(result.SelectResults.Rows[0].IsNull("?VLENGTH"));
         Assert.IsTrue(result.SelectResults.Rows[0].IsNull("?VLENGTHISMORETHAN7"));
     }
@@ -431,7 +431,7 @@ public class RDFSelectQueryTest
         Assert.AreEqual(1, result.SelectResultsCount);
         Assert.AreEqual(1, result.SelectResults.Columns.Count);
         Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?S", StringComparison.Ordinal));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:flower"));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:flower"));
     }
 
     [TestMethod]
@@ -456,7 +456,7 @@ public class RDFSelectQueryTest
         Assert.AreEqual(1, result.SelectResultsCount);
         Assert.AreEqual(1, result.SelectResults.Columns.Count);
         Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?S", StringComparison.Ordinal));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:flower"));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:flower"));
     }
 
     [TestMethod]
@@ -487,8 +487,8 @@ public class RDFSelectQueryTest
         Assert.AreEqual(2, result.SelectResults.Columns.Count);
         Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?S", StringComparison.Ordinal));
         Assert.IsTrue(result.SelectResults.Columns[1].ColumnName.Equals("?P", StringComparison.Ordinal));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:flower"));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?P"].Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?P"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
     }
 
     [TestMethod]
@@ -515,9 +515,9 @@ public class RDFSelectQueryTest
         Assert.AreEqual(3, result.SelectResultsCount);
         Assert.AreEqual(1, result.SelectResults.Columns.Count);
         Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?S", StringComparison.Ordinal));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:flower"));
-        Assert.IsTrue(result.SelectResults.Rows[1]["?S"].Equals("ex:tree"));
-        Assert.IsTrue(result.SelectResults.Rows[2]["?S"].Equals("ex:grass"));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.SelectResults.Rows[1]["?S"].ToString().Equals("ex:tree"));
+        Assert.IsTrue(result.SelectResults.Rows[2]["?S"].ToString().Equals("ex:grass"));
     }
 
     [TestMethod]
@@ -543,8 +543,8 @@ public class RDFSelectQueryTest
         Assert.AreEqual(2, result.SelectResultsCount);
         Assert.AreEqual(1, result.SelectResults.Columns.Count);
         Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?S", StringComparison.Ordinal));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:tree"));
-        Assert.IsTrue(result.SelectResults.Rows[1]["?S"].Equals("ex:grass"));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:tree"));
+        Assert.IsTrue(result.SelectResults.Rows[1]["?S"].ToString().Equals("ex:grass"));
     }
 
     [TestMethod]
@@ -567,7 +567,7 @@ public class RDFSelectQueryTest
         Assert.AreEqual(1, result.SelectResultsCount);
         Assert.AreEqual(1, result.SelectResults.Columns.Count);
         Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?S", StringComparison.Ordinal));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:flower"));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:flower"));
     }
 
     [TestMethod]
@@ -778,7 +778,7 @@ public class RDFSelectQueryTest
         Assert.AreEqual(1, result.SelectResultsCount);
         Assert.AreEqual(1, result.SelectResults.Columns.Count);
         Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?X", StringComparison.Ordinal));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?X"].Equals("ex:topolino"));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?X"].ToString().Equals("ex:topolino"));
     }
 
     [TestMethod]
@@ -836,7 +836,7 @@ public class RDFSelectQueryTest
         Assert.AreEqual(1, result.SelectResultsCount);
         Assert.AreEqual(1, result.SelectResults.Columns.Count);
         Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?X", StringComparison.Ordinal));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?X"].Equals("ex:topolino"));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?X"].ToString().Equals("ex:topolino"));
     }
 
     [TestMethod]
@@ -858,8 +858,8 @@ public class RDFSelectQueryTest
         Assert.AreEqual(2, result.SelectResults.Columns.Count);
         Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?C", StringComparison.Ordinal));
         Assert.IsTrue(result.SelectResults.Columns[1].ColumnName.Equals("?S", StringComparison.Ordinal));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?C"].Equals(RDFNamespaceRegister.DefaultNamespace.ToString()));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:flower"));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?C"].ToString().Equals(RDFNamespaceRegister.DefaultNamespace.ToString()));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:flower"));
     }
 
     [TestMethod]
@@ -915,7 +915,7 @@ public class RDFSelectQueryTest
         Assert.AreEqual(1, result.SelectResultsCount);
         Assert.AreEqual(1, result.SelectResults.Columns.Count);
         Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?S", StringComparison.Ordinal));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:flower"));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:flower"));
     }
 
     [TestMethod]
@@ -996,7 +996,7 @@ public class RDFSelectQueryTest
         Assert.AreEqual(1, result.SelectResultsCount);
         Assert.AreEqual(1, result.SelectResults.Columns.Count);
         Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?S", StringComparison.Ordinal));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:flower"));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:flower"));
     }
 
     [TestMethod]
@@ -1041,7 +1041,7 @@ public class RDFSelectQueryTest
         Assert.AreEqual(1, result.SelectResultsCount);
         Assert.AreEqual(1, result.SelectResults.Columns.Count);
         Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?S", StringComparison.Ordinal));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:flower"));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:flower"));
     }
 
     [TestMethod]
@@ -1086,7 +1086,7 @@ public class RDFSelectQueryTest
         Assert.AreEqual(1, result.SelectResultsCount);
         Assert.AreEqual(1, result.SelectResults.Columns.Count);
         Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?S", StringComparison.Ordinal));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:flower"));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:flower"));
     }
 
     [TestMethod]
@@ -1131,7 +1131,7 @@ public class RDFSelectQueryTest
         Assert.AreEqual(1, result.SelectResultsCount);
         Assert.AreEqual(1, result.SelectResults.Columns.Count);
         Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?S", StringComparison.Ordinal));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:flower"));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:flower"));
     }
 
     [TestMethod]
@@ -1181,7 +1181,7 @@ public class RDFSelectQueryTest
         Assert.AreEqual(1, result.SelectResultsCount);
         Assert.AreEqual(1, result.SelectResults.Columns.Count);
         Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?S", StringComparison.Ordinal));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:flower"));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:flower"));
     }
 
     [TestMethod]
@@ -1231,7 +1231,7 @@ public class RDFSelectQueryTest
         Assert.AreEqual(1, result.SelectResultsCount);
         Assert.AreEqual(1, result.SelectResults.Columns.Count);
         Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?S", StringComparison.Ordinal));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:flower"));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:flower"));
     }
 
     [TestMethod]
@@ -1327,7 +1327,7 @@ public class RDFSelectQueryTest
         Assert.AreEqual(1, result.SelectResultsCount);
         Assert.AreEqual(1, result.SelectResults.Columns.Count);
         Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?S", StringComparison.Ordinal));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:flower"));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:flower"));
     }
 
     [TestMethod]
@@ -1377,7 +1377,7 @@ public class RDFSelectQueryTest
         Assert.AreEqual(1, result.SelectResultsCount);
         Assert.AreEqual(1, result.SelectResults.Columns.Count);
         Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?S", StringComparison.Ordinal));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:flower"));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:flower"));
     }
 
     [TestMethod]
@@ -1422,7 +1422,7 @@ public class RDFSelectQueryTest
         Assert.AreEqual(1, result.SelectResultsCount);
         Assert.AreEqual(1, result.SelectResults.Columns.Count);
         Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?S", StringComparison.Ordinal));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:flower"));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:flower"));
     }
 
     [TestMethod]
@@ -1467,7 +1467,7 @@ public class RDFSelectQueryTest
         Assert.AreEqual(1, result.SelectResultsCount);
         Assert.AreEqual(1, result.SelectResults.Columns.Count);
         Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?S", StringComparison.Ordinal));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:flower"));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:flower"));
     }
 
     [TestMethod]
@@ -1858,7 +1858,7 @@ public class RDFSelectQueryTest
                 Assert.AreEqual(1, result.SelectResultsCount);
                 Assert.AreEqual(1, result.SelectResults.Columns.Count);
                 Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?S", StringComparison.Ordinal));
-                Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:flower"));
+                Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:flower"));
                 break;
             }
             case "Store":
@@ -1879,8 +1879,8 @@ public class RDFSelectQueryTest
                 Assert.AreEqual(2, result.SelectResults.Columns.Count);
                 Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?C", StringComparison.Ordinal));
                 Assert.IsTrue(result.SelectResults.Columns[1].ColumnName.Equals("?S", StringComparison.Ordinal));
-                Assert.IsTrue(result.SelectResults.Rows[0]["?C"].Equals(RDFNamespaceRegister.DefaultNamespace.ToString()));
-                Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:flower"));
+                Assert.IsTrue(result.SelectResults.Rows[0]["?C"].ToString().Equals(RDFNamespaceRegister.DefaultNamespace.ToString()));
+                Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:flower"));
                 break;
             }
             case "Federation":
@@ -1900,7 +1900,7 @@ public class RDFSelectQueryTest
                 Assert.AreEqual(1, result.SelectResultsCount);
                 Assert.AreEqual(1, result.SelectResults.Columns.Count);
                 Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?S", StringComparison.Ordinal));
-                Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:flower"));
+                Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:flower"));
                 break;
             }
             case "SPARQLEndpoint":
@@ -1944,7 +1944,7 @@ public class RDFSelectQueryTest
                 Assert.AreEqual(1, result.SelectResultsCount);
                 Assert.AreEqual(1, result.SelectResults.Columns.Count);
                 Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?S", StringComparison.Ordinal));
-                Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:flower"));
+                Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:flower"));
                 break;
             }
         }
@@ -1984,7 +1984,7 @@ public class RDFSelectQueryTest
         Assert.AreEqual(1, result.SelectResultsCount);
         Assert.AreEqual(1, result.SelectResults.Columns.Count);
         Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?S", StringComparison.Ordinal));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:flower"));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:flower"));
     }
 
     [TestMethod]
@@ -2041,8 +2041,8 @@ public class RDFSelectQueryTest
         Assert.AreEqual(2, result.SelectResults.Columns.Count);
         Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?C", StringComparison.Ordinal));
         Assert.IsTrue(result.SelectResults.Columns[1].ColumnName.Equals("?S", StringComparison.Ordinal));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?C"].Equals(RDFNamespaceRegister.DefaultNamespace.ToString()));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:flower"));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?C"].ToString().Equals(RDFNamespaceRegister.DefaultNamespace.ToString()));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:flower"));
     }
 
     [TestMethod]
@@ -2098,7 +2098,7 @@ public class RDFSelectQueryTest
         Assert.AreEqual(1, result.SelectResultsCount);
         Assert.AreEqual(1, result.SelectResults.Columns.Count);
         Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?S", StringComparison.Ordinal));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:flower"));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:flower"));
     }
 
     [TestMethod]
@@ -2179,7 +2179,7 @@ public class RDFSelectQueryTest
         Assert.AreEqual(1, result.SelectResultsCount);
         Assert.AreEqual(1, result.SelectResults.Columns.Count);
         Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?S", StringComparison.Ordinal));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:flower"));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:flower"));
     }
 
     [TestMethod]
@@ -2228,8 +2228,8 @@ public class RDFSelectQueryTest
         Assert.IsNotNull(result.SelectResults);
         Assert.AreEqual(2, result.SelectResultsCount);
         Assert.AreEqual(1, result.SelectResults.Columns.Count);
-        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("bnode:b0"));
-        Assert.IsTrue(result.SelectResults.Rows[1]["?S"].Equals("http://example.org/a"));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("bnode:b0"));
+        Assert.IsTrue(result.SelectResults.Rows[1]["?S"].ToString().Equals("http://example.org/a"));
     }
 
     [TestMethod]
@@ -2312,7 +2312,7 @@ public class RDFSelectQueryTest
         Assert.AreEqual(1, result.SelectResultsCount);
         Assert.AreEqual(1, result.SelectResults.Columns.Count);
         Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?S", StringComparison.Ordinal));
-        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:flower"));
+        Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:flower"));
     }
 
     [TestMethod]
@@ -2355,7 +2355,7 @@ public class RDFSelectQueryTest
                 Assert.AreEqual(1, result.SelectResultsCount);
                 Assert.AreEqual(1, result.SelectResults.Columns.Count);
                 Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?S", StringComparison.Ordinal));
-                Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:flower"));
+                Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:flower"));
                 break;
             }
             case "Store":
@@ -2376,8 +2376,8 @@ public class RDFSelectQueryTest
                 Assert.AreEqual(2, result.SelectResults.Columns.Count);
                 Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?C", StringComparison.Ordinal));
                 Assert.IsTrue(result.SelectResults.Columns[1].ColumnName.Equals("?S", StringComparison.Ordinal));
-                Assert.IsTrue(result.SelectResults.Rows[0]["?C"].Equals(RDFNamespaceRegister.DefaultNamespace.ToString()));
-                Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:flower"));
+                Assert.IsTrue(result.SelectResults.Rows[0]["?C"].ToString().Equals(RDFNamespaceRegister.DefaultNamespace.ToString()));
+                Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:flower"));
                 break;
             }
             case "Federation":
@@ -2397,7 +2397,7 @@ public class RDFSelectQueryTest
                 Assert.AreEqual(1, result.SelectResultsCount);
                 Assert.AreEqual(1, result.SelectResults.Columns.Count);
                 Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?S", StringComparison.Ordinal));
-                Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:flower"));
+                Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:flower"));
                 break;
             }
             case "SPARQLEndpoint":
@@ -2441,7 +2441,7 @@ public class RDFSelectQueryTest
                 Assert.AreEqual(1, result.SelectResultsCount);
                 Assert.AreEqual(1, result.SelectResults.Columns.Count);
                 Assert.IsTrue(result.SelectResults.Columns[0].ColumnName.Equals("?S", StringComparison.Ordinal));
-                Assert.IsTrue(result.SelectResults.Rows[0]["?S"].Equals("ex:flower"));
+                Assert.IsTrue(result.SelectResults.Rows[0]["?S"].ToString().Equals("ex:flower"));
                 break;
             }
         }

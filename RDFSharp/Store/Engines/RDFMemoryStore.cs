@@ -607,7 +607,7 @@ namespace RDFSharp.Store
             foreach (DataRow tableRow in table.Rows)
             {
                 #region CONTEXT
-                RDFPatternMember rowContext;
+                RDFContext rowContext;
                 if (hasContextColumn)
                 {
                     if (tableRow.IsNull("?CONTEXT") || string.IsNullOrEmpty(tableRow["?CONTEXT"].ToString()))
@@ -616,11 +616,16 @@ namespace RDFSharp.Store
                     }
                     else
                     {
-                        rowContext = RDFQueryUtilities.ParseRDFPatternMember(tableRow["?CONTEXT"].ToString());
-                        if (!(rowContext is RDFResource resource))
-                            throw new RDFStoreException("Cannot read RDF memory store from datatable because given \"table\" parameter contains a row not having a resource in the \"?CONTEXT\" column.");
-                        if (resource.IsBlank)
-                            throw new RDFStoreException("Cannot read RDF memory store from datatable because given \"table\" parameter contains a row having a blank resource in the \"?CONTEXT\" column.");
+                        rowContext = tableRow["?CONTEXT"] as RDFContext;
+                        if (rowContext == null)
+                        {
+                            RDFPatternMember graphName = tableRow["?CONTEXT"] as RDFPatternMember ?? RDFQueryUtilities.ParseRDFPatternMember(tableRow["?CONTEXT"].ToString());
+                            if (!(graphName is RDFResource resource))
+                                throw new RDFStoreException("Cannot read RDF memory store from datatable because given \"table\" parameter contains a row not having a resource in the \"?CONTEXT\" column.");
+                            if (resource.IsBlank)
+                                throw new RDFStoreException("Cannot read RDF memory store from datatable because given \"table\" parameter contains a row having a blank resource in the \"?CONTEXT\" column.");
+                            rowContext = new RDFContext(resource.ToString());
+                        }
                     }
                 }
                 else
@@ -633,7 +638,7 @@ namespace RDFSharp.Store
                 if (tableRow.IsNull("?SUBJECT") || string.IsNullOrEmpty(tableRow["?SUBJECT"].ToString()))
                     throw new RDFStoreException("Cannot read RDF memory store from datatable because given \"table\" parameter contains a row having null or empty value in the \"?SUBJECT\" column.");
 
-                RDFPatternMember rowSubj = RDFQueryUtilities.ParseRDFPatternMember(tableRow["?SUBJECT"].ToString());
+                RDFPatternMember rowSubj = tableRow["?SUBJECT"] as RDFPatternMember ?? RDFQueryUtilities.ParseRDFPatternMember(tableRow["?SUBJECT"].ToString());
                 if (!(rowSubj is RDFResource subj))
                     throw new RDFStoreException("Cannot read RDF memory store from datatable because given \"table\" parameter contains a row not having a resource in the \"?SUBJECT\" column.");
                 #endregion
@@ -642,7 +647,7 @@ namespace RDFSharp.Store
                 if (tableRow.IsNull("?PREDICATE") || string.IsNullOrEmpty(tableRow["?PREDICATE"].ToString()))
                     throw new RDFStoreException("Cannot read RDF memory store from datatable because given \"table\" parameter contains a row having null or empty value in the \"?PREDICATE\" column.");
 
-                RDFPatternMember rowPred = RDFQueryUtilities.ParseRDFPatternMember(tableRow["?PREDICATE"].ToString());
+                RDFPatternMember rowPred = tableRow["?PREDICATE"] as RDFPatternMember ?? RDFQueryUtilities.ParseRDFPatternMember(tableRow["?PREDICATE"].ToString());
                 if (!(rowPred is RDFResource pred))
                     throw new RDFStoreException("Cannot read RDF memory store from datatable because given \"table\" parameter contains a row not having a resource in the \"?PREDICATE\" column.");
                 if (pred.IsBlank)
@@ -653,11 +658,14 @@ namespace RDFSharp.Store
                 if (tableRow.IsNull("?OBJECT"))
                     throw new RDFStoreException("Cannot read RDF memory store from datatable because given \"table\" parameter contains a row having NULL value in the \"?OBJECT\" column.");
 
-                RDFPatternMember rowObj = RDFQueryUtilities.ParseRDFPatternMember(tableRow["?OBJECT"].ToString());
+                RDFPatternMember rowObj = tableRow["?OBJECT"] as RDFPatternMember ?? RDFQueryUtilities.ParseRDFPatternMember(tableRow["?OBJECT"].ToString());
                 if (rowObj is RDFResource objRes)
-                    memStore.AddQuadruple(new RDFQuadruple(new RDFContext(rowContext.ToString()), subj, pred, objRes));
+                    memStore.AddQuadruple(new RDFQuadruple(rowContext, subj, pred, objRes));
+                else if (rowObj is RDFLiteral objLit)
+                    memStore.AddQuadruple(new RDFQuadruple(rowContext, subj, pred, objLit));
                 else
-                    memStore.AddQuadruple(new RDFQuadruple(new RDFContext(rowContext.ToString()), subj, pred, (RDFLiteral)rowObj));
+                    //Variables and contexts are terms too, but no quadruple can have them as its object
+                    throw new RDFStoreException("Cannot read RDF memory store from datatable because given \"table\" parameter contains a row not having a resource or a literal in the \"?OBJECT\" column.");
                 #endregion
             }
             #endregion

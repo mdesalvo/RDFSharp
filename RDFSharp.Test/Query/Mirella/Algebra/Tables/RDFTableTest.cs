@@ -260,9 +260,9 @@ public class RDFTableTest
         Assert.AreEqual(2, dataTable.Columns.Count);
         Assert.AreEqual("?S", dataTable.Columns[0].ColumnName);
         Assert.AreEqual("?P", dataTable.Columns[1].ColumnName);
-        Assert.AreEqual(typeof(string), dataTable.Columns[0].DataType);
+        Assert.AreEqual(typeof(RDFPatternMember), dataTable.Columns[0].DataType);
         Assert.AreEqual(1, dataTable.Rows.Count);
-        Assert.AreEqual("ex:s", dataTable.Rows[0]["?S"]);
+        Assert.AreEqual("ex:s", dataTable.Rows[0]["?S"].ToString());
         Assert.IsTrue(dataTable.Rows[0].IsNull("?P"));
         Assert.AreEqual(string.Empty, dataTable.TableName);
     }

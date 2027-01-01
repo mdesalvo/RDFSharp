@@ -431,7 +431,7 @@ public partial class RDFQueryParserTest
 
         Assert.AreEqual(3, results.Rows.Count);
         //carol is the only subject without a name => bound to 'false'
-        DataRow carolRow = results.Select("[?S] = 'http://ex/carol'").Single();
+        DataRow carolRow = results.AsEnumerable().Single(row => row["?S"].ToString() == "http://ex/carol");
         Assert.IsTrue(carolRow["?hasName"].ToString().Contains("false"));
         RDFTestUtilities.AssertIso(query, graph);
     }
@@ -447,7 +447,7 @@ public partial class RDFQueryParserTest
         DataTable results = query.ApplyToGraph(graph).SelectResults;
 
         Assert.AreEqual(3, results.Rows.Count);
-        DataRow aliceRow = results.Select("[?S] = 'http://ex/alice'").Single();
+        DataRow aliceRow = results.AsEnumerable().Single(row => row["?S"].ToString() == "http://ex/alice");
         Assert.IsTrue(aliceRow["?hasName"].ToString().Contains("true"));
         RDFTestUtilities.AssertIso(query, graph);
     }
@@ -511,7 +511,7 @@ public partial class RDFQueryParserTest
             .ApplyToGraph(graph).SelectResults;
 
         string[] subjects = results.AsEnumerable()
-            .Select(row => row.Field<string>("?s"))
+            .Select(row => row["?s"].ToString())
             .OrderBy(s => s, System.StringComparer.Ordinal).ToArray();
         CollectionAssert.AreEqual(new[] { "http://ex/alice", "http://ex/carol" }, subjects);
     }
@@ -525,7 +525,7 @@ public partial class RDFQueryParserTest
             .ApplyToGraph(graph).SelectResults;
 
         Assert.AreEqual(1, results.Rows.Count);
-        Assert.AreEqual("http://ex/alice", results.Rows[0].Field<string>("?s"));
+        Assert.AreEqual("http://ex/alice", results.Rows[0]["?s"].ToString());
     }
 
     [TestMethod]
@@ -537,7 +537,7 @@ public partial class RDFQueryParserTest
             .ApplyToGraph(graph).SelectResults;
 
         Assert.AreEqual(1, results.Rows.Count);
-        Assert.AreEqual("http://ex/alice", results.Rows[0].Field<string>("?s"));
+        Assert.AreEqual("http://ex/alice", results.Rows[0]["?s"].ToString());
     }
 
     [TestMethod]
@@ -550,7 +550,7 @@ public partial class RDFQueryParserTest
             .ApplyToGraph(graph).SelectResults;
 
         Assert.AreEqual(1, results.Rows.Count);
-        Assert.AreEqual("http://ex/carol", results.Rows[0].Field<string>("?s"));
+        Assert.AreEqual("http://ex/carol", results.Rows[0]["?s"].ToString());
     }
 
     [TestMethod]
@@ -562,7 +562,7 @@ public partial class RDFQueryParserTest
             .ApplyToGraph(graph).SelectResults;
 
         string[] subjects = results.AsEnumerable()
-            .Select(row => row.Field<string>("?s"))
+            .Select(row => row["?s"].ToString())
             .OrderBy(s => s, System.StringComparer.Ordinal).ToArray();
         CollectionAssert.AreEqual(new[] { "http://ex/bob", "http://ex/carol" }, subjects);
     }
@@ -703,7 +703,7 @@ public partial class RDFQueryParserTest
     private static string[] FilterScopeSubjects(string sparqlQuery, RDFGraph dataset)
         => RDFSelectQuery.FromString(sparqlQuery).ApplyToGraph(dataset).SelectResults
                          .AsEnumerable()
-                         .Select(row => row.Field<string>("?s"))
+                         .Select(row => row["?s"].ToString())
                          .OrderBy(subjectValue => subjectValue, System.StringComparer.Ordinal)
                          .ToArray();
 
@@ -999,7 +999,7 @@ public partial class RDFQueryParserTest
 
         //Direct evaluation equivalence with the hand-written SPARQL form
         string[] fluentSubjects = fluentQuery.ApplyToGraph(BuildFilterScopeDataset()).SelectResults
-                                             .AsEnumerable().Select(row => row.Field<string>("?s"))
+                                             .AsEnumerable().Select(row => row["?s"].ToString())
                                              .OrderBy(s => s, System.StringComparer.Ordinal).ToArray();
         string[] parsedSubjects = FilterScopeSubjects(
             ExPrefix + "SELECT ?s WHERE { ?s ex:p ?o OPTIONAL { ?s ex:inA ?v } FILTER(?v > 2) }",

@@ -32,12 +32,12 @@ namespace RDFSharp.Query
         /// <summary>
         /// Adds a new row to the given table
         /// </summary>
-        internal static void AddRow(DataTable table, Dictionary<string, string> bindings)
+        internal static void AddRow(DataTable table, Dictionary<string, RDFPatternMember> bindings)
         {
             bool rowAdded = false;
 
             DataRow resultRow = table.NewRow();
-            foreach (KeyValuePair<string, string> binding in bindings)
+            foreach (KeyValuePair<string, RDFPatternMember> binding in bindings)
             {
                 if (table.Columns.Contains(binding.Key))
                 {

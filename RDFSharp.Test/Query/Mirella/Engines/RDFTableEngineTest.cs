@@ -35,12 +35,12 @@ public class RDFTableEngineTest
     public void ShouldAddDataRow()
     {
         DataTable table = new DataTable();
-        table.Columns.Add("?Y", typeof(string));
-        table.Columns.Add("?X", typeof(string));
-        Dictionary<string, string> bindings = new Dictionary<string, string>
+        table.Columns.Add("?Y", typeof(RDFPatternMember));
+        table.Columns.Add("?X", typeof(RDFPatternMember));
+        Dictionary<string, RDFPatternMember> bindings = new Dictionary<string, RDFPatternMember>
         {
-            { "?Y", "ex:pluto" },
-            { "?X", "ex:topolino" }
+            { "?Y", new RDFResource("ex:pluto") },
+            { "?X", new RDFResource("ex:topolino") }
         };
         RDFTableEngine.AddRow(table, bindings);
 
@@ -53,8 +53,8 @@ public class RDFTableEngineTest
     public void ShouldAddDataRowWithoutBindings()
     {
         DataTable table = new DataTable();
-        table.Columns.Add("?Y", typeof(string));
-        RDFTableEngine.AddRow(table, new Dictionary<string, string>());
+        table.Columns.Add("?Y", typeof(RDFPatternMember));
+        RDFTableEngine.AddRow(table, new Dictionary<string, RDFPatternMember>());
 
         //A solution that binds no variable keeps its row with an unbound cell
         Assert.AreEqual(1, table.Rows.Count);
@@ -65,11 +65,11 @@ public class RDFTableEngineTest
     public void ShouldNotAddDataRowBecauseUnknownBinding()
     {
         DataTable table = new DataTable();
-        table.Columns.Add("?Y", typeof(string));
-        table.Columns.Add("?X", typeof(string));
-        Dictionary<string, string> bindings = new Dictionary<string, string>
+        table.Columns.Add("?Y", typeof(RDFPatternMember));
+        table.Columns.Add("?X", typeof(RDFPatternMember));
+        Dictionary<string, RDFPatternMember> bindings = new Dictionary<string, RDFPatternMember>
         {
-            { "?Z", "ex:pluto" } //Will not be added to the table, because it is not a column
+            { "?Z", new RDFResource("ex:pluto") } //Will not be added to the table, because it is not a column
         };
         RDFTableEngine.AddRow(table, bindings);
 

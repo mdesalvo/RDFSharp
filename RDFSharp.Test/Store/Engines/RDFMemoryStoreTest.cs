@@ -1295,6 +1295,67 @@ public class RDFMemoryStoreTest
     }
 
     [TestMethod]
+    public void ShouldKeepTheTermsThroughDataTable()
+    {
+        //The text of these literals could be read as another term
+        RDFLiteral[] literals = [new RDFPlainLiteral("hello @marco"), new RDFPlainLiteral("hello ", "marco"), new RDFPlainLiteral("http://ex/page"), new RDFPlainLiteral("x^^http://ex/dt"), new RDFPlainLiteral(""), new RDFTypedLiteral("hello @marco", RDFModelEnums.RDFDatatypes.XSD_STRING)];
+        RDFMemoryStore store = new RDFMemoryStore();
+        foreach (RDFLiteral literal in literals)
+            store.AddQuadruple(new RDFQuadruple(new RDFContext("http://ex/ctx"), new RDFResource("bnode:subj"), new RDFResource("http://ex/pred"), literal));
+        DataTable table = store.ToDataTable();
+        RDFMemoryStore reloadedStore = RDFMemoryStore.FromDataTable(table);
+
+        foreach (DataColumn column in table.Columns)
+            Assert.AreEqual(typeof(RDFPatternMember), column.DataType);
+        Assert.AreEqual(literals.Length, reloadedStore.QuadruplesCount);
+        foreach (RDFLiteral literal in literals)
+            Assert.AreEqual(1, reloadedStore.Count(quadruple => quadruple.Context.Equals(new RDFContext("http://ex/ctx")) && quadruple.Object.GetType() == literal.GetType() && ((RDFLiteral)quadruple.Object).Value == literal.Value && quadruple.Object.Equals(literal)));
+    }
+
+    [TestMethod]
+    public void ShouldImportFromDataTableOfSelectResults()
+    {
+        RDFMemoryStore store = new RDFMemoryStore([
+            new RDFQuadruple(new RDFContext("http://ex/ctx"), new RDFResource("http://ex/subj"), new RDFResource("http://ex/pred"), new RDFPlainLiteral("hello @marco"))]);
+        RDFSelectQueryResult result = RDFSelectQuery.FromString("SELECT ?CONTEXT ?SUBJECT ?PREDICATE ?OBJECT WHERE { GRAPH ?CONTEXT { ?SUBJECT ?PREDICATE ?OBJECT } }").ApplyToStore(store);
+
+        Assert.IsTrue(RDFMemoryStore.FromDataTable(result.SelectResults).Equals(store));
+    }
+
+    [TestMethod]
+    public void ShouldImportFromDataTableOfStrings()
+    {
+        DataTable table = new DataTable();
+        table.Columns.Add("?CONTEXT", typeof(string));
+        table.Columns.Add("?SUBJECT", typeof(string));
+        table.Columns.Add("?PREDICATE", typeof(string));
+        table.Columns.Add("?OBJECT", typeof(string));
+        table.Rows.Add("http://ex/ctx", "http://ex/subj", "http://ex/pred", "lit@en-US");
+        table.Rows.Add(null, "bnode:subj", "http://ex/pred", "http://ex/obj");
+        RDFMemoryStore store = RDFMemoryStore.FromDataTable(table);
+
+        Assert.AreEqual(2, store.QuadruplesCount);
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("http://ex/ctx"), new RDFResource("http://ex/subj"), new RDFResource("http://ex/pred"), new RDFPlainLiteral("lit", "en-US"))));
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext(), new RDFResource("bnode:subj"), new RDFResource("http://ex/pred"), new RDFResource("http://ex/obj"))));
+    }
+
+    [TestMethod]
+    public void ShouldRaiseExceptionOnImportingFromDataTableHavingTermsInWrongColumn()
+    {
+        RDFContext context = new RDFContext("http://ex/ctx");
+        RDFResource resource = new RDFResource("http://ex/res");
+        RDFPlainLiteral iriLiteral = new RDFPlainLiteral("http://ex/res");
+        foreach (RDFPatternMember[] terms in new RDFPatternMember[][] { [iriLiteral, resource, resource, resource], [new RDFResource("bnode:ctx"), resource, resource, resource],
+            [context, iriLiteral, resource, resource], [context, resource, iriLiteral, resource], [context, resource, resource, context] })
+        {
+            DataTable table = new RDFMemoryStore().ToDataTable();
+            table.Rows.Add(terms);
+
+            Assert.ThrowsExactly<RDFStoreException>(() => RDFMemoryStore.FromDataTable(table));
+        }
+    }
+
+    [TestMethod]
     public void ShouldImportFromDataTableWithEnabledDatatypeDiscovery()
     {
         RDFMemoryStore store1 = new RDFMemoryStore();

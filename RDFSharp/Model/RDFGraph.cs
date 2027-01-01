@@ -636,18 +636,18 @@ namespace RDFSharp.Model
         {
             //Create the structure of the result datatable
             DataTable result = new DataTable(ToString());
-            result.Columns.Add("?SUBJECT", typeof(string));
-            result.Columns.Add("?PREDICATE", typeof(string));
-            result.Columns.Add("?OBJECT", typeof(string));
+            result.Columns.Add("?SUBJECT", typeof(RDFPatternMember));
+            result.Columns.Add("?PREDICATE", typeof(RDFPatternMember));
+            result.Columns.Add("?OBJECT", typeof(RDFPatternMember));
 
             //Iterate the triples of the graph to populate the result datatable
             result.BeginLoadData();
             foreach (RDFTriple t in this)
             {
                 DataRow newRow = result.NewRow();
-                newRow["?SUBJECT"] = t.Subject.ToString();
-                newRow["?PREDICATE"] = t.Predicate.ToString();
-                newRow["?OBJECT"] = t.Object.ToString();
+                newRow["?SUBJECT"] = t.Subject;
+                newRow["?PREDICATE"] = t.Predicate;
+                newRow["?OBJECT"] = t.Object;
                 result.Rows.Add(newRow);
             }
             result.EndLoadData();
@@ -785,7 +785,7 @@ namespace RDFSharp.Model
                 if (tableRow.IsNull("?SUBJECT") || string.IsNullOrEmpty(tableRow["?SUBJECT"].ToString()))
                     throw new RDFModelException("Cannot read RDF graph from datatable because given \"table\" parameter contains a row having null or empty value in the \"?SUBJECT\" column.");
 
-                RDFPatternMember rowSubj = RDFQueryUtilities.ParseRDFPatternMember(tableRow["?SUBJECT"].ToString());
+                RDFPatternMember rowSubj = tableRow["?SUBJECT"] as RDFPatternMember ?? RDFQueryUtilities.ParseRDFPatternMember(tableRow["?SUBJECT"].ToString());
                 if (!(rowSubj is RDFResource subj))
                     throw new RDFModelException("Cannot read RDF graph from datatable because given \"table\" parameter contains a row not having a resource in the \"?SUBJECT\" column.");
                 #endregion
@@ -794,7 +794,7 @@ namespace RDFSharp.Model
                 if (tableRow.IsNull("?PREDICATE") || string.IsNullOrEmpty(tableRow["?PREDICATE"].ToString()))
                     throw new RDFModelException("Cannot read RDF graph from datatable because given \"table\" parameter contains a row having null or empty value in the \"?PREDICATE\" column.");
 
-                RDFPatternMember rowPred = RDFQueryUtilities.ParseRDFPatternMember(tableRow["?PREDICATE"].ToString());
+                RDFPatternMember rowPred = tableRow["?PREDICATE"] as RDFPatternMember ?? RDFQueryUtilities.ParseRDFPatternMember(tableRow["?PREDICATE"].ToString());
                 if (!(rowPred is RDFResource pred))
                     throw new RDFModelException("Cannot read RDF graph from datatable because given \"table\" parameter contains a row not having a resource in the \"?PREDICATE\" column.");
 
@@ -806,11 +806,14 @@ namespace RDFSharp.Model
                 if (tableRow.IsNull("?OBJECT"))
                     throw new RDFModelException("Cannot read RDF graph from datatable because given \"table\" parameter contains a row having null value in the \"?OBJECT\" column.");
 
-                RDFPatternMember rowObj = RDFQueryUtilities.ParseRDFPatternMember(tableRow["?OBJECT"].ToString());
+                RDFPatternMember rowObj = tableRow["?OBJECT"] as RDFPatternMember ?? RDFQueryUtilities.ParseRDFPatternMember(tableRow["?OBJECT"].ToString());
                 if (rowObj is RDFResource rowObjRes)
                     graph.AddTriple(new RDFTriple(subj, pred, rowObjRes));
+                else if (rowObj is RDFLiteral rowObjLit)
+                    graph.AddTriple(new RDFTriple(subj, pred, rowObjLit));
                 else
-                    graph.AddTriple(new RDFTriple(subj, pred, (RDFLiteral)rowObj));
+                    //Variables and contexts are terms too, but no triple can have them as its object
+                    throw new RDFModelException("Cannot read RDF graph from datatable because given \"table\" parameter contains a row not having a resource or a literal in the \"?OBJECT\" column.");
                 #endregion
             }
             #endregion

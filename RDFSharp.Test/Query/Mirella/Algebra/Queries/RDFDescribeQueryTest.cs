@@ -196,15 +196,15 @@ public class RDFDescribeQueryTest
         Assert.IsTrue(result.DescribeResults.Columns[0].ColumnName.Equals("?SUBJECT", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[1].ColumnName.Equals("?PREDICATE", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[2].ColumnName.Equals("?OBJECT", StringComparison.Ordinal));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.RDFS.CLASS}"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].Equals("ex:color"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].Equals("white@EN"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?SUBJECT"].Equals("ex:tree"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.RDFS.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].ToString().Equals("ex:color"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].ToString().Equals("white@EN"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?SUBJECT"].ToString().Equals("ex:tree"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
     }
 
     [TestMethod]
@@ -228,12 +228,12 @@ public class RDFDescribeQueryTest
         Assert.IsTrue(result.DescribeResults.Columns[0].ColumnName.Equals("?SUBJECT", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[1].ColumnName.Equals("?PREDICATE", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[2].ColumnName.Equals("?OBJECT", StringComparison.Ordinal));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.RDFS.CLASS}"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].Equals("ex:color"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].Equals("white@EN"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.RDFS.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].ToString().Equals("ex:color"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].ToString().Equals("white@EN"));
     }
 
     [TestMethod]
@@ -258,12 +258,12 @@ public class RDFDescribeQueryTest
         Assert.IsTrue(result.DescribeResults.Columns[0].ColumnName.Equals("?SUBJECT", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[1].ColumnName.Equals("?PREDICATE", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[2].ColumnName.Equals("?OBJECT", StringComparison.Ordinal));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.RDFS.CLASS}"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].Equals("ex:color"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].Equals("white@EN"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.RDFS.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].ToString().Equals("ex:color"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].ToString().Equals("white@EN"));
     }
 
     [TestMethod]
@@ -287,12 +287,12 @@ public class RDFDescribeQueryTest
         Assert.IsTrue(result.DescribeResults.Columns[0].ColumnName.Equals("?SUBJECT", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[1].ColumnName.Equals("?PREDICATE", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[2].ColumnName.Equals("?OBJECT", StringComparison.Ordinal));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.RDFS.CLASS}"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].Equals("ex:color"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].Equals("white@EN"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.RDFS.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].ToString().Equals("ex:color"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].ToString().Equals("white@EN"));
     }
 
     [TestMethod]
@@ -315,12 +315,12 @@ public class RDFDescribeQueryTest
         Assert.IsTrue(result.DescribeResults.Columns[0].ColumnName.Equals("?SUBJECT", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[1].ColumnName.Equals("?PREDICATE", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[2].ColumnName.Equals("?OBJECT", StringComparison.Ordinal));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.RDFS.CLASS}"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].Equals("ex:color"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].Equals("white@EN"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.RDFS.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].ToString().Equals("ex:color"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].ToString().Equals("white@EN"));
     }
 
     [TestMethod]
@@ -343,12 +343,12 @@ public class RDFDescribeQueryTest
         Assert.IsTrue(result.DescribeResults.Columns[0].ColumnName.Equals("?SUBJECT", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[1].ColumnName.Equals("?PREDICATE", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[2].ColumnName.Equals("?OBJECT", StringComparison.Ordinal));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.RDFS.CLASS}"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].Equals("ex:color"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].Equals("white@EN"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.RDFS.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].ToString().Equals("ex:color"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].ToString().Equals("white@EN"));
     }
 
     [TestMethod]
@@ -372,12 +372,12 @@ public class RDFDescribeQueryTest
         Assert.IsTrue(result.DescribeResults.Columns[0].ColumnName.Equals("?SUBJECT", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[1].ColumnName.Equals("?PREDICATE", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[2].ColumnName.Equals("?OBJECT", StringComparison.Ordinal));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.RDFS.CLASS}"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].Equals("ex:color"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].Equals("white@EN"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.RDFS.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].ToString().Equals("ex:color"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].ToString().Equals("white@EN"));
     }
 
     [TestMethod]
@@ -428,15 +428,15 @@ public class RDFDescribeQueryTest
         Assert.IsTrue(result.DescribeResults.Columns[0].ColumnName.Equals("?SUBJECT", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[1].ColumnName.Equals("?PREDICATE", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[2].ColumnName.Equals("?OBJECT", StringComparison.Ordinal));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.RDFS.CLASS}"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].Equals("ex:color"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].Equals("white@EN"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?SUBJECT"].Equals("ex:tree"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.RDFS.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].ToString().Equals("ex:color"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].ToString().Equals("white@EN"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?SUBJECT"].ToString().Equals("ex:tree"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
     }
 
     [TestMethod]
@@ -458,12 +458,12 @@ public class RDFDescribeQueryTest
         Assert.IsTrue(result.DescribeResults.Columns[0].ColumnName.Equals("?SUBJECT", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[1].ColumnName.Equals("?PREDICATE", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[2].ColumnName.Equals("?OBJECT", StringComparison.Ordinal));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.RDFS.CLASS}"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].Equals("ex:color"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].Equals("white@EN"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.RDFS.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].ToString().Equals("ex:color"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].ToString().Equals("white@EN"));
     }
 
     [TestMethod]
@@ -555,18 +555,18 @@ public class RDFDescribeQueryTest
         Assert.IsTrue(result.DescribeResults.Columns[1].ColumnName.Equals("?SUBJECT", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[2].ColumnName.Equals("?PREDICATE", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[3].ColumnName.Equals("?OBJECT", StringComparison.Ordinal));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].Equals("ex:ctx"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.RDFS.CLASS}"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?CONTEXT"].Equals("ex:ctx"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].Equals("ex:color"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].Equals("white@EN"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?CONTEXT"].Equals("ex:ctx"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?SUBJECT"].Equals("ex:tree"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].ToString().Equals("ex:ctx"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.RDFS.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?CONTEXT"].ToString().Equals("ex:ctx"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].ToString().Equals("ex:color"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].ToString().Equals("white@EN"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?CONTEXT"].ToString().Equals("ex:ctx"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?SUBJECT"].ToString().Equals("ex:tree"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
     }
 
     [TestMethod]
@@ -590,14 +590,14 @@ public class RDFDescribeQueryTest
         Assert.IsTrue(result.DescribeResults.Columns[1].ColumnName.Equals("?SUBJECT", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[2].ColumnName.Equals("?PREDICATE", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[3].ColumnName.Equals("?OBJECT", StringComparison.Ordinal));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].Equals("ex:ctx"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.RDFS.CLASS}"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?CONTEXT"].Equals("ex:ctx"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].Equals("ex:color"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].Equals("white@EN"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].ToString().Equals("ex:ctx"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.RDFS.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?CONTEXT"].ToString().Equals("ex:ctx"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].ToString().Equals("ex:color"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].ToString().Equals("white@EN"));
     }
 
     [TestMethod]
@@ -622,10 +622,10 @@ public class RDFDescribeQueryTest
         Assert.IsTrue(result.DescribeResults.Columns[1].ColumnName.Equals("?SUBJECT", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[2].ColumnName.Equals("?PREDICATE", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[3].ColumnName.Equals("?OBJECT", StringComparison.Ordinal));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].Equals("ex:ctx2"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:tree"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].ToString().Equals("ex:ctx2"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:tree"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
     }
 
     [TestMethod]
@@ -650,10 +650,10 @@ public class RDFDescribeQueryTest
         Assert.IsTrue(result.DescribeResults.Columns[1].ColumnName.Equals("?SUBJECT", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[2].ColumnName.Equals("?PREDICATE", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[3].ColumnName.Equals("?OBJECT", StringComparison.Ordinal));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].Equals("ex:ctx2"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("bnode:12345"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].ToString().Equals("ex:ctx2"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("bnode:12345"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
     }
 
     [TestMethod]
@@ -677,14 +677,14 @@ public class RDFDescribeQueryTest
         Assert.IsTrue(result.DescribeResults.Columns[1].ColumnName.Equals("?SUBJECT", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[2].ColumnName.Equals("?PREDICATE", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[3].ColumnName.Equals("?OBJECT", StringComparison.Ordinal));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].Equals("ex:ctx"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.RDFS.CLASS}"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?CONTEXT"].Equals("ex:ctx"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].Equals("ex:color"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].Equals("white@EN"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].ToString().Equals("ex:ctx"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.RDFS.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?CONTEXT"].ToString().Equals("ex:ctx"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].ToString().Equals("ex:color"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].ToString().Equals("white@EN"));
     }
 
     [TestMethod]
@@ -709,18 +709,18 @@ public class RDFDescribeQueryTest
         Assert.IsTrue(result.DescribeResults.Columns[1].ColumnName.Equals("?SUBJECT", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[2].ColumnName.Equals("?PREDICATE", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[3].ColumnName.Equals("?OBJECT", StringComparison.Ordinal));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].Equals("ex:ctx1"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?CONTEXT"].Equals("ex:ctx1"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].Equals("ex:color"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].Equals("white@EN"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?CONTEXT"].Equals("ex:ctx2"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?SUBJECT"].Equals("ex:tree"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].ToString().Equals("ex:ctx1"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?CONTEXT"].ToString().Equals("ex:ctx1"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].ToString().Equals("ex:color"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].ToString().Equals("white@EN"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?CONTEXT"].ToString().Equals("ex:ctx2"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?SUBJECT"].ToString().Equals("ex:tree"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
     }
 
     [TestMethod]
@@ -749,18 +749,18 @@ public class RDFDescribeQueryTest
         Assert.IsTrue(result.DescribeResults.Columns[1].ColumnName.Equals("?SUBJECT", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[2].ColumnName.Equals("?PREDICATE", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[3].ColumnName.Equals("?OBJECT", StringComparison.Ordinal));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].Equals("ex:ctx1"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.RDFS.CLASS}"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?CONTEXT"].Equals("ex:ctx1"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].Equals("ex:color"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].Equals("white@EN"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?CONTEXT"].Equals("ex:ctx2"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?SUBJECT"].Equals("ex:tree"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].ToString().Equals("ex:ctx1"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.RDFS.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?CONTEXT"].ToString().Equals("ex:ctx1"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].ToString().Equals("ex:color"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].ToString().Equals("white@EN"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?CONTEXT"].ToString().Equals("ex:ctx2"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?SUBJECT"].ToString().Equals("ex:tree"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
     }
 
     [TestMethod]
@@ -785,18 +785,18 @@ public class RDFDescribeQueryTest
         Assert.IsTrue(result.DescribeResults.Columns[1].ColumnName.Equals("?SUBJECT", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[2].ColumnName.Equals("?PREDICATE", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[3].ColumnName.Equals("?OBJECT", StringComparison.Ordinal));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].Equals("ex:ctx"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.RDFS.CLASS}"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?CONTEXT"].Equals("ex:ctx"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].Equals("ex:color"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].Equals("white@EN"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?CONTEXT"].Equals("ex:ctx"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?SUBJECT"].Equals("bnode:12345"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].ToString().Equals("ex:ctx"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.RDFS.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?CONTEXT"].ToString().Equals("ex:ctx"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].ToString().Equals("ex:color"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].ToString().Equals("white@EN"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?CONTEXT"].ToString().Equals("ex:ctx"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?SUBJECT"].ToString().Equals("bnode:12345"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
     }
 
     [TestMethod]
@@ -901,30 +901,30 @@ public class RDFDescribeQueryTest
         Assert.IsTrue(result.DescribeResults.Columns[1].ColumnName.Equals("?SUBJECT", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[2].ColumnName.Equals("?PREDICATE", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[3].ColumnName.Equals("?OBJECT", StringComparison.Ordinal));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].Equals("ex:ctx"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.RDFS.CLASS}"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?CONTEXT"].Equals("ex:ctx"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].Equals("ex:color"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].Equals("white@EN"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?CONTEXT"].Equals("ex:ctx"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?SUBJECT"].Equals("ex:tree"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].ToString().Equals("ex:ctx"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.RDFS.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?CONTEXT"].ToString().Equals("ex:ctx"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].ToString().Equals("ex:color"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].ToString().Equals("white@EN"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?CONTEXT"].ToString().Equals("ex:ctx"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?SUBJECT"].ToString().Equals("ex:tree"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
         Assert.IsTrue(result.DescribeResults.Rows[3]["?CONTEXT"].Equals(DBNull.Value));
-        Assert.IsTrue(result.DescribeResults.Rows[3]["?SUBJECT"].Equals("ex:grass"));
-        Assert.IsTrue(result.DescribeResults.Rows[3]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[3]["?OBJECT"].Equals($"{RDFVocabulary.RDFS.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[3]["?SUBJECT"].ToString().Equals("ex:grass"));
+        Assert.IsTrue(result.DescribeResults.Rows[3]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[3]["?OBJECT"].ToString().Equals($"{RDFVocabulary.RDFS.CLASS}"));
         Assert.IsTrue(result.DescribeResults.Rows[4]["?CONTEXT"].Equals(DBNull.Value));
-        Assert.IsTrue(result.DescribeResults.Rows[4]["?SUBJECT"].Equals("ex:plant"));
-        Assert.IsTrue(result.DescribeResults.Rows[4]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[4]["?OBJECT"].Equals($"{RDFVocabulary.RDFS.CLASS}"));
-        Assert.IsTrue(result.DescribeResults.Rows[5]["?CONTEXT"].Equals("ex:ctx"));
-        Assert.IsTrue(result.DescribeResults.Rows[5]["?SUBJECT"].Equals("ex:shrub"));
-        Assert.IsTrue(result.DescribeResults.Rows[5]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[5]["?OBJECT"].Equals($"{RDFVocabulary.RDFS.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[4]["?SUBJECT"].ToString().Equals("ex:plant"));
+        Assert.IsTrue(result.DescribeResults.Rows[4]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[4]["?OBJECT"].ToString().Equals($"{RDFVocabulary.RDFS.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[5]["?CONTEXT"].ToString().Equals("ex:ctx"));
+        Assert.IsTrue(result.DescribeResults.Rows[5]["?SUBJECT"].ToString().Equals("ex:shrub"));
+        Assert.IsTrue(result.DescribeResults.Rows[5]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[5]["?OBJECT"].ToString().Equals($"{RDFVocabulary.RDFS.CLASS}"));
     }
 
     [TestMethod]
@@ -956,22 +956,22 @@ public class RDFDescribeQueryTest
         Assert.IsTrue(result.DescribeResults.Columns[1].ColumnName.Equals("?SUBJECT", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[2].ColumnName.Equals("?PREDICATE", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[3].ColumnName.Equals("?OBJECT", StringComparison.Ordinal));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].Equals("ex:ctx"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.RDFS.CLASS}"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?CONTEXT"].Equals("ex:ctx"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].Equals("ex:color"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].Equals("white@EN"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?CONTEXT"].Equals("ex:ctx"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?PREDICATE"].Equals("http://purl.org/dc/elements/1.1/creator"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?OBJECT"].Equals("ex:God"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].ToString().Equals("ex:ctx"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.RDFS.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?CONTEXT"].ToString().Equals("ex:ctx"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].ToString().Equals("ex:color"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].ToString().Equals("white@EN"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?CONTEXT"].ToString().Equals("ex:ctx"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?PREDICATE"].ToString().Equals("http://purl.org/dc/elements/1.1/creator"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?OBJECT"].ToString().Equals("ex:God"));
         Assert.IsTrue(result.DescribeResults.Rows[3]["?CONTEXT"].Equals(DBNull.Value));
-        Assert.IsTrue(result.DescribeResults.Rows[3]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[3]["?PREDICATE"].Equals("http://www.w3.org/2000/01/rdf-schema#label"));
-        Assert.IsTrue(result.DescribeResults.Rows[3]["?OBJECT"].Equals("flower@EN"));
+        Assert.IsTrue(result.DescribeResults.Rows[3]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[3]["?PREDICATE"].ToString().Equals("http://www.w3.org/2000/01/rdf-schema#label"));
+        Assert.IsTrue(result.DescribeResults.Rows[3]["?OBJECT"].ToString().Equals("flower@EN"));
     }
 
     [TestMethod]
@@ -1001,14 +1001,14 @@ public class RDFDescribeQueryTest
         Assert.IsTrue(result.DescribeResults.Columns[1].ColumnName.Equals("?SUBJECT", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[2].ColumnName.Equals("?PREDICATE", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[3].ColumnName.Equals("?OBJECT", StringComparison.Ordinal));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].Equals("ex:ctx2"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:tree"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?CONTEXT"].Equals("ex:ctx2"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].Equals("http://purl.org/dc/elements/1.1/creator"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].Equals("ex:God"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].ToString().Equals("ex:ctx2"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:tree"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?CONTEXT"].ToString().Equals("ex:ctx2"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].ToString().Equals("http://purl.org/dc/elements/1.1/creator"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].ToString().Equals("ex:God"));
     }
 
     [TestMethod]
@@ -1038,14 +1038,14 @@ public class RDFDescribeQueryTest
         Assert.IsTrue(result.DescribeResults.Columns[1].ColumnName.Equals("?SUBJECT", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[2].ColumnName.Equals("?PREDICATE", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[3].ColumnName.Equals("?OBJECT", StringComparison.Ordinal));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].Equals("ex:ctx2"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("bnode:12345"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].ToString().Equals("ex:ctx2"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("bnode:12345"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
         Assert.IsTrue(result.DescribeResults.Rows[1]["?CONTEXT"].Equals(DBNull.Value));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].Equals("bnode:12345"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].Equals($"{RDFVocabulary.RDFS.LABEL}"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].Equals("this is a blank node"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].ToString().Equals("bnode:12345"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDFS.LABEL}"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].ToString().Equals("this is a blank node"));
     }
 
     [TestMethod]
@@ -1077,22 +1077,22 @@ public class RDFDescribeQueryTest
         Assert.IsTrue(result.DescribeResults.Columns[1].ColumnName.Equals("?SUBJECT", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[2].ColumnName.Equals("?PREDICATE", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[3].ColumnName.Equals("?OBJECT", StringComparison.Ordinal));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].Equals("ex:ctx"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.RDFS.CLASS}"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?CONTEXT"].Equals("ex:ctx"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].Equals("ex:color"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].Equals("white@EN"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].ToString().Equals("ex:ctx"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.RDFS.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?CONTEXT"].ToString().Equals("ex:ctx"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].ToString().Equals("ex:color"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].ToString().Equals("white@EN"));
         Assert.IsTrue(result.DescribeResults.Rows[2]["?CONTEXT"].Equals(DBNull.Value));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?PREDICATE"].Equals("http://www.w3.org/2000/01/rdf-schema#label"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?OBJECT"].Equals("flower@EN"));
-        Assert.IsTrue(result.DescribeResults.Rows[3]["?CONTEXT"].Equals("ex:ctx"));
-        Assert.IsTrue(result.DescribeResults.Rows[3]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[3]["?PREDICATE"].Equals("http://purl.org/dc/elements/1.1/creator"));
-        Assert.IsTrue(result.DescribeResults.Rows[3]["?OBJECT"].Equals("ex:God"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?PREDICATE"].ToString().Equals("http://www.w3.org/2000/01/rdf-schema#label"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?OBJECT"].ToString().Equals("flower@EN"));
+        Assert.IsTrue(result.DescribeResults.Rows[3]["?CONTEXT"].ToString().Equals("ex:ctx"));
+        Assert.IsTrue(result.DescribeResults.Rows[3]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[3]["?PREDICATE"].ToString().Equals("http://purl.org/dc/elements/1.1/creator"));
+        Assert.IsTrue(result.DescribeResults.Rows[3]["?OBJECT"].ToString().Equals("ex:God"));
     }
 
     [TestMethod]
@@ -1119,18 +1119,18 @@ public class RDFDescribeQueryTest
         Assert.IsTrue(result.DescribeResults.Columns[1].ColumnName.Equals("?SUBJECT", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[2].ColumnName.Equals("?PREDICATE", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[3].ColumnName.Equals("?OBJECT", StringComparison.Ordinal));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].Equals("ex:ctx1"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?CONTEXT"].Equals("ex:ctx1"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].Equals("ex:color"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].Equals("white@EN"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?CONTEXT"].Equals("ex:ctx2"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?SUBJECT"].Equals("ex:tree"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].ToString().Equals("ex:ctx1"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?CONTEXT"].ToString().Equals("ex:ctx1"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].ToString().Equals("ex:color"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].ToString().Equals("white@EN"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?CONTEXT"].ToString().Equals("ex:ctx2"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?SUBJECT"].ToString().Equals("ex:tree"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
     }
 
     [TestMethod]
@@ -1161,18 +1161,18 @@ public class RDFDescribeQueryTest
         Assert.IsTrue(result.DescribeResults.Columns[1].ColumnName.Equals("?SUBJECT", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[2].ColumnName.Equals("?PREDICATE", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[3].ColumnName.Equals("?OBJECT", StringComparison.Ordinal));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].Equals("ex:ctx1"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.RDFS.CLASS}"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?CONTEXT"].Equals("ex:ctx1"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].Equals("ex:color"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].Equals("white@EN"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?CONTEXT"].Equals("ex:ctx2"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?SUBJECT"].Equals("ex:tree"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].ToString().Equals("ex:ctx1"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.RDFS.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?CONTEXT"].ToString().Equals("ex:ctx1"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].ToString().Equals("ex:color"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].ToString().Equals("white@EN"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?CONTEXT"].ToString().Equals("ex:ctx2"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?SUBJECT"].ToString().Equals("ex:tree"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
     }
 
     [TestMethod]
@@ -1197,14 +1197,14 @@ public class RDFDescribeQueryTest
         Assert.IsTrue(result.DescribeResults.Columns[1].ColumnName.Equals("?SUBJECT", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[2].ColumnName.Equals("?PREDICATE", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[3].ColumnName.Equals("?OBJECT", StringComparison.Ordinal));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].Equals("ex:ctx"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.RDFS.CLASS}"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?CONTEXT"].Equals("ex:ctx"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].Equals("ex:color"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].Equals("white@EN"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].ToString().Equals("ex:ctx"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.RDFS.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?CONTEXT"].ToString().Equals("ex:ctx"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].ToString().Equals("ex:color"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].ToString().Equals("white@EN"));
     }
 
     [TestMethod]
@@ -1324,9 +1324,9 @@ public class RDFDescribeQueryTest
         Assert.IsNotNull(result.DescribeResults);
         Assert.AreEqual(1, result.DescribeResultsCount);
         Assert.AreEqual(3, result.DescribeResults.Columns.Count);
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals("ex:plant"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals("ex:plant"));
     }
 
     [TestMethod]
@@ -1356,9 +1356,9 @@ public class RDFDescribeQueryTest
         Assert.IsNotNull(result.DescribeResults);
         Assert.AreEqual(1, result.DescribeResultsCount);
         Assert.AreEqual(3, result.DescribeResults.Columns.Count);
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals("ex:plant"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals("ex:plant"));
     }
 
     [TestMethod]
@@ -1446,9 +1446,9 @@ public class RDFDescribeQueryTest
         Assert.IsNotNull(result.DescribeResults);
         Assert.AreEqual(1, result.DescribeResultsCount);
         Assert.AreEqual(3, result.DescribeResults.Columns.Count);
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals("ex:plant"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals("ex:plant"));
     }
 
     [TestMethod]
@@ -1478,9 +1478,9 @@ public class RDFDescribeQueryTest
         Assert.IsNotNull(result.DescribeResults);
         Assert.AreEqual(1, result.DescribeResultsCount);
         Assert.AreEqual(3, result.DescribeResults.Columns.Count);
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals("ex:plant"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals("ex:plant"));
     }
 
     [TestMethod]
@@ -1738,15 +1738,15 @@ public class RDFDescribeQueryTest
         Assert.IsTrue(result.DescribeResults.Columns[0].ColumnName.Equals("?SUBJECT", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[1].ColumnName.Equals("?PREDICATE", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[2].ColumnName.Equals("?OBJECT", StringComparison.Ordinal));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.RDFS.CLASS}"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].Equals("ex:color"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].Equals("white@EN"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?SUBJECT"].Equals("ex:tree"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.RDFS.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].ToString().Equals("ex:color"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].ToString().Equals("white@EN"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?SUBJECT"].ToString().Equals("ex:tree"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
     }
 
     [TestMethod]
@@ -1813,18 +1813,18 @@ public class RDFDescribeQueryTest
         Assert.IsTrue(result.DescribeResults.Columns[1].ColumnName.Equals("?SUBJECT", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[2].ColumnName.Equals("?PREDICATE", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[3].ColumnName.Equals("?OBJECT", StringComparison.Ordinal));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].Equals("ex:ctx"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.RDFS.CLASS}"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?CONTEXT"].Equals("ex:ctx"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].Equals("ex:color"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].Equals("white@EN"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?CONTEXT"].Equals("ex:ctx"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?SUBJECT"].Equals("ex:tree"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].ToString().Equals("ex:ctx"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.RDFS.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?CONTEXT"].ToString().Equals("ex:ctx"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].ToString().Equals("ex:color"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].ToString().Equals("white@EN"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?CONTEXT"].ToString().Equals("ex:ctx"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?SUBJECT"].ToString().Equals("ex:tree"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
     }
 
     [TestMethod]
@@ -1897,22 +1897,22 @@ public class RDFDescribeQueryTest
         Assert.IsTrue(result.DescribeResults.Columns[1].ColumnName.Equals("?SUBJECT", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[2].ColumnName.Equals("?PREDICATE", StringComparison.Ordinal));
         Assert.IsTrue(result.DescribeResults.Columns[3].ColumnName.Equals("?OBJECT", StringComparison.Ordinal));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].Equals("ex:ctx"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals($"{RDFVocabulary.RDFS.CLASS}"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?CONTEXT"].Equals("ex:ctx"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].Equals("ex:color"));
-        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].Equals("white@EN"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?CONTEXT"].Equals("ex:ctx"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?SUBJECT"].Equals("ex:tree"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[2]["?OBJECT"].Equals($"{RDFVocabulary.OWL.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?CONTEXT"].ToString().Equals("ex:ctx"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals($"{RDFVocabulary.RDFS.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?CONTEXT"].ToString().Equals("ex:ctx"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?PREDICATE"].ToString().Equals("ex:color"));
+        Assert.IsTrue(result.DescribeResults.Rows[1]["?OBJECT"].ToString().Equals("white@EN"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?CONTEXT"].ToString().Equals("ex:ctx"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?SUBJECT"].ToString().Equals("ex:tree"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[2]["?OBJECT"].ToString().Equals($"{RDFVocabulary.OWL.CLASS}"));
         Assert.IsTrue(result.DescribeResults.Rows[3]["?CONTEXT"].Equals(DBNull.Value));
-        Assert.IsTrue(result.DescribeResults.Rows[3]["?SUBJECT"].Equals("ex:grass"));
-        Assert.IsTrue(result.DescribeResults.Rows[3]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[3]["?OBJECT"].Equals($"{RDFVocabulary.RDFS.CLASS}"));
+        Assert.IsTrue(result.DescribeResults.Rows[3]["?SUBJECT"].ToString().Equals("ex:grass"));
+        Assert.IsTrue(result.DescribeResults.Rows[3]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[3]["?OBJECT"].ToString().Equals($"{RDFVocabulary.RDFS.CLASS}"));
     }
 
     [TestMethod]
@@ -1987,9 +1987,9 @@ public class RDFDescribeQueryTest
         Assert.IsNotNull(result.DescribeResults);
         Assert.AreEqual(1, result.DescribeResultsCount);
         Assert.AreEqual(3, result.DescribeResults.Columns.Count);
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals("ex:plant"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals("ex:plant"));
     }
 
     [TestMethod]
@@ -2048,9 +2048,9 @@ public class RDFDescribeQueryTest
         Assert.IsNotNull(result.DescribeResults);
         Assert.AreEqual(1, result.DescribeResultsCount);
         Assert.AreEqual(3, result.DescribeResults.Columns.Count);
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].Equals("ex:flower"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].Equals($"{RDFVocabulary.RDF.TYPE}"));
-        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].Equals("ex:plant"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?SUBJECT"].ToString().Equals("ex:flower"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?PREDICATE"].ToString().Equals($"{RDFVocabulary.RDF.TYPE}"));
+        Assert.IsTrue(result.DescribeResults.Rows[0]["?OBJECT"].ToString().Equals("ex:plant"));
     }
 
     [TestMethod]

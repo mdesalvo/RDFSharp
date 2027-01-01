@@ -76,7 +76,7 @@ foreach (DataRow row in organicWhitesResult.SelectResults.Rows)
 
 </div>
 
-The answer lives in `SelectResults`, a `DataTable`. `SelectResultsCount` tells how many rows it holds.
+The answer lives in `SelectResults`, a `DataTable` whose cells are RDF terms (`RDFPatternMember`): `ToString()` gives the text of a term. `SelectResultsCount` tells how many rows it holds.
 
 ## ASK: a yes or no
 
