@@ -101,7 +101,7 @@ namespace RDFSharp.Model
                                                 ContainerType = t.Object.Equals(RDFVocabulary.RDF.ALT) ? RDFModelEnums.RDFContainerTypes.Alt :
                                                                 t.Object.Equals(RDFVocabulary.RDF.BAG) ? RDFModelEnums.RDFContainerTypes.Bag :
                                                                                                          RDFModelEnums.RDFContainerTypes.Seq,
-                                                IsFloatingContainer = !idxObjects.ContainsKey(t.Subject.PatternMemberID)
+                                                IsFloatingContainer = CheckIfFloatingContainer((RDFResource)t.Subject, graph)
                                             })
                                             .ToDictionary(c => c.ContainerUri.PatternMemberID);
 
@@ -1109,6 +1109,26 @@ namespace RDFSharp.Model
         }
 
         /// <summary>
+        /// Verify if the given container is floating: it is written on its own, instead of inside the property having it as object
+        /// </summary>
+        private static bool CheckIfFloatingContainer(RDFResource container, RDFGraph graph)
+        {
+            //Floating: it has an IRI or it is not the object of exactly one triple
+            List<RDFTriple> containerUsages = graph.SelectTriples(o: container);
+            if (!container.IsBlank || containerUsages.Count != 1)
+                return true;
+
+            //Floating: it is an item of a collection
+            RDFTriple containerUsage = containerUsages[0];
+            if (containerUsage.Predicate.Equals(RDFVocabulary.RDF.FIRST))
+                return true;
+
+            //Floating: it is an item of another container
+            return graph.SelectTriples(s: (RDFResource)containerUsage.Subject, p: RDFVocabulary.RDF.TYPE)
+                        .Exists(t => t.Object.Equals(RDFVocabulary.RDF.ALT) || t.Object.Equals(RDFVocabulary.RDF.BAG) || t.Object.Equals(RDFVocabulary.RDF.SEQ));
+        }
+
+        /// <summary>
         /// Verify if we are on a standard rdf:[Bag|Seq|Alt] element
         /// </summary>
         private static bool CheckIfRdfContainerNode(XmlNode containerNode)
@@ -1122,7 +1142,7 @@ namespace RDFSharp.Model
         /// </summary>
         private static XmlNode GetContainerNode(XmlNode predNode)
         {
-            //A container is the first child of the given node and it has no attributes.
+            //A container is the first child of the given node.
             //Its localname must be the canonical "rdf:[Bag|Seq|Alt]", so we check for this.
             if (predNode.HasChildNodes)
             {
@@ -1144,8 +1164,9 @@ namespace RDFSharp.Model
             //The container element may carry its own "xml:base", which its items inherit
             Uri containerBase = GetElementBase(container, xmlBase);
 
-            //Attach the container as the blank object of the current pred
-            RDFResource obj = new RDFResource();
+            //Attach the container as the object of the current pred: it is blank, unless it has a name
+            XmlAttribute containerName = GetRdfAboutAttribute(container);
+            RDFResource obj = containerName == null ? new RDFResource() : new RDFResource(ResolveRelativeNode(containerName, containerBase), hashContext);
             result.AddTriple(new RDFTriple(subj, pred, obj));
 
             //obj -> rdf:type -> rdf:[Bag|Seq|Alt]
@@ -1190,8 +1211,19 @@ namespace RDFSharp.Model
                     //The item resolves its references against its own "xml:base", otherwise against the base of the container
                     Uri itemBase = GetElementBase(elem, containerBase);
                     XmlAttribute elemUri = GetRdfResourceAttribute(elem);
+                    XmlAttribute xmlLangItem = GetXmlLangAttribute(elem) ?? xmlLangPred;
 
-                    #region Container Resource Item
+                    //An item without rdf:resource may describe its resource with attributes or with a node element, unless it is declared as literal:
+                    //its rdf:ID describes nothing, since it names the statement having the item as object
+                    bool isLiteralItem = GetRdfDatatypeAttribute(elem) != null
+                                          || GetParseTypeLiteralAttribute(elem) != null;
+                    bool hasPropertyAttributes = !isLiteralItem
+                                                  && !elem.HasChildNodes
+                                                  && elem.Attributes.OfType<XmlAttribute>().Any(itemAttr => GetAttributeUri(itemAttr) != null && itemAttr != GetRdfIdAttribute(elem));
+                    bool hasNodeElement = !isLiteralItem
+                                           && elem.ChildNodes.OfType<XmlNode>().FirstOrDefault(child => child.NodeType != XmlNodeType.Comment)?.NamespaceURI.Length > 0;
+
+                    #region Container of resources
                     //This is a container of resources, whose rdf:resource resolves against the base and whose rdf:nodeID names a blank node
                     if (elemUri != null)
                     {
@@ -1213,7 +1245,28 @@ namespace RDFSharp.Model
                     }
                     #endregion
 
-                    #region Container Literal Item
+                    #region Container of nested elements
+                    //This is a container of collections
+                    else if (GetParseTypeCollectionAttribute(elem) != null)
+                        ParseCollectionElements(itemBase, elem, obj, itemPred, result, xmlLangItem, hashContext);
+
+                    //This is a container of blank nodes having properties: <rdf:li ex:name="Roma"/>
+                    else if (hasPropertyAttributes || GetParseTypeResourceAttribute(elem) != null)
+                    {
+                        RDFResource describedItem = new RDFResource();
+                        result.AddTriple(new RDFTriple(obj, itemPred, describedItem));
+                        ParseNodeList(elem.SelectNodes("."), result, containerBase, xmlLangItem, hashContext, describedItem);
+                    }
+
+                    //This is a container of node elements: <rdf:li><ex:City rdf:about="http://ex/roma"/></rdf:li>
+                    else if (hasNodeElement)
+                    {
+                        foreach (RDFResource describedItem in ParseNodeList(elem.ChildNodes, result, itemBase, xmlLangItem, hashContext))
+                            result.AddTriple(new RDFTriple(obj, itemPred, describedItem));
+                    }
+                    #endregion
+
+                    #region Container of literals
                     //This is a container of literals
                     else
                     {

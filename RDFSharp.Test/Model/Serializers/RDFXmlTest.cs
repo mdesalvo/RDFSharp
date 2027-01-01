@@ -1875,6 +1875,81 @@ public class RDFXmlTest
     }
 
     [TestMethod]
+    [DataRow("rdf:about=\"http://ex/stops\"", "http://ex/stops")]
+    [DataRow("rdf:nodeID=\"stops\"", "bnode:stops")]
+    [DataRow("xml:base=\"http://ex/doc\" rdf:ID=\"stops\"", "http://ex/doc#stops")]
+    public void ShouldDeserializeGraphKeepingTheNameOfNestedContainer(string containerName, string expectedContainer)
+    {
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(Encoding.UTF8.GetBytes($"<rdf:RDF {XmlNsRDF} xmlns:ex=\"http://ex/\"><rdf:Description rdf:about=\"http://ex/trip\"><ex:stops><rdf:Seq {containerName}><rdf:li>Roma</rdf:li></rdf:Seq></ex:stops></rdf:Description></rdf:RDF>")), null);
+
+        RDFResource container = new RDFResource(expectedContainer);
+        Assert.AreEqual(3, graph.TriplesCount);
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://ex/trip"), new RDFResource("http://ex/stops"), container)));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(container, RDFVocabulary.RDF.TYPE, RDFVocabulary.RDF.SEQ)));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(container, new RDFResource(RDFVocabulary.RDF.BASE_URI + "_1"), new RDFPlainLiteral("Roma"))));
+    }
+
+    [TestMethod]
+    [DataRow("<rdf:li><ex:City rdf:about=\"http://ex/roma\" ex:name=\"Roma\"/></rdf:li>", 5)]
+    [DataRow("<rdf:li ex:name=\"Roma\"/>", 4)]
+    [DataRow("<rdf:li rdf:parseType=\"Resource\"><ex:name>Roma</ex:name></rdf:li>", 4)]
+    [DataRow("<rdf:li><rdf:Seq><ex:name>Roma</ex:name></rdf:Seq></rdf:li>", 5)]
+    public void ShouldDeserializeGraphWithNestedContainerDescribingItsItems(string item, int expectedTriples)
+    {
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(Encoding.UTF8.GetBytes($"<rdf:RDF {XmlNsRDF} xmlns:ex=\"http://ex/\"><rdf:Description rdf:about=\"http://ex/trip\"><ex:stops><rdf:Bag>{item}</rdf:Bag></ex:stops></rdf:Description></rdf:RDF>")), null);
+
+        Assert.AreEqual(expectedTriples, graph.TriplesCount);
+        RDFResource describedItem = (RDFResource)graph.SelectTriples(p: new RDFResource(RDFVocabulary.RDF.BASE_URI + "_1")).Single().Object;
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(describedItem, new RDFResource("http://ex/name"), new RDFPlainLiteral("Roma"))));
+    }
+
+    [TestMethod]
+    public void ShouldDeserializeGraphWithNestedContainerHavingCollectionItem()
+    {
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(Encoding.UTF8.GetBytes($"<rdf:RDF {XmlNsRDF} xmlns:ex=\"http://ex/\"><rdf:Description rdf:about=\"http://ex/trip\"><ex:stops><rdf:Bag><rdf:li rdf:parseType=\"Collection\"><rdf:Description rdf:about=\"http://ex/roma\"/></rdf:li></rdf:Bag></ex:stops></rdf:Description></rdf:RDF>")), null);
+
+        RDFResource collection = (RDFResource)graph.SelectTriples(p: new RDFResource(RDFVocabulary.RDF.BASE_URI + "_1")).Single().Object;
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(collection, RDFVocabulary.RDF.FIRST, new RDFResource("http://ex/roma"))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(collection, RDFVocabulary.RDF.REST, RDFVocabulary.RDF.NIL)));
+    }
+
+    [TestMethod]
+    [DataRow("<rdf:li>Roma</rdf:li>", "Roma")]
+    [DataRow("<rdf:li/>", "")]
+    [DataRow("<rdf:li rdf:ID=\"firstStop\"/>", "")]
+    [DataRow("<rdf:li><![CDATA[Roma]]></rdf:li>", "Roma")]
+    [DataRow("<rdf:li>Ro<!-- note -->ma</rdf:li>", "Roma")]
+    public void ShouldDeserializeGraphWithNestedContainerHavingTextItem(string item, string expectedText)
+    {
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(Encoding.UTF8.GetBytes($"<rdf:RDF {XmlNsRDF} xmlns:ex=\"http://ex/\"><rdf:Description rdf:about=\"http://ex/trip\"><ex:stops><rdf:Bag>{item}</rdf:Bag></ex:stops></rdf:Description></rdf:RDF>")), null);
+
+        Assert.AreEqual(3, graph.TriplesCount);
+        Assert.AreEqual(new RDFPlainLiteral(expectedText), graph.SelectTriples(p: new RDFResource(RDFVocabulary.RDF.BASE_URI + "_1")).Single().Object);
+    }
+
+    [TestMethod]
+    [DataRow("ex:trip ex:stops [ a rdf:Seq ; rdf:_1 \"Roma\" ] .")]
+    [DataRow("ex:trip ex:stops ex:list . ex:list a rdf:Seq ; rdf:_1 \"Roma\" .")]
+    [DataRow("ex:trip ex:stops _:list . ex:tour ex:stops _:list . _:list a rdf:Seq ; rdf:_1 \"Roma\" .")]
+    [DataRow("ex:trip ex:stops [ a rdf:Seq ; rdf:_1 [ a rdf:Bag ; rdf:_1 \"Roma\" ] ] .")]
+    [DataRow("ex:list a rdf:Seq ; rdf:_1 ex:inner . ex:inner a rdf:Bag ; rdf:_1 \"Roma\" .")]
+    [DataRow("_:list a rdf:Seq ; rdf:_1 _:list .")]
+    [DataRow("ex:trip ex:stops ( [ a rdf:Seq ; rdf:_1 \"Roma\" ] ex:siena ) .")]
+    public void ShouldSerializeAndDeserializeGraphWithContainers(string statements)
+    {
+        RDFGraph graph = RDFTurtle.Deserialize(new MemoryStream(Encoding.UTF8.GetBytes($"@prefix rdf: <{RDFVocabulary.RDF.BASE_URI}> . @prefix ex: <http://ex/> . {statements}")), null);
+        MemoryStream stream = new MemoryStream();
+        RDFXml.Serialize(graph, stream);
+        RDFGraph writtenGraph = RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null);
+
+        Assert.AreEqual(DescribeTriples(graph), DescribeTriples(writtenGraph));
+
+        //Blank nodes get new labels when they are read back, so they are compared by their position only
+        static string DescribeTriples(RDFGraph graph)
+            => string.Join("|", graph.Select(t => Regex.Replace($"{t.Subject} {t.Predicate} {t.Object}", "bnode:\\S+", "_:b")).OrderBy(t => t, StringComparer.Ordinal));
+    }
+
+    [TestMethod]
     public void ShouldThrowExceptionOnDeserializingGraphBecauseRootElementWithoutNamespace()
     {
         MemoryStream stream = new MemoryStream();
