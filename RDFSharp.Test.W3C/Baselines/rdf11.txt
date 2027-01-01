@@ -77,7 +77,6 @@ https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-bad-numeric-escape-10 T1 Turtle/TriG accept lone surrogate escapes
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-syntax-minimal-whitespace-01 S1 blank node graph names are refused
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#datatypes-test002 X4 RDF/XML refuses ill-typed literals (legal in RDF)
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdf-charmod-literals-test001 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdf-containers-syntax-vs-schema-error001 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdf-containers-syntax-vs-schema-error002 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdf-containers-syntax-vs-schema-test001 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
@@ -96,12 +95,7 @@ https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-abouteach-e
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-difference-between-ID-and-about-error1 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-empty-property-elements-error001 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-empty-property-elements-error002 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-empty-property-elements-test013 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-empty-property-elements-test014 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-empty-property-elements-test015 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-identity-anon-resources-test004 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-not-id-and-resource-attr-test002 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-not-id-and-resource-attr-test005 X5 RDF/XML other wrong output (containers, empty elements, XMLLiteral, reification)
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-id-error001 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-id-error002 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-xml/manifest.ttl#rdfms-rdf-id-error003 X1 RDF/XML accepts forbidden rdf: names and rdf:ID misuse

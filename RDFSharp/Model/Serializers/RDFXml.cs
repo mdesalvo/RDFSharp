@@ -503,7 +503,8 @@ namespace RDFSharp.Model
                              || string.Equals(rdfTerm, "resource", StringComparison.OrdinalIgnoreCase)
                              || string.Equals(rdfTerm, "parseType", StringComparison.OrdinalIgnoreCase)
                              || string.Equals(rdfTerm, "ID", StringComparison.OrdinalIgnoreCase)
-                             || string.Equals(rdfTerm, "nodeID", StringComparison.OrdinalIgnoreCase))
+                             || string.Equals(rdfTerm, "nodeID", StringComparison.OrdinalIgnoreCase)
+                             || string.Equals(rdfTerm, "datatype", StringComparison.OrdinalIgnoreCase))
                             continue;
 
                         //Treat rdf:type attribute as SPO
@@ -641,6 +642,11 @@ namespace RDFSharp.Model
                                     RDFResource obj = new RDFResource(objValue, hashContext);
                                     RDFTriple objTriple = new RDFTriple(subj, pred, obj);
                                     result.AddTriple(objTriple);
+
+                                    //<ex:author rdf:resource="http://ex/anna" ex:name="Anna"/> also gives a name to http://ex/anna:
+                                    //the attributes next to rdf:resource are triples about the object, not about the subject
+                                    if (!predNode.HasChildNodes && predNode.Attributes.Count > 1)
+                                        ParseNodeList(predNode.SelectNodes("."), result, subjBase, xmlLangPred, hashContext, obj);
                                 }
                                 #endregion
                             }
@@ -702,6 +708,17 @@ namespace RDFSharp.Model
                         {
                             foreach (RDFResource nestedResource in ParseNodeList(predNode.ChildNodes, result, predBase, xmlLangPred, hashContext))
                                 result.AddTriple(new RDFTriple(subj, pred, nestedResource));
+                        }
+
+                        //<ex:author ex:name="Anna"/> names no object: the author is a blank node, described by the attributes
+                        else
+                        {
+                            RDFResource describedResource = new RDFResource();
+                            ParseNodeList(predNode.SelectNodes("."), result, subjBase, xmlLangPred, hashContext, describedResource);
+
+                            //The blank node becomes the object only if the attributes say something about it: an unknown rdf:parseType does not
+                            if (result.SelectTriples(s: describedResource).Count > 0)
+                                result.AddTriple(new RDFTriple(subj, pred, describedResource));
                         }
                         #endregion
 
@@ -973,7 +990,13 @@ namespace RDFSharp.Model
             //Try to resolve SPO triple by "rdf:Resource" or "rdf:nodeID" attributes
             XmlAttribute resOrNodeIdAttr = GetRdfResourceAttribute(predNode);
             if (resOrNodeIdAttr != null)
-                return new RDFTriple(subject, predicate, new RDFResource(ResolveRelativeNode(resOrNodeIdAttr, xmlBase), hashContext));
+            {
+                //The attributes next to rdf:resource are triples about the object: they are not part of the reified triple
+                RDFResource obj = new RDFResource(ResolveRelativeNode(resOrNodeIdAttr, xmlBase), hashContext);
+                if (!predNode.HasChildNodes)
+                    ParseNodeList(predNode.SelectNodes("."), result, subjBase, xmlLangPred, hashContext, obj);
+                return new RDFTriple(subject, predicate, obj);
+            }
 
             //Try to resolve SPLT triple by "rdf:datatype" or "rdf:parseType=Literal" attributes
             XmlAttribute rdfDatatypeAttr = GetRdfDatatypeAttribute(predNode);

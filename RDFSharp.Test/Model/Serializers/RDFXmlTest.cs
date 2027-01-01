@@ -1791,6 +1791,53 @@ public class RDFXmlTest
     }
 
     [TestMethod]
+    [DataRow("<ex:p ex:name=\"Anna\"/>", "_:b http://ex/name Anna")]
+    [DataRow("<ex:p ex:name=\"Anna\"></ex:p>", "_:b http://ex/name Anna")]
+    [DataRow("<ex:p xml:lang=\"it\" ex:name=\"Anna\"/>", "_:b http://ex/name Anna@IT")]
+    [DataRow("<ex:p ex:name=\"\"/>", "_:b http://ex/name ")]
+    [DataRow("<ex:p rdf:type=\"http://ex/Person\"/>", "_:b http://www.w3.org/1999/02/22-rdf-syntax-ns#type http://ex/Person")]
+    [DataRow("<ex:p rdf:resource=\"http://ex/o\" ex:name=\"Anna\"/>", "http://ex/o http://ex/name Anna")]
+    [DataRow("<ex:p rdf:resource=\"http://ex/o\" rdf:type=\"http://ex/Person\"/>", "http://ex/o http://www.w3.org/1999/02/22-rdf-syntax-ns#type http://ex/Person")]
+    [DataRow("<ex:p xml:base=\"http://ex/dir/\" rdf:resource=\"o\" ex:name=\"Anna\"/>", "http://ex/dir/o http://ex/name Anna")]
+    [DataRow("<ex:p rdf:nodeID=\"o\" ex:name=\"Anna\"/>", "bnode:o http://ex/name Anna")]
+    public void ShouldDeserializeGraphWithPropertyAttributesDescribingTheObject(string propertyElement, string expectedTriple)
+    {
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(Encoding.UTF8.GetBytes($"<rdf:RDF {XmlNsRDF} xmlns:ex=\"http://ex/\"><rdf:Description rdf:about=\"http://ex/s\">{propertyElement}</rdf:Description></rdf:RDF>")), null);
+
+        Assert.AreEqual(2, graph.TriplesCount);
+        RDFResource describedObject = (RDFResource)graph.SelectTriples(s: new RDFResource("http://ex/s"), p: new RDFResource("http://ex/p")).Single().Object;
+        RDFTriple description = graph.SelectTriples(s: describedObject).Single();
+        Assert.AreEqual(expectedTriple.Replace("_:b", describedObject.ToString()), description.ToString());
+    }
+
+    [TestMethod]
+    public void ShouldDeserializeGraphWithPropertyAttributesDescribingTheObjectOfReifiedTriple()
+    {
+        string propertyElement = "<ex:p rdf:ID=\"r\" xml:base=\"http://ex/doc\" rdf:resource=\"http://ex/o\" ex:name=\"Anna\"/>";
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(Encoding.UTF8.GetBytes($"<rdf:RDF {XmlNsRDF} xmlns:ex=\"http://ex/\"><rdf:Description rdf:about=\"http://ex/s\">{propertyElement}</rdf:Description></rdf:RDF>")), null);
+
+        Assert.AreEqual(6, graph.TriplesCount);
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://ex/s"), new RDFResource("http://ex/p"), new RDFResource("http://ex/o"))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://ex/o"), new RDFResource("http://ex/name"), new RDFPlainLiteral("Anna"))));
+        Assert.AreEqual(4, graph.SelectTriples(s: new RDFResource("http://ex/doc#r")).Count);
+    }
+
+    [TestMethod]
+    [DataRow("<ex:p rdf:parseType=\"Unknown\"/>", 0)]
+    [DataRow("<ex:p parseType=\"Unknown\"/>", 0)]
+    [DataRow("<ex:p xmlns:r=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\" r:resource=\"http://ex/o\"/>", 0)]
+    [DataRow("<ex:p rdf:resource=\"http://ex/o\"/>", 1)]
+    [DataRow("<ex:p rdf:resource=\"http://ex/o\" xml:lang=\"it\"/>", 1)]
+    [DataRow("<ex:p rdf:resource=\"http://ex/o\" rdf:datatype=\"http://www.w3.org/2001/XMLSchema#string\"/>", 1)]
+    public void ShouldNotDescribeTheObjectWithSyntaxAttributes(string propertyElement, int expectedTriples)
+    {
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(Encoding.UTF8.GetBytes($"<rdf:RDF {XmlNsRDF} xmlns:ex=\"http://ex/\"><rdf:Description rdf:about=\"http://ex/s\">{propertyElement}</rdf:Description></rdf:RDF>")), null);
+
+        Assert.AreEqual(expectedTriples, graph.TriplesCount);
+        Assert.AreEqual(expectedTriples, graph.SelectTriples(s: new RDFResource("http://ex/s")).Count);
+    }
+
+    [TestMethod]
     public void ShouldThrowExceptionOnDeserializingGraphBecauseRootElementWithoutNamespace()
     {
         MemoryStream stream = new MemoryStream();
