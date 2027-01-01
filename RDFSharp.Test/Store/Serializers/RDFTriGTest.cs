@@ -20,6 +20,7 @@ using RDFSharp.Store;
 using System;
 using System.IO;
 using System.Linq;
+using System.Text;
 
 namespace RDFSharp.Test.Store;
 
@@ -376,6 +377,32 @@ public class RDFTriGTest
         Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext(), subject, predicate, obj)));
         Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("http://ex.org/ns#g"), subject, predicate, obj)));
     }
+
+    [TestMethod]
+    [DataRow("@base<http://ex/>.<g>{<s><p><o>.}")]
+    [DataRow("BASE<http://ex/>GRAPH<g>{<s><p><o>}")]
+    [DataRow("GRAPH<http://ex/g>{<http://ex/s><http://ex/p><http://ex/o>}")]
+    [DataRow("@prefix:<http://ex/>.:g{:s :p :o.}")]
+    [DataRow("@prefix:<http://ex/>.GRAPH :g{:s :p :o}")]
+    [DataRow("@prefix prefix:<http://ex/>.prefix:g{prefix:s prefix:p prefix:o}")]
+    [DataRow("@prefix graph:<http://ex/>.graph:g{graph:s<http://ex/p>graph:o}")]
+    public void ShouldDeserializeNamedGraphHavingDirectivesWithoutWhitespace(string trig)
+    {
+        RDFMemoryStore store = RDFTriG.Deserialize(new MemoryStream(Encoding.UTF8.GetBytes(trig)));
+
+        Assert.AreEqual(1, store.QuadruplesCount);
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(new RDFContext("http://ex/g"), new RDFResource("http://ex/s"), new RDFResource("http://ex/p"), new RDFResource("http://ex/o"))));
+    }
+
+    [TestMethod]
+    [DataRow("prefix:<http://ex/>.:g{:s :p :o.}")]
+    [DataRow("@base:<http://ex/>.<g>{<s><p><o>.}")]
+    [DataRow("@base<http://ex/><g>{<s><p><o>.}")]
+    [DataRow("BASE<http://ex/>.<g>{<s><p><o>.}")]
+    [DataRow("@<http://ex/>.<g>{<s><p><o>.}")]
+    [DataRow("@base<")]
+    public void ShouldThrowExceptionOnDeserializingBecauseBadDirectivesWithoutWhitespace(string trig)
+        => Assert.ThrowsExactly<RDFStoreException>(() => RDFTriG.Deserialize(new MemoryStream(Encoding.UTF8.GetBytes(trig))));
 
     [TestMethod]
     [DataRow(":s <http://ex.org/p> <http://ex.org/o> .")]

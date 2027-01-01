@@ -338,7 +338,11 @@ namespace RDFSharp.Model
             do
             {
                 int codePoint = ReadCodePoint(turtleContext);
-                if (codePoint == -1 || IsWhitespace(codePoint))
+                //The IRI can follow its keyword without whitespace: @base<http://ex/>
+                bool isStartOfIRI = codePoint == '<' && sb.Length > 0;
+                //The empty prefix can do it only after @prefix, since "prefix:" is the name of a prefix
+                bool isStartOfEmptyPrefix = codePoint == ':' && sb.Length > 0 && sb[0] == '@';
+                if (codePoint == -1 || IsWhitespace(codePoint) || isStartOfIRI || isStartOfEmptyPrefix)
                 {
                     UnreadCodePoint(turtleContext, codePoint);
                     break;

@@ -19,6 +19,7 @@ using RDFSharp.Model;
 using System;
 using System.IO;
 using System.Linq;
+using System.Text;
 
 namespace RDFSharp.Test.Model;
 
@@ -2174,6 +2175,32 @@ public class RDFTurtleTest
         Assert.AreEqual(1, graph.TriplesCount);
         Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://ex.org/onto"), new RDFResource("http://ex.org/ns#p"), new RDFResource("http://ex.org/ns#o"))));
     }
+
+    [TestMethod]
+    [DataRow("@base<http://ex/>.<s><p><o>.")]
+    [DataRow("BASE<http://ex/><s><p><o>.")]
+    [DataRow("base<http://ex/>\n<s><p><o>.")]
+    [DataRow("@prefix:<http://ex/>.:s :p :o.")]
+    [DataRow("@base<http://ex/>.@prefix:<http://ex/>.<s>:p<o>.")]
+    [DataRow("@prefix prefix:<http://ex/>.prefix:s prefix:p prefix:o.")]
+    [DataRow("@prefix base:<http://ex/>.base:s<http://ex/p>base:o.")]
+    public void ShouldDeserializeGraphHavingDirectivesWithoutWhitespace(string turtle)
+    {
+        RDFGraph graph = RDFTurtle.Deserialize(new MemoryStream(Encoding.UTF8.GetBytes(turtle)), null);
+
+        Assert.AreEqual(1, graph.TriplesCount);
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://ex/s"), new RDFResource("http://ex/p"), new RDFResource("http://ex/o"))));
+    }
+
+    [TestMethod]
+    [DataRow("prefix:<http://ex/>.:s :p :o.")]
+    [DataRow("@base:<http://ex/>.<s><p><o>.")]
+    [DataRow("@base<http://ex/><s><p><o>.")]
+    [DataRow("BASE<http://ex/>.<s><p><o>.")]
+    [DataRow("@<http://ex/>.<s><p><o>.")]
+    [DataRow("@base<")]
+    public void ShouldThrowExceptionOnDeserializingGraphHavingBadDirectivesWithoutWhitespace(string turtle)
+        => Assert.ThrowsExactly<RDFModelException>(() => RDFTurtle.Deserialize(new MemoryStream(Encoding.UTF8.GetBytes(turtle)), null));
 
     [TestMethod]
     [DataRow(":s <http://ex.org/p> <http://ex.org/o> .")]
