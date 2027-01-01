@@ -160,8 +160,8 @@ namespace RDFSharp.Store
                         tokens[2] = string.Empty;
                         tokens[3] = string.Empty;
 
-                        //Preliminary sanitizations: clean trailing space-like chars
-                        nquad = nquad.Trim(RDFNTriples.trimmableChars);
+                        //Preliminary sanitizations: clean the comment following the statement and trailing space-like chars
+                        nquad = RDFShims.EndingCommentRegex.Value.Replace(nquad, "$1").Trim(RDFNTriples.trimmableChars);
 
                         //Skip empty or comment lines
                         if (nquad.Length == 0 || nquad[0] == '#')

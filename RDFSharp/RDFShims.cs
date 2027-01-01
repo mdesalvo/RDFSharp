@@ -61,6 +61,8 @@ namespace RDFSharp
         /*SHACL-SPARQL*/
         internal const string SHACLPathVariablePattern = @"[?$]PATH(?![\p{L}\p{N}_\u00B7\u0300-\u036F\u203F\u2040])";
         internal const string SHACLOptionalPreBoundVariablePattern = @"\?(SHAPESGRAPH|CURRENTSHAPE)(?![\p{L}\p{N}_\u00B7\u0300-\u036F\u203F\u2040])";
+        /*NTriples and NQuads*/
+        internal const string EndingCommentPattern = @"^((?>(?:[^<""#]|<[^>]*>|""(?>(?:[^""\\]|\\.)*)"")*))(?<=\.[ \t]*)#.*$";
         /*NTriples*/
         internal const string SPBPattern  = @"^<[^<>\s]+>\s*<[^<>\s]+>\s*_:[^<>\s]+\s*\.$";
         internal const string SPOPattern  = @"^<[^<>\s]+>\s*<[^<>\s]+>\s*<[^<>\s]+>\s*\.$";
@@ -126,6 +128,13 @@ namespace RDFSharp
         internal static readonly Lazy<Regex> LongLiteralRegex = new Lazy<Regex>(GeneratedLongLiteralRegex);
         [GeneratedRegex(LongLiteralPattern)]
         private static partial Regex GeneratedLongLiteralRegex();
+
+        /// <summary>
+        /// Regex to catch the comment following an N-Triples or N-Quads statement on its same line: a "#" within an IRI or a literal does not open it
+        /// </summary>
+        internal static readonly Lazy<Regex> EndingCommentRegex = new Lazy<Regex>(GeneratedEndingCommentRegex);
+        [GeneratedRegex(EndingCommentPattern)]
+        private static partial Regex GeneratedEndingCommentRegex();
 
         /// <summary>
         /// Regex to catch 8-byte Unicode strings
@@ -394,6 +403,11 @@ namespace RDFSharp
         /// Regex to catch literals which must be escaped as long literals in Turtle
         /// </summary>
         internal static readonly Lazy<Regex> LongLiteralRegex = new Lazy<Regex>(() => new Regex(LongLiteralPattern, RegexOptions.Compiled));
+
+        /// <summary>
+        /// Regex to catch the comment following an N-Triples or N-Quads statement on its same line: a "#" within an IRI or a literal does not open it
+        /// </summary>
+        internal static readonly Lazy<Regex> EndingCommentRegex = new Lazy<Regex>(() => new Regex(EndingCommentPattern, RegexOptions.Compiled));
 
         /// <summary>
         /// Regex to catch 8-byte Unicode strings

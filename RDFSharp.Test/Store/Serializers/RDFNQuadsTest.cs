@@ -2253,5 +2253,53 @@ public class RDFNQuadsTest
         Assert.AreEqual(2, store.QuadruplesCount);
         Assert.HasCount(2, store.ExtractGraphs());
     }
+
+    [TestMethod]
+    [DataRow(" . # comment")]
+    [DataRow(".#comment")]
+    [DataRow(" .\t#")]
+    [DataRow(" . # comment ending with a dot .")]
+    [DataRow(" . # first # second")]
+    [DataRow(" . # says \"hello\" .")]
+    [DataRow(" . # <http://ex/s> <http://ex/p> \"other\" .")]
+    public void ShouldDeserializeStoreWithCommentFollowingTheStatement(string ending)
+    {
+        string[] statements = [
+            "<http://ex/s#1> <http://ex/p#1> <http://ex/o#1> <http://ex/g#1>",
+            "_:s1 <http://ex/p#1> _:o1 <http://ex/g#1>",
+            "<http://ex/s#1> <http://ex/p#1> \"a . # b\" <http://ex/g#1>",
+            "<http://ex/s#1> <http://ex/p#1> \"a \\\" . # b\"@en <http://ex/g#1>",
+            "<http://ex/s#1> <http://ex/p#1> \"a\\\\\" <http://ex/g#1>",
+            "<http://ex/s#1> <http://ex/p#1> \"a . # b\"^^<http://www.w3.org/2001/XMLSchema#string> <http://ex/g#1>"
+        ];
+        RDFMemoryStore store = RDFNQuads.Deserialize(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(string.Join("\n", statements.Select(statement => statement + ending)))));
+
+        RDFContext context = new RDFContext("http://ex/g#1");
+        RDFResource subject = new RDFResource("http://ex/s#1");
+        RDFResource predicate = new RDFResource("http://ex/p#1");
+        Assert.AreEqual(6, store.QuadruplesCount);
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(context, subject, predicate, new RDFResource("http://ex/o#1"))));
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(context, new RDFResource("bnode:s1"), predicate, new RDFResource("bnode:o1"))));
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(context, subject, predicate, new RDFPlainLiteral("a . # b"))));
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(context, subject, predicate, new RDFPlainLiteral("a \" . # b", "en"))));
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(context, subject, predicate, new RDFPlainLiteral("a\\"))));
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(context, subject, predicate, new RDFTypedLiteral("a . # b", RDFModelEnums.RDFDatatypes.XSD_STRING))));
+    }
+
+    [TestMethod]
+    [DataRow("<http://ex/s> <http://ex/p> <http://ex/o> <http://ex/g#1> # comment")]
+    [DataRow("<http://ex/s> <http://ex/p> \"x\" <http://ex/g#1> # comment .")]
+    [DataRow("<http://ex/s> <http://ex/p> # comment .")]
+    [DataRow(". # comment")]
+    public void ShouldThrowExceptionOnDeserializingStoreWithCommentBeforeTheEndOfTheStatement(string statement)
+        => Assert.ThrowsExactly<RDFStoreException>(() => RDFNQuads.Deserialize(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(statement))));
+
+    [TestMethod]
+    [DataRow('a')]
+    [DataRow('"')]
+    [DataRow('\\')]
+    [DataRow('#')]
+    public void ShouldThrowExceptionOnDeserializingStoreWithHugeUnclosedLiteral(char filler)
+        => Assert.ThrowsExactly<RDFStoreException>(() => RDFNQuads.Deserialize(new MemoryStream(System.Text.Encoding.UTF8.GetBytes("<http://ex/s> <http://ex/p> \"" + new string(filler, 100000)))));
     #endregion
 }

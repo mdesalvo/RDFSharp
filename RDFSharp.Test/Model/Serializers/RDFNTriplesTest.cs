@@ -1352,5 +1352,52 @@ public class RDFNTriplesTest
         Assert.AreEqual("<http://ex/citt\\u00E0> <http://ex/p> \"Perch\\u00E9\" .", Encoding.UTF8.GetString(stream.ToArray()).Trim());
         Assert.IsTrue(RDFNTriples.Deserialize(new MemoryStream(stream.ToArray()), null).Equals(graph));
     }
+
+    [TestMethod]
+    [DataRow(" . # comment")]
+    [DataRow(".#comment")]
+    [DataRow(" .\t#")]
+    [DataRow(" . # comment ending with a dot .")]
+    [DataRow(" . # first # second")]
+    [DataRow(" . # says \"hello\" .")]
+    [DataRow(" . # <http://ex/s> <http://ex/p> \"other\" .")]
+    public void ShouldDeserializeGraphWithCommentFollowingTheStatement(string ending)
+    {
+        string[] statements = [
+            "<http://ex/s#1> <http://ex/p#1> <http://ex/o#1>",
+            "_:s1 <http://ex/p#1> _:o1",
+            "<http://ex/s#1> <http://ex/p#1> \"a . # b\"",
+            "<http://ex/s#1> <http://ex/p#1> \"a \\\" . # b\"@en",
+            "<http://ex/s#1> <http://ex/p#1> \"a\\\\\"",
+            "<http://ex/s#1> <http://ex/p#1> \"a . # b\"^^<http://www.w3.org/2001/XMLSchema#string>"
+        ];
+        RDFGraph graph = RDFNTriples.Deserialize(new MemoryStream(Encoding.UTF8.GetBytes(string.Join("\n", statements.Select(statement => statement + ending)))), null);
+
+        RDFResource subject = new RDFResource("http://ex/s#1");
+        RDFResource predicate = new RDFResource("http://ex/p#1");
+        Assert.AreEqual(6, graph.TriplesCount);
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(subject, predicate, new RDFResource("http://ex/o#1"))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("bnode:s1"), predicate, new RDFResource("bnode:o1"))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(subject, predicate, new RDFPlainLiteral("a . # b"))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(subject, predicate, new RDFPlainLiteral("a \" . # b", "en"))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(subject, predicate, new RDFPlainLiteral("a\\"))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(subject, predicate, new RDFTypedLiteral("a . # b", RDFModelEnums.RDFDatatypes.XSD_STRING))));
+    }
+
+    [TestMethod]
+    [DataRow("<http://ex/s> <http://ex/p> <http://ex/o> # comment")]
+    [DataRow("<http://ex/s> <http://ex/p> \"x\" # comment .")]
+    [DataRow("<http://ex/s> <http://ex/p> # comment .")]
+    [DataRow(". # comment")]
+    public void ShouldThrowExceptionOnDeserializingGraphWithCommentBeforeTheEndOfTheStatement(string statement)
+        => Assert.ThrowsExactly<RDFModelException>(() => RDFNTriples.Deserialize(new MemoryStream(Encoding.UTF8.GetBytes(statement)), null));
+
+    [TestMethod]
+    [DataRow('a')]
+    [DataRow('"')]
+    [DataRow('\\')]
+    [DataRow('#')]
+    public void ShouldThrowExceptionOnDeserializingGraphWithHugeUnclosedLiteral(char filler)
+        => Assert.ThrowsExactly<RDFModelException>(() => RDFNTriples.Deserialize(new MemoryStream(Encoding.UTF8.GetBytes("<http://ex/s> <http://ex/p> \"" + new string(filler, 100000))), null));
     #endregion
 }

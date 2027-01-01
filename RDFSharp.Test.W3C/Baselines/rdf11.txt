@@ -2,7 +2,6 @@
 # A line starting with "#" is a comment and blank lines are ignored.
 # A listed test that fails is reported as inconclusive; a listed test that passes fails the run until the line is removed; a line matching no test fails the run as stale.
 
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-triples/manifest.ttl#comment_following_triple N2 a comment right after a statement is refused
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-triples/manifest.ttl#nt-syntax-bad-bnode-01 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-triples/manifest.ttl#nt-syntax-bad-bnode-02 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-triples/manifest.ttl#nt-syntax-bad-esc-01 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
@@ -10,7 +9,6 @@ https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-triples/manifest.ttl#nt-syntax-b
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-triples/manifest.ttl#nt-syntax-bad-esc-03 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-triples/manifest.ttl#nt-syntax-bad-string-05 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-triples/manifest.ttl#nt-syntax-bad-uri-09 N1 N-Triples/N-Quads accept malformed escapes, labels and IRIs
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#comment_following_triple N2 a comment right after a statement is refused
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nq-syntax-bnode-01 S1 blank node graph names are refused
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nq-syntax-bnode-02 S1 blank node graph names are refused
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-n-quads/manifest.ttl#nq-syntax-bnode-03 S1 blank node graph names are refused

@@ -155,8 +155,8 @@ namespace RDFSharp.Model
                         tokens[1] = string.Empty;
                         tokens[2] = string.Empty;
 
-                        //Preliminary sanitizations: clean trailing space-like chars
-                        nTriple = nTriple.Trim(trimmableChars);
+                        //Preliminary sanitizations: clean the comment following the statement and trailing space-like chars
+                        nTriple = RDFShims.EndingCommentRegex.Value.Replace(nTriple, "$1").Trim(trimmableChars);
 
                         //Skip empty or comment lines
                         if (nTriple.Length == 0 || nTriple[0] == '#')
