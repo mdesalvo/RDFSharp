@@ -108,9 +108,13 @@ namespace RDFSharp.Model
             trixWriter.WriteStartElement(string.Empty, "graph", TriXNamespace);
 
             #region uri
-            trixWriter.WriteStartElement(string.Empty, "uri", TriXNamespace);
-            trixWriter.WriteString(graph.ToString());
-            trixWriter.WriteEndElement();
+            //The default graph has no name in TriX: writing the default context would make other tools read a named graph
+            if (!graph.Context.Equals(RDFNamespaceRegister.DefaultNamespace.NamespaceUri))
+            {
+                trixWriter.WriteStartElement(string.Empty, "uri", TriXNamespace);
+                trixWriter.WriteString(graph.ToString());
+                trixWriter.WriteEndElement();
+            }
             #endregion
 
             #region triple

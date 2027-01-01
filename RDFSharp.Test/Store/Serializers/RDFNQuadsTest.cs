@@ -2192,5 +2192,38 @@ public class RDFNQuadsTest
             Assert.AreEqual(value, ((RDFLiteral)reloadedStore.Single().Object).Value);
         }
     }
+
+    [TestMethod]
+    public void ShouldRoundTripDefaultGraphWithoutWritingItsContext()
+    {
+        RDFResource subject = new RDFResource("http://subj/");
+        RDFResource predicate = new RDFResource("http://pred/");
+        RDFMemoryStore store = new RDFMemoryStore([
+            new RDFQuadruple(new RDFContext(), subject, predicate, new RDFResource("http://obj/")),
+            new RDFQuadruple(new RDFContext(), subject, predicate, new RDFPlainLiteral("hello", "en")),
+            new RDFQuadruple(new RDFContext(), subject, predicate, new RDFTypedLiteral("25", RDFModelEnums.RDFDatatypes.XSD_INTEGER)),
+            new RDFQuadruple(new RDFContext("http://ctx/"), subject, predicate, new RDFResource("http://obj/"))]);
+        MemoryStream stream = new MemoryStream();
+        store.ToStream(RDFStoreEnums.RDFFormats.NQuads, stream);
+        string written = System.Text.Encoding.UTF8.GetString(stream.ToArray());
+        RDFMemoryStore reloadedStore = RDFMemoryStore.FromStream(RDFStoreEnums.RDFFormats.NQuads, new MemoryStream(stream.ToArray()));
+
+        Assert.IsFalse(written.Contains(RDFNamespaceRegister.DefaultNamespace.ToString(), StringComparison.Ordinal));
+        Assert.IsTrue(written.Contains("http://ctx/", StringComparison.Ordinal));
+        Assert.AreEqual(4, reloadedStore.QuadruplesCount);
+        foreach (RDFQuadruple quadruple in store)
+            Assert.IsTrue(reloadedStore.ContainsQuadruple(quadruple));
+    }
+
+    [TestMethod]
+    public void ShouldSerializeDefaultGraphQuadruplesWithoutGraphName()
+    {
+        RDFMemoryStore store = new RDFMemoryStore([
+            new RDFQuadruple(new RDFContext(), new RDFResource("bnode:12345"), new RDFResource("http://pred/"), new RDFPlainLiteral("hello"))]);
+        MemoryStream stream = new MemoryStream();
+        store.ToStream(RDFStoreEnums.RDFFormats.NQuads, stream);
+
+        Assert.AreEqual("_:12345 <http://pred/> \"hello\" .", System.Text.Encoding.UTF8.GetString(stream.ToArray()).Trim());
+    }
     #endregion
 }

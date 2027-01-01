@@ -54,6 +54,7 @@ namespace RDFSharp.Store
                 #region serialize
                 using (StreamWriter sw = new StreamWriter(outputStream, Encoding.ASCII))
                 {
+                    RDFContext defaultContext = new RDFContext();
                     foreach (RDFQuadruple q in store.SelectQuadruples())
                     {
                         #region template
@@ -100,7 +101,9 @@ namespace RDFSharp.Store
                         #endregion
 
                         #region context
-                        quadrupleTemplate = quadrupleTemplate.Replace("{CTX}", RDFModelUtilities.Unicode_To_ASCII(q.Context.ToString()));
+                        //The default graph has no name in N-Quads: writing the default context would make other tools read a named graph
+                        quadrupleTemplate = q.Context.Equals(defaultContext) ? quadrupleTemplate.Replace(" <{CTX}>", string.Empty)
+                                                                             : quadrupleTemplate.Replace("{CTX}", RDFModelUtilities.Unicode_To_ASCII(q.Context.ToString()));
                         #endregion
 
                         sw.WriteLine(quadrupleTemplate);
