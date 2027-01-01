@@ -142,7 +142,7 @@ namespace RDFSharp.Store
             try
             {
                 #region deserialize
-                using (StreamReader sr = new StreamReader(inputStream, Encoding.ASCII))
+                using (StreamReader sr = new StreamReader(inputStream, RDFModelUtilities.UTF8_NoBOM))
                 {
                     while ((nquad = sr.ReadLine()) != null)
                     {

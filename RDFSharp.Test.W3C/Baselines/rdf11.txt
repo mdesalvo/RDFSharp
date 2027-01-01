@@ -61,7 +61,6 @@ https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#collection_subje
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#first T6 collections get extra rdf:type rdf:List triples
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#labeled_blank_node_graph S1 blank node graph names are refused
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#last T6 collections get extra rdf:type rdf:List triples
-https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#localName_with_non_leading_extras N3 N-Triples/N-Quads lose the characters outside ASCII (the expected result is read wrong, the TriG one is right)
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#nested_collection T6 collections get extra rdf:type rdf:List triples
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-kw-graph-06 S1 blank node graph names are refused
 https://w3c.github.io/rdf-tests/rdf/rdf11/rdf-trig/manifest.ttl#trig-subm-01 S3 the TriG reader takes no base IRI from the caller

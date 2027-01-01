@@ -17,6 +17,7 @@
 using System;
 using System.Linq;
 using System.IO;
+using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RDFSharp.Model;
 
@@ -1304,6 +1305,52 @@ public class RDFNTriplesTest
             Assert.AreEqual(1, reloadedGraph.TriplesCount);
             Assert.AreEqual(value, ((RDFLiteral)reloadedGraph.Single().Object).Value);
         }
+    }
+
+    [TestMethod]
+    [DataRow("http://ex/città", "Perché")]
+    [DataRow("http://ex/東京", "東京")]
+    [DataRow("http://ex/wine", "red \U0001F377 wine")]
+    [DataRow("http://ex/wine", "\u00A0a\u00A0b\u2028c\u00A0")]
+    public void ShouldDeserializeGraphWithCharactersOutsideASCII(string iri, string value)
+    {
+        string ntriples = $"# è\n<{iri}> <{iri}> <{iri}> .\n<{iri}> <{iri}> \"{value}\" .\n<{iri}> <{iri}> \"{value}\"@it .\n<{iri}> <{iri}> \"{value}\"^^<{RDFVocabulary.XSD.STRING}> .";
+        RDFGraph graph = RDFNTriples.Deserialize(new MemoryStream(Encoding.UTF8.GetBytes(ntriples)), null);
+
+        RDFResource resource = new RDFResource(iri);
+        Assert.AreEqual(4, graph.TriplesCount);
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(resource, resource, resource)));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(resource, resource, new RDFPlainLiteral(value))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(resource, resource, new RDFPlainLiteral(value, "it"))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(resource, resource, new RDFTypedLiteral(value, RDFModelEnums.RDFDatatypes.XSD_STRING))));
+    }
+
+    [TestMethod]
+    public void ShouldKeepApartResourcesDifferingByCharactersOutsideASCII()
+    {
+        RDFGraph graph = RDFNTriples.Deserialize(new MemoryStream(Encoding.UTF8.GetBytes("<http://ex/à> <http://ex/p> \"1\" .\n<http://ex/è> <http://ex/p> \"1\" .\n_:à <http://ex/p> \"1\" .\n_:è <http://ex/p> \"1\" .")), null);
+
+        Assert.AreEqual(4, graph.TriplesCount);
+    }
+
+    [TestMethod]
+    public void ShouldDeserializeGraphMixingEscapedAndPlainCharactersOutsideASCII()
+    {
+        RDFGraph graph = RDFNTriples.Deserialize(new MemoryStream(Encoding.UTF8.GetBytes("<http://ex/citt\\u00E0> <http://ex/p> \"\\u00E8 è\" .\n<http://ex/città> <http://ex/p> \"è \\u00E8\" .")), null);
+
+        Assert.AreEqual(1, graph.TriplesCount);
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://ex/città"), new RDFResource("http://ex/p"), new RDFPlainLiteral("è è"))));
+    }
+
+    [TestMethod]
+    public void ShouldKeepWritingCharactersOutsideASCIIAsEscapes()
+    {
+        RDFGraph graph = new RDFGraph([new RDFTriple(new RDFResource("http://ex/città"), new RDFResource("http://ex/p"), new RDFPlainLiteral("Perché"))]);
+        MemoryStream stream = new MemoryStream();
+        RDFNTriples.Serialize(graph, stream);
+
+        Assert.AreEqual("<http://ex/citt\\u00E0> <http://ex/p> \"Perch\\u00E9\" .", Encoding.UTF8.GetString(stream.ToArray()).Trim());
+        Assert.IsTrue(RDFNTriples.Deserialize(new MemoryStream(stream.ToArray()), null).Equals(graph));
     }
     #endregion
 }

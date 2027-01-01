@@ -139,7 +139,7 @@ namespace RDFSharp.Model
             try
             {
                 #region deserialize
-                using (StreamReader sr = new StreamReader(inputStream, Encoding.ASCII))
+                using (StreamReader sr = new StreamReader(inputStream, RDFModelUtilities.UTF8_NoBOM))
                 {
                     while ((nTriple = sr.ReadLine()) != null)
                     {

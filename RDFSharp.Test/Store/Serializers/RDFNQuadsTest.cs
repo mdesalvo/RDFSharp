@@ -2225,5 +2225,33 @@ public class RDFNQuadsTest
 
         Assert.AreEqual("_:12345 <http://pred/> \"hello\" .", System.Text.Encoding.UTF8.GetString(stream.ToArray()).Trim());
     }
+
+    [TestMethod]
+    [DataRow("http://ex/città", "Perché")]
+    [DataRow("http://ex/東京", "東京")]
+    [DataRow("http://ex/wine", "red \U0001F377 wine")]
+    [DataRow("http://ex/wine", "\u00A0a\u00A0b\u2028c\u00A0")]
+    public void ShouldDeserializeStoreWithCharactersOutsideASCII(string iri, string value)
+    {
+        string nquads = $"# è\n<{iri}> <{iri}> <{iri}> <{iri}> .\n<{iri}> <{iri}> \"{value}\" <{iri}> .\n<{iri}> <{iri}> \"{value}\"@it <{iri}> .\n<{iri}> <{iri}> \"{value}\"^^<{RDFVocabulary.XSD.STRING}> <{iri}> .";
+        RDFMemoryStore store = RDFNQuads.Deserialize(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(nquads)));
+
+        RDFContext context = new RDFContext(iri);
+        RDFResource resource = new RDFResource(iri);
+        Assert.AreEqual(4, store.QuadruplesCount);
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(context, resource, resource, resource)));
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(context, resource, resource, new RDFPlainLiteral(value))));
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(context, resource, resource, new RDFPlainLiteral(value, "it"))));
+        Assert.IsTrue(store.ContainsQuadruple(new RDFQuadruple(context, resource, resource, new RDFTypedLiteral(value, RDFModelEnums.RDFDatatypes.XSD_STRING))));
+    }
+
+    [TestMethod]
+    public void ShouldKeepApartContextsDifferingByCharactersOutsideASCII()
+    {
+        RDFMemoryStore store = RDFNQuads.Deserialize(new MemoryStream(System.Text.Encoding.UTF8.GetBytes("<http://ex/s> <http://ex/p> \"1\" <http://ex/à> .\n<http://ex/s> <http://ex/p> \"1\" <http://ex/è> .")));
+
+        Assert.AreEqual(2, store.QuadruplesCount);
+        Assert.HasCount(2, store.ExtractGraphs());
+    }
     #endregion
 }
