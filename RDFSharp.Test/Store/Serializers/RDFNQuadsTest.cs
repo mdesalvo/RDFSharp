@@ -2140,6 +2140,13 @@ public class RDFNQuadsTest
     [DataRow("a\\\"b")]
     [DataRow("line\nbreak\r\nand\rreturn")]
     [DataRow("x\" . <http://ex/i> <http://ex/j> <http://ex/k> <http://ex/g> . <http://ex/s> <http://ex/p> \"y")]
+    [DataRow("C:\\new\\table\\readme")]
+    [DataRow("a\\u0041")]
+    [DataRow("a\\U0001F377")]
+    [DataRow("ends with \\")]
+    [DataRow("\\\\")]
+    [DataRow("a\\\nb")]
+    [DataRow("\\\"n")]
     public void ShouldRoundTripLiteralsBreakingOutOfTheirDelimiters(string value)
     {
         RDFLiteral[] literals = [new RDFPlainLiteral(value), new RDFPlainLiteral(value, "en"), new RDFTypedLiteral(value, RDFModelEnums.RDFDatatypes.XSD_STRING)];

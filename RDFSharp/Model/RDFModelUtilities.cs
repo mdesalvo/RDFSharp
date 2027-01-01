@@ -72,6 +72,11 @@ namespace RDFSharp.Model
         internal static readonly UTF8Encoding UTF8_NoBOM = new UTF8Encoding(false);
 
         /// <summary>
+        /// Backslash as it is written in the literals of N-Triples and N-Quads
+        /// </summary>
+        internal static readonly string[] EscapedBackslash = { @"\\" };
+
+        /// <summary>
         /// Alternative representations of boolean True
         /// </summary>
         internal static readonly string[] AlternativesBoolTrue  = { "1", "one", "yes", "y", "t", "on", "ok", "up" };

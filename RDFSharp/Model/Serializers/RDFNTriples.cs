@@ -198,13 +198,13 @@ namespace RDFSharp.Model
                             #region sanitize
                             tokens[2] = RDFShims.StartingQuoteRegex.Value.Replace(tokens[2], string.Empty);
                             tokens[2] = RDFShims.EndingQuoteRegex.Value.Replace(tokens[2], string.Empty);
-                            tokens[2] = tokens[2].Replace(@"\\", "\\")
-                                                 .Replace("\\\"", "\"")
-                                                 .Replace("\\n", "\n")
-                                                 .Replace("\\t", "\t")
-                                                 .Replace("\\r", "\r")
-                                                 .Replace("\"^^", "^^");
-                            tokens[2] = RDFModelUtilities.ASCII_To_Unicode(tokens[2]);
+                            //The text is split at its escaped backslashes, which would otherwise open an escape with the character following them
+                            tokens[2] = string.Join("\\", Array.ConvertAll(tokens[2].Split(RDFModelUtilities.EscapedBackslash, StringSplitOptions.None),
+                                text => RDFModelUtilities.ASCII_To_Unicode(text.Replace("\\\"", "\"")
+                                                                               .Replace("\\n", "\n")
+                                                                               .Replace("\\t", "\t")
+                                                                               .Replace("\\r", "\r")
+                                                                               .Replace("\"^^", "^^"))));
                             #endregion
 
                             #region plain literal
