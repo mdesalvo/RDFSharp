@@ -1278,6 +1278,10 @@ public class RDFNTriplesTest
     [DataRow("\\\\")]
     [DataRow("a\\\nb")]
     [DataRow("\\\"n")]
+    [DataRow("say \"x\"")]
+    [DataRow("\"")]
+    [DataRow("\"\"")]
+    [DataRow("\\\"")]
     public void ShouldRoundTripLiteralsHavingQuotesBackslashesAndLineBreaks(string value)
     {
         RDFLiteral[] literals = [new RDFPlainLiteral(value), new RDFPlainLiteral(value, "en"), new RDFTypedLiteral(value, RDFModelEnums.RDFDatatypes.XSD_STRING)];

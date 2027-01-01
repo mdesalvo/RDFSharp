@@ -232,7 +232,6 @@ namespace RDFSharp.Model
                             #region typed literal
                             else
                             {
-                                tokens[2] = tokens[2].Replace("\"^^", "^^");
                                 string tLitValue = tokens[2].Substring(0, lastIndexOfDatatype);
                                 string tLitDatatype = tokens[2].Substring(lastIndexOfDatatype + 2)
                                                                .TrimStart('<')
