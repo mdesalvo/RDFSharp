@@ -527,6 +527,7 @@ namespace RDFSharp.Model
                 }
 
                 //Parse subject children (predicates)
+                int itemsCount = 0;
                 if (subjNode.HasChildNodes)
                     foreach (XmlNode predNode in subjNode.ChildNodes)
                     {
@@ -552,6 +553,10 @@ namespace RDFSharp.Model
                         //The predicate is the namespace of the property element followed by its local name, whatever that name looks like
                         XmlAttribute xmlLangPred = GetXmlLangAttribute(predNode) ?? xmlLangSubj;
                         RDFResource pred = new RDFResource(string.Concat(predNode.NamespaceURI, predNode.LocalName), hashContext);
+
+                        //The rdf:li elements are the items of the subject in document order: the first one means rdf:_1, the second one rdf:_2...
+                        if (pred.Equals(RDFVocabulary.RDF.LI))
+                            pred = new RDFResource($"{RDFVocabulary.RDF.BASE_URI}_{++itemsCount}", hashContext);
                         #endregion
 
                         #region objList
@@ -1160,6 +1165,7 @@ namespace RDFSharp.Model
             //Iterate on the container items
             if (container.HasChildNodes)
             {
+                int itemsCount = 0;
                 List<string> elemVals = new List<string>();
                 foreach (XmlNode elem in container.ChildNodes)
                 {
@@ -1172,6 +1178,10 @@ namespace RDFSharp.Model
                     if (elem.NamespaceURI.Length == 0)
                         throw new RDFModelException($"Found container item '{elem.Name}' without namespace, which names no property in RDF/XML");
                     RDFResource itemPred = new RDFResource(string.Concat(elem.NamespaceURI, elem.LocalName), hashContext);
+
+                    //The rdf:li elements are numbered in document order, as for any other node element
+                    if (itemPred.Equals(RDFVocabulary.RDF.LI))
+                        itemPred = new RDFResource($"{RDFVocabulary.RDF.BASE_URI}_{++itemsCount}", hashContext);
 
                     //The attributes of the item are read by name below, as for any property element: a forbidden unqualified one stops the parse
                     foreach (XmlAttribute itemAttr in elem.Attributes)

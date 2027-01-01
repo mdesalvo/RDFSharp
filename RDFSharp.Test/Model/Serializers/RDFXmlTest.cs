@@ -1838,6 +1838,43 @@ public class RDFXmlTest
     }
 
     [TestMethod]
+    [DataRow("<rdf:Seq><rdf:li>Roma</rdf:li><rdf:li>Siena</rdf:li><rdf:li>Roma</rdf:li></rdf:Seq>", "_1 Roma|_2 Siena|_3 Roma")]
+    [DataRow("<rdf:Bag><rdf:li>Roma</rdf:li><rdf:li>Siena</rdf:li><rdf:li>Roma</rdf:li></rdf:Bag>", "_1 Roma|_2 Siena|_3 Roma")]
+    [DataRow("<rdf:Description><rdf:li>Roma</rdf:li><rdf:li>Siena</rdf:li><rdf:li>Roma</rdf:li></rdf:Description>", "_1 Roma|_2 Siena|_3 Roma")]
+    [DataRow("<ex:Trip><ex:stops><rdf:Seq><rdf:li>Roma</rdf:li><rdf:li>Siena</rdf:li><rdf:li>Roma</rdf:li></rdf:Seq></ex:stops></ex:Trip>", "_1 Roma|_2 Siena|_3 Roma")]
+    [DataRow("<ex:Trip><ex:stops><rdf:Bag><rdf:li>Roma</rdf:li><rdf:li>Siena</rdf:li><rdf:li>Roma</rdf:li></rdf:Bag></ex:stops></ex:Trip>", "_1 Roma|_2 Siena|_3 Roma")]
+    [DataRow("<ex:Trip><ex:stops><rdf:Alt><rdf:li>Roma</rdf:li><rdf:li>Siena</rdf:li></rdf:Alt></ex:stops></ex:Trip>", "_1 Roma|_2 Siena")]
+    [DataRow("<rdf:Seq><rdf:li>Roma</rdf:li><ex:name>Trip</ex:name><rdf:li>Siena</rdf:li></rdf:Seq>", "_1 Roma|_2 Siena")]
+    [DataRow("<rdf:Seq><rdf:_3>Pisa</rdf:_3><rdf:li>Roma</rdf:li><rdf:li>Siena</rdf:li></rdf:Seq>", "_1 Roma|_2 Siena|_3 Pisa")]
+    public void ShouldDeserializeGraphNumberingContainerItems(string nodeElement, string expectedItems)
+    {
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(Encoding.UTF8.GetBytes($"<rdf:RDF {XmlNsRDF} xmlns:ex=\"http://ex/\">{nodeElement}</rdf:RDF>")), null);
+
+        string itemPrefix = RDFVocabulary.RDF.BASE_URI + "_";
+        string[] items = graph.Where(t => t.Predicate.ToString().StartsWith(itemPrefix, StringComparison.Ordinal))
+                              .Select(t => $"{t.Predicate.ToString().Substring(RDFVocabulary.RDF.BASE_URI.Length)} {t.Object}")
+                              .OrderBy(item => item, StringComparer.Ordinal)
+                              .ToArray();
+        Assert.AreEqual(expectedItems, string.Join("|", items));
+        Assert.AreEqual(0, graph.SelectTriples(p: RDFVocabulary.RDF.LI).Count);
+    }
+
+    [TestMethod]
+    public void ShouldDeserializeGraphNumberingItemsOfEachContainerFromOne()
+    {
+        string nodeElement = "<rdf:Seq rdf:about=\"http://ex/outer\"><rdf:li><rdf:Seq><rdf:li>Roma</rdf:li><rdf:li>Siena</rdf:li></rdf:Seq></rdf:li><rdf:li>Pisa</rdf:li></rdf:Seq>";
+        RDFGraph graph = RDFXml.Deserialize(new MemoryStream(Encoding.UTF8.GetBytes($"<rdf:RDF {XmlNsRDF} xmlns:ex=\"http://ex/\">{nodeElement}</rdf:RDF>")), null);
+
+        RDFResource firstItem = new RDFResource(RDFVocabulary.RDF.BASE_URI + "_1");
+        RDFResource secondItem = new RDFResource(RDFVocabulary.RDF.BASE_URI + "_2");
+        Assert.AreEqual(6, graph.TriplesCount);
+        RDFResource innerContainer = (RDFResource)graph.SelectTriples(s: new RDFResource("http://ex/outer"), p: firstItem).Single().Object;
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://ex/outer"), secondItem, new RDFPlainLiteral("Pisa"))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(innerContainer, firstItem, new RDFPlainLiteral("Roma"))));
+        Assert.IsTrue(graph.ContainsTriple(new RDFTriple(innerContainer, secondItem, new RDFPlainLiteral("Siena"))));
+    }
+
+    [TestMethod]
     public void ShouldThrowExceptionOnDeserializingGraphBecauseRootElementWithoutNamespace()
     {
         MemoryStream stream = new MemoryStream();
@@ -1861,10 +1898,10 @@ public class RDFXmlTest
 
         Assert.IsNotNull(graph);
         Assert.IsTrue(graph.Any(t => t.Subject.Equals(new RDFResource("http://example.org/dir/s")) && t.Predicate.Equals(new RDFResource("http://example.org/items")) && t.Object is RDFResource { IsBlank: true }));
-        Assert.IsTrue(graph.Any(t => t.Predicate.Equals(new RDFResource(RDFVocabulary.RDF.BASE_URI + "li")) && t.Object.Equals(new RDFResource("http://example.org/dir/sub/bag/i1"))));
-        Assert.IsTrue(graph.Any(t => t.Predicate.Equals(new RDFResource(RDFVocabulary.RDF.BASE_URI + "li")) && t.Object.Equals(new RDFResource("http://other.org/x/i2"))));
-        Assert.IsTrue(graph.Any(t => t.Predicate.Equals(new RDFResource(RDFVocabulary.RDF.BASE_URI + "li")) && t.Object.Equals(new RDFResource("bnode:n1"))));
-        Assert.IsTrue(graph.Any(t => t.Predicate.Equals(new RDFResource(RDFVocabulary.RDF.BASE_URI + "li")) && t.Object.Equals(new RDFTypedLiteral("v", myItemType))));
+        Assert.IsTrue(graph.Any(t => t.Predicate.Equals(new RDFResource(RDFVocabulary.RDF.BASE_URI + "_1")) && t.Object.Equals(new RDFResource("http://example.org/dir/sub/bag/i1"))));
+        Assert.IsTrue(graph.Any(t => t.Predicate.Equals(new RDFResource(RDFVocabulary.RDF.BASE_URI + "_2")) && t.Object.Equals(new RDFResource("http://other.org/x/i2"))));
+        Assert.IsTrue(graph.Any(t => t.Predicate.Equals(new RDFResource(RDFVocabulary.RDF.BASE_URI + "_3")) && t.Object.Equals(new RDFResource("bnode:n1"))));
+        Assert.IsTrue(graph.Any(t => t.Predicate.Equals(new RDFResource(RDFVocabulary.RDF.BASE_URI + "_4")) && t.Object.Equals(new RDFTypedLiteral("v", myItemType))));
         Assert.IsTrue(graph.Any(t => t.Predicate.Equals(new RDFResource("http://example.org/member")) && t.Object.Equals(new RDFResource("http://example.org/dir/sub/bag/i3"))));
     }
 
@@ -1907,7 +1944,7 @@ public class RDFXmlTest
         Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://example.org/dir/s"), RDFVocabulary.RDF.TYPE, new RDFResource("http://example.org/C"))));
         Assert.IsTrue(graph.ContainsTriple(new RDFTriple(new RDFResource("http://example.org/dir/s"), RDFVocabulary.RDF.TYPE, new RDFResource("http://example.org/D"))));
         Assert.IsTrue(graph.Any(t => t.Predicate.Equals(RDFVocabulary.RDF.TYPE) && t.Object.Equals(RDFVocabulary.RDF.BAG)));
-        Assert.IsTrue(graph.Any(t => t.Predicate.Equals(new RDFResource(RDFVocabulary.RDF.BASE_URI + "li")) && t.Object.Equals(new RDFResource("http://example.org/dir/i1"))));
+        Assert.IsTrue(graph.Any(t => t.Predicate.Equals(new RDFResource(RDFVocabulary.RDF.BASE_URI + "_1")) && t.Object.Equals(new RDFResource("http://example.org/dir/i1"))));
     }
 
     [TestMethod]
