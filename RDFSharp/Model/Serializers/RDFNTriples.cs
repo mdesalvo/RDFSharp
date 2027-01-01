@@ -196,6 +196,8 @@ namespace RDFSharp.Model
                         else
                         {
                             #region sanitize
+                            //A literal closed by its quote has no language, even if its text ends like one: "hello @marco"
+                            bool isClosedByQuote = tokens[2].EndsWith("\"", StringComparison.Ordinal);
                             tokens[2] = RDFShims.StartingQuoteRegex.Value.Replace(tokens[2], string.Empty);
                             tokens[2] = RDFShims.EndingQuoteRegex.Value.Replace(tokens[2], string.Empty);
                             //The text is split at its escaped backslashes, which would otherwise open an escape with the character following them
@@ -214,7 +216,7 @@ namespace RDFSharp.Model
                                  || lastIndexOfDatatype == tokens[2].Length - 2 //EndsWith "^^"
                                  || tokens[2][lastIndexOfDatatype + 2] != '<')
                             {
-                                if (RDFShims.EndingLangTagRegex.Value.IsMatch(tokens[2]))
+                                if (!isClosedByQuote && RDFShims.EndingLangTagRegex.Value.IsMatch(tokens[2]))
                                 {
                                     tokens[2] = tokens[2].Replace("\"@", "@");
                                     int lastIndexOfLanguage = tokens[2].LastIndexOf('@');

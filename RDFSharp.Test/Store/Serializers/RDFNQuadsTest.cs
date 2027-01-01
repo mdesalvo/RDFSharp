@@ -2151,6 +2151,10 @@ public class RDFNQuadsTest
     [DataRow("\"")]
     [DataRow("\"\"")]
     [DataRow("\\\"")]
+    [DataRow("hello @marco")]
+    [DataRow("me@home")]
+    [DataRow("@en")]
+    [DataRow("hello @en-US")]
     public void ShouldRoundTripLiteralsBreakingOutOfTheirDelimiters(string value)
     {
         RDFLiteral[] literals = [new RDFPlainLiteral(value), new RDFPlainLiteral(value, "en"), new RDFTypedLiteral(value, RDFModelEnums.RDFDatatypes.XSD_STRING)];
