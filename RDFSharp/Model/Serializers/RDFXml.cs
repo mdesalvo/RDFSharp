@@ -259,7 +259,8 @@ namespace RDFSharp.Model
                                         while (!nilFound)
                                         {
                                             collections.TryGetValue(currentCollItem.PatternMemberID, out var collElement);
-                                            if (collElement?.CollectionValue == null || collElement.CollectionNext == null)
+                                            //Having already written as many items as the cells of the graph means that the collection is cyclic
+                                            if (collElement?.CollectionValue == null || collElement.CollectionNext == null || collElements.Count == collections.Count)
                                                 throw new RDFModelException($"Collection having '{currentCollItem}' as subject is not well-formed. Please check presence of its 'rdf:type/rdf:first/rdf:rest' triples.");
 
                                             XmlNode collElementToAppend = rdfDoc.CreateNode(XmlNodeType.Element, "rdf:Description", RDFVocabulary.RDF.BASE_URI);

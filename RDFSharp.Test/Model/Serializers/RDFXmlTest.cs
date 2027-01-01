@@ -270,6 +270,36 @@ public class RDFXmlTest
     }
 
     [TestMethod]
+    [DataRow("_:c a rdf:List ; rdf:first <http://ex/a> ; rdf:rest _:c .")]
+    [DataRow("_:c a rdf:List ; rdf:first <http://ex/a> ; rdf:rest _:d . _:d a rdf:List ; rdf:first <http://ex/b> ; rdf:rest _:c .")]
+    [DataRow("_:c a rdf:List ; rdf:first <http://ex/a> ; rdf:rest _:d . _:d a rdf:List ; rdf:first <http://ex/b> ; rdf:rest _:d .")]
+    [DataRow("_:c a rdf:List ; rdf:first <http://ex/a> ; rdf:rest _:c . <http://ex/s> <http://ex/other> (<http://ex/a> <http://ex/b> <http://ex/c>) .")]
+    public void ShouldThrowExceptionOnSerializingGraphWithCyclicCollectionAsObject(string cyclicCollection)
+    {
+        string turtle = $"@prefix rdf: <{RDFVocabulary.RDF.BASE_URI}> . <http://ex/s> <http://ex/list> _:c . {cyclicCollection}";
+        RDFGraph graph = RDFTurtle.Deserialize(new MemoryStream(Encoding.UTF8.GetBytes(turtle)), null);
+
+        RDFModelException exception = Assert.ThrowsExactly<RDFModelException>(() => RDFXml.Serialize(graph, new MemoryStream()));
+        Assert.Contains("is not well-formed", exception.Message);
+    }
+
+    [TestMethod]
+    [DataRow("(<http://ex/a>)", 1)]
+    [DataRow("(<http://ex/a> <http://ex/b> <http://ex/c>)", 3)]
+    [DataRow("(<http://ex/a> <http://ex/a> <http://ex/a>)", 3)]
+    public void ShouldSerializeGraphWithCollectionUsingAllTheCellsOfTheGraph(string collection, int expectedItems)
+    {
+        RDFGraph graph = RDFTurtle.Deserialize(new MemoryStream(Encoding.UTF8.GetBytes($"<http://ex/s> <http://ex/list> {collection} .")), null);
+        MemoryStream stream = new MemoryStream();
+        RDFXml.Serialize(graph, stream);
+        RDFGraph reloadedGraph = RDFXml.Deserialize(new MemoryStream(stream.ToArray()), null);
+
+        Assert.Contains("rdf:parseType=\"Collection\"", Encoding.UTF8.GetString(stream.ToArray()));
+        Assert.AreEqual(graph.TriplesCount, reloadedGraph.TriplesCount);
+        Assert.AreEqual(expectedItems, reloadedGraph[p: RDFVocabulary.RDF.FIRST].TriplesCount);
+    }
+
+    [TestMethod]
     public void ShouldSerializeGraphWithSPBTripleHavingMixedCollectionAsObject()
     {
         RDFCollection coll = new RDFCollection(RDFModelEnums.RDFItemTypes.Resource);
